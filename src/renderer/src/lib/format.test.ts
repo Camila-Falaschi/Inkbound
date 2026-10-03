@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { formatEditedAt, formatLanguages } from './format'
+
+// Datas criadas no fuso do computador (new Date(ano, mês-1, dia, hora)),
+// para os testes darem o mesmo resultado em qualquer fuso.
+const now = new Date(2026, 9, 3, 10, 0) // 3 de outubro de 2026, 10h
+
+describe('formatEditedAt', () => {
+  it('hoje', () => {
+    expect(formatEditedAt(new Date(2026, 9, 3, 8, 0).toISOString(), now)).toBe('Editado hoje')
+  })
+
+  it('ontem conta pelo calendário, não por 24 horas', () => {
+    const lastNight = new Date(2026, 9, 2, 23, 30) // menos de 24 h atrás
+    expect(formatEditedAt(lastNight.toISOString(), now)).toBe('Editado ontem')
+  })
+
+  it('poucos dias atrás', () => {
+    expect(formatEditedAt(new Date(2026, 8, 30, 12, 0).toISOString(), now)).toBe('Editado há 3 dias')
+  })
+
+  it('mais de uma semana: mostra a data', () => {
+    expect(formatEditedAt(new Date(2026, 8, 12, 12, 0).toISOString(), now)).toBe('Editado em 12 de set.')
+  })
+
+  it('outro ano: mostra o ano também', () => {
+    expect(formatEditedAt(new Date(2025, 11, 25, 12, 0).toISOString(), now)).toBe(
+      'Editado em 25 de dez. de 2025'
+    )
+  })
+})
+
+describe('formatLanguages', () => {
+  it('mostra os idiomas como no design', () => {
+    expect(formatLanguages(['pt-BR', 'en-US'])).toBe('PT · EN')
+    expect(formatLanguages(['en-US'])).toBe('EN')
+  })
+})

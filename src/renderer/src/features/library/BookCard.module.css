@@ -1,0 +1,93 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.secondary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Etiqueta dos idiomas: "PT · EN". */
+.badge {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--color-card);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+/* Livro ilegível */
+
+.unreadableCover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--color-error);
+  border-radius: 6px;
+  color: var(--color-error);
+}
+
+.reason {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-error);
+}
+
+/* Cartão "Começar um novo livro" */
+
+.newCard {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0;
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.newCard:hover {
+  background: var(--color-hover);
+}
+
+.newCardIcon {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-chip);
+}
+
+.newCardLabel {
+  font-family: var(--font-serif);
+  font-size: 16px;
+}

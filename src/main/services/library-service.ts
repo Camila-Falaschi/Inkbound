@@ -1,4 +1,4 @@
-import { mkdirSync, rmdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, rmdirSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   COVER_COLORS,
@@ -6,10 +6,12 @@ import {
   type BookInfo,
   type BookInfoErrors,
   type CoverColor,
-  type CreateBookResult
+  type CreateBookResult,
+  type LibraryEntry
 } from '../../shared/book'
 import { getBook } from '../repositories/book-repo'
-import { BOOK_FILE_NAME, createBookFile } from '../storage/book-file'
+import { BOOK_FILE_NAME, createBookFile, openBookFile } from '../storage/book-file'
+import { StorageError } from '../storage/errors'
 
 // Regras da biblioteca: validar os dados de um livro, escolher o nome da pasta
 // e criar o livro no disco. A biblioteca é uma pasta com uma subpasta por livro:
@@ -101,6 +103,70 @@ function claimBookFolder(libraryDir: string, baseName: string): { folderName: st
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// Listar livros
+// ---------------------------------------------------------------------------
+
+/**
+ * Lê a biblioteca: cada subpasta que tem um livro.inkbound é um livro.
+ * Ordem: os editados mais recentemente primeiro; os ilegíveis no fim.
+ */
+export function listBooks(libraryDir: string): LibraryEntry[] {
+  // Antes do primeiro livro, a pasta da biblioteca ainda não existe.
+  if (!existsSync(libraryDir)) return []
+
+  const entries: LibraryEntry[] = []
+  for (const item of readdirSync(libraryDir, { withFileTypes: true })) {
+    // Só pastas; ignora arquivos soltos e pastas ocultas (começando com ".").
+    if (!item.isDirectory() || item.name.startsWith('.')) continue
+
+    const filePath = join(libraryDir, item.name, BOOK_FILE_NAME)
+    // Uma pasta sem livro.inkbound não é um livro: fica de fora da estante.
+    if (!existsSync(filePath)) continue
+
+    entries.push(readEntry(item.name, filePath))
+  }
+
+  return entries.sort(compareEntries)
+}
+
+// Abre o livro do jeito normal (não "só leitura") e fecha logo em seguida.
+// Só leitura deixaria arquivos -wal/-shm vazios ao lado do livro.
+function readEntry(folderName: string, filePath: string): LibraryEntry {
+  try {
+    const db = openBookFile(filePath)
+    try {
+      const book = getBook(db)
+      if (!book) return { status: 'unreadable', folderName, reason: 'O arquivo não tem as informações do livro.' }
+      return { status: 'ok', folderName, book }
+    } finally {
+      db.close()
+    }
+  } catch (error) {
+    // Um livro com problema não impede a estante de mostrar os outros.
+    // A mensagem curta vai para o cartão; o detalhe completo fica no registro.
+    console.warn(`[inkbound] livro ilegível em ${filePath}:`, error)
+    return { status: 'unreadable', folderName, reason: unreadableReason(error) }
+  }
+}
+
+function unreadableReason(error: unknown): string {
+  if (error instanceof StorageError) {
+    if (error.code === 'corrupt') return 'O arquivo está danificado ou não é um livro do Inkbound.'
+    if (error.code === 'too-new') return 'Este livro foi salvo por uma versão mais nova do Inkbound.'
+  }
+  return `Não foi possível abrir: ${String(error)}`
+}
+
+function compareEntries(a: LibraryEntry, b: LibraryEntry): number {
+  if (a.status === 'ok' && b.status === 'ok') {
+    // Datas ISO 8601 em UTC podem ser comparadas como texto.
+    return b.book.updatedAt.localeCompare(a.book.updatedAt)
+  }
+  if (a.status !== b.status) return a.status === 'ok' ? -1 : 1
+  return a.folderName.localeCompare(b.folderName, 'pt-BR')
 }
 
 // ---------------------------------------------------------------------------

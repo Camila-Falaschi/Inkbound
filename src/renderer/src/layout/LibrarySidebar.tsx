@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LibraryIcon, LockIcon, LogoIcon, PlusIcon } from '../components/icons'
+import { useLibrary } from '../features/library/LibraryProvider'
 import { useNavigation } from '../navigation/NavigationProvider'
 import styles from './Sidebar.module.css'
 
@@ -8,6 +9,8 @@ import styles from './Sidebar.module.css'
 // Personagens...) entram quando essas telas existirem.
 export function LibrarySidebar() {
   const { route, navigate } = useNavigation()
+  const { state } = useLibrary()
+  const bookCount = state.status === 'ok' ? state.entries.length : 0
   const [libraryLocation, setLibraryLocation] = useState<string | null>(null)
 
   useEffect(() => {
@@ -35,7 +38,8 @@ export function LibrarySidebar() {
           onClick={() => navigate({ name: 'library' })}
         >
           <LibraryIcon />
-          Meus livros
+          <span className={styles.itemLabel}>Meus livros</span>
+          {bookCount > 0 && <span className={styles.itemCount}>{bookCount}</span>}
         </button>
         <button
           type="button"

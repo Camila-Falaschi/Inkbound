@@ -7,8 +7,43 @@
 
 .header {
   display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.heading {
+  display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.buttonContent {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Estante: cartões de 220–240 px, quantos couberem por linha. */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 240px));
+  gap: 48px 40px;
+}
+
+/* Falha ao ler a biblioteca */
+.failure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  font-size: 13.5px;
+  color: var(--color-error);
 }
 
 .title {

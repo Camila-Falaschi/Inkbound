@@ -1,4 +1,5 @@
 import { ToastProvider } from './components/Toast'
+import { LibraryProvider } from './features/library/LibraryProvider'
 import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
 import { AppShell } from './layout/AppShell'
@@ -12,7 +13,9 @@ export function App() {
   return (
     <NavigationProvider>
       <ToastProvider>
-        <CurrentScreen />
+        <LibraryProvider>
+          <CurrentScreen />
+        </LibraryProvider>
       </ToastProvider>
     </NavigationProvider>
   )

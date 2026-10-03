@@ -11,6 +11,7 @@ import { Button } from '../../components/Button'
 import { LockIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
+import { useLibrary } from './LibraryProvider'
 import styles from './NewBookScreen.module.css'
 
 const GENRES = [
@@ -35,6 +36,7 @@ const LANGUAGE_OPTIONS: { code: Language; name: string; tag: string }[] = [
 export function NewBookScreen() {
   const { navigate, back, canGoBack } = useNavigation()
   const showToast = useToast()
+  const { reload } = useLibrary()
   const titleRef = useRef<HTMLInputElement>(null)
 
   const [title, setTitle] = useState('')
@@ -77,6 +79,8 @@ export function NewBookScreen() {
 
       switch (result.status) {
         case 'created':
+          // Atualiza a estante antes de voltar, para o livro novo já estar lá.
+          await reload()
           showToast(`“${result.book.title}” foi criado.`)
           leave()
           break
@@ -206,7 +210,9 @@ export function NewBookScreen() {
 
       <aside className={styles.preview} aria-label="Prévia da capa">
         <span className={styles.previewLabel}>PRÉVIA</span>
-        <BookCover title={title} color={coverColor} />
+        <div className={styles.previewCover}>
+          <BookCover title={title} color={coverColor} />
+        </div>
         <p className={styles.previewNote}>
           Sem imagem, uma capa tipográfica é criada a partir do título. Você pode mudá-la quando
           quiser.

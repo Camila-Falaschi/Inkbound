@@ -7,6 +7,7 @@ import type { InkboundApi } from '../shared/api'
 const api: InkboundApi = {
   toggleTheme: () => ipcRenderer.invoke('theme:toggle'),
   getLibraryLocation: () => ipcRenderer.invoke('library:location'),
+  listBooks: () => ipcRenderer.invoke('books:list'),
   createBook: (info) => ipcRenderer.invoke('books:create', info)
 }
 

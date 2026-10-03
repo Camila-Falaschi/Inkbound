@@ -1,11 +1,11 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo } from '../../shared/book'
 import { getBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, openBookFile } from '../storage/book-file'
-import { bookFolderName, createBook, validateBookInfo } from './library-service'
+import { bookFolderName, createBook, listBooks, validateBookInfo } from './library-service'
 
 const info: BookInfo = {
   title: 'O Último Dragão',
@@ -130,5 +130,57 @@ describe('createBook', () => {
     const result = createBook(libraryDir, { ...info, title: '' })
     expect(result.status).toBe('invalid')
     expect(existsSync(libraryDir)).toBe(false)
+  })
+})
+
+describe('listBooks', () => {
+  let libraryDir: string
+
+  beforeEach(() => {
+    libraryDir = join(mkdtempSync(join(tmpdir(), 'inkbound-teste-')), 'Livros')
+  })
+
+  afterEach(() => {
+    rmSync(join(libraryDir, '..'), { recursive: true, force: true })
+  })
+
+  const titles = (entries: ReturnType<typeof listBooks>) =>
+    entries.map((entry) => (entry.status === 'ok' ? entry.book.title : `ilegível: ${entry.folderName}`))
+
+  it('biblioteca que ainda não existe é uma estante vazia', () => {
+    expect(listBooks(libraryDir)).toEqual([])
+  })
+
+  it('lista os livros, os editados mais recentemente primeiro', () => {
+    createBook(libraryDir, { ...info, title: 'Antigo' }, new Date('2026-01-10T10:00:00Z'))
+    createBook(libraryDir, { ...info, title: 'Recente' }, new Date('2026-10-03T10:00:00Z'))
+    createBook(libraryDir, { ...info, title: 'Do meio' }, new Date('2026-05-20T10:00:00Z'))
+
+    expect(titles(listBooks(libraryDir))).toEqual(['Recente', 'Do meio', 'Antigo'])
+  })
+
+  it('ignora o que não é livro: arquivos soltos, pastas ocultas e pastas sem livro', () => {
+    createBook(libraryDir, info)
+    writeFileSync(join(libraryDir, 'anotações.txt'), 'texto')
+    mkdirSync(join(libraryDir, '.oculta'))
+    mkdirSync(join(libraryDir, 'Pasta qualquer'))
+
+    expect(titles(listBooks(libraryDir))).toEqual(['O Último Dragão'])
+  })
+
+  it('um livro danificado aparece com o motivo, e não esconde os outros', () => {
+    createBook(libraryDir, { ...info, title: 'Bom' })
+    mkdirSync(join(libraryDir, 'Estragado'))
+    writeFileSync(join(libraryDir, 'Estragado', BOOK_FILE_NAME), 'isto não é um banco de dados '.repeat(10))
+
+    const entries = listBooks(libraryDir)
+    expect(titles(entries)).toEqual(['Bom', 'ilegível: Estragado'])
+    expect(entries[1]).toMatchObject({ status: 'unreadable', reason: expect.stringMatching(/danificado/) })
+  })
+
+  it('ler a estante não deixa arquivos extras ao lado dos livros', () => {
+    createBook(libraryDir, info)
+    listBooks(libraryDir)
+    expect(readdirSync(join(libraryDir, 'O Último Dragão'))).toEqual([BOOK_FILE_NAME])
   })
 })

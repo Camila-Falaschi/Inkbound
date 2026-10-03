@@ -61,6 +61,16 @@
   background: var(--color-hover);
 }
 
+.itemLabel {
+  flex: 1;
+}
+
+/* Quantidade (ex.: número de livros), alinhada à direita. */
+.itemCount {
+  font-size: 12px;
+  font-weight: 500;
+}
+
 /* Item da tela atual: texto e fundo na cor de destaque. */
 .item[aria-current='page'] {
   color: var(--color-accent);

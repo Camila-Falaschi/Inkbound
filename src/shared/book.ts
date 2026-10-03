@@ -26,6 +26,20 @@ export interface Book extends BookInfo {
 /** Mensagens de erro por campo do formulário (só os campos com problema aparecem). */
 export type BookInfoErrors = Partial<Record<keyof BookInfo, string>>
 
+/**
+ * Um item da estante. "folderName" identifica o livro dentro da biblioteca.
+ * Um livro que não pode ser lido (arquivo danificado, versão mais nova do app...)
+ * continua aparecendo, com o motivo, em vez de sumir sem explicação.
+ */
+export type LibraryEntry =
+  | { status: 'ok'; folderName: string; book: Book }
+  | { status: 'unreadable'; folderName: string; reason: string }
+
+/** Resposta ao pedido de listar a biblioteca. */
+export type ListBooksResult =
+  | { status: 'ok'; entries: LibraryEntry[] }
+  | { status: 'failed'; message: string }
+
 /** Resposta ao pedido de criar um livro. */
 export type CreateBookResult =
   | { status: 'created'; book: Book; folderName: string }

@@ -1,6 +1,7 @@
+/* A capa ocupa a largura de quem a contém (cartão da estante, prévia...). */
 .cover {
   position: relative;
-  width: 240px;
+  width: 100%;
   aspect-ratio: 2 / 3;
   display: flex;
   flex-direction: column;
@@ -37,6 +38,11 @@
   line-height: 1.15;
   text-align: center;
   overflow-wrap: break-word;
+  /* Título muito longo: no máximo 6 linhas, terminando com "…". */
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .untitled {
