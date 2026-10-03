@@ -10,9 +10,13 @@ import type { Theme } from '../shared/api'
 
 export interface Settings {
   theme: Theme
+  /** Pasta escolhida para os backups (normalmente no HD externo), ou null. */
+  backupDir: string | null
+  /** Quando foi o último backup que deu certo (ISO 8601), ou null. */
+  lastBackupAt: string | null
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'light' }
+export const DEFAULT_SETTINGS: Settings = { theme: 'light', backupDir: null, lastBackupAt: null }
 
 export function loadSettings(filePath: string): Settings {
   let text: string
@@ -47,8 +51,14 @@ export function loadSettings(filePath: string): Settings {
 export function parseSettings(data: unknown): Settings {
   const raw = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>
   return {
-    theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : DEFAULT_SETTINGS.theme
+    theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : DEFAULT_SETTINGS.theme,
+    backupDir: nonEmptyString(raw['backupDir']),
+    lastBackupAt: nonEmptyString(raw['lastBackupAt'])
   }
+}
+
+function nonEmptyString(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() !== '' ? value : null
 }
 
 export function saveSettings(filePath: string, settings: Settings): void {

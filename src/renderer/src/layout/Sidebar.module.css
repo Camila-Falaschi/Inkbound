@@ -178,6 +178,51 @@
   color: var(--color-text-muted);
 }
 
+/* Backup, dentro do cartão "Só neste computador" */
+.backup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.backupWarning {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-warning-text);
+}
+
+/* Ação em forma de link, na cor de destaque (design: "Backup settings"). */
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+}
+
+.linkButton:disabled {
+  color: var(--color-text-secondary);
+  cursor: default;
+  text-decoration: none;
+}
+
+.inlineLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
 .localPath {
   margin-top: -6px;
   font-size: 12px;

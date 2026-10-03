@@ -6,6 +6,7 @@ export type StorageErrorCode =
   | 'already-exists' // tentativa de criar um livro onde já existe outro
   | 'corrupt' // o arquivo existe, mas está danificado ou não é um livro
   | 'too-new' // o arquivo foi gravado por uma versão mais nova do Inkbound
+  | 'unavailable' // a pasta ou o disco não está acessível (ex.: HD externo desconectado)
 
 export class StorageError extends Error {
   readonly code: StorageErrorCode

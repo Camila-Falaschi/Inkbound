@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  formatBytes,
+  formatRelativeDateTime,
   formatDate,
   formatDateTime,
   formatEditedAt,
@@ -69,5 +71,20 @@ describe('números e datas', () => {
 
   it('data com hora', () => {
     expect(formatDateTime(new Date(2026, 9, 3, 16, 28).toISOString())).toBe('3 de out. de 2026, 16:28')
+  })
+
+  it('data com hora relativa (último backup)', () => {
+    const at = (y: number, m: number, d: number, h: number, min: number) => new Date(y, m, d, h, min).toISOString()
+    expect(formatRelativeDateTime(at(2026, 9, 3, 9, 5), now)).toBe('hoje, 09:05')
+    expect(formatRelativeDateTime(at(2026, 9, 2, 22, 40), now)).toBe('ontem, 22:40')
+    expect(formatRelativeDateTime(at(2026, 8, 12, 16, 45), now)).toBe('12 de set., 16:45')
+    expect(formatRelativeDateTime(at(2025, 11, 25, 8, 0), now)).toBe('25 de dez. de 2025, 08:00')
+  })
+
+  it('tamanho de arquivo', () => {
+    expect(formatBytes(820)).toBe('820 bytes')
+    expect(formatBytes(48 * 1024)).toBe('48 KB')
+    expect(formatBytes(1.25 * 1024 * 1024)).toBe('1,3 MB')
+    expect(formatBytes(3.4 * 1024 ** 3)).toBe('3,4 GB')
   })
 })

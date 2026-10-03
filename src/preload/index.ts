@@ -14,7 +14,10 @@ const api: InkboundApi = {
   trashBook: (folderName) => ipcRenderer.invoke('books:trash', folderName),
   restoreBook: (trashId) => ipcRenderer.invoke('books:restore', trashId),
   getSafetyCopyInfo: (folderName) => ipcRenderer.invoke('books:safety-info', folderName),
-  restoreSafetyCopy: (folderName) => ipcRenderer.invoke('books:restore-safety-copy', folderName)
+  restoreSafetyCopy: (folderName) => ipcRenderer.invoke('books:restore-safety-copy', folderName),
+  getBackupStatus: () => ipcRenderer.invoke('backup:status'),
+  chooseBackupFolder: () => ipcRenderer.invoke('backup:choose-folder'),
+  runBackup: () => ipcRenderer.invoke('backup:run')
 }
 
 contextBridge.exposeInMainWorld('inkbound', api)

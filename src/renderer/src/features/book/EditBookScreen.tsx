@@ -93,12 +93,13 @@ export function EditBookScreen() {
       <ConfirmDialog
         open={confirmingTrash}
         title={`Excluir “${book.title}”?`}
-        cancelLabel="Manter livro"
+        secondaryLabel="Manter livro"
+        onSecondary={() => setConfirmingTrash(false)}
         confirmLabel="Mover para a lixeira"
         busyLabel="Movendo…"
         busy={trashing}
-        onCancel={() => setConfirmingTrash(false)}
         onConfirm={() => void moveToTrash()}
+        onClose={() => setConfirmingTrash(false)}
       >
         O livro inteiro vai para a lixeira do Inkbound. Nada é apagado: logo depois aparece a opção
         Desfazer.

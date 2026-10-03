@@ -1,4 +1,6 @@
-import { ipcMain } from 'electron'
+import { existsSync } from 'node:fs'
+import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
+import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
   BookOverviewResult,
   CreateBookResult,
@@ -17,6 +19,7 @@ import {
   restoreFromSafetyCopy,
   updateBookInfo
 } from './services/library-service'
+import { checkBackupDir, createBackup } from './services/backup-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
@@ -41,17 +44,50 @@ const copiedThisSession = new Set<string>()
 export function registerIpcHandlers(context: IpcContext): void {
   ipcMain.handle('theme:toggle', () => {
     const theme = toggleTheme()
-    context.settings = { ...context.settings, theme }
-    try {
-      saveSettings(context.settingsPath, context.settings)
-    } catch (error) {
-      // Não conseguir guardar o tema não é motivo para atrapalhar quem está escrevendo.
-      console.error(`[inkbound] não foi possível salvar as configurações: ${String(error)}`)
-    }
+    updateSettings(context, { theme })
     return theme
   })
 
   ipcMain.handle('library:location', () => context.libraryDir)
+
+  // --- Backup -----------------------------------------------------------------
+
+  ipcMain.handle('backup:status', (): BackupStatus => backupStatus(context))
+
+  ipcMain.handle('backup:choose-folder', async (event): Promise<ChooseBackupDirResult> => {
+    // Janela nativa do Windows para escolher uma pasta.
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const options: OpenDialogOptions = {
+      title: 'Escolha a pasta dos backups (de preferência no HD externo)',
+      properties: ['openDirectory', 'createDirectory'],
+      defaultPath: context.settings.backupDir ?? undefined
+    }
+    const choice = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
+    const chosen = choice.filePaths[0]
+    if (choice.canceled || !chosen) return { status: 'cancelled' }
+
+    const check = checkBackupDir(chosen, context.libraryDir)
+    if (check.status === 'invalid') return check
+
+    updateSettings(context, { backupDir: chosen })
+    return { status: 'chosen', backup: backupStatus(context) }
+  })
+
+  ipcMain.handle('backup:run', (): RunBackupResult => {
+    const backupDir = context.settings.backupDir
+    if (!backupDir) return { status: 'no-folder' }
+    try {
+      const report = createBackup(context.libraryDir, backupDir)
+      updateSettings(context, { lastBackupAt: report.createdAt })
+      return { status: 'done', report }
+    } catch (error) {
+      console.error('[inkbound] erro no backup:', error)
+      if (error instanceof StorageError && error.code === 'unavailable') {
+        return { status: 'unavailable', message: error.message }
+      }
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
 
   ipcMain.handle('books:list', (): ListBooksResult => {
     try {
@@ -128,6 +164,28 @@ export function registerIpcHandlers(context: IpcContext): void {
       return { status: 'failed', message: describeError(error) }
     }
   })
+}
+
+// Atualiza as configurações em memória e no settings.json.
+function updateSettings(context: IpcContext, changes: Partial<Settings>): void {
+  context.settings = { ...context.settings, ...changes }
+  try {
+    saveSettings(context.settingsPath, context.settings)
+  } catch (error) {
+    // Não conseguir guardar uma configuração não é motivo para atrapalhar quem está escrevendo.
+    console.error(`[inkbound] não foi possível salvar as configurações: ${String(error)}`)
+  }
+}
+
+function backupStatus(context: IpcContext): BackupStatus {
+  const { backupDir, lastBackupAt } = context.settings
+  const check = backupDir ? checkBackupDir(backupDir, context.libraryDir) : null
+  return {
+    backupDir,
+    lastBackupAt,
+    available: backupDir !== null && existsSync(backupDir),
+    sameDiskAsLibrary: check?.status === 'ok' && check.sameDiskAsLibrary
+  }
 }
 
 function describeError(error: unknown): string {

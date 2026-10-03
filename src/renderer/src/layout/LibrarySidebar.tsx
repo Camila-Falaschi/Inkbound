@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LockIcon, LogoIcon } from '../components/icons'
+import { BackupSection } from './BackupSection'
 import { LibraryNav } from './LibraryNav'
 import styles from './Sidebar.module.css'
 
@@ -31,6 +32,7 @@ export function LibrarySidebar() {
         </span>
         <span className={styles.localText}>Seus livros ficam em uma pasta neste computador:</span>
         {libraryLocation && <span className={styles.localPath}>{libraryLocation}</span>}
+        <BackupSection />
       </div>
     </aside>
   )

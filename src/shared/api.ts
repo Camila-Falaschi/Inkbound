@@ -2,6 +2,7 @@
 // Tudo o que as telas podem pedir ao main aparece aqui, com tipos.
 // O preload implementa esta interface; o renderer a enxerga em window.inkbound.
 
+import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from './backup'
 import type {
   BookInfo,
   BookOverviewResult,
@@ -37,4 +38,11 @@ export interface InkboundApi {
   getSafetyCopyInfo(folderName: string): Promise<SafetyCopyInfoResult>
   /** Troca o arquivo do livro pela cópia de segurança íntegra mais recente. */
   restoreSafetyCopy(folderName: string): Promise<RestoreSafetyCopyResult>
+
+  /** Pasta de backup escolhida, último backup e se a pasta está acessível agora. */
+  getBackupStatus(): Promise<BackupStatus>
+  /** Abre a janela do Windows para escolher a pasta dos backups. */
+  chooseBackupFolder(): Promise<ChooseBackupDirResult>
+  /** Faz um backup da biblioteca inteira na pasta escolhida. */
+  runBackup(): Promise<RunBackupResult>
 }

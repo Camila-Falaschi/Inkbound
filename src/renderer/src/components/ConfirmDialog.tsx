@@ -2,25 +2,30 @@ import { useEffect, useId, useRef } from 'react'
 import { Button } from './Button'
 import styles from './ConfirmDialog.module.css'
 
-// Caixa de confirmação para ações destrutivas (design: States.dc.html, "Delete").
+// Caixa de diálogo com uma decisão (design: States.dc.html, "Delete" e "Backup didn't run").
 // Usa o <dialog> nativo do navegador, que já cuida do principal:
 // escurece o fundo, prende o foco do teclado dentro da caixa e fecha com Esc.
-// O primeiro botão (o seguro, "cancelar") recebe o foco: um Enter distraído não destrói nada.
+// O primeiro botão (o secundário, normalmente o seguro) recebe o foco:
+// um Enter distraído não confirma nada.
 
 interface ConfirmDialogProps {
   open: boolean
   title: string
   children: React.ReactNode
-  cancelLabel: string
-  confirmLabel: string
+  secondaryLabel: string // ex.: "Manter livro"
+  onSecondary: () => void
+  confirmLabel: string // ex.: "Mover para a lixeira"
   busyLabel: string // texto do botão enquanto a ação acontece
   busy: boolean
-  onCancel: () => void
   onConfirm: () => void
+  /** Esc: fecha sem decidir nada. */
+  onClose: () => void
+  /** "danger" (vermelho) para ações destrutivas; "primary" para as demais. */
+  confirmVariant?: 'danger' | 'primary'
 }
 
 export function ConfirmDialog(props: ConfirmDialogProps) {
-  const { open, title, children, cancelLabel, confirmLabel, busyLabel, busy, onCancel, onConfirm } = props
+  const { open, title, children, busy, onClose, confirmVariant = 'danger' } = props
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -40,7 +45,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       // Esc: em vez de o navegador fechar sozinho, avisamos quem controla o "open".
       onCancel={(event) => {
         event.preventDefault()
-        if (!busy) onCancel()
+        if (!busy) onClose()
       }}
     >
       <h2 id={titleId} className={styles.title}>
@@ -48,11 +53,11 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       </h2>
       <div className={styles.body}>{children}</div>
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={onCancel} disabled={busy}>
-          {cancelLabel}
+        <Button variant="secondary" onClick={props.onSecondary} disabled={busy}>
+          {props.secondaryLabel}
         </Button>
-        <Button variant="danger" onClick={onConfirm} disabled={busy}>
-          {busy ? busyLabel : confirmLabel}
+        <Button variant={confirmVariant} onClick={props.onConfirm} disabled={busy}>
+          {busy ? props.busyLabel : props.confirmLabel}
         </Button>
       </div>
     </dialog>
