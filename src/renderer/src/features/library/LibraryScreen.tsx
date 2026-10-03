@@ -60,7 +60,11 @@ export function LibraryScreen() {
         <section aria-label="Estante" className={styles.shelf}>
           {state.entries.map((entry) =>
             entry.status === 'ok' ? (
-              <BookCard key={entry.folderName} book={entry.book} />
+              <BookCard
+                key={entry.folderName}
+                book={entry.book}
+                onOpen={() => navigate({ name: 'book', folderName: entry.folderName, view: 'overview' })}
+              />
             ) : (
               <UnreadableBookCard key={entry.folderName} folderName={entry.folderName} reason={entry.reason} />
             )

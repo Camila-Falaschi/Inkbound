@@ -3,7 +3,10 @@ import { join } from 'node:path'
 import {
   COVER_COLORS,
   LANGUAGES,
+  type Book,
   type BookInfo,
+  type BookOverview,
+  type BookStats,
   type BookInfoErrors,
   type CoverColor,
   type CreateBookResult,
@@ -67,7 +70,11 @@ function asTrimmedString(value: unknown): string {
 // ---------------------------------------------------------------------------
 
 // Caracteres que o Windows não aceita em nomes de pasta, mais os de controle.
+// Duas versões: com "g" para substituir todos; sem "g" para só testar.
+// (Uma expressão com "g" usada em .test() guarda a posição da última busca
+// e pode dar resultados diferentes a cada chamada.)
 const INVALID_CHARS = /[<>:"/\\|?*\u0000-\u001F]/g
+const HAS_INVALID_CHAR = /[<>:"/\\|?*\u0000-\u001F]/
 // Nomes reservados do Windows (antigos nomes de dispositivos), com ou sem extensão.
 const RESERVED_NAMES = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i
 // Limite para o caminho completo não ficar comprido demais para o Windows.
@@ -167,6 +174,53 @@ function compareEntries(a: LibraryEntry, b: LibraryEntry): number {
   }
   if (a.status !== b.status) return a.status === 'ok' ? -1 : 1
   return a.folderName.localeCompare(b.folderName, 'pt-BR')
+}
+
+// ---------------------------------------------------------------------------
+// Abrir um livro
+// ---------------------------------------------------------------------------
+
+/**
+ * Caminho do arquivo de um livro a partir do nome da pasta, ou null se o nome
+ * não for uma pasta simples dentro da biblioteca.
+ *
+ * Segurança: o nome vem da tela. Sem esta checagem, um nome como "..\..\Windows"
+ * faria o app procurar fora da biblioteca. Por isso só é aceito um nome de
+ * pasta simples: sem barras, sem ":", sem "." ou "..".
+ */
+export function bookFilePath(libraryDir: string, folderName: unknown): string | null {
+  if (typeof folderName !== 'string') return null
+  if (folderName.trim() === '' || folderName === '.' || folderName === '..') return null
+  if (HAS_INVALID_CHAR.test(folderName)) return null
+  // O Windows ignora ponto e espaço no fim do nome ("..." viraria a própria biblioteca).
+  // O app nunca cria pastas assim (ver bookFolderName), então elas são recusadas.
+  if (/[. ]$/.test(folderName)) return null
+  return join(libraryDir, folderName, BOOK_FILE_NAME)
+}
+
+/** Lê o que a Visão geral mostra. Lança StorageError se o livro não puder ser aberto. */
+export function getBookOverview(libraryDir: string, folderName: unknown): BookOverview {
+  const filePath = bookFilePath(libraryDir, folderName)
+  if (!filePath) throw new StorageError('not-found', 'Livro não encontrado na biblioteca.')
+
+  const db = openBookFile(filePath)
+  try {
+    const book = getBook(db)
+    if (!book) throw new StorageError('corrupt', 'O arquivo não tem as informações do livro.')
+    return { folderName: folderName as string, book, stats: emptyStats(book) }
+  } finally {
+    db.close()
+  }
+}
+
+// O livro ainda não tem capítulos nem texto: os números são zero de verdade.
+// Quando o manuscrito existir (estrutura e editor), eles passam a ser contados no banco.
+function emptyStats(book: Book): BookStats {
+  return {
+    words: 0,
+    chapters: 0,
+    wordsByLanguage: book.languages.map((language) => ({ language, words: 0 }))
+  }
 }
 
 // ---------------------------------------------------------------------------

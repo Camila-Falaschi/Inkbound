@@ -35,6 +35,19 @@ describe('historyReducer', () => {
     expect(historyReducer(history, { type: 'navigate', route: library })).toBe(history)
   })
 
+  it('abrir o mesmo livro duas vezes não repete; outro livro sim', () => {
+    const dragon = { name: 'book', folderName: 'O Último Dragão', view: 'overview' } as const
+    const sameDragon = { view: 'overview', folderName: 'O Último Dragão', name: 'book' } as const
+    const moonfall = { name: 'book', folderName: 'Moonfall', view: 'overview' } as const
+
+    let history = historyReducer(initialHistory(library), { type: 'navigate', route: dragon })
+    history = historyReducer(history, { type: 'navigate', route: sameDragon })
+    expect(history.stack).toHaveLength(2)
+
+    history = historyReducer(history, { type: 'navigate', route: moonfall })
+    expect(history.stack).toHaveLength(3)
+  })
+
   it('não altera o estado anterior (necessário para o React perceber a mudança)', () => {
     const before = initialHistory(library)
     historyReducer(before, { type: 'navigate', route: newBook })

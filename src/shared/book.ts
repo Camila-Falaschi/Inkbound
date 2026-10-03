@@ -35,6 +35,26 @@ export type LibraryEntry =
   | { status: 'ok'; folderName: string; book: Book }
   | { status: 'unreadable'; folderName: string; reason: string }
 
+/** Números do livro mostrados na Visão geral. */
+export interface BookStats {
+  words: number
+  chapters: number
+  /** Palavras em cada idioma do livro (as duas versões são independentes). */
+  wordsByLanguage: { language: Language; words: number }[]
+}
+
+/** O que a Visão geral precisa para mostrar um livro. */
+export interface BookOverview {
+  folderName: string
+  book: Book
+  stats: BookStats
+}
+
+/** Resposta ao pedido de abrir a Visão geral de um livro. */
+export type BookOverviewResult =
+  | { status: 'ok'; overview: BookOverview }
+  | { status: 'failed'; message: string }
+
 /** Resposta ao pedido de listar a biblioteca. */
 export type ListBooksResult =
   | { status: 'ok'; entries: LibraryEntry[] }

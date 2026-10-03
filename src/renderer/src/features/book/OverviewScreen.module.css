@@ -1,0 +1,160 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding: 44px 64px 32px;
+}
+
+/* Topo: capa pequena e título grande */
+
+.hero {
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.cover {
+  flex: 0 0 116px;
+}
+
+.heroText {
+  flex: 1;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-text-secondary);
+}
+
+/* Display do design: Literata 44 / 500 */
+.title {
+  font-family: var(--font-serif);
+  font-size: 44px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.author {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--color-text-secondary);
+}
+
+.created {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Números do livro, em linha, separados por filetes */
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.stat {
+  flex: 0 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 20px;
+}
+
+.stat:first-child {
+  padding-left: 0;
+}
+
+.stat + .stat {
+  border-left: 1px solid var(--color-border-subtle);
+}
+
+.statValue {
+  font-family: var(--font-serif);
+  font-size: 30px;
+}
+
+.statLabel {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+/* Duas colunas: progresso e idiomas */
+
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 56px;
+}
+
+.progress {
+  flex: 3 1 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionTitle {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.emptyText {
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.languages {
+  flex: 2 1 280px;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.cardLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-text-secondary);
+}
+
+.languageRow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+}
+
+/* Livro que não pôde ser aberto */
+
+.failure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 560px;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
+
+.failureTitle {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--color-text);
+}

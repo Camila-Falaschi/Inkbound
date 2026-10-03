@@ -52,6 +52,27 @@ export function PlusIcon({ size }: IconProps) {
   )
 }
 
+/** Quatro quadrados (Visão geral). */
+export function OverviewIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+    </Svg>
+  )
+}
+
+/** Setas para cima e para baixo (trocar de livro). */
+export function SwitchIcon({ size = 14 }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M7 10l5-5 5 5M7 14l5 5 5-5" />
+    </Svg>
+  )
+}
+
 export function CheckIcon({ size }: IconProps) {
   return (
     <Svg size={size}>

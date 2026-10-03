@@ -8,6 +8,7 @@ const api: InkboundApi = {
   toggleTheme: () => ipcRenderer.invoke('theme:toggle'),
   getLibraryLocation: () => ipcRenderer.invoke('library:location'),
   listBooks: () => ipcRenderer.invoke('books:list'),
+  getBookOverview: (folderName) => ipcRenderer.invoke('books:overview', folderName),
   createBook: (info) => ipcRenderer.invoke('books:create', info)
 }
 

@@ -26,13 +26,15 @@ export function BookCover({ title, color }: { title: string; color: CoverColor }
   const hasTitle = title.trim() !== ''
 
   return (
-    <div className={styles.cover} style={colors}>
-      <div className={styles.frame} />
-      <span className={styles.rule} />
-      <span className={hasTitle ? styles.title : `${styles.title} ${styles.untitled}`}>
-        {hasTitle ? title : 'Sem título'}
-      </span>
-      <span className={styles.rule} />
+    <div className={styles.container}>
+      <div className={styles.cover} style={colors}>
+        <div className={styles.frame} />
+        <span className={styles.rule} />
+        <span className={hasTitle ? styles.title : `${styles.title} ${styles.untitled}`}>
+          {hasTitle ? title : 'Sem título'}
+        </span>
+        <span className={styles.rule} />
+      </div>
     </div>
   )
 }

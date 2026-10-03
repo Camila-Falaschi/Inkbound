@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron'
-import type { CreateBookResult, ListBooksResult } from '../shared/book'
-import { createBook, listBooks } from './services/library-service'
+import type { BookOverviewResult, CreateBookResult, ListBooksResult } from '../shared/book'
+import { createBook, getBookOverview, listBooks } from './services/library-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
 import { toggleTheme } from './theme'
@@ -35,6 +35,15 @@ export function registerIpcHandlers(context: IpcContext): void {
       return { status: 'ok', entries: listBooks(context.libraryDir) }
     } catch (error) {
       console.error('[inkbound] erro ao listar livros:', error)
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
+  ipcMain.handle('books:overview', (_event, folderName: unknown): BookOverviewResult => {
+    try {
+      return { status: 'ok', overview: getBookOverview(context.libraryDir, folderName) }
+    } catch (error) {
+      console.error('[inkbound] erro ao abrir livro:', error)
       return { status: 'failed', message: describeError(error) }
     }
   })

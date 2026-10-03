@@ -29,7 +29,35 @@ function calendarDaysBetween(from: Date, to: Date): number {
   return Math.round((end.getTime() - start.getTime()) / 86_400_000)
 }
 
-/** ["pt-BR", "en-US"] → "PT · EN" (etiqueta do cartão do livro). */
-export function formatLanguages(languages: Language[]): string {
-  return languages.map((language) => language.slice(0, 2).toUpperCase()).join(' · ')
+/** "3 de out. de 2026" */
+export function formatDate(isoDate: string): string {
+  return new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+    new Date(isoDate)
+  )
+}
+
+/** 82340 → "82.340" */
+export function formatNumber(value: number): string {
+  return new Intl.NumberFormat('pt-BR').format(value)
+}
+
+/** Escolhe singular ou plural: plural(1, 'palavra', 'palavras') → "palavra". Em português, zero é plural. */
+export function plural(count: number, singular: string, pluralForm: string): string {
+  return count === 1 ? singular : pluralForm
+}
+
+/** ["pt-BR", "en-US"] → "PT · EN" (etiqueta do cartão). O separador pode mudar: "PT / EN". */
+export function formatLanguages(languages: Language[], separator = ' · '): string {
+  return languages.map((language) => language.slice(0, 2).toUpperCase()).join(separator)
+}
+
+/** Nome de cada idioma escrito nele mesmo, como no design. */
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  'pt-BR': 'Português',
+  'en-US': 'English'
+}
+
+/** ["pt-BR", "en-US"] → "Português & English" */
+export function formatLanguageNames(languages: Language[]): string {
+  return languages.map((language) => LANGUAGE_NAMES[language]).join(' & ')
 }

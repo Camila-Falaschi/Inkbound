@@ -2,8 +2,17 @@
 // Cada tela é um objeto com "name"; telas que precisam de dados extras
 // (ex.: qual livro está aberto) ganham outros campos quando existirem.
 // Se uma tela nova for criada e esquecida em algum switch, o TypeScript avisa.
-export type Route = { name: 'library' } | { name: 'new-book' }
+export type Route =
+  | { name: 'library' }
+  | { name: 'new-book' }
+  // Um livro aberto. "view" é a área do livro; outras (manuscrito...) entram depois.
+  | { name: 'book'; folderName: string; view: 'overview' }
 
+// Duas rotas são a mesma tela quando todos os campos são iguais
+// (campo a campo, sem depender da ordem em que foram escritos).
 export function sameRoute(a: Route, b: Route): boolean {
-  return JSON.stringify(a) === JSON.stringify(b)
+  const left = a as Record<string, unknown>
+  const right = b as Record<string, unknown>
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)])
+  return [...keys].every((key) => left[key] === right[key])
 }

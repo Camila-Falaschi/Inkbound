@@ -5,6 +5,35 @@
   min-width: 0;
 }
 
+/* Cartão clicável: o botão do título se estende por cima do cartão inteiro. */
+.clickable {
+  position: relative;
+}
+
+.openButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.openButton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* A capa sobe um pouquinho quando o mouse passa ou o teclado foca. */
+.coverWrap {
+  transition: transform 150ms ease-out;
+}
+
+.clickable:hover .coverWrap,
+.clickable:focus-within .coverWrap {
+  transform: translateY(-3px);
+}
+
 .meta {
   display: flex;
   flex-direction: column;

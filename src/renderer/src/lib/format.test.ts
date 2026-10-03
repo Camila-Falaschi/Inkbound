@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { formatEditedAt, formatLanguages } from './format'
+import {
+  formatDate,
+  formatEditedAt,
+  formatLanguageNames,
+  formatLanguages,
+  formatNumber,
+  plural
+} from './format'
 
 // Datas criadas no fuso do computador (new Date(ano, mês-1, dia, hora)),
 // para os testes darem o mesmo resultado em qualquer fuso.
@@ -34,5 +41,28 @@ describe('formatLanguages', () => {
   it('mostra os idiomas como no design', () => {
     expect(formatLanguages(['pt-BR', 'en-US'])).toBe('PT · EN')
     expect(formatLanguages(['en-US'])).toBe('EN')
+    expect(formatLanguages(['pt-BR', 'en-US'], ' / ')).toBe('PT / EN')
+  })
+
+  it('nomes por extenso', () => {
+    expect(formatLanguageNames(['pt-BR', 'en-US'])).toBe('Português & English')
+    expect(formatLanguageNames(['pt-BR'])).toBe('Português')
+  })
+})
+
+describe('números e datas', () => {
+  it('separa milhares com ponto', () => {
+    expect(formatNumber(82340)).toBe('82.340')
+    expect(formatNumber(0)).toBe('0')
+  })
+
+  it('escolhe singular ou plural (zero é plural)', () => {
+    expect(plural(1, 'palavra', 'palavras')).toBe('palavra')
+    expect(plural(0, 'palavra', 'palavras')).toBe('palavras')
+    expect(plural(2, 'capítulo', 'capítulos')).toBe('capítulos')
+  })
+
+  it('data completa', () => {
+    expect(formatDate(new Date(2026, 9, 3, 12, 0).toISOString())).toBe('3 de out. de 2026')
   })
 })

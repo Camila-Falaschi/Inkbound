@@ -5,14 +5,19 @@ import { formatEditedAt, formatLanguages } from '../../lib/format'
 import styles from './BookCard.module.css'
 
 // Cartões da estante (design: Library.dc.html).
-// Por enquanto não são clicáveis: abrir um livro entra no passo 8.
 
-export function BookCard({ book }: { book: Book }) {
+export function BookCard({ book, onOpen }: { book: Book; onOpen: () => void }) {
   return (
-    <article className={styles.card} aria-label={book.title}>
-      <BookCover title={book.title} color={book.coverColor} />
+    <article className={`${styles.card} ${styles.clickable}`} aria-label={book.title}>
+      <div className={styles.coverWrap}>
+        <BookCover title={book.title} color={book.coverColor} />
+      </div>
       <div className={styles.meta}>
-        <span className={styles.title}>{book.title}</span>
+        {/* O título é um botão que cobre o cartão inteiro (ver .openButton no CSS):
+            clicar em qualquer ponto abre o livro, e o Tab do teclado também chega nele. */}
+        <button type="button" className={`${styles.title} ${styles.openButton}`} onClick={onOpen}>
+          {book.title}
+        </button>
         {/* A contagem de palavras entra aqui quando existir o manuscrito. */}
         {book.genre && <span className={styles.secondary}>{book.genre}</span>}
         <span className={styles.secondary}>

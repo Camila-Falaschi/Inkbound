@@ -5,7 +5,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo } from '../../shared/book'
 import { getBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, openBookFile } from '../storage/book-file'
-import { bookFolderName, createBook, listBooks, validateBookInfo } from './library-service'
+import { StorageError } from '../storage/errors'
+import {
+  bookFilePath,
+  bookFolderName,
+  createBook,
+  getBookOverview,
+  listBooks,
+  validateBookInfo
+} from './library-service'
 
 const info: BookInfo = {
   title: 'O Último Dragão',
@@ -130,6 +138,88 @@ describe('createBook', () => {
     const result = createBook(libraryDir, { ...info, title: '' })
     expect(result.status).toBe('invalid')
     expect(existsSync(libraryDir)).toBe(false)
+  })
+})
+
+describe('bookFilePath', () => {
+  const library = 'D:\\Inkbound\\Livros'
+
+  it('aceita o nome de uma pasta da biblioteca', () => {
+    expect(bookFilePath(library, 'O Último Dragão')).toBe(
+      'D:\\Inkbound\\Livros\\O Último Dragão\\livro.inkbound'
+    )
+  })
+
+  it('recusa nomes que tentam sair da biblioteca ou não são pastas simples', () => {
+    for (const name of [
+      '..',
+      '.',
+      '...',
+      'Livro.',
+      'Livro ',
+      '..\\..\\Windows',
+      '../segredo',
+      'a\\b',
+      'a/b',
+      'C:',
+      'C:\\',
+      '',
+      '  '
+    ]) {
+      expect(bookFilePath(library, name), JSON.stringify(name)).toBeNull()
+    }
+  })
+
+  it('recusa o que nem é texto', () => {
+    for (const name of [undefined, null, 42, ['O Último Dragão'], { name: 'x' }]) {
+      expect(bookFilePath(library, name)).toBeNull()
+    }
+  })
+
+  it('dá a mesma resposta se chamada várias vezes seguidas', () => {
+    // Proteção contra o problema da expressão regular com "g" (ver HAS_INVALID_CHAR).
+    expect([1, 2, 3].map(() => bookFilePath(library, 'a:b'))).toEqual([null, null, null])
+  })
+})
+
+describe('getBookOverview', () => {
+  let libraryDir: string
+
+  beforeEach(() => {
+    libraryDir = join(mkdtempSync(join(tmpdir(), 'inkbound-teste-')), 'Livros')
+  })
+
+  afterEach(() => {
+    rmSync(join(libraryDir, '..'), { recursive: true, force: true })
+  })
+
+  it('devolve o livro e os números (ainda zero) por idioma', () => {
+    createBook(libraryDir, info)
+    const overview = getBookOverview(libraryDir, 'O Último Dragão')
+
+    expect(overview.folderName).toBe('O Último Dragão')
+    expect(overview.book.title).toBe('O Último Dragão')
+    expect(overview.stats).toEqual({
+      words: 0,
+      chapters: 0,
+      wordsByLanguage: [
+        { language: 'pt-BR', words: 0 },
+        { language: 'en-US', words: 0 }
+      ]
+    })
+  })
+
+  it('livro que não existe: erro "não encontrado"', () => {
+    expect(() => getBookOverview(libraryDir, 'Não existe')).toThrow(StorageError)
+  })
+
+  it('nome que tenta sair da biblioteca: erro "não encontrado", sem tocar no disco', () => {
+    try {
+      getBookOverview(libraryDir, '..\\..\\Windows')
+      expect.unreachable('deveria ter falhado')
+    } catch (error) {
+      expect((error as StorageError).code).toBe('not-found')
+    }
   })
 })
 

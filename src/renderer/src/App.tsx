@@ -1,8 +1,11 @@
 import { ToastProvider } from './components/Toast'
+import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
+import { OverviewScreen } from './features/book/OverviewScreen'
 import { LibraryProvider } from './features/library/LibraryProvider'
 import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
 import { AppShell } from './layout/AppShell'
+import { BookSidebar } from './layout/BookSidebar'
 import { LibrarySidebar } from './layout/LibrarySidebar'
 import { useThemeShortcut } from './lib/useThemeShortcut'
 import { NavigationProvider, useNavigation } from './navigation/NavigationProvider'
@@ -38,11 +41,31 @@ function CurrentScreen() {
           <NewBookScreen />
         </AppShell>
       )
+    case 'book':
+      // "key" faz o React criar um provider novo a cada livro aberto:
+      // trocar de livro nunca mostra, nem por um instante, dados do anterior.
+      return (
+        <OpenBookProvider key={route.folderName} folderName={route.folderName}>
+          <BookArea />
+        </OpenBookProvider>
+      )
     default:
       // Se uma rota nova for criada em routes.ts e esquecida aqui,
       // o TypeScript acusa erro nesta linha.
       return assertNever(route)
   }
+}
+
+// Área de um livro aberto. Por enquanto só existe a Visão geral.
+function BookArea() {
+  const { folderName, state } = useOpenBook()
+  const title = state.status === 'ok' ? state.overview.book.title : folderName
+
+  return (
+    <AppShell title={`${title} — Visão geral`} sidebar={<BookSidebar />}>
+      <OverviewScreen />
+    </AppShell>
+  )
 }
 
 function assertNever(value: never): never {

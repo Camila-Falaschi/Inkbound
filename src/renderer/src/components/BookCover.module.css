@@ -1,4 +1,15 @@
-/* A capa ocupa a largura de quem a contém (cartão da estante, prévia...). */
+/*
+  A capa ocupa a largura de quem a contém (cartão da estante, prévia, Visão geral).
+  Tudo dentro dela é proporcional a essa largura, em unidades "cqw"
+  (1cqw = 1% da largura do container). Assim, a capa pequena da Visão geral
+  e a grande da prévia têm a mesma aparência, só em escala diferente.
+  Valores de referência: numa capa de 240 px, o título tem 26 px (26/240 = 10,8cqw).
+*/
+.container {
+  container-type: inline-size;
+  width: 100%;
+}
+
 .cover {
   position: relative;
   width: 100%;
@@ -7,26 +18,26 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  padding: 32px 24px;
+  gap: 7.5cqw;
+  padding: 13cqw 10cqw;
   /* Lombada mais escura à esquerda e cantos de livro. */
   border-radius: 3px 6px 6px 3px;
   background: var(--cover-bg);
   color: var(--cover-ink);
   box-shadow:
-    inset 6px 0 0 rgba(0, 0, 0, 0.18),
+    inset 2.5cqw 0 0 rgba(0, 0, 0, 0.18),
     0 18px 34px rgba(50, 38, 25, 0.18);
 }
 
 /* Moldura fina por dentro da capa. */
 .frame {
   position: absolute;
-  inset: 14px 12px 14px 18px;
+  inset: 5.8cqw 5cqw 5.8cqw 7.5cqw;
   border: 1px solid color-mix(in srgb, var(--cover-ink) 32%, transparent);
 }
 
 .rule {
-  width: 32px;
+  width: 13cqw;
   height: 1px;
   background: var(--cover-ink);
 }
@@ -34,7 +45,7 @@
 .title {
   max-width: 100%;
   font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: 10.8cqw;
   line-height: 1.15;
   text-align: center;
   overflow-wrap: break-word;
