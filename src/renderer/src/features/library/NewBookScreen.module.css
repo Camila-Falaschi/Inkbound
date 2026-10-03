@@ -1,0 +1,198 @@
+.screen {
+  max-width: 1016px; /* 920 de conteúdo + 48 de margem de cada lado, como no design */
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 64px;
+  padding: 48px 48px 32px;
+}
+
+/* Formulário */
+
+.form {
+  flex: 1 1 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.backLink {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.backLink:hover {
+  color: var(--color-text);
+}
+
+.title {
+  margin-bottom: 4px;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 500;
+}
+
+.field {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.label {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.input,
+.select {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-input);
+}
+
+.input {
+  height: 44px;
+  padding: 0 14px;
+}
+
+.select {
+  height: 40px;
+  padding: 0 12px;
+}
+
+/* Campo em foco: anel suave na cor de destaque (design: Focus). */
+.input:focus,
+.select:focus {
+  border-color: var(--color-border-strong);
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  outline-offset: 1px;
+}
+
+.input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.titleInput {
+  font-family: var(--font-serif);
+  font-size: 17px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+/* Idiomas */
+
+.languages {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.languages legend {
+  margin-bottom: 8px;
+}
+
+.languageOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-input);
+  cursor: pointer;
+}
+
+.languageOption input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.languageName {
+  flex: 1;
+}
+
+.languageTag {
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+/* Aviso de armazenamento local */
+
+.localNote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-chip);
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Prévia da capa */
+
+.preview {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 68px;
+}
+
+.previewLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--color-text-secondary);
+}
+
+.previewNote {
+  max-width: 240px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.swatches {
+  display: flex;
+  gap: 8px;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 50%;
+  background: var(--swatch);
+}
+
+/* Cor escolhida: anel da própria cor, separado por uma borda da cor do fundo.
+   Um pouco da cor do texto entra no anel para "Papel" não sumir no fundo claro. */
+.swatch[aria-checked='true'] {
+  border: 2px solid var(--color-bg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--swatch) 75%, var(--color-text));
+}

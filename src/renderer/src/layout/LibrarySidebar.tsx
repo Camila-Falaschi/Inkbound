@@ -1,11 +1,16 @@
 import { LibraryIcon, LockIcon, LogoIcon, PlusIcon } from '../components/icons'
+import { useNavigation } from '../navigation/NavigationProvider'
 import styles from './Sidebar.module.css'
 
 // Sidebar das telas da biblioteca (design: Library.dc.html).
 // Só mostra o que já existe. Os itens do livro (Visão geral, Manuscrito,
 // Personagens...) entram quando essas telas existirem.
-// Por enquanto "Novo livro" não faz nada: a navegação entra no passo 3.
 export function LibrarySidebar() {
+  const { route, navigate } = useNavigation()
+
+  // aria-current marca o item da tela atual; o CSS usa isso para destacá-lo.
+  const current = (name: string) => (route.name === name ? 'page' : undefined)
+
   return (
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
@@ -17,11 +22,21 @@ export function LibrarySidebar() {
 
       <nav aria-label="Biblioteca" className={styles.nav}>
         <div className={styles.label}>BIBLIOTECA</div>
-        <button type="button" className={styles.item} aria-current="page">
+        <button
+          type="button"
+          className={styles.item}
+          aria-current={current('library')}
+          onClick={() => navigate({ name: 'library' })}
+        >
           <LibraryIcon />
           Meus livros
         </button>
-        <button type="button" className={styles.item}>
+        <button
+          type="button"
+          className={styles.item}
+          aria-current={current('new-book')}
+          onClick={() => navigate({ name: 'new-book' })}
+        >
           <PlusIcon />
           Novo livro
         </button>

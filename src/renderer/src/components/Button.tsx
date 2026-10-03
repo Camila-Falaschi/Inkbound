@@ -1,8 +1,14 @@
 import styles from './Button.module.css'
 
-// Botão principal do design: 38 px de altura, cantos de 8 px, cor de destaque.
-// Regra do design: no máximo um botão principal por tela.
-// Outras variantes (secundário, perigo) entram quando alguma tela precisar.
-export function Button(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" {...props} className={styles.primary} />
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  /**
+   * primary: cor de destaque. Regra do design: no máximo um por tela.
+   * secondary: só contorno, para ações de apoio (ex.: Cancelar).
+   */
+  variant?: 'primary' | 'secondary'
+}
+
+// Botão do design: 38 px de altura, cantos de 8 px.
+export function Button({ variant = 'primary', ...props }: ButtonProps) {
+  return <button type="button" {...props} className={styles[variant]} />
 }

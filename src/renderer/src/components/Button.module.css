@@ -1,8 +1,13 @@
-.primary {
+.primary,
+.secondary {
   height: 38px;
   padding: 0 16px;
-  border: 0;
   border-radius: 8px;
+  font-size: 14px;
+}
+
+.primary {
+  border: 0;
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 600;
@@ -12,4 +17,14 @@
    e clareia no escuro, sem precisar de uma cor de hover para cada tema. */
 .primary:hover {
   background: color-mix(in srgb, var(--color-accent) 85%, var(--color-text));
+}
+
+.secondary {
+  border: 1px solid var(--color-border-strong);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.secondary:hover {
+  background: var(--color-hover);
 }

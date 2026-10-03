@@ -1,0 +1,4 @@
+# Todos os arquivos de texto usam quebra de linha no padrão Unix (LF),
+# no repositório e na pasta de trabalho. Evita os avisos "LF will be
+# replaced by CRLF" e diferenças falsas entre computadores.
+* text=auto eol=lf

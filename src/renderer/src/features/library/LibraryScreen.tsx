@@ -1,9 +1,12 @@
 import { Button } from '../../components/Button'
+import { useNavigation } from '../../navigation/NavigationProvider'
 import styles from './LibraryScreen.module.css'
 
 // Tela "Meus livros" (design: Library.dc.html), por enquanto só o estado
 // vazio (design: States.dc.html). A lista de livros entra no passo 7.
 export function LibraryScreen() {
+  const { navigate } = useNavigation()
+
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
@@ -20,8 +23,7 @@ export function LibraryScreen() {
         </div>
         <h2 className={styles.emptyTitle}>Sua estante está vazia</h2>
         <p className={styles.emptyText}>Todo livro que você começar aqui fica neste computador.</p>
-        {/* Sem ação ainda: a tela "Novo livro" entra no passo 3. */}
-        <Button>Começar seu primeiro livro</Button>
+        <Button onClick={() => navigate({ name: 'new-book' })}>Começar seu primeiro livro</Button>
       </section>
     </div>
   )
