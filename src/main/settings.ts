@@ -1,0 +1,61 @@
+import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+import type { Theme } from '../shared/api'
+
+// Configurações do app (não do livro), guardadas num arquivo JSON pequeno:
+// %APPDATA%\Inkbound\settings.json (ver index.ts).
+//
+// Duas regras de segurança:
+// 1. Um arquivo faltando ou estragado NUNCA impede o app de abrir: usa os padrões.
+// 2. Gravar nunca deixa o arquivo pela metade (ver saveSettings).
+
+export interface Settings {
+  theme: Theme
+}
+
+export const DEFAULT_SETTINGS: Settings = { theme: 'light' }
+
+export function loadSettings(filePath: string): Settings {
+  let text: string
+  try {
+    text = readFileSync(filePath, 'utf8')
+  } catch (error) {
+    // Sem arquivo é o normal na primeira vez. Outros erros (arquivo bloqueado,
+    // sem permissão) são avisados, mas também não impedem o app de abrir.
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      console.warn(`[inkbound] não foi possível ler settings.json, usando os padrões: ${String(error)}`)
+    }
+    return DEFAULT_SETTINGS
+  }
+
+  try {
+    return parseSettings(JSON.parse(text))
+  } catch (error) {
+    // JSON ilegível: guarda o arquivo estragado ao lado (para não perder nada
+    // sem aviso) e segue com os padrões.
+    console.warn(`[inkbound] settings.json ilegível, usando os padrões: ${String(error)}`)
+    try {
+      renameSync(filePath, `${filePath}.corrompido`)
+    } catch {
+      // Se nem isso der certo, segue mesmo assim: abrir o app é mais importante.
+    }
+    return DEFAULT_SETTINGS
+  }
+}
+
+// Confere campo a campo. Um valor inválido não derruba os outros:
+// só aquele campo volta ao padrão.
+export function parseSettings(data: unknown): Settings {
+  const raw = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>
+  return {
+    theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : DEFAULT_SETTINGS.theme
+  }
+}
+
+export function saveSettings(filePath: string, settings: Settings): void {
+  // Grava primeiro num arquivo temporário e depois troca um pelo outro (rename).
+  // A troca é instantânea: se o PC desligar no meio, sobra o arquivo antigo
+  // inteiro ou o novo inteiro, nunca um pedaço de cada.
+  const tempPath = `${filePath}.tmp`
+  writeFileSync(tempPath, JSON.stringify(settings, null, 2), 'utf8')
+  renameSync(tempPath, filePath)
+}

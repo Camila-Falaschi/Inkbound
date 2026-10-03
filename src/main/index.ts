@@ -1,6 +1,10 @@
+import { existsSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, Menu } from 'electron'
+import { resolveLibraryDir } from './library-location'
 import { applySecurity } from './security'
+import { loadSettings, saveSettings, type Settings } from './settings'
 import { currentTheme, initTheme, titleBarOverlay, toggleTheme, windowBackground } from './theme'
 
 // Em desenvolvimento, o electron-vite serve as telas por um servidor local (Vite)
@@ -8,6 +12,66 @@ import { currentTheme, initTheme, titleBarOverlay, toggleTheme, windowBackground
 // e as telas são lidas direto dos arquivos em out/renderer.
 const devServerUrl = process.env['ELECTRON_RENDERER_URL']
 const rendererDir = join(__dirname, '../renderer')
+
+// Em desenvolvimento, as configurações e dados internos do Electron ficam numa
+// pasta separada (%APPDATA%\Inkbound-dev). Sem isso, "npm run dev" e o app
+// instalado dividiriam a mesma pasta: o Windows não diferencia "inkbound" de
+// "Inkbound". Precisa acontecer antes de qualquer outra coisa.
+if (!app.isPackaged) {
+  app.setPath('userData', join(app.getPath('appData'), 'Inkbound-dev'))
+}
+
+// O Inkbound abre uma vez só. Se já estiver aberto, a segunda tentativa só traz
+// a janela existente para frente e se encerra. Isso evita duas janelas editando
+// o mesmo livro ao mesmo tempo, uma sobrescrevendo o trabalho da outra.
+// (A versão de desenvolvimento e a instalada são contadas separadamente.)
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', () => {
+    const win = BrowserWindow.getAllWindows()[0]
+    if (!win) return
+    if (win.isMinimized()) win.restore()
+    win.focus()
+  })
+  app.whenReady().then(start)
+}
+
+function start(): void {
+  applySecurity({ devServerUrl, rendererDir })
+
+  const settingsPath = join(app.getPath('userData'), 'settings.json')
+  let settings: Settings = loadSettings(settingsPath)
+  initTheme(settings.theme)
+
+  const libraryDir = resolveLibraryDir({
+    isPackaged: app.isPackaged,
+    hasDDrive: existsSync('D:\\'),
+    homeDir: homedir()
+  })
+
+  // O menu padrão do Electron fica invisível, mas os atalhos dele continuam valendo:
+  // Ctrl+R recarrega a tela e Ctrl+W fecha a janela. Para quem está escrevendo, isso
+  // é um risco, então na versão de uso real o menu é removido. Em desenvolvimento ele
+  // fica, porque dá acesso às ferramentas de desenvolvedor (Ctrl+Shift+I).
+  if (app.isPackaged) Menu.setApplicationMenu(null)
+
+  ipcMain.handle('theme:toggle', () => {
+    const theme = toggleTheme()
+    settings = { ...settings, theme }
+    try {
+      saveSettings(settingsPath, settings)
+    } catch (error) {
+      // Não conseguir guardar o tema não é motivo para atrapalhar quem está escrevendo.
+      console.error(`[inkbound] não foi possível salvar as configurações: ${String(error)}`)
+    }
+    return theme
+  })
+
+  ipcMain.handle('library:location', () => libraryDir)
+
+  createWindow()
+}
 
 function createWindow(): void {
   const theme = currentTheme()
@@ -50,21 +114,6 @@ function createWindow(): void {
     void win.loadFile(join(rendererDir, 'index.html'))
   }
 }
-
-app.whenReady().then(() => {
-  applySecurity({ devServerUrl, rendererDir })
-  initTheme()
-
-  // O menu padrão do Electron fica invisível, mas os atalhos dele continuam valendo:
-  // Ctrl+R recarrega a tela e Ctrl+W fecha a janela. Para quem está escrevendo, isso
-  // é um risco, então na versão de uso real o menu é removido. Em desenvolvimento ele
-  // fica, porque dá acesso às ferramentas de desenvolvedor (Ctrl+Shift+I).
-  if (app.isPackaged) Menu.setApplicationMenu(null)
-
-  ipcMain.handle('theme:toggle', () => toggleTheme())
-
-  createWindow()
-})
 
 // No Windows, fechar a última janela encerra o app.
 app.on('window-all-closed', () => app.quit())

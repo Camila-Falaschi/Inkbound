@@ -5,6 +5,8 @@
 export type Theme = 'light' | 'dark'
 
 export interface InkboundApi {
-  /** Alterna entre tema claro e escuro e devolve o tema novo. */
+  /** Alterna entre tema claro e escuro, salva a escolha e devolve o tema novo. */
   toggleTheme(): Promise<Theme>
+  /** Pasta onde ficam os livros (em desenvolvimento, a pasta de teste). */
+  getLibraryLocation(): Promise<string>
 }

@@ -94,3 +94,11 @@
   line-height: 1.45;
   color: var(--color-text-muted);
 }
+
+.localPath {
+  margin-top: -6px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere; /* caminhos longos quebram em qualquer ponto */
+  user-select: text; /* permite copiar o caminho */
+}

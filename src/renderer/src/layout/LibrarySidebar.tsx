@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { LibraryIcon, LockIcon, LogoIcon, PlusIcon } from '../components/icons'
 import { useNavigation } from '../navigation/NavigationProvider'
 import styles from './Sidebar.module.css'
@@ -7,6 +8,11 @@ import styles from './Sidebar.module.css'
 // Personagens...) entram quando essas telas existirem.
 export function LibrarySidebar() {
   const { route, navigate } = useNavigation()
+  const [libraryLocation, setLibraryLocation] = useState<string | null>(null)
+
+  useEffect(() => {
+    void window.inkbound.getLibraryLocation().then(setLibraryLocation)
+  }, [])
 
   // aria-current marca o item da tela atual; o CSS usa isso para destacá-lo.
   const current = (name: string) => (route.name === name ? 'page' : undefined)
@@ -49,7 +55,8 @@ export function LibrarySidebar() {
           <LockIcon size={14} />
           Só neste computador
         </span>
-        <span className={styles.localText}>Seus livros ficam em uma pasta neste computador.</span>
+        <span className={styles.localText}>Seus livros ficam em uma pasta neste computador:</span>
+        {libraryLocation && <span className={styles.localPath}>{libraryLocation}</span>}
       </div>
     </aside>
   )

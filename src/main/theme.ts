@@ -30,9 +30,9 @@ export function windowBackground(theme: Theme): string {
   return WINDOW_BACKGROUND[theme]
 }
 
-/** Define o tema inicial. Até existirem as configurações salvas, começa sempre no claro. */
-export function initTheme(): void {
-  nativeTheme.themeSource = 'light'
+/** Define o tema inicial (o que estava salvo nas configurações). */
+export function initTheme(theme: Theme): void {
+  nativeTheme.themeSource = theme
 }
 
 export function toggleTheme(): Theme {
