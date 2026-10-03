@@ -10,6 +10,11 @@ export default defineConfig({
   main: {},
   preload: {},
   renderer: {
-    plugins: [react()]
+    plugins: [react()],
+    build: {
+      // Por padrão o Vite embute arquivos pequenos (< 4 KB) no CSS/JS como "data:".
+      // Desligado para que tudo vire arquivo de verdade e respeite a CSP (font-src 'self').
+      assetsInlineLimit: 0
+    }
   }
 })

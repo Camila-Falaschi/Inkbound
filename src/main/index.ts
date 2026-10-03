@@ -1,8 +1,7 @@
-import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain } from 'electron'
-import { collectDiagnostics } from './diagnostics'
+import { app, BrowserWindow, ipcMain, Menu } from 'electron'
 import { applySecurity } from './security'
+import { currentTheme, initTheme, titleBarOverlay, toggleTheme, windowBackground } from './theme'
 
 // Em desenvolvimento, o electron-vite serve as telas por um servidor local (Vite)
 // e informa o endereço nesta variável. Na versão empacotada ela não existe,
@@ -11,14 +10,21 @@ const devServerUrl = process.env['ELECTRON_RENDERER_URL']
 const rendererDir = join(__dirname, '../renderer')
 
 function createWindow(): void {
+  const theme = currentTheme()
+
   const win = new BrowserWindow({
     width: 1280,
     height: 860,
     minWidth: 960,
     minHeight: 600,
     show: false, // só aparece quando a tela estiver pronta, sem piscar em branco
-    backgroundColor: '#F4F0E8',
+    backgroundColor: windowBackground(theme),
     title: 'Inkbound',
+    // Esconde a barra de título padrão do Windows: a nossa (TitleBar.tsx) ocupa o lugar.
+    // Os botões minimizar/maximizar/fechar continuam nativos, desenhados por cima
+    // do canto direito, com as cores do tema.
+    titleBarStyle: 'hidden',
+    titleBarOverlay: titleBarOverlay(theme),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       // As três linhas abaixo já são o padrão do Electron, mas ficam explícitas
@@ -45,20 +51,18 @@ function createWindow(): void {
   }
 }
 
-app.whenReady().then(async () => {
+app.whenReady().then(() => {
   applySecurity({ devServerUrl, rendererDir })
+  initTheme()
 
-  // TEMPORÁRIO (passo 1): "Inkbound.exe --diagnostics-out=arquivo.json" grava o
-  // diagnóstico e fecha, sem abrir janela. Serve para testar a versão empacotada.
-  const outArg = process.argv.find((arg) => arg.startsWith('--diagnostics-out='))
-  if (outArg) {
-    const diagnostics = await collectDiagnostics()
-    writeFileSync(outArg.slice('--diagnostics-out='.length), JSON.stringify(diagnostics, null, 2))
-    app.quit()
-    return
-  }
+  // O menu padrão do Electron fica invisível, mas os atalhos dele continuam valendo:
+  // Ctrl+R recarrega a tela e Ctrl+W fecha a janela. Para quem está escrevendo, isso
+  // é um risco, então na versão de uso real o menu é removido. Em desenvolvimento ele
+  // fica, porque dá acesso às ferramentas de desenvolvedor (Ctrl+Shift+I).
+  if (app.isPackaged) Menu.setApplicationMenu(null)
 
-  ipcMain.handle('diagnostics:get', () => collectDiagnostics())
+  ipcMain.handle('theme:toggle', () => toggleTheme())
+
   createWindow()
 })
 

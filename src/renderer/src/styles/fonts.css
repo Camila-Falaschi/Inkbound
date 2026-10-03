@@ -1,0 +1,12 @@
+/*
+  Fontes empacotadas com o app (licença OFL), vindas dos pacotes @fontsource.
+  Na compilação, o Vite copia os arquivos .woff2 para dentro do app:
+  nada é baixado da internet (o design original usava o Google Fonts).
+
+  Literata: texto e títulos. Versão com eixo "opsz" (tamanho óptico),
+  que ajusta o desenho das letras ao tamanho do texto, como no design.
+  Hanken Grotesk: interface.
+*/
+@import '@fontsource-variable/literata/opsz.css';
+@import '@fontsource-variable/literata/opsz-italic.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';

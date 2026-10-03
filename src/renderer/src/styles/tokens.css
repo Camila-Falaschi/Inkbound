@@ -1,0 +1,79 @@
+/*
+  Tokens do design (HANDOFF.md + telas do design).
+  Todas as cores do app vêm daqui: os componentes usam var(--color-...),
+  nunca um código de cor direto. Para o tema escuro, só os valores mudam.
+
+  O tema é escolhido pelo processo principal (nativeTheme), e o Chromium
+  repassa a escolha para o CSS pela media query prefers-color-scheme.
+*/
+
+:root {
+  color-scheme: light;
+
+  /* Fontes */
+  --font-serif: 'Literata Variable', Georgia, serif;
+  --font-ui: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+
+  /* Superfícies */
+  --color-bg: #f4f0e8; /* fundo geral */
+  --color-surface: #ede7dc; /* sidebar */
+  --color-titlebar: #ede7dc; /* barra de título */
+  --color-paper: #fbf9f4; /* página do manuscrito, cartões */
+  --color-panel: #f8f5ef; /* painel contextual */
+  --color-card: #e6dfd2; /* cartão discreto dentro da sidebar */
+  --color-input: #fffdf8; /* campos de formulário */
+  --color-hover: #e3dccf; /* item sob o mouse */
+  --color-chip: #eae3d6; /* abas, etiquetas */
+
+  /* Texto */
+  --color-text: #2a2622;
+  --color-text-muted: #4a443d; /* itens de navegação */
+  --color-text-secondary: #6b6359; /* legendas, rótulos */
+
+  /* Bordas */
+  --color-border: #ddd5c7;
+  --color-border-subtle: #e4dcce;
+  --color-border-strong: #c9bfae; /* bordas tracejadas */
+
+  /* Cor de destaque (personalizável no futuro) */
+  --color-accent: #3f6b5b;
+  --color-on-accent: #ffffff; /* texto sobre o destaque */
+
+  /* Estados */
+  --color-warning: #b7791f;
+  --color-warning-text: #8a5f14;
+  --color-error: #a8402f;
+  --color-success: #3f7a4c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --color-bg: #1e1c19;
+    --color-surface: #1a1815;
+    --color-titlebar: #171512;
+    --color-paper: #27241f;
+    --color-panel: #211f1b;
+    --color-card: #221f1b;
+    --color-input: #221f1b; /* derivado: o design não mostra campos no escuro */
+    --color-hover: #2a2723;
+    --color-chip: #262320;
+
+    --color-text: #e9e3d7;
+    --color-text-muted: #cfc7ba;
+    --color-text-secondary: #aba294;
+
+    --color-border: #2e2b26;
+    --color-border-subtle: #33302b;
+    --color-border-strong: #4a453e; /* derivado */
+
+    --color-accent: #8fbba8;
+    --color-on-accent: #142019;
+
+    --color-warning: #d9a55a;
+    --color-warning-text: #d9a55a;
+    --color-error: #e08a78;
+    --color-success: #8cc29a;
+  }
+}

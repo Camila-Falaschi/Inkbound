@@ -1,0 +1,96 @@
+.sidebar {
+  flex: 0 0 256px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px 12px 14px;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+  user-select: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.brandLogo {
+  display: flex;
+  color: var(--color-accent);
+}
+
+.brandName {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Rótulo de seção: 11 px, maiúsculas, espaçado. */
+.label {
+  padding: 0 10px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--color-text-secondary);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+  text-align: left;
+}
+
+.item:hover {
+  background: var(--color-hover);
+}
+
+/* Item da tela atual: texto e fundo na cor de destaque. */
+.item[aria-current='page'] {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 11%, var(--color-surface));
+  font-weight: 600;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.localCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--color-card);
+}
+
+.localTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.localText {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}

@@ -5,7 +5,7 @@ import type { InkboundApi } from '../shared/api'
 // Ele expõe uma API pequena e com nomes claros em window.inkbound.
 // A tela nunca recebe o ipcRenderer em si: só estas funções.
 const api: InkboundApi = {
-  getDiagnostics: () => ipcRenderer.invoke('diagnostics:get')
+  toggleTheme: () => ipcRenderer.invoke('theme:toggle')
 }
 
 contextBridge.exposeInMainWorld('inkbound', api)

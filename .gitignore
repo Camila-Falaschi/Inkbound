@@ -13,3 +13,6 @@ dist/
 *-wal
 *-shm
 *.inkbound
+
+# Configurações locais de ferramentas (não fazem parte do app)
+.claude/

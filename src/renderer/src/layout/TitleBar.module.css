@@ -1,0 +1,25 @@
+.bar {
+  height: 36px;
+  flex: 0 0 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 14px;
+  background: var(--color-titlebar);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  user-select: none;
+  /* Permite arrastar a janela segurando a barra, como uma barra nativa. */
+  -webkit-app-region: drag;
+}
+
+.logo {
+  display: flex;
+  color: var(--color-accent);
+}
+
+.name {
+  font-weight: 600;
+  color: var(--color-text);
+}

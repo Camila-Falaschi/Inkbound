@@ -1,0 +1,15 @@
+.primary {
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+/* Misturar o destaque com a cor do texto escurece o botão no tema claro
+   e clareia no escuro, sem precisar de uma cor de hover para cada tema. */
+.primary:hover {
+  background: color-mix(in srgb, var(--color-accent) 85%, var(--color-text));
+}

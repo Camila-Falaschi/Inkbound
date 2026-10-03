@@ -1,0 +1,87 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 56px 72px 40px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--color-text-secondary);
+}
+
+/* Estado vazio */
+
+.empty {
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+}
+
+.spines {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.spine1,
+.spine2,
+.spine3 {
+  border-radius: 2px;
+}
+
+.spine1 {
+  width: 18px;
+  height: 70px;
+  background: var(--color-border);
+}
+
+.spine2 {
+  width: 22px;
+  height: 84px;
+  background: var(--color-border-strong);
+}
+
+/* A terceira lombada, tombada para o lado. */
+.spine3 {
+  width: 16px;
+  height: 62px;
+  background: var(--color-border-subtle);
+  transform: rotate(8deg);
+  transform-origin: bottom left;
+}
+
+.emptyTitle {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.emptyText {
+  max-width: 300px;
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+}
