@@ -1,0 +1,129 @@
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import type { DatabaseSync } from 'node:sqlite'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { BookInfo } from '../../shared/book'
+import { getBook } from '../repositories/book-repo'
+import { createBookFile, openBookFile } from './book-file'
+import { StorageError, type StorageErrorCode } from './errors'
+import { getSchemaVersion } from './migrate'
+import { MIGRATIONS } from './migrations'
+
+const info: BookInfo = {
+  title: 'O Último Dragão',
+  author: 'Camila',
+  genre: 'Fantasia',
+  languages: ['pt-BR', 'en-US'],
+  coverColor: 'green'
+}
+const createdAt = new Date('2026-10-03T12:00:00.000Z')
+
+let dir: string
+let file: string
+const opened: DatabaseSync[] = []
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'inkbound-teste-'))
+  file = join(dir, 'livro.inkbound')
+})
+
+afterEach(() => {
+  // No Windows, um arquivo aberto não pode ser apagado: fecha tudo antes.
+  for (const db of opened.splice(0)) if (db.isOpen) db.close()
+  rmSync(dir, { recursive: true, force: true })
+})
+
+// Guarda a conexão para ser fechada no final do teste.
+function keep(db: DatabaseSync): DatabaseSync {
+  opened.push(db)
+  return db
+}
+
+function expectStorageError(action: () => unknown, code: StorageErrorCode): void {
+  try {
+    action()
+    expect.unreachable('deveria ter falhado')
+  } catch (error) {
+    expect(error).toBeInstanceOf(StorageError)
+    expect((error as StorageError).code).toBe(code)
+  }
+}
+
+describe('createBookFile', () => {
+  it('cria o livro, e ao reabrir os dados estão lá', () => {
+    createBookFile(file, info, createdAt).close()
+
+    const db = keep(openBookFile(file))
+    expect(getBook(db)).toEqual({
+      ...info,
+      createdAt: '2026-10-03T12:00:00.000Z',
+      updatedAt: '2026-10-03T12:00:00.000Z'
+    })
+  })
+
+  it('o arquivo novo já fica na última versão do banco', () => {
+    const db = keep(createBookFile(file, info))
+    expect(getSchemaVersion(db)).toBe(MIGRATIONS.length)
+  })
+
+  it('ao fechar, sobra um único arquivo (seguro para copiar para o HD)', () => {
+    createBookFile(file, info).close()
+    expect(readdirSync(dir)).toEqual(['livro.inkbound'])
+  })
+
+  it('nunca sobrescreve um livro que já existe', () => {
+    createBookFile(file, info).close()
+    expectStorageError(() => createBookFile(file, { ...info, title: 'Outro livro' }), 'already-exists')
+
+    const db = keep(openBookFile(file))
+    expect(getBook(db)?.title).toBe('O Último Dragão')
+  })
+
+  it('guarda o título exatamente como digitado, mesmo com aspas e ponto e vírgula', () => {
+    const title = `O "livro"; DROP TABLE book; --`
+    createBookFile(file, { ...info, title }).close()
+    const db = keep(openBookFile(file))
+    expect(getBook(db)?.title).toBe(title)
+  })
+
+  it('recusa título vazio e não deixa arquivo pela metade', () => {
+    expect(() => createBookFile(file, { ...info, title: '   ' })).toThrow(/CHECK/)
+    expect(readdirSync(dir)).toEqual([])
+  })
+
+  it('recusa livro sem nenhum idioma', () => {
+    expect(() => createBookFile(file, { ...info, languages: [] })).toThrow(/CHECK/)
+    expect(readdirSync(dir)).toEqual([])
+  })
+})
+
+describe('openBookFile', () => {
+  it('falha se o arquivo não existe, sem criar um livro vazio no lugar', () => {
+    expectStorageError(() => openBookFile(file), 'not-found')
+    expect(existsSync(file)).toBe(false)
+  })
+
+  it('reconhece um arquivo que não é um livro', () => {
+    writeFileSync(file, 'isto não é um banco de dados, só um texto qualquer '.repeat(10))
+    expectStorageError(() => openBookFile(file), 'corrupt')
+  })
+
+  it('reconhece um livro com parte do conteúdo danificada', () => {
+    createBookFile(file, info).close()
+    // O SQLite guarda os dados em páginas de 4096 bytes. A página 1 tem o cabeçalho;
+    // a página 2 guarda a tabela "book". Estraga a página 2 com bytes aleatórios.
+    const bytes = readFileSync(file)
+    bytes.fill(0xab, 4096, 8192)
+    writeFileSync(file, bytes)
+
+    expectStorageError(() => openBookFile(file), 'corrupt')
+  })
+
+  it('reconhece um livro gravado por uma versão mais nova do app', () => {
+    const db = createBookFile(file, info)
+    db.exec(`PRAGMA user_version = ${MIGRATIONS.length + 1}`)
+    db.close()
+    expectStorageError(() => openBookFile(file), 'too-new')
+  })
+})
