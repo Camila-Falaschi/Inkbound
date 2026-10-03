@@ -1,0 +1,11 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import type { InkboundApi } from '../shared/api'
+
+// O preload roda antes da tela carregar e é a única ponte entre ela e o main.
+// Ele expõe uma API pequena e com nomes claros em window.inkbound.
+// A tela nunca recebe o ipcRenderer em si: só estas funções.
+const api: InkboundApi = {
+  getDiagnostics: () => ipcRenderer.invoke('diagnostics:get')
+}
+
+contextBridge.exposeInMainWorld('inkbound', api)

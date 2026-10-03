@@ -1,0 +1,15 @@
+# Dependências e arquivos gerados
+node_modules/
+out/
+dist/
+*.log
+
+# Nunca versionar livros, bancos de dados ou backups.
+# Os livros moram em D:\Inkbound\Livros, fora deste repositório,
+# mas estas regras são uma segunda proteção contra acidentes.
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+*.inkbound
