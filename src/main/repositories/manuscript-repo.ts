@@ -1,0 +1,141 @@
+import type { DatabaseSync } from 'node:sqlite'
+import type { ItemKind } from '../../shared/manuscript'
+
+// SQL das tabelas manuscript_item e item_text. Sem regras: quem decide o que
+// pode (cena só dentro de capítulo, transações...) é o manuscript-service.
+//
+// Nota sobre "parent_id IS :parentId": com "=", comparar com NULL nunca dá
+// verdadeiro no SQL. "IS" funciona tanto para NULL (raiz) quanto para um id.
+
+export interface ItemRow {
+  id: string
+  parent_id: string | null
+  kind: ItemKind
+  position: number
+  deleted_at: string | null
+}
+
+export function getItem(db: DatabaseSync, id: string): ItemRow | null {
+  const row = db
+    .prepare('SELECT id, parent_id, kind, position, deleted_at FROM manuscript_item WHERE id = ?')
+    .get(id) as ItemRow | undefined
+  return row ?? null
+}
+
+/** Próxima posição livre entre os filhos de um pai (conta também os excluídos, para o Desfazer). */
+export function nextPosition(db: DatabaseSync, parentId: string | null): number {
+  const row = db
+    .prepare('SELECT max(position) AS last FROM manuscript_item WHERE parent_id IS :parentId')
+    .get({ parentId }) as { last: number | null }
+  return row.last === null ? 0 : row.last + 1
+}
+
+export function insertItem(
+  db: DatabaseSync,
+  item: { id: string; parentId: string | null; kind: ItemKind; position: number },
+  now: Date
+): void {
+  db.prepare(
+    `INSERT INTO manuscript_item (id, parent_id, kind, position, created_at, updated_at)
+     VALUES (:id, :parentId, :kind, :position, :now, :now)`
+  ).run({ ...item, now: now.toISOString() })
+}
+
+/** Filhos não excluídos de um pai, na ordem. */
+export function activeChildren(db: DatabaseSync, parentId: string | null): ItemRow[] {
+  return db
+    .prepare(
+      `SELECT id, parent_id, kind, position, deleted_at FROM manuscript_item
+       WHERE parent_id IS :parentId AND deleted_at IS NULL
+       ORDER BY position`
+    )
+    .all({ parentId }) as unknown as ItemRow[]
+}
+
+export function setPlace(db: DatabaseSync, id: string, parentId: string | null, position: number, now: Date): void {
+  db.prepare(
+    'UPDATE manuscript_item SET parent_id = :parentId, position = :position, updated_at = :now WHERE id = :id'
+  ).run({ id, parentId, position, now: now.toISOString() })
+}
+
+// "WITH RECURSIVE" monta a lista do item e de todos os que estão dentro dele
+// (capítulo → cenas; parte → capítulos → cenas), em qualquer profundidade.
+const SUBTREE = `
+  WITH RECURSIVE subtree(id) AS (
+    SELECT id FROM manuscript_item WHERE id = :id
+    UNION ALL
+    SELECT child.id FROM manuscript_item child JOIN subtree ON child.parent_id = subtree.id
+  )`
+
+/** Marca o item e tudo dentro dele como excluído (lixeira), com a mesma data. */
+export function markSubtreeDeleted(db: DatabaseSync, id: string, deletedAt: string): void {
+  db.prepare(
+    `${SUBTREE}
+     UPDATE manuscript_item SET deleted_at = :deletedAt, updated_at = :deletedAt
+     WHERE id IN (SELECT id FROM subtree) AND deleted_at IS NULL`
+  ).run({ id, deletedAt })
+}
+
+/**
+ * Desfaz a exclusão: só o que foi excluído naquele mesmo momento (mesma data).
+ * Uma cena que já estava na lixeira antes de o capítulo ser excluído continua lá.
+ */
+export function restoreSubtree(db: DatabaseSync, id: string, deletedAt: string, now: Date): void {
+  db.prepare(
+    `${SUBTREE}
+     UPDATE manuscript_item SET deleted_at = NULL, updated_at = :now
+     WHERE id IN (SELECT id FROM subtree) AND deleted_at = :deletedAt`
+  ).run({ id, deletedAt, now: now.toISOString() })
+}
+
+/** Grava o título de um idioma. Se a linha daquele idioma ainda não existe, cria ("upsert"). */
+export function upsertTitle(db: DatabaseSync, id: string, language: string, title: string, now: Date): void {
+  db.prepare(
+    `INSERT INTO item_text (item_id, language, title, updated_at) VALUES (:id, :language, :title, :now)
+     ON CONFLICT (item_id, language) DO UPDATE SET title = excluded.title, updated_at = excluded.updated_at`
+  ).run({ id, language, title, now: now.toISOString() })
+}
+
+export interface StructureRow {
+  id: string
+  parent_id: string | null
+  kind: ItemKind
+  title: string
+  word_count: number
+}
+
+/**
+ * Todos os itens não excluídos, com título e palavras de um idioma.
+ * LEFT JOIN: um item sem texto naquele idioma ainda aparece (com título '' e 0 palavras).
+ */
+export function structureRows(db: DatabaseSync, language: string): StructureRow[] {
+  return db
+    .prepare(
+      `SELECT item.id, item.parent_id, item.kind,
+              coalesce(text.title, '') AS title, coalesce(text.word_count, 0) AS word_count
+       FROM manuscript_item item
+       LEFT JOIN item_text text ON text.item_id = item.id AND text.language = :language
+       WHERE item.deleted_at IS NULL
+       ORDER BY item.position`
+    )
+    .all({ language }) as unknown as StructureRow[]
+}
+
+export function countActive(db: DatabaseSync, kind: ItemKind): number {
+  const row = db
+    .prepare('SELECT count(*) AS total FROM manuscript_item WHERE kind = ? AND deleted_at IS NULL')
+    .get(kind) as { total: number }
+  return row.total
+}
+
+/** Soma das palavras das cenas não excluídas, num idioma. */
+export function sceneWords(db: DatabaseSync, language: string): number {
+  const row = db
+    .prepare(
+      `SELECT coalesce(sum(text.word_count), 0) AS total
+       FROM item_text text JOIN manuscript_item item ON item.id = text.item_id
+       WHERE item.kind = 'scene' AND item.deleted_at IS NULL AND text.language = ?`
+    )
+    .get(language) as { total: number }
+  return row.total
+}

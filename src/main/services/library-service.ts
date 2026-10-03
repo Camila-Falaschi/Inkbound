@@ -6,7 +6,6 @@ import {
   type Book,
   type BookInfo,
   type BookOverview,
-  type BookStats,
   type BookInfoErrors,
   type CoverColor,
   type CreateBookResult,
@@ -14,6 +13,7 @@ import {
   type SafetyCopyInfo
 } from '../../shared/book'
 import { getBook, updateBook } from '../repositories/book-repo'
+import { getManuscriptStats } from './manuscript-service'
 import { BOOK_FILE_NAME, createBookFile, openBookFile } from '../storage/book-file'
 import { transaction } from '../storage/database'
 import {
@@ -225,7 +225,7 @@ export function getBookOverview(
     }
     const book = getBook(db)
     if (!book) throw new StorageError('corrupt', 'O arquivo não tem as informações do livro.')
-    return { folderName: folderName as string, book, stats: emptyStats(book) }
+    return { folderName: folderName as string, book, stats: getManuscriptStats(db, book.languages) }
   } finally {
     db.close()
   }
@@ -286,16 +286,6 @@ export function restoreFromSafetyCopy(libraryDir: string, folderName: unknown): 
   // Confere que o livro restaurado abre de verdade antes de dizer que deu certo.
   openBookFile(filePath).close()
   return copy.createdAt.toISOString()
-}
-
-// O livro ainda não tem capítulos nem texto: os números são zero de verdade.
-// Quando o manuscrito existir (estrutura e editor), eles passam a ser contados no banco.
-function emptyStats(book: Book): BookStats {
-  return {
-    words: 0,
-    chapters: 0,
-    wordsByLanguage: book.languages.map((language) => ({ language, words: 0 }))
-  }
 }
 
 // ---------------------------------------------------------------------------

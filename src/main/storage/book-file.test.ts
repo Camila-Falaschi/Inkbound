@@ -4,11 +4,13 @@ import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo } from '../../shared/book'
-import { getBook } from '../repositories/book-repo'
+import { getBook, insertBook } from '../repositories/book-repo'
 import { createBookFile, openBookFile } from './book-file'
+import { openDatabase } from './database'
 import { StorageError, type StorageErrorCode } from './errors'
-import { getSchemaVersion } from './migrate'
+import { getSchemaVersion, migrate } from './migrate'
 import { MIGRATIONS } from './migrations'
+import { listSafetyCopies } from './safety-copy'
 
 const info: BookInfo = {
   title: 'O Último Dragão',
@@ -118,6 +120,23 @@ describe('openBookFile', () => {
     writeFileSync(file, bytes)
 
     expectStorageError(() => openBookFile(file), 'corrupt')
+  })
+
+  it('livro da versão 1 (antes do manuscrito) é atualizado ao abrir, sem perder nada', () => {
+    // Monta um livro como ele era antes da migração 002.
+    const old = openDatabase(file)
+    migrate(old, MIGRATIONS.slice(0, 1))
+    insertBook(old, info, createdAt)
+    old.close()
+
+    const db = keep(openBookFile(file))
+    expect(getSchemaVersion(db)).toBe(MIGRATIONS.length)
+    expect(getBook(db)?.title).toBe('O Último Dragão')
+    expect(db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name = 'manuscript_item'").get()).toEqual({ n: 1 })
+    // A cópia de segurança foi feita antes, ainda na versão 1.
+    expect(listSafetyCopies(file).map((copy) => copy.fileName)).toEqual([
+      expect.stringMatching(/antes-da-versao-2\.inkbound$/)
+    ])
   })
 
   it('reconhece um livro gravado por uma versão mais nova do app', () => {

@@ -3,7 +3,12 @@ import type { Migration } from '../migrate'
 // Assim o SQL fica num arquivo .sql de verdade (com destaque de sintaxe no editor)
 // e mesmo assim vai embutido no app compilado.
 import init from './001_init.sql?raw'
+import manuscript from './002_manuscript.sql?raw'
 
 // Todas as migrações do arquivo de livro, em ordem.
-// Para mudar o banco: criar 002_....sql e acrescentar uma linha aqui.
-export const MIGRATIONS: readonly Migration[] = [{ version: 1, name: '001_init', sql: init }]
+// Para mudar o banco: criar 003_....sql e acrescentar uma linha aqui.
+// Uma migração já usada NUNCA é editada.
+export const MIGRATIONS: readonly Migration[] = [
+  { version: 1, name: '001_init', sql: init },
+  { version: 2, name: '002_manuscript', sql: manuscript }
+]
