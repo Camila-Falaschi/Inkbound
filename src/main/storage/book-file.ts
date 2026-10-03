@@ -11,6 +11,9 @@ import { MIGRATIONS } from './migrations'
 // é um banco SQLite. Este módulo cria e abre esses arquivos com segurança.
 // Quem recebe a conexão aberta é responsável por fechá-la (db.close()).
 
+/** Nome do arquivo do livro dentro da pasta de cada livro. */
+export const BOOK_FILE_NAME = 'livro.inkbound'
+
 // Códigos de erro do SQLite que indicam arquivo danificado ou que não é um banco.
 const SQLITE_CORRUPT = 11
 const SQLITE_NOTADB = 26

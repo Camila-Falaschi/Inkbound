@@ -28,3 +28,10 @@
 .secondary:hover {
   background: var(--color-hover);
 }
+
+/* Enquanto uma ação está em andamento (ex.: "Criando…"). */
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

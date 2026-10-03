@@ -52,6 +52,14 @@ export function PlusIcon({ size }: IconProps) {
   )
 }
 
+export function CheckIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </Svg>
+  )
+}
+
 /** Cadeado (armazenamento local). */
 export function LockIcon({ size }: IconProps) {
   return (

@@ -6,7 +6,8 @@ import type { InkboundApi } from '../shared/api'
 // A tela nunca recebe o ipcRenderer em si: só estas funções.
 const api: InkboundApi = {
   toggleTheme: () => ipcRenderer.invoke('theme:toggle'),
-  getLibraryLocation: () => ipcRenderer.invoke('library:location')
+  getLibraryLocation: () => ipcRenderer.invoke('library:location'),
+  createBook: (info) => ipcRenderer.invoke('books:create', info)
 }
 
 contextBridge.exposeInMainWorld('inkbound', api)

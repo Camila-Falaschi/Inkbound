@@ -1,0 +1,134 @@
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { BookInfo } from '../../shared/book'
+import { getBook } from '../repositories/book-repo'
+import { BOOK_FILE_NAME, openBookFile } from '../storage/book-file'
+import { bookFolderName, createBook, validateBookInfo } from './library-service'
+
+const info: BookInfo = {
+  title: 'O Último Dragão',
+  author: 'Camila',
+  genre: 'Fantasia',
+  languages: ['pt-BR', 'en-US'],
+  coverColor: 'green'
+}
+
+describe('validateBookInfo', () => {
+  it('aceita dados válidos e tira espaços das pontas', () => {
+    const result = validateBookInfo({ ...info, title: '  O Último Dragão  ', author: ' Camila ' })
+    expect(result).toEqual({ status: 'valid', info })
+  })
+
+  it('exige um título de verdade', () => {
+    for (const title of ['', '   ', undefined, 42]) {
+      const result = validateBookInfo({ ...info, title })
+      expect(result).toEqual({ status: 'invalid', errors: { title: 'O livro precisa de um título.' } })
+    }
+  })
+
+  it('exige pelo menos um idioma conhecido', () => {
+    for (const languages of [[], ['fr-FR'], 'pt-BR', undefined]) {
+      const result = validateBookInfo({ ...info, languages })
+      expect(result).toEqual({ status: 'invalid', errors: { languages: 'Escolha pelo menos um idioma.' } })
+    }
+  })
+
+  it('organiza os idiomas: sem repetição e sempre na mesma ordem', () => {
+    const result = validateBookInfo({ ...info, languages: ['en-US', 'pt-BR', 'en-US'] })
+    expect(result.status === 'valid' && result.info.languages).toEqual(['pt-BR', 'en-US'])
+  })
+
+  it('recusa cor de capa desconhecida', () => {
+    const result = validateBookInfo({ ...info, coverColor: 'roxo' })
+    expect(result).toEqual({ status: 'invalid', errors: { coverColor: 'Escolha uma cor para a capa.' } })
+  })
+
+  it('mostra todos os problemas de uma vez', () => {
+    const result = validateBookInfo({})
+    expect(result.status === 'invalid' && Object.keys(result.errors).sort()).toEqual([
+      'coverColor',
+      'languages',
+      'title'
+    ])
+  })
+})
+
+describe('bookFolderName', () => {
+  it('mantém o título quando ele já é um nome de pasta válido', () => {
+    expect(bookFolderName('O Último Dragão')).toBe('O Último Dragão')
+  })
+
+  it('troca os caracteres que o Windows não aceita', () => {
+    expect(bookFolderName('Capítulo 1: O começo?')).toBe('Capítulo 1 O começo')
+    expect(bookFolderName('A/B\\C*D"E<F>G|H')).toBe('A B C D E F G H')
+  })
+
+  it('não termina em ponto nem espaço (o Windows não aceita)', () => {
+    expect(bookFolderName('E então...')).toBe('E então')
+  })
+
+  it('evita os nomes reservados do Windows', () => {
+    expect(bookFolderName('CON')).toBe('CON (livro)')
+    expect(bookFolderName('nul.txt')).toBe('nul.txt (livro)')
+  })
+
+  it('título só com símbolos vira "Livro sem título"', () => {
+    expect(bookFolderName('???')).toBe('Livro sem título')
+  })
+
+  it('encurta títulos muito longos sem cortar um emoji ao meio', () => {
+    const name = bookFolderName('🐉'.repeat(100))
+    expect(Array.from(name)).toHaveLength(80)
+    expect(name).toBe('🐉'.repeat(80))
+  })
+})
+
+describe('createBook', () => {
+  let libraryDir: string
+
+  beforeEach(() => {
+    // A biblioteca ainda não existe: createBook deve criá-la.
+    libraryDir = join(mkdtempSync(join(tmpdir(), 'inkbound-teste-')), 'Livros')
+  })
+
+  afterEach(() => {
+    rmSync(join(libraryDir, '..'), { recursive: true, force: true })
+  })
+
+  it('cria a pasta do livro com o arquivo dentro, e o livro pode ser lido', () => {
+    const result = createBook(libraryDir, info, new Date('2026-10-03T12:00:00.000Z'))
+
+    expect(result).toEqual({
+      status: 'created',
+      folderName: 'O Último Dragão',
+      book: { ...info, createdAt: '2026-10-03T12:00:00.000Z', updatedAt: '2026-10-03T12:00:00.000Z' }
+    })
+    expect(readdirSync(join(libraryDir, 'O Último Dragão'))).toEqual([BOOK_FILE_NAME])
+
+    const db = openBookFile(join(libraryDir, 'O Último Dragão', BOOK_FILE_NAME))
+    expect(getBook(db)?.title).toBe('O Último Dragão')
+    db.close()
+  })
+
+  it('dois livros com o mesmo título ganham pastas diferentes', () => {
+    createBook(libraryDir, info)
+    const second = createBook(libraryDir, info)
+    const third = createBook(libraryDir, { ...info, title: 'o último dragão' }) // Windows: mesma pasta
+
+    expect(second.status === 'created' && second.folderName).toBe('O Último Dragão (2)')
+    expect(third.status === 'created' && third.folderName).toBe('o último dragão (3)')
+    expect(readdirSync(libraryDir).sort()).toEqual([
+      'O Último Dragão',
+      'O Último Dragão (2)',
+      'o último dragão (3)'
+    ])
+  })
+
+  it('dados inválidos não criam nada no disco', () => {
+    const result = createBook(libraryDir, { ...info, title: '' })
+    expect(result.status).toBe('invalid')
+    expect(existsSync(libraryDir)).toBe(false)
+  })
+})

@@ -22,3 +22,12 @@ export interface Book extends BookInfo {
   createdAt: string
   updatedAt: string
 }
+
+/** Mensagens de erro por campo do formulário (só os campos com problema aparecem). */
+export type BookInfoErrors = Partial<Record<keyof BookInfo, string>>
+
+/** Resposta ao pedido de criar um livro. */
+export type CreateBookResult =
+  | { status: 'created'; book: Book; folderName: string }
+  | { status: 'invalid'; errors: BookInfoErrors } // dados do formulário com problema
+  | { status: 'failed'; message: string } // não foi possível gravar no disco

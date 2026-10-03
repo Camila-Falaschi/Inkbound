@@ -1,11 +1,12 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, Menu } from 'electron'
+import { app, BrowserWindow, Menu } from 'electron'
+import { registerIpcHandlers } from './ipc'
 import { resolveLibraryDir } from './library-location'
 import { applySecurity } from './security'
-import { loadSettings, saveSettings, type Settings } from './settings'
-import { currentTheme, initTheme, titleBarOverlay, toggleTheme, windowBackground } from './theme'
+import { loadSettings } from './settings'
+import { currentTheme, initTheme, titleBarOverlay, windowBackground } from './theme'
 
 // Em desenvolvimento, o electron-vite serve as telas por um servidor local (Vite)
 // e informa o endereço nesta variável. Na versão empacotada ela não existe,
@@ -41,7 +42,7 @@ function start(): void {
   applySecurity({ devServerUrl, rendererDir })
 
   const settingsPath = join(app.getPath('userData'), 'settings.json')
-  let settings: Settings = loadSettings(settingsPath)
+  const settings = loadSettings(settingsPath)
   initTheme(settings.theme)
 
   const libraryDir = resolveLibraryDir({
@@ -56,19 +57,7 @@ function start(): void {
   // fica, porque dá acesso às ferramentas de desenvolvedor (Ctrl+Shift+I).
   if (app.isPackaged) Menu.setApplicationMenu(null)
 
-  ipcMain.handle('theme:toggle', () => {
-    const theme = toggleTheme()
-    settings = { ...settings, theme }
-    try {
-      saveSettings(settingsPath, settings)
-    } catch (error) {
-      // Não conseguir guardar o tema não é motivo para atrapalhar quem está escrevendo.
-      console.error(`[inkbound] não foi possível salvar as configurações: ${String(error)}`)
-    }
-    return theme
-  })
-
-  ipcMain.handle('library:location', () => libraryDir)
+  registerIpcHandlers({ libraryDir, settingsPath, settings })
 
   createWindow()
 }

@@ -1,8 +1,15 @@
-import { useState } from 'react'
-import { COVER_COLORS, type CoverColor, type Language } from '../../../../shared/book'
+import { useRef, useState } from 'react'
+import {
+  COVER_COLORS,
+  type BookInfo,
+  type BookInfoErrors,
+  type CoverColor,
+  type Language
+} from '../../../../shared/book'
 import { BookCover, COVER_PALETTES } from '../../components/BookCover'
 import { Button } from '../../components/Button'
 import { LockIcon } from '../../components/icons'
+import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import styles from './NewBookScreen.module.css'
 
@@ -22,21 +29,31 @@ const LANGUAGE_OPTIONS: { code: Language; name: string; tag: string }[] = [
 ]
 
 // Tela "Novo livro" (design: NewBook.dc.html).
-// Por enquanto é só o formulário: "Criar livro" ainda não salva nada.
-// A criação de verdade (pasta + arquivo do livro) entra no passo 6.
 // Diferenças em relação ao design, combinadas antes:
 // - sem "Choose folder": todo livro vai para a biblioteca única;
 // - sem imagem de capa por enquanto: só a capa tipográfica.
 export function NewBookScreen() {
   const { navigate, back, canGoBack } = useNavigation()
+  const showToast = useToast()
+  const titleRef = useRef<HTMLInputElement>(null)
 
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
-  const [genre, setGenre] = useState(GENRES[0])
+  const [genre, setGenre] = useState(GENRES[0] ?? '')
   const [languages, setLanguages] = useState<Language[]>(['pt-BR', 'en-US'])
   const [coverColor, setCoverColor] = useState<CoverColor>('clay')
 
+  const [errors, setErrors] = useState<BookInfoErrors>({}) // erros por campo
+  const [failure, setFailure] = useState<string | null>(null) // falha ao gravar
+  const [saving, setSaving] = useState(false)
+
+  // Ao mexer num campo com erro, a mensagem daquele campo some.
+  function clearError(field: keyof BookInfo) {
+    setErrors((current) => ({ ...current, [field]: undefined }))
+  }
+
   function toggleLanguage(code: Language) {
+    clearError('languages')
     setLanguages((current) =>
       current.includes(code) ? current.filter((l) => l !== code) : [...current, code]
     )
@@ -48,13 +65,40 @@ export function NewBookScreen() {
     else navigate({ name: 'library' })
   }
 
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault()
+    if (saving) return // evita criar o livro duas vezes com clique duplo
+
+    setSaving(true)
+    setFailure(null)
+    try {
+      // A validação de verdade acontece no processo principal (library-service.ts).
+      const result = await window.inkbound.createBook({ title, author, genre, languages, coverColor })
+
+      switch (result.status) {
+        case 'created':
+          showToast(`“${result.book.title}” foi criado.`)
+          leave()
+          break
+        case 'invalid':
+          setErrors(result.errors)
+          if (result.errors.title) titleRef.current?.focus()
+          break
+        case 'failed':
+          setFailure(result.message)
+          break
+      }
+    } catch (error) {
+      // Falha na própria comunicação com o processo principal (não deveria acontecer).
+      setFailure(String(error))
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <div className={styles.screen}>
-      <form
-        aria-label="Novo livro"
-        className={styles.form}
-        onSubmit={(event) => event.preventDefault() /* salvar entra no passo 6 */}
-      >
+      <form aria-label="Novo livro" className={styles.form} onSubmit={handleSubmit} noValidate>
         <button type="button" className={styles.backLink} onClick={leave}>
           ← Meus livros
         </button>
@@ -66,11 +110,22 @@ export function NewBookScreen() {
           </label>
           <input
             id="nb-title"
+            ref={titleRef}
             className={`${styles.input} ${styles.titleInput}`}
             value={title}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={(event) => {
+              clearError('title')
+              setTitle(event.target.value)
+            }}
+            aria-invalid={errors.title ? true : undefined}
+            aria-describedby={errors.title ? 'nb-title-error' : undefined}
             autoFocus
           />
+          {errors.title && (
+            <span id="nb-title-error" className={styles.error}>
+              {errors.title}
+            </span>
+          )}
         </div>
 
         <div className={styles.field}>
@@ -87,7 +142,11 @@ export function NewBookScreen() {
         </div>
 
         <div className={styles.row}>
-          <fieldset className={styles.languages}>
+          <fieldset
+            className={styles.languages}
+            aria-invalid={errors.languages ? true : undefined}
+            aria-describedby={errors.languages ? 'nb-languages-error' : undefined}
+          >
             <legend className={styles.label}>Idiomas</legend>
             {LANGUAGE_OPTIONS.map((option) => (
               <label key={option.code} className={styles.languageOption}>
@@ -100,6 +159,11 @@ export function NewBookScreen() {
                 <span className={styles.languageTag}>{option.tag}</span>
               </label>
             ))}
+            {errors.languages && (
+              <span id="nb-languages-error" className={styles.error}>
+                {errors.languages}
+              </span>
+            )}
           </fieldset>
 
           <div className={styles.field}>
@@ -124,11 +188,19 @@ export function NewBookScreen() {
           Seu livro fica guardado neste computador.
         </p>
 
+        {failure && (
+          <p role="alert" className={styles.failure}>
+            Não foi possível criar o livro. {failure}
+          </p>
+        )}
+
         <div className={styles.actions}>
-          <Button variant="secondary" onClick={leave}>
+          <Button variant="secondary" onClick={leave} disabled={saving}>
             Cancelar
           </Button>
-          <Button type="submit">Criar livro</Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? 'Criando…' : 'Criar livro'}
+          </Button>
         </div>
       </form>
 

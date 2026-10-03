@@ -44,6 +44,11 @@
   --color-warning-text: #8a5f14;
   --color-error: #a8402f;
   --color-success: #3f7a4c;
+
+  /* Aviso flutuante (toast): escuro nos dois temas, como no design */
+  --color-toast-bg: #2e2a26;
+  --color-toast-text: #f1ece2;
+  --color-toast-icon: #9fd0b0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -75,5 +80,7 @@
     --color-warning-text: #d9a55a;
     --color-error: #e08a78;
     --color-success: #8cc29a;
+
+    --color-toast-bg: #36322d; /* derivado: um pouco mais claro que o fundo escuro */
   }
 }
