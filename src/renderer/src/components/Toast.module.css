@@ -27,6 +27,28 @@
   color: var(--color-toast-icon);
 }
 
+.errorIcon {
+  display: flex;
+  color: #e08a78; /* vermelho claro do design, legível sobre o fundo escuro do aviso */
+}
+
+/* Botão dentro do aviso (ex.: Desfazer). */
+.action {
+  height: 28px;
+  margin-left: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-toast-action);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.action:hover {
+  background: color-mix(in srgb, var(--color-toast-action) 80%, #ffffff);
+}
+
 @keyframes appear {
   from {
     opacity: 0;

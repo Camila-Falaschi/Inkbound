@@ -6,6 +6,8 @@ interface Navigation {
   route: Route
   navigate(route: Route): void
   back(): void
+  /** Vai para uma tela e esquece o histórico anterior. */
+  reset(route: Route): void
   canGoBack: boolean
 }
 
@@ -34,6 +36,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
       route: currentRoute(history),
       navigate: (route) => dispatch({ type: 'navigate', route }),
       back: () => dispatch({ type: 'back' }),
+      reset: (route) => dispatch({ type: 'reset', route }),
       canGoBack: canGoBack(history)
     }),
     [history]

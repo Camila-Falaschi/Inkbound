@@ -1,0 +1,244 @@
+import { useRef, useState } from 'react'
+import {
+  COVER_COLORS,
+  type BookInfo,
+  type BookInfoErrors,
+  type CoverColor,
+  type Language
+} from '../../../../shared/book'
+import { BookCover, COVER_PALETTES } from '../../components/BookCover'
+import { Button } from '../../components/Button'
+import { LockIcon } from '../../components/icons'
+import { LANGUAGE_NAMES } from '../../lib/format'
+import styles from './BookForm.module.css'
+
+// Formulário das informações de um livro (design: NewBook.dc.html).
+// Usado para criar (NewBookScreen) e para editar (EditBookScreen): o formulário
+// cuida dos campos, erros e do estado "salvando"; quem o usa decide o que fazer
+// com os dados (criar ou salvar) e para onde ir depois.
+
+export const GENRES = [
+  'Fantasia',
+  'Ficção literária',
+  'Mistério',
+  'Romance',
+  'Ficção científica',
+  'Não ficção',
+  'Outro'
+]
+
+const LANGUAGE_OPTIONS: { code: Language; tag: string }[] = [
+  { code: 'pt-BR', tag: 'PT-BR' },
+  { code: 'en-US', tag: 'EN-US' }
+]
+
+/** O que o envio do formulário deu: pronto, dados com problema ou falha ao gravar. */
+export type FormOutcome =
+  | { status: 'done' }
+  | { status: 'invalid'; errors: BookInfoErrors }
+  | { status: 'failed'; message: string }
+
+interface BookFormProps {
+  heading: string
+  backLabel: string // ex.: "← Meus livros"
+  initial: BookInfo
+  submitLabel: string // ex.: "Criar livro"
+  savingLabel: string // ex.: "Criando…"
+  failureLabel: string // ex.: "Não foi possível criar o livro."
+  onSubmit: (info: BookInfo) => Promise<FormOutcome>
+  onCancel: () => void
+  /** Ação extra à esquerda dos botões (ex.: "Excluir livro" na edição). */
+  extraAction?: React.ReactNode
+}
+
+export function BookForm(props: BookFormProps) {
+  const { heading, backLabel, initial, submitLabel, savingLabel, failureLabel, onSubmit, onCancel } = props
+  const titleRef = useRef<HTMLInputElement>(null)
+
+  const [title, setTitle] = useState(initial.title)
+  const [author, setAuthor] = useState(initial.author)
+  const [genre, setGenre] = useState(initial.genre)
+  const [languages, setLanguages] = useState<Language[]>(initial.languages)
+  const [coverColor, setCoverColor] = useState<CoverColor>(initial.coverColor)
+
+  const [errors, setErrors] = useState<BookInfoErrors>({}) // erros por campo
+  const [failure, setFailure] = useState<string | null>(null) // falha ao gravar
+  const [saving, setSaving] = useState(false)
+
+  // Um livro antigo pode ter um gênero que não está na lista: ele continua aparecendo.
+  const genreOptions = GENRES.includes(genre) ? GENRES : [genre, ...GENRES]
+
+  // Ao mexer num campo com erro, a mensagem daquele campo some.
+  function clearError(field: keyof BookInfo) {
+    setErrors((current) => ({ ...current, [field]: undefined }))
+  }
+
+  function toggleLanguage(code: Language) {
+    clearError('languages')
+    setLanguages((current) =>
+      current.includes(code) ? current.filter((l) => l !== code) : [...current, code]
+    )
+  }
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault()
+    if (saving) return // evita enviar duas vezes com clique duplo
+
+    setSaving(true)
+    setFailure(null)
+    try {
+      // A validação de verdade acontece no processo principal (library-service.ts).
+      const outcome = await onSubmit({ title, author, genre, languages, coverColor })
+      if (outcome.status === 'invalid') {
+        setErrors(outcome.errors)
+        if (outcome.errors.title) titleRef.current?.focus()
+      } else if (outcome.status === 'failed') {
+        setFailure(outcome.message)
+      }
+    } catch (error) {
+      // Falha na própria comunicação com o processo principal (não deveria acontecer).
+      setFailure(String(error))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className={styles.screen}>
+      <form aria-label={heading} className={styles.form} onSubmit={handleSubmit} noValidate>
+        <button type="button" className={styles.backLink} onClick={onCancel}>
+          {backLabel}
+        </button>
+        <h1 className={styles.title}>{heading}</h1>
+
+        <div className={styles.field}>
+          <label htmlFor="bf-title" className={styles.label}>
+            Título
+          </label>
+          <input
+            id="bf-title"
+            ref={titleRef}
+            className={`${styles.input} ${styles.titleInput}`}
+            value={title}
+            onChange={(event) => {
+              clearError('title')
+              setTitle(event.target.value)
+            }}
+            aria-invalid={errors.title ? true : undefined}
+            aria-describedby={errors.title ? 'bf-title-error' : undefined}
+            autoFocus
+          />
+          {errors.title && (
+            <span id="bf-title-error" className={styles.error}>
+              {errors.title}
+            </span>
+          )}
+        </div>
+
+        <div className={styles.field}>
+          <label htmlFor="bf-author" className={styles.label}>
+            Autor
+          </label>
+          <input
+            id="bf-author"
+            className={styles.input}
+            placeholder="Seu nome ou pseudônimo"
+            value={author}
+            onChange={(event) => setAuthor(event.target.value)}
+          />
+        </div>
+
+        <div className={styles.row}>
+          <fieldset
+            className={styles.languages}
+            aria-invalid={errors.languages ? true : undefined}
+            aria-describedby={errors.languages ? 'bf-languages-error' : undefined}
+          >
+            <legend className={styles.label}>Idiomas</legend>
+            {LANGUAGE_OPTIONS.map((option) => (
+              <label key={option.code} className={styles.languageOption}>
+                <input
+                  type="checkbox"
+                  checked={languages.includes(option.code)}
+                  onChange={() => toggleLanguage(option.code)}
+                />
+                <span className={styles.languageName}>{LANGUAGE_NAMES[option.code]}</span>
+                <span className={styles.languageTag}>{option.tag}</span>
+              </label>
+            ))}
+            {errors.languages && (
+              <span id="bf-languages-error" className={styles.error}>
+                {errors.languages}
+              </span>
+            )}
+          </fieldset>
+
+          <div className={styles.field}>
+            <label htmlFor="bf-genre" className={styles.label}>
+              Gênero
+            </label>
+            <select
+              id="bf-genre"
+              className={styles.select}
+              value={genre}
+              onChange={(event) => setGenre(event.target.value)}
+            >
+              {genreOptions.map((g) => (
+                <option key={g} value={g}>
+                  {g === '' ? 'Sem gênero' : g}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <p className={styles.localNote}>
+          <LockIcon />
+          Seu livro fica guardado neste computador.
+        </p>
+
+        {failure && (
+          <p role="alert" className={styles.failure}>
+            {failureLabel} {failure}
+          </p>
+        )}
+
+        <div className={styles.actions}>
+          {props.extraAction && <div className={styles.extraAction}>{props.extraAction}</div>}
+          <Button variant="secondary" onClick={onCancel} disabled={saving}>
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? savingLabel : submitLabel}
+          </Button>
+        </div>
+      </form>
+
+      <aside className={styles.preview} aria-label="Prévia da capa">
+        <span className={styles.previewLabel}>PRÉVIA</span>
+        <div className={styles.previewCover}>
+          <BookCover title={title} color={coverColor} />
+        </div>
+        <p className={styles.previewNote}>
+          Sem imagem, uma capa tipográfica é criada a partir do título. Você pode mudá-la quando
+          quiser.
+        </p>
+        <div role="radiogroup" aria-label="Cor da capa" className={styles.swatches}>
+          {COVER_COLORS.map((color) => (
+            <button
+              key={color}
+              type="button"
+              role="radio"
+              aria-checked={color === coverColor}
+              aria-label={COVER_PALETTES[color].label}
+              title={COVER_PALETTES[color].label}
+              className={styles.swatch}
+              style={{ '--swatch': COVER_PALETTES[color].background } as React.CSSProperties}
+              onClick={() => setCoverColor(color)}
+            />
+          ))}
+        </div>
+      </aside>
+    </div>
+  )
+}

@@ -1,5 +1,6 @@
 .primary,
-.secondary {
+.secondary,
+.danger {
   height: 38px;
   padding: 0 16px;
   border-radius: 8px;
@@ -29,9 +30,21 @@
   background: var(--color-hover);
 }
 
+.danger {
+  border: 0;
+  background: var(--color-danger);
+  color: var(--color-on-danger);
+  font-weight: 600;
+}
+
+.danger:hover {
+  background: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
+}
+
 /* Enquanto uma ação está em andamento (ex.: "Criando…"). */
 .primary:disabled,
-.secondary:disabled {
+.secondary:disabled,
+.danger:disabled {
   opacity: 0.6;
   cursor: default;
 }

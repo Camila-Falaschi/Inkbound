@@ -1,6 +1,14 @@
 import { ipcMain } from 'electron'
-import type { BookOverviewResult, CreateBookResult, ListBooksResult } from '../shared/book'
-import { createBook, getBookOverview, listBooks } from './services/library-service'
+import type {
+  BookOverviewResult,
+  CreateBookResult,
+  ListBooksResult,
+  RestoreBookResult,
+  TrashBookResult,
+  UpdateBookResult
+} from '../shared/book'
+import { createBook, getBookOverview, listBooks, updateBookInfo } from './services/library-service'
+import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
 import { toggleTheme } from './theme'
@@ -48,6 +56,33 @@ export function registerIpcHandlers(context: IpcContext): void {
     }
   })
 
+  ipcMain.handle('books:update', (_event, folderName: unknown, input: unknown): UpdateBookResult => {
+    try {
+      return updateBookInfo(context.libraryDir, folderName, input)
+    } catch (error) {
+      console.error('[inkbound] erro ao salvar livro:', error)
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
+  ipcMain.handle('books:trash', async (_event, folderName: unknown): Promise<TrashBookResult> => {
+    try {
+      return { status: 'trashed', trashId: await moveBookToTrash(context.libraryDir, folderName) }
+    } catch (error) {
+      console.error('[inkbound] erro ao mover livro para a lixeira:', error)
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
+  ipcMain.handle('books:restore', async (_event, trashId: unknown): Promise<RestoreBookResult> => {
+    try {
+      return { status: 'restored', folderName: await restoreBookFromTrash(context.libraryDir, trashId) }
+    } catch (error) {
+      console.error('[inkbound] erro ao restaurar livro:', error)
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
   ipcMain.handle('books:create', (_event, input: unknown): CreateBookResult => {
     try {
       return createBook(context.libraryDir, input)
@@ -63,7 +98,9 @@ export function registerIpcHandlers(context: IpcContext): void {
 function describeError(error: unknown): string {
   if (error instanceof StorageError) return error.message
   const code = (error as NodeJS.ErrnoException).code
-  if (code === 'EPERM' || code === 'EACCES') return 'Sem permissão para gravar na pasta da biblioteca.'
+  if (code === 'EPERM' || code === 'EACCES' || code === 'EBUSY') {
+    return 'O Windows não deixou mexer na pasta agora (talvez o antivírus ou o Explorer esteja usando). Tente de novo em alguns segundos.'
+  }
   if (code === 'ENOSPC') return 'Não há espaço livre no disco.'
   if (code === 'ENOENT') return 'A pasta da biblioteca não está acessível (o disco está conectado?).'
   return `Erro inesperado: ${String(error)}`

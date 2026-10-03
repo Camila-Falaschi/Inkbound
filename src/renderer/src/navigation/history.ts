@@ -9,7 +9,12 @@ export interface History {
   stack: Route[]
 }
 
-export type HistoryAction = { type: 'navigate'; route: Route } | { type: 'back' }
+export type HistoryAction =
+  | { type: 'navigate'; route: Route }
+  | { type: 'back' }
+  // Recomeça o histórico numa tela. Usado quando as telas anteriores deixam de
+  // fazer sentido (ex.: depois de excluir um livro, voltar não pode levar a ele).
+  | { type: 'reset'; route: Route }
 
 export function initialHistory(start: Route): History {
   return { stack: [start] }
@@ -34,5 +39,8 @@ export function historyReducer(history: History, action: HistoryAction): History
     case 'back':
       if (!canGoBack(history)) return history
       return { stack: history.stack.slice(0, -1) }
+
+    case 'reset':
+      return initialHistory(action.route)
   }
 }

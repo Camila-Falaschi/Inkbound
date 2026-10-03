@@ -12,8 +12,9 @@ import {
   type CreateBookResult,
   type LibraryEntry
 } from '../../shared/book'
-import { getBook } from '../repositories/book-repo'
+import { getBook, updateBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, createBookFile, openBookFile } from '../storage/book-file'
+import { transaction } from '../storage/database'
 import { StorageError } from '../storage/errors'
 
 // Regras da biblioteca: validar os dados de um livro, escolher o nome da pasta
@@ -208,6 +209,40 @@ export function getBookOverview(libraryDir: string, folderName: unknown): BookOv
     const book = getBook(db)
     if (!book) throw new StorageError('corrupt', 'O arquivo não tem as informações do livro.')
     return { folderName: folderName as string, book, stats: emptyStats(book) }
+  } finally {
+    db.close()
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Editar as informações de um livro
+// ---------------------------------------------------------------------------
+
+/**
+ * Salva título, autor, gênero, idiomas e cor da capa.
+ * A pasta do livro NÃO é renomeada quando o título muda: o nome da pasta é a
+ * identidade do livro na biblioteca, e mudá-lo à toa complicaria backups e atalhos.
+ */
+export function updateBookInfo(
+  libraryDir: string,
+  folderName: unknown,
+  input: unknown,
+  now = new Date()
+): { status: 'saved'; book: Book } | { status: 'invalid'; errors: BookInfoErrors } {
+  const validation = validateBookInfo(input)
+  if (validation.status === 'invalid') return validation
+
+  const filePath = bookFilePath(libraryDir, folderName)
+  if (!filePath) throw new StorageError('not-found', 'Livro não encontrado na biblioteca.')
+
+  // Atenção para quando existir o manuscrito: tirar um idioma não pode apagar
+  // em silêncio o texto daquela versão. Hoje ainda não há texto, então é seguro.
+  const db = openBookFile(filePath)
+  try {
+    transaction(db, () => updateBook(db, validation.info, now))
+    const book = getBook(db)
+    if (!book) throw new StorageError('corrupt', 'O arquivo não tem as informações do livro.')
+    return { status: 'saved', book }
   } finally {
     db.close()
   }

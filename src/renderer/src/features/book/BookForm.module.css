@@ -172,6 +172,13 @@
   gap: 10px;
 }
 
+/* Ação extra (ex.: Excluir livro) fica sozinha à esquerda, longe do Salvar. */
+.extraAction {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+}
+
 /* Prévia da capa */
 
 .preview {

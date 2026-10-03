@@ -60,6 +60,20 @@ export type ListBooksResult =
   | { status: 'ok'; entries: LibraryEntry[] }
   | { status: 'failed'; message: string }
 
+/** Resposta ao pedido de salvar as informações de um livro. */
+export type UpdateBookResult =
+  | { status: 'saved'; book: Book }
+  | { status: 'invalid'; errors: BookInfoErrors }
+  | { status: 'failed'; message: string }
+
+/** Resposta ao pedido de mover um livro para a lixeira. "trashId" serve para desfazer. */
+export type TrashBookResult = { status: 'trashed'; trashId: string } | { status: 'failed'; message: string }
+
+/** Resposta ao pedido de tirar um livro da lixeira. */
+export type RestoreBookResult =
+  | { status: 'restored'; folderName: string }
+  | { status: 'failed'; message: string }
+
 /** Resposta ao pedido de criar um livro. */
 export type CreateBookResult =
   | { status: 'created'; book: Book; folderName: string }

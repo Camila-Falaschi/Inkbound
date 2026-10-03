@@ -1,4 +1,5 @@
 import { ToastProvider } from './components/Toast'
+import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
 import { LibraryProvider } from './features/library/LibraryProvider'
@@ -46,7 +47,7 @@ function CurrentScreen() {
       // trocar de livro nunca mostra, nem por um instante, dados do anterior.
       return (
         <OpenBookProvider key={route.folderName} folderName={route.folderName}>
-          <BookArea />
+          <BookArea view={route.view} />
         </OpenBookProvider>
       )
     default:
@@ -56,14 +57,15 @@ function CurrentScreen() {
   }
 }
 
-// Área de um livro aberto. Por enquanto só existe a Visão geral.
-function BookArea() {
+// Área de um livro aberto: a sidebar do livro e a tela da "view" da rota.
+function BookArea({ view }: { view: 'overview' | 'edit' }) {
   const { folderName, state } = useOpenBook()
   const title = state.status === 'ok' ? state.overview.book.title : folderName
+  const viewTitle = view === 'overview' ? 'Visão geral' : 'Editar informações'
 
   return (
-    <AppShell title={`${title} — Visão geral`} sidebar={<BookSidebar />}>
-      <OverviewScreen />
+    <AppShell title={`${title} — ${viewTitle}`} sidebar={<BookSidebar />}>
+      {view === 'overview' ? <OverviewScreen /> : <EditBookScreen />}
     </AppShell>
   )
 }

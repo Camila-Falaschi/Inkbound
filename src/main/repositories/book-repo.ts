@@ -33,6 +33,23 @@ export function insertBook(db: DatabaseSync, info: BookInfo, now: Date): Book {
   return { ...info, createdAt: timestamp, updatedAt: timestamp }
 }
 
+/** Troca as informações do livro. A data de criação fica; a de edição vira "now". */
+export function updateBook(db: DatabaseSync, info: BookInfo, now: Date): void {
+  db.prepare(
+    `UPDATE book
+     SET title = :title, author = :author, genre = :genre, languages = :languages,
+         cover_color = :coverColor, updated_at = :now
+     WHERE id = 1`
+  ).run({
+    title: info.title,
+    author: info.author,
+    genre: info.genre,
+    languages: JSON.stringify(info.languages),
+    coverColor: info.coverColor,
+    now: now.toISOString()
+  })
+}
+
 export function getBook(db: DatabaseSync): Book | null {
   const row = db
     .prepare(

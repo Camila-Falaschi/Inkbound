@@ -9,7 +9,10 @@ const api: InkboundApi = {
   getLibraryLocation: () => ipcRenderer.invoke('library:location'),
   listBooks: () => ipcRenderer.invoke('books:list'),
   getBookOverview: (folderName) => ipcRenderer.invoke('books:overview', folderName),
-  createBook: (info) => ipcRenderer.invoke('books:create', info)
+  createBook: (info) => ipcRenderer.invoke('books:create', info),
+  updateBook: (folderName, info) => ipcRenderer.invoke('books:update', folderName, info),
+  trashBook: (folderName) => ipcRenderer.invoke('books:trash', folderName),
+  restoreBook: (trashId) => ipcRenderer.invoke('books:restore', trashId)
 }
 
 contextBridge.exposeInMainWorld('inkbound', api)

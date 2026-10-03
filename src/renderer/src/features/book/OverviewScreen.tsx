@@ -11,29 +11,31 @@ import styles from './OverviewScreen.module.css'
 // "Continuar escrevendo", personagens, eventos, notas, comentários e atividade recente.
 export function OverviewScreen() {
   const { state } = useOpenBook()
-  const { navigate } = useNavigation()
 
   if (state.status === 'loading') return null // é rápido; evita piscar uma tela vazia
-
-  if (state.status === 'failed') {
-    return (
-      <div className={styles.screen}>
-        <section role="alert" className={styles.failure}>
-          <h1 className={styles.failureTitle}>Não foi possível abrir este livro</h1>
-          <p>{state.message}</p>
-          <Button variant="secondary" onClick={() => navigate({ name: 'library' })}>
-            Voltar para Meus livros
-          </Button>
-        </section>
-      </div>
-    )
-  }
-
+  if (state.status === 'failed') return <BookUnavailable message={state.message} />
   return <Overview overview={state.overview} />
 }
 
+/** Mensagem para quando o livro não pode ser aberto (apagado por fora, danificado...). */
+export function BookUnavailable({ message }: { message: string }) {
+  const { reset } = useNavigation()
+  return (
+    <div className={styles.screen}>
+      <section role="alert" className={styles.failure}>
+        <h1 className={styles.failureTitle}>Não foi possível abrir este livro</h1>
+        <p>{message}</p>
+        <Button variant="secondary" onClick={() => reset({ name: 'library' })}>
+          Voltar para Meus livros
+        </Button>
+      </section>
+    </div>
+  )
+}
+
 function Overview({ overview }: { overview: BookOverview }) {
-  const { book, stats } = overview
+  const { navigate } = useNavigation()
+  const { folderName, book, stats } = overview
   const label = [book.genre, formatLanguageNames(book.languages)].filter(Boolean).join(' · ')
 
   return (
@@ -47,6 +49,11 @@ function Overview({ overview }: { overview: BookOverview }) {
           <h1 className={styles.title}>{book.title}</h1>
           {book.author && <p className={styles.author}>de {book.author}</p>}
           <p className={styles.created}>Criado em {formatDate(book.createdAt)}</p>
+          <div className={styles.heroActions}>
+            <Button variant="secondary" onClick={() => navigate({ name: 'book', folderName, view: 'edit' })}>
+              Editar informações
+            </Button>
+          </div>
         </div>
       </section>
 

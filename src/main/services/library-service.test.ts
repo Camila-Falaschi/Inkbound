@@ -12,6 +12,7 @@ import {
   createBook,
   getBookOverview,
   listBooks,
+  updateBookInfo,
   validateBookInfo
 } from './library-service'
 
@@ -220,6 +221,56 @@ describe('getBookOverview', () => {
     } catch (error) {
       expect((error as StorageError).code).toBe('not-found')
     }
+  })
+})
+
+describe('updateBookInfo', () => {
+  let libraryDir: string
+
+  beforeEach(() => {
+    libraryDir = join(mkdtempSync(join(tmpdir(), 'inkbound-teste-')), 'Livros')
+    createBook(libraryDir, info, new Date('2026-10-01T10:00:00.000Z'))
+  })
+
+  afterEach(() => {
+    rmSync(join(libraryDir, '..'), { recursive: true, force: true })
+  })
+
+  it('salva as informações novas e a data de edição; a de criação fica', () => {
+    const result = updateBookInfo(
+      libraryDir,
+      'O Último Dragão',
+      { ...info, title: 'O Último Dragão — edição revista', languages: ['pt-BR'], coverColor: 'ochre' },
+      new Date('2026-10-03T15:00:00.000Z')
+    )
+
+    expect(result).toEqual({
+      status: 'saved',
+      book: {
+        ...info,
+        title: 'O Último Dragão — edição revista',
+        languages: ['pt-BR'],
+        coverColor: 'ochre',
+        createdAt: '2026-10-01T10:00:00.000Z',
+        updatedAt: '2026-10-03T15:00:00.000Z'
+      }
+    })
+  })
+
+  it('a pasta continua com o nome original quando o título muda', () => {
+    updateBookInfo(libraryDir, 'O Último Dragão', { ...info, title: 'Outro título' })
+    expect(readdirSync(libraryDir)).toEqual(['O Último Dragão'])
+    expect(getBookOverview(libraryDir, 'O Último Dragão').book.title).toBe('Outro título')
+  })
+
+  it('dados inválidos não mudam nada', () => {
+    const result = updateBookInfo(libraryDir, 'O Último Dragão', { ...info, title: '' })
+    expect(result).toEqual({ status: 'invalid', errors: { title: 'O livro precisa de um título.' } })
+    expect(getBookOverview(libraryDir, 'O Último Dragão').book.title).toBe('O Último Dragão')
+  })
+
+  it('livro que não existe: erro "não encontrado"', () => {
+    expect(() => updateBookInfo(libraryDir, 'Não existe', info)).toThrow(StorageError)
   })
 })
 

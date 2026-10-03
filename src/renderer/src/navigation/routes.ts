@@ -6,7 +6,7 @@ export type Route =
   | { name: 'library' }
   | { name: 'new-book' }
   // Um livro aberto. "view" é a área do livro; outras (manuscrito...) entram depois.
-  | { name: 'book'; folderName: string; view: 'overview' }
+  | { name: 'book'; folderName: string; view: 'overview' | 'edit' }
 
 // Duas rotas são a mesma tela quando todos os campos são iguais
 // (campo a campo, sem depender da ordem em que foram escritos).

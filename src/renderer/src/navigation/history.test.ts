@@ -48,6 +48,15 @@ describe('historyReducer', () => {
     expect(history.stack).toHaveLength(3)
   })
 
+  it('recomeçar apaga o histórico: não dá para voltar para telas antigas', () => {
+    const dragon = { name: 'book', folderName: 'O Último Dragão', view: 'overview' } as const
+    let history = historyReducer(initialHistory(library), { type: 'navigate', route: dragon })
+    history = historyReducer(history, { type: 'reset', route: library })
+
+    expect(currentRoute(history)).toEqual(library)
+    expect(canGoBack(history)).toBe(false)
+  })
+
   it('não altera o estado anterior (necessário para o React perceber a mudança)', () => {
     const before = initialHistory(library)
     historyReducer(before, { type: 'navigate', route: newBook })

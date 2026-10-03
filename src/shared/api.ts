@@ -2,7 +2,15 @@
 // Tudo o que as telas podem pedir ao main aparece aqui, com tipos.
 // O preload implementa esta interface; o renderer a enxerga em window.inkbound.
 
-import type { BookInfo, BookOverviewResult, CreateBookResult, ListBooksResult } from './book'
+import type {
+  BookInfo,
+  BookOverviewResult,
+  CreateBookResult,
+  ListBooksResult,
+  RestoreBookResult,
+  TrashBookResult,
+  UpdateBookResult
+} from './book'
 
 export type Theme = 'light' | 'dark'
 
@@ -17,4 +25,10 @@ export interface InkboundApi {
   getBookOverview(folderName: string): Promise<BookOverviewResult>
   /** Cria um livro novo na biblioteca. Os dados são validados no processo principal. */
   createBook(info: BookInfo): Promise<CreateBookResult>
+  /** Salva as informações de um livro (título, autor, gênero, idiomas, capa). */
+  updateBook(folderName: string, info: BookInfo): Promise<UpdateBookResult>
+  /** Move o livro para a lixeira do Inkbound. Devolve um "trashId" para desfazer. */
+  trashBook(folderName: string): Promise<TrashBookResult>
+  /** Traz um livro de volta da lixeira. */
+  restoreBook(trashId: string): Promise<RestoreBookResult>
 }

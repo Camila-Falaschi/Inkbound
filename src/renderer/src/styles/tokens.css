@@ -49,6 +49,14 @@
   --color-toast-bg: #2e2a26;
   --color-toast-text: #f1ece2;
   --color-toast-icon: #9fd0b0;
+  --color-toast-action: #4a443e;
+
+  /* Botão de ação destrutiva (ex.: Mover para a lixeira) */
+  --color-danger: #a3392b;
+  --color-on-danger: #ffffff;
+
+  /* Fundo escurecido atrás de uma caixa de diálogo */
+  --color-backdrop: rgba(50, 38, 25, 0.35);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -82,5 +90,9 @@
     --color-success: #8cc29a;
 
     --color-toast-bg: #36322d; /* derivado: um pouco mais claro que o fundo escuro */
+    --color-toast-action: #57504a; /* derivado */
+
+    --color-danger: #c0503d; /* derivado: o design não mostra este botão no escuro */
+    --color-backdrop: rgba(0, 0, 0, 0.5);
   }
 }

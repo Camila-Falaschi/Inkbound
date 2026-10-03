@@ -1,0 +1,15 @@
+/* "Excluir livro": texto vermelho, sem caixa, longe do botão Salvar
+   (design: "Delete event" no painel da Timeline). */
+.trashButton {
+  height: 38px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.trashButton:hover {
+  text-decoration: underline;
+}
