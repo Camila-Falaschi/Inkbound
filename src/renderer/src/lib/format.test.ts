@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatDate,
+  formatDateTime,
   formatEditedAt,
   formatLanguageNames,
   formatLanguages,
@@ -64,5 +65,9 @@ describe('números e datas', () => {
 
   it('data completa', () => {
     expect(formatDate(new Date(2026, 9, 3, 12, 0).toISOString())).toBe('3 de out. de 2026')
+  })
+
+  it('data com hora', () => {
+    expect(formatDateTime(new Date(2026, 9, 3, 16, 28).toISOString())).toBe('3 de out. de 2026, 16:28')
   })
 })

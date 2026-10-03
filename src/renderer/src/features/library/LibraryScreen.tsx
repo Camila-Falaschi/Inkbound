@@ -58,17 +58,19 @@ export function LibraryScreen() {
 
       {hasBooks && (
         <section aria-label="Estante" className={styles.shelf}>
-          {state.entries.map((entry) =>
-            entry.status === 'ok' ? (
-              <BookCard
-                key={entry.folderName}
-                book={entry.book}
-                onOpen={() => navigate({ name: 'book', folderName: entry.folderName, view: 'overview' })}
-              />
+          {state.entries.map((entry) => {
+            const open = () => navigate({ name: 'book', folderName: entry.folderName, view: 'overview' })
+            return entry.status === 'ok' ? (
+              <BookCard key={entry.folderName} book={entry.book} onOpen={open} />
             ) : (
-              <UnreadableBookCard key={entry.folderName} folderName={entry.folderName} reason={entry.reason} />
+              <UnreadableBookCard
+                key={entry.folderName}
+                folderName={entry.folderName}
+                reason={entry.reason}
+                onOpen={open}
+              />
             )
-          )}
+          })}
           <NewBookCard onClick={openNewBook} />
         </section>
       )}

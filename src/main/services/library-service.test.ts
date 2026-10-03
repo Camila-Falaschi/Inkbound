@@ -11,6 +11,7 @@ import {
   bookFolderName,
   createBook,
   getBookOverview,
+  getSafetyCopyInfo,
   listBooks,
   updateBookInfo,
   validateBookInfo
@@ -212,6 +213,20 @@ describe('getBookOverview', () => {
 
   it('livro que não existe: erro "não encontrado"', () => {
     expect(() => getBookOverview(libraryDir, 'Não existe')).toThrow(StorageError)
+  })
+
+  it('ao abrir com safetyCopy, guarda uma cópia; sem mudanças, não repete', () => {
+    createBook(libraryDir, info)
+    getBookOverview(libraryDir, 'O Último Dragão', { safetyCopy: true })
+    getBookOverview(libraryDir, 'O Último Dragão', { safetyCopy: true })
+
+    expect(getSafetyCopyInfo(libraryDir, 'O Último Dragão').count).toBe(1)
+  })
+
+  it('sem safetyCopy (ex.: montar a estante), não faz cópia', () => {
+    createBook(libraryDir, info)
+    getBookOverview(libraryDir, 'O Último Dragão')
+    expect(getSafetyCopyInfo(libraryDir, 'O Último Dragão')).toEqual({ count: 0, latestAt: null })
   })
 
   it('nome que tenta sair da biblioteca: erro "não encontrado", sem tocar no disco', () => {

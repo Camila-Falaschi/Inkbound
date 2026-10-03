@@ -36,6 +36,17 @@ export function formatDate(isoDate: string): string {
   )
 }
 
+/** "3 de out. de 2026, 16:28" */
+export function formatDateTime(isoDate: string): string {
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  }).format(new Date(isoDate))
+}
+
 /** 82340 → "82.340" */
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat('pt-BR').format(value)

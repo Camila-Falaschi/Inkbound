@@ -4,10 +4,19 @@ import type {
   CreateBookResult,
   ListBooksResult,
   RestoreBookResult,
+  RestoreSafetyCopyResult,
+  SafetyCopyInfoResult,
   TrashBookResult,
   UpdateBookResult
 } from '../shared/book'
-import { createBook, getBookOverview, listBooks, updateBookInfo } from './services/library-service'
+import {
+  createBook,
+  getBookOverview,
+  getSafetyCopyInfo,
+  listBooks,
+  restoreFromSafetyCopy,
+  updateBookInfo
+} from './services/library-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
@@ -22,6 +31,12 @@ export interface IpcContext {
   settingsPath: string
   settings: Settings
 }
+
+// Livros que já ganharam a cópia de segurança "de abertura" nesta sessão do app.
+// Uma por sessão basta: a cópia guarda como o livro estava ANTES do que for feito
+// agora. Sem isto, cada volta para a Visão geral depois de editar faria outra cópia,
+// e as antigas (talvez as importantes) iriam sendo apagadas.
+const copiedThisSession = new Set<string>()
 
 export function registerIpcHandlers(context: IpcContext): void {
   ipcMain.handle('theme:toggle', () => {
@@ -49,7 +64,10 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('books:overview', (_event, folderName: unknown): BookOverviewResult => {
     try {
-      return { status: 'ok', overview: getBookOverview(context.libraryDir, folderName) }
+      const firstTime = typeof folderName === 'string' && !copiedThisSession.has(folderName)
+      const overview = getBookOverview(context.libraryDir, folderName, { safetyCopy: firstTime })
+      copiedThisSession.add(overview.folderName)
+      return { status: 'ok', overview }
     } catch (error) {
       console.error('[inkbound] erro ao abrir livro:', error)
       return { status: 'failed', message: describeError(error) }
@@ -79,6 +97,23 @@ export function registerIpcHandlers(context: IpcContext): void {
       return { status: 'restored', folderName: await restoreBookFromTrash(context.libraryDir, trashId) }
     } catch (error) {
       console.error('[inkbound] erro ao restaurar livro:', error)
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
+  ipcMain.handle('books:safety-info', (_event, folderName: unknown): SafetyCopyInfoResult => {
+    try {
+      return { status: 'ok', info: getSafetyCopyInfo(context.libraryDir, folderName) }
+    } catch (error) {
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
+  ipcMain.handle('books:restore-safety-copy', (_event, folderName: unknown): RestoreSafetyCopyResult => {
+    try {
+      return { status: 'restored', copyCreatedAt: restoreFromSafetyCopy(context.libraryDir, folderName) }
+    } catch (error) {
+      console.error('[inkbound] erro ao restaurar cópia de segurança:', error)
       return { status: 'failed', message: describeError(error) }
     }
   })

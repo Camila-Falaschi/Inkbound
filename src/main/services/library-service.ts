@@ -10,11 +10,18 @@ import {
   type BookInfoErrors,
   type CoverColor,
   type CreateBookResult,
-  type LibraryEntry
+  type LibraryEntry,
+  type SafetyCopyInfo
 } from '../../shared/book'
 import { getBook, updateBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, createBookFile, openBookFile } from '../storage/book-file'
 import { transaction } from '../storage/database'
+import {
+  createSafetyCopy,
+  listSafetyCopies,
+  needsSafetyCopy,
+  restoreLatestSafetyCopy
+} from '../storage/safety-copy'
 import { StorageError } from '../storage/errors'
 
 // Regras da biblioteca: validar os dados de um livro, escolher o nome da pasta
@@ -199,13 +206,23 @@ export function bookFilePath(libraryDir: string, folderName: unknown): string | 
   return join(libraryDir, folderName, BOOK_FILE_NAME)
 }
 
-/** Lê o que a Visão geral mostra. Lança StorageError se o livro não puder ser aberto. */
-export function getBookOverview(libraryDir: string, folderName: unknown): BookOverview {
+/**
+ * Lê o que a Visão geral mostra. Lança StorageError se o livro não puder ser aberto.
+ * Com "safetyCopy", faz antes uma cópia de segurança, se o livro mudou desde a última.
+ */
+export function getBookOverview(
+  libraryDir: string,
+  folderName: unknown,
+  options: { safetyCopy?: boolean } = {}
+): BookOverview {
   const filePath = bookFilePath(libraryDir, folderName)
   if (!filePath) throw new StorageError('not-found', 'Livro não encontrado na biblioteca.')
 
   const db = openBookFile(filePath)
   try {
+    if (options.safetyCopy && needsSafetyCopy(filePath)) {
+      createSafetyCopy(db, filePath, 'abertura')
+    }
     const book = getBook(db)
     if (!book) throw new StorageError('corrupt', 'O arquivo não tem as informações do livro.')
     return { folderName: folderName as string, book, stats: emptyStats(book) }
@@ -246,6 +263,29 @@ export function updateBookInfo(
   } finally {
     db.close()
   }
+}
+
+// ---------------------------------------------------------------------------
+// Cópias de segurança de um livro
+// ---------------------------------------------------------------------------
+
+/** Quantas cópias de segurança o livro tem e de quando é a mais recente. */
+export function getSafetyCopyInfo(libraryDir: string, folderName: unknown): SafetyCopyInfo {
+  const filePath = bookFilePath(libraryDir, folderName)
+  if (!filePath) throw new StorageError('not-found', 'Livro não encontrado na biblioteca.')
+  const copies = listSafetyCopies(filePath)
+  return { count: copies.length, latestAt: copies[0]?.createdAt.toISOString() ?? null }
+}
+
+/** Troca o arquivo do livro pela cópia íntegra mais recente. Devolve a data da cópia usada. */
+export function restoreFromSafetyCopy(libraryDir: string, folderName: unknown): string {
+  const filePath = bookFilePath(libraryDir, folderName)
+  if (!filePath) throw new StorageError('not-found', 'Livro não encontrado na biblioteca.')
+
+  const copy = restoreLatestSafetyCopy(filePath)
+  // Confere que o livro restaurado abre de verdade antes de dizer que deu certo.
+  openBookFile(filePath).close()
+  return copy.createdAt.toISOString()
 }
 
 // O livro ainda não tem capítulos nem texto: os números são zero de verdade.

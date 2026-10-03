@@ -4,8 +4,9 @@ import type { BookInfo } from '../../shared/book'
 import { insertBook } from '../repositories/book-repo'
 import { openDatabase, transaction } from './database'
 import { StorageError } from './errors'
-import { migrate } from './migrate'
+import { getSchemaVersion, migrate, type Migration } from './migrate'
 import { MIGRATIONS } from './migrations'
+import { createSafetyCopy } from './safety-copy'
 
 // O arquivo de um livro (ex.: D:\Inkbound\Livros\O Último Dragão\livro.inkbound)
 // é um banco SQLite. Este módulo cria e abre esses arquivos com segurança.
@@ -44,8 +45,9 @@ export function createBookFile(filePath: string, info: BookInfo, now = new Date(
  * Abre um livro existente: confere a integridade e aplica as migrações que faltarem.
  * Se o arquivo não existir, falha em vez de criar um livro vazio no lugar
  * (isso esconderia o problema real, como uma pasta movida ou um HD desconectado).
+ * "migrations" só muda nos testes; o app usa sempre a lista oficial.
  */
-export function openBookFile(filePath: string): DatabaseSync {
+export function openBookFile(filePath: string, migrations: readonly Migration[] = MIGRATIONS): DatabaseSync {
   if (!existsSync(filePath)) {
     throw new StorageError('not-found', `O arquivo do livro não foi encontrado: ${filePath}.`)
   }
@@ -59,8 +61,16 @@ export function openBookFile(filePath: string): DatabaseSync {
 
   try {
     checkIntegrity(db, filePath)
-    // Passo 9: fazer uma cópia de segurança antes de migrar um livro existente.
-    migrate(db, MIGRATIONS)
+
+    // Antes de atualizar a estrutura de um livro que já existe, guarda uma cópia
+    // de como ele estava. Se a cópia falhar (ex.: disco cheio), o livro NÃO é
+    // atualizado: melhor não abrir do que mexer sem rede de proteção.
+    const latest = migrations.at(-1)?.version ?? 0
+    if (getSchemaVersion(db) < latest) {
+      createSafetyCopy(db, filePath, `antes-da-versao-${latest}`)
+    }
+
+    migrate(db, migrations)
     return db
   } catch (error) {
     db.close()

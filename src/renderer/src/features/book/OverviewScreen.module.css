@@ -158,6 +158,26 @@
   color: var(--color-text-muted);
 }
 
+/* Oferta de restaurar a cópia de segurança */
+.recovery {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.recovery code {
+  font-size: 12.5px;
+}
+
+.recoveryError {
+  color: var(--color-error);
+}
+
 .failureTitle {
   font-family: var(--font-serif);
   font-size: 26px;

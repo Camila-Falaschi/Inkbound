@@ -1,8 +1,18 @@
-import type { BookOverview } from '../../../../shared/book'
+import { useEffect, useState } from 'react'
+import type { BookOverview, SafetyCopyInfo } from '../../../../shared/book'
 import { BookCover } from '../../components/BookCover'
 import { Button } from '../../components/Button'
-import { formatDate, formatLanguageNames, formatNumber, LANGUAGE_NAMES, plural } from '../../lib/format'
+import { useToast } from '../../components/Toast'
+import {
+  formatDate,
+  formatDateTime,
+  formatLanguageNames,
+  formatNumber,
+  LANGUAGE_NAMES,
+  plural
+} from '../../lib/format'
 import { useNavigation } from '../../navigation/NavigationProvider'
+import { useLibrary } from '../library/LibraryProvider'
 import { useOpenBook } from './OpenBookProvider'
 import styles from './OverviewScreen.module.css'
 
@@ -17,14 +27,67 @@ export function OverviewScreen() {
   return <Overview overview={state.overview} />
 }
 
-/** Mensagem para quando o livro não pode ser aberto (apagado por fora, danificado...). */
+/**
+ * Quando o livro não abre (danificado, apagado por fora...): mostra o motivo e,
+ * se houver cópia de segurança automática, oferece restaurar a mais recente.
+ */
 export function BookUnavailable({ message }: { message: string }) {
+  const { folderName, reload } = useOpenBook()
+  const library = useLibrary()
   const { reset } = useNavigation()
+  const showToast = useToast()
+
+  const [safety, setSafety] = useState<SafetyCopyInfo | null>(null)
+  const [restoring, setRestoring] = useState(false)
+  const [restoreError, setRestoreError] = useState<string | null>(null)
+
+  useEffect(() => {
+    void window.inkbound.getSafetyCopyInfo(folderName).then((result) => {
+      if (result.status === 'ok') setSafety(result.info)
+    })
+  }, [folderName])
+
+  async function restore() {
+    setRestoring(true)
+    setRestoreError(null)
+    const result = await window.inkbound.restoreSafetyCopy(folderName)
+    setRestoring(false)
+    if (result.status === 'failed') {
+      setRestoreError(result.message)
+      return
+    }
+    // O livro volta a abrir: a Visão geral aparece no lugar desta mensagem.
+    await Promise.all([reload(), library.reload()])
+    showToast(`Livro restaurado a partir da cópia de ${formatDateTime(result.copyCreatedAt)}.`)
+  }
+
   return (
     <div className={styles.screen}>
       <section role="alert" className={styles.failure}>
         <h1 className={styles.failureTitle}>Não foi possível abrir este livro</h1>
         <p>{message}</p>
+
+        {safety && safety.latestAt && (
+          <div className={styles.recovery}>
+            <p>
+              Existe uma cópia de segurança automática deste livro, de{' '}
+              <strong>{formatDateTime(safety.latestAt)}</strong>. Restaurar troca o arquivo atual por
+              ela; o arquivo danificado fica guardado na pasta <code>.seguranca</code> do livro.
+            </p>
+            <Button onClick={() => void restore()} disabled={restoring}>
+              {restoring ? 'Restaurando…' : 'Restaurar a cópia de segurança'}
+            </Button>
+            {restoreError && <p className={styles.recoveryError}>{restoreError}</p>}
+          </div>
+        )}
+
+        {safety && !safety.latestAt && (
+          <p>
+            Este livro não tem cópias de segurança automáticas. Se você tiver um backup no HD externo,
+            copie a pasta do livro de lá para a biblioteca.
+          </p>
+        )}
+
         <Button variant="secondary" onClick={() => reset({ name: 'library' })}>
           Voltar para Meus livros
         </Button>

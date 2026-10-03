@@ -8,6 +8,8 @@ import type {
   CreateBookResult,
   ListBooksResult,
   RestoreBookResult,
+  RestoreSafetyCopyResult,
+  SafetyCopyInfoResult,
   TrashBookResult,
   UpdateBookResult
 } from './book'
@@ -31,4 +33,8 @@ export interface InkboundApi {
   trashBook(folderName: string): Promise<TrashBookResult>
   /** Traz um livro de volta da lixeira. */
   restoreBook(trashId: string): Promise<RestoreBookResult>
+  /** Quantas cópias de segurança automáticas o livro tem. */
+  getSafetyCopyInfo(folderName: string): Promise<SafetyCopyInfoResult>
+  /** Troca o arquivo do livro pela cópia de segurança íntegra mais recente. */
+  restoreSafetyCopy(folderName: string): Promise<RestoreSafetyCopyResult>
 }

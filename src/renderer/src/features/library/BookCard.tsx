@@ -30,15 +30,21 @@ export function BookCard({ book, onOpen }: { book: Book; onOpen: () => void }) {
   )
 }
 
-/** Livro que existe na pasta, mas não pôde ser lido: aparece com o motivo. */
-export function UnreadableBookCard({ folderName, reason }: { folderName: string; reason: string }) {
+/**
+ * Livro que existe na pasta, mas não pôde ser lido: aparece com o motivo.
+ * Clicar leva à tela que oferece restaurar a cópia de segurança.
+ */
+export function UnreadableBookCard(props: { folderName: string; reason: string; onOpen: () => void }) {
+  const { folderName, reason, onOpen } = props
   return (
-    <article className={styles.card} aria-label={`${folderName} (não pôde ser aberto)`}>
-      <div className={styles.unreadableCover}>
+    <article className={`${styles.card} ${styles.clickable}`} aria-label={`${folderName} (não pôde ser aberto)`}>
+      <div className={`${styles.unreadableCover} ${styles.coverWrap}`}>
         <AlertIcon size={28} />
       </div>
       <div className={styles.meta}>
-        <span className={styles.title}>{folderName}</span>
+        <button type="button" className={`${styles.title} ${styles.openButton}`} onClick={onOpen}>
+          {folderName}
+        </button>
         <span className={styles.reason}>{reason}</span>
       </div>
     </article>

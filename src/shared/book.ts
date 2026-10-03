@@ -55,6 +55,20 @@ export type BookOverviewResult =
   | { status: 'ok'; overview: BookOverview }
   | { status: 'failed'; message: string }
 
+/** Cópias de segurança automáticas de um livro (pasta .seguranca). */
+export interface SafetyCopyInfo {
+  count: number
+  /** Data da cópia mais recente (ISO 8601), ou null se não houver nenhuma. */
+  latestAt: string | null
+}
+
+export type SafetyCopyInfoResult = { status: 'ok'; info: SafetyCopyInfo } | { status: 'failed'; message: string }
+
+/** Resposta ao pedido de restaurar um livro a partir da cópia de segurança. */
+export type RestoreSafetyCopyResult =
+  | { status: 'restored'; copyCreatedAt: string }
+  | { status: 'failed'; message: string }
+
 /** Resposta ao pedido de listar a biblioteca. */
 export type ListBooksResult =
   | { status: 'ok'; entries: LibraryEntry[] }
