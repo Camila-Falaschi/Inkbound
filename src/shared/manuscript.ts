@@ -1,5 +1,7 @@
 // Estrutura do manuscrito, usada pelos dois lados (telas e processo principal).
 
+import type { Language } from './book'
+
 export type ItemKind = 'part' | 'chapter' | 'scene'
 
 /** Um item da árvore ESTRUTURA, já com o título e as palavras de um idioma. */
@@ -17,3 +19,29 @@ export interface StructureNode {
   wordCount: number
   children: StructureNode[]
 }
+
+/** Resposta ao pedido da árvore ESTRUTURA de um livro. */
+export type StructureResult =
+  | {
+      status: 'ok'
+      /** Idioma dos títulos e palavras (por enquanto, o primeiro idioma do livro). */
+      language: Language
+      nodes: StructureNode[]
+    }
+  | { status: 'failed'; message: string }
+
+/** Resposta ao pedido de criar uma parte, um capítulo ou uma cena. */
+export type AddItemResult =
+  | {
+      status: 'added'
+      itemId: string
+      /** Cena para abrir em seguida: a cena nova, ou a primeira cena do capítulo novo. Parte: null. */
+      sceneId: string | null
+    }
+  | { status: 'failed'; message: string }
+
+/** Resposta ao pedido de mandar um item para a lixeira. "deletedAt" serve para desfazer. */
+export type TrashItemResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
+
+/** Resposta de renomear, mover e restaurar um item. */
+export type StructureChangeResult = { status: 'done' } | { status: 'failed'; message: string }

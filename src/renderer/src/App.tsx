@@ -2,14 +2,18 @@ import { ToastProvider } from './components/Toast'
 import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
+import { ManuscriptScreen } from './features/manuscript/ManuscriptScreen'
+import { StructureProvider, useStructure, type StructureState } from './features/manuscript/StructureProvider'
 import { LibraryProvider } from './features/library/LibraryProvider'
 import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
 import { AppShell } from './layout/AppShell'
 import { BookSidebar } from './layout/BookSidebar'
 import { LibrarySidebar } from './layout/LibrarySidebar'
+import { defaultLabel, findPath } from './lib/structure'
 import { useThemeShortcut } from './lib/useThemeShortcut'
 import { NavigationProvider, useNavigation } from './navigation/NavigationProvider'
+import type { BookRoute } from './navigation/routes'
 
 export function App() {
   useThemeShortcut()
@@ -47,7 +51,9 @@ function CurrentScreen() {
       // trocar de livro nunca mostra, nem por um instante, dados do anterior.
       return (
         <OpenBookProvider key={route.folderName} folderName={route.folderName}>
-          <BookArea view={route.view} />
+          <StructureProvider>
+            <BookArea route={route} />
+          </StructureProvider>
         </OpenBookProvider>
       )
     default:
@@ -58,16 +64,36 @@ function CurrentScreen() {
 }
 
 // Área de um livro aberto: a sidebar do livro e a tela da "view" da rota.
-function BookArea({ view }: { view: 'overview' | 'edit' }) {
+function BookArea({ route }: { route: BookRoute }) {
   const { folderName, state } = useOpenBook()
+  const structure = useStructure()
   const title = state.status === 'ok' ? state.overview.book.title : folderName
-  const viewTitle = view === 'overview' ? 'Visão geral' : 'Editar informações'
+  const { viewTitle, screen } = bookView(route, structure.state)
 
   return (
     <AppShell title={`${title} — ${viewTitle}`} sidebar={<BookSidebar />}>
-      {view === 'overview' ? <OverviewScreen /> : <EditBookScreen />}
+      {screen}
     </AppShell>
   )
+}
+
+// O texto da barra de título e a tela de cada área do livro.
+function bookView(route: BookRoute, structure: StructureState): { viewTitle: string; screen: React.ReactNode } {
+  switch (route.view) {
+    case 'overview':
+      return { viewTitle: 'Visão geral', screen: <OverviewScreen /> }
+    case 'edit':
+      return { viewTitle: 'Editar informações', screen: <EditBookScreen /> }
+    case 'manuscript': {
+      // Como no design: "O Último Dragão — Capítulo 1".
+      const path = structure.status === 'ok' && route.sceneId ? findPath(structure.nodes, route.sceneId) : null
+      const chapter = path?.find((node) => node.kind === 'chapter')
+      return {
+        viewTitle: chapter ? defaultLabel(chapter) : 'Manuscrito',
+        screen: <ManuscriptScreen sceneId={route.sceneId} />
+      }
+    }
+  }
 }
 
 function assertNever(value: never): never {

@@ -5,7 +5,11 @@ interface IconProps {
   size?: number
 }
 
-function Svg({ size = 16, children }: IconProps & { children: React.ReactNode }) {
+function Svg({
+  size = 16,
+  strokeWidth = 1.7,
+  children
+}: IconProps & { strokeWidth?: number; children: React.ReactNode }) {
   return (
     <svg
       width={size}
@@ -13,7 +17,7 @@ function Svg({ size = 16, children }: IconProps & { children: React.ReactNode })
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.7}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -60,6 +64,35 @@ export function OverviewIcon({ size }: IconProps) {
       <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
       <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
       <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+    </Svg>
+  )
+}
+
+/** Folha com texto (Manuscrito). */
+export function ManuscriptIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+      <path d="M14 3v6h6" />
+      <path d="M8 13h8M8 17h5" />
+    </Svg>
+  )
+}
+
+/** Seta para a direita (item fechado na árvore). Gira 90° pelo CSS quando aberto. */
+export function ChevronIcon({ size = 12 }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={2.2}>
+      <path d="M9 6l6 6-6 6" />
+    </Svg>
+  )
+}
+
+/** Três pontos (abre o menu de um item). */
+export function MoreIcon({ size = 14 }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={2.4}>
+      <path d="M5.5 12h.01M12 12h.01M18.5 12h.01" />
     </Svg>
   )
 }

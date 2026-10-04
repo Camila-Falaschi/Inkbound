@@ -1,18 +1,30 @@
 import { COVER_PALETTES } from '../components/BookCover'
-import { LockIcon, OverviewIcon, SwitchIcon } from '../components/icons'
+import { LockIcon, ManuscriptIcon, OverviewIcon, SwitchIcon } from '../components/icons'
 import { useOpenBook } from '../features/book/OpenBookProvider'
+import { useStructure } from '../features/manuscript/StructureProvider'
+import { StructureTree } from '../features/manuscript/StructureTree'
 import { formatLanguages } from '../lib/format'
+import { findPath, firstSceneId } from '../lib/structure'
 import { useNavigation } from '../navigation/NavigationProvider'
 import { LibraryNav } from './LibraryNav'
 import styles from './Sidebar.module.css'
 
 // Sidebar de um livro aberto (design: Overview.dc.html / Main.dc.html).
-// Só mostra o que já existe: "Manuscrito", "Personagens" etc. e a árvore
-// ESTRUTURA entram quando essas partes forem construídas.
+// Só mostra o que já existe: "Personagens", "Linha do tempo" etc. entram
+// quando essas partes forem construídas.
 export function BookSidebar() {
   const { route, navigate } = useNavigation()
   const { folderName, state } = useOpenBook()
+  const structure = useStructure()
   const book = state.status === 'ok' ? state.overview.book : null
+
+  // "Manuscrito" volta para a última cena aberta (se ainda existir) ou abre a primeira do livro.
+  function openManuscript() {
+    const nodes = structure.state.status === 'ok' ? structure.state.nodes : []
+    const last = structure.lastSceneId
+    const sceneId = last && findPath(nodes, last) ? last : firstSceneId(nodes)
+    navigate({ name: 'book', folderName, view: 'manuscript', sceneId })
+  }
 
   return (
     <aside className={`${styles.sidebar} ${styles.bookSidebar}`}>
@@ -60,7 +72,18 @@ export function BookSidebar() {
           <OverviewIcon />
           Visão geral
         </button>
+        <button
+          type="button"
+          className={styles.item}
+          aria-current={route.name === 'book' && route.view === 'manuscript' ? 'page' : undefined}
+          onClick={openManuscript}
+        >
+          <ManuscriptIcon />
+          Manuscrito
+        </button>
       </nav>
+
+      <StructureTree />
 
       <div className={styles.spacer} />
 

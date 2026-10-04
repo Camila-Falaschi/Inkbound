@@ -17,7 +17,16 @@ const api: InkboundApi = {
   restoreSafetyCopy: (folderName) => ipcRenderer.invoke('books:restore-safety-copy', folderName),
   getBackupStatus: () => ipcRenderer.invoke('backup:status'),
   chooseBackupFolder: () => ipcRenderer.invoke('backup:choose-folder'),
-  runBackup: () => ipcRenderer.invoke('backup:run')
+  runBackup: () => ipcRenderer.invoke('backup:run'),
+  getStructure: (folderName) => ipcRenderer.invoke('structure:get', folderName),
+  addPart: (folderName) => ipcRenderer.invoke('structure:add-part', folderName),
+  addChapter: (folderName, partId) => ipcRenderer.invoke('structure:add-chapter', folderName, partId),
+  addScene: (folderName, chapterId) => ipcRenderer.invoke('structure:add-scene', folderName, chapterId),
+  renameItem: (folderName, itemId, title) => ipcRenderer.invoke('structure:rename', folderName, itemId, title),
+  moveItem: (folderName, itemId, direction) => ipcRenderer.invoke('structure:move', folderName, itemId, direction),
+  trashItem: (folderName, itemId) => ipcRenderer.invoke('structure:trash', folderName, itemId),
+  restoreItem: (folderName, itemId, deletedAt) =>
+    ipcRenderer.invoke('structure:restore', folderName, itemId, deletedAt)
 }
 
 contextBridge.exposeInMainWorld('inkbound', api)

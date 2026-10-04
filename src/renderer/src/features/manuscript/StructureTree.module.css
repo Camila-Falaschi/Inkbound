@@ -1,0 +1,240 @@
+/* Árvore ESTRUTURA (design: Main.dc.html). Linhas de 28 px. */
+
+.structure {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 6px 10px;
+}
+
+/* Mesmo estilo dos rótulos de seção da sidebar (BIBLIOTECA, LIVRO). */
+.heading {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--color-text-secondary);
+}
+
+.addButton {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.addButton:hover:not(:disabled),
+.addButton[aria-expanded='true'] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.addButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tree,
+.children {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Uma linha da árvore. --indent (recuo) vem do componente. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  border-radius: 6px;
+}
+
+/* Partes depois da primeira ganham um respiro, como no design. */
+.tree > li + li > .part {
+  margin-top: 6px;
+}
+
+.row:hover {
+  background: color-mix(in srgb, var(--color-hover) 55%, transparent);
+}
+
+/* Cena aberta no Manuscrito. */
+.row[data-current] {
+  background: var(--color-hover);
+}
+
+/* A área clicável da linha (ou, ao renomear, o campo de texto). */
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 var(--indent);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+}
+
+/* Com o botão ⋯ visível, o nome não passa por baixo dele. */
+.row:hover .rowMain,
+.row:focus-within .rowMain,
+.row[data-menu-open] .rowMain {
+  padding-right: 30px;
+}
+
+/* Parte: Literata 13 / 600 */
+.part .rowMain {
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.scene .rowMain {
+  gap: 8px;
+  color: var(--color-text-muted);
+}
+
+.row[data-current] .rowMain {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* Seta: aponta para a direita (fechado) e gira para baixo (aberto). */
+.chevron {
+  flex: 0 0 12px;
+  display: flex;
+  color: var(--color-text-secondary);
+  transition: transform 120ms ease-out;
+}
+
+.chevron[data-open='true'] {
+  transform: rotate(90deg);
+}
+
+/* Bolinha da cena: na cor de destaque quando é a cena aberta. */
+.dot {
+  flex: 0 0 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.row[data-current] .dot {
+  background: var(--color-accent);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+/* Botão ⋯ do menu do item: aparece com o mouse em cima ou com o foco do
+   teclado na linha, no lugar das palavras. */
+.more {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 22px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.row:hover .more,
+.row:focus-within .more,
+.row[data-menu-open] .more {
+  display: flex;
+}
+
+.row:hover .count,
+.row:focus-within .count,
+.row[data-menu-open] .count {
+  visibility: hidden;
+}
+
+.more:hover,
+.row[data-menu-open] .more {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* Campo de renomear, do tamanho da linha. */
+.renameInput {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 60%, transparent);
+  border-radius: 4px;
+  background: var(--color-input);
+  color: var(--color-text);
+  font: inherit;
+  outline: none;
+  user-select: text; /* a sidebar desliga a seleção de texto; aqui ela precisa funcionar */
+}
+
+.renameInput::placeholder {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+/* "Nenhum capítulo nesta parte" */
+.emptyHint {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  padding-left: var(--indent);
+  font-size: 12px;
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+/* Mensagens (árvore vazia, erro) */
+.message {
+  padding: 2px 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.inlineLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: inherit;
+  color: var(--color-accent);
+  text-decoration: underline;
+}

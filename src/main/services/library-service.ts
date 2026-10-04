@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, rmdirSync } from 'node:fs'
 import { join } from 'node:path'
+import type { DatabaseSync } from 'node:sqlite'
 import {
   COVER_COLORS,
   LANGUAGES,
@@ -204,6 +205,24 @@ export function bookFilePath(libraryDir: string, folderName: unknown): string | 
   // O app nunca cria pastas assim (ver bookFolderName), então elas são recusadas.
   if (/[. ]$/.test(folderName)) return null
   return join(libraryDir, folderName, BOOK_FILE_NAME)
+}
+
+/**
+ * Abre um livro da biblioteca pelo nome da pasta, entrega a conexão e as
+ * informações do livro para "work" e fecha o arquivo no fim, mesmo se der erro.
+ */
+export function withBook<T>(libraryDir: string, folderName: unknown, work: (db: DatabaseSync, book: Book) => T): T {
+  const filePath = bookFilePath(libraryDir, folderName)
+  if (!filePath) throw new StorageError('not-found', 'Livro não encontrado na biblioteca.')
+
+  const db = openBookFile(filePath)
+  try {
+    const book = getBook(db)
+    if (!book) throw new StorageError('corrupt', 'O arquivo não tem as informações do livro.')
+    return work(db, book)
+  } finally {
+    db.close()
+  }
 }
 
 /**

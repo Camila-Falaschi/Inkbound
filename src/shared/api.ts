@@ -14,6 +14,7 @@ import type {
   TrashBookResult,
   UpdateBookResult
 } from './book'
+import type { AddItemResult, StructureChangeResult, StructureResult, TrashItemResult } from './manuscript'
 
 export type Theme = 'light' | 'dark'
 
@@ -45,4 +46,24 @@ export interface InkboundApi {
   chooseBackupFolder(): Promise<ChooseBackupDirResult>
   /** Faz um backup da biblioteca inteira na pasta escolhida. */
   runBackup(): Promise<RunBackupResult>
+
+  // Estrutura do livro (árvore ESTRUTURA): partes, capítulos e cenas.
+  // Os títulos são lidos e gravados no primeiro idioma do livro (até o passo PT/EN).
+
+  /** A árvore completa, sem os itens na lixeira. */
+  getStructure(folderName: string): Promise<StructureResult>
+  /** Nova parte, no fim do livro. */
+  addPart(folderName: string): Promise<AddItemResult>
+  /** Novo capítulo no fim do livro (partId null) ou de uma parte. Já nasce com a primeira cena. */
+  addChapter(folderName: string, partId: string | null): Promise<AddItemResult>
+  /** Nova cena, no fim de um capítulo. */
+  addScene(folderName: string, chapterId: string): Promise<AddItemResult>
+  /** Troca o título de um item ('' volta ao nome padrão, ex.: "Capítulo 3"). */
+  renameItem(folderName: string, itemId: string, title: string): Promise<StructureChangeResult>
+  /** Sobe ou desce o item um lugar entre os irmãos. */
+  moveItem(folderName: string, itemId: string, direction: 'up' | 'down'): Promise<StructureChangeResult>
+  /** Manda o item, com o que está dentro dele, para a lixeira. */
+  trashItem(folderName: string, itemId: string): Promise<TrashItemResult>
+  /** Desfaz uma exclusão (com a "deletedAt" devolvida por trashItem). */
+  restoreItem(folderName: string, itemId: string, deletedAt: string): Promise<StructureChangeResult>
 }

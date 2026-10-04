@@ -11,6 +11,12 @@ import type {
   TrashBookResult,
   UpdateBookResult
 } from '../shared/book'
+import type {
+  AddItemResult,
+  StructureChangeResult,
+  StructureResult,
+  TrashItemResult
+} from '../shared/manuscript'
 import {
   createBook,
   getBookOverview,
@@ -20,6 +26,17 @@ import {
   updateBookInfo
 } from './services/library-service'
 import { checkBackupDir, createBackup } from './services/backup-service'
+import { StructureError } from './services/manuscript-service'
+import {
+  addBookChapter,
+  addBookPart,
+  addBookScene,
+  getBookStructure,
+  moveBookItem,
+  renameBookItem,
+  restoreBookItem,
+  trashBookItem
+} from './services/structure-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
@@ -164,6 +181,71 @@ export function registerIpcHandlers(context: IpcContext): void {
       return { status: 'failed', message: describeError(error) }
     }
   })
+
+  // --- Estrutura do livro (partes, capítulos e cenas) ---------------------------
+
+  const { libraryDir } = context
+
+  ipcMain.handle('structure:get', (_event, folderName: unknown): StructureResult =>
+    failSafe('ler a estrutura do livro', () => ({ status: 'ok', ...getBookStructure(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('structure:add-part', (_event, folderName: unknown): AddItemResult =>
+    failSafe('criar parte', () => ({ status: 'added', ...addBookPart(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('structure:add-chapter', (_event, folderName: unknown, partId: unknown): AddItemResult =>
+    failSafe('criar capítulo', () => ({ status: 'added', ...addBookChapter(libraryDir, folderName, partId) }))
+  )
+
+  ipcMain.handle('structure:add-scene', (_event, folderName: unknown, chapterId: unknown): AddItemResult =>
+    failSafe('criar cena', () => ({ status: 'added', ...addBookScene(libraryDir, folderName, chapterId) }))
+  )
+
+  ipcMain.handle(
+    'structure:rename',
+    (_event, folderName: unknown, itemId: unknown, title: unknown): StructureChangeResult =>
+      failSafe('renomear item', () => {
+        renameBookItem(libraryDir, folderName, itemId, title)
+        return { status: 'done' }
+      })
+  )
+
+  ipcMain.handle(
+    'structure:move',
+    (_event, folderName: unknown, itemId: unknown, direction: unknown): StructureChangeResult =>
+      failSafe('mover item', () => {
+        moveBookItem(libraryDir, folderName, itemId, direction)
+        return { status: 'done' }
+      })
+  )
+
+  ipcMain.handle('structure:trash', (_event, folderName: unknown, itemId: unknown): TrashItemResult =>
+    failSafe('mover item para a lixeira', () => ({
+      status: 'trashed',
+      deletedAt: trashBookItem(libraryDir, folderName, itemId)
+    }))
+  )
+
+  ipcMain.handle(
+    'structure:restore',
+    (_event, folderName: unknown, itemId: unknown, deletedAt: unknown): StructureChangeResult =>
+      failSafe('restaurar item', () => {
+        restoreBookItem(libraryDir, folderName, itemId, deletedAt)
+        return { status: 'done' }
+      })
+  )
+}
+
+// Executa um pedido. Se der erro, registra o detalhe no terminal e responde
+// { status: 'failed' } com uma mensagem legível, para a tela mostrar em vez de travar.
+function failSafe<T>(action: string, work: () => T): T | { status: 'failed'; message: string } {
+  try {
+    return work()
+  } catch (error) {
+    console.error(`[inkbound] erro ao ${action}:`, error)
+    return { status: 'failed', message: describeError(error) }
+  }
 }
 
 // Atualiza as configurações em memória e no settings.json.
@@ -189,7 +271,7 @@ function backupStatus(context: IpcContext): BackupStatus {
 }
 
 function describeError(error: unknown): string {
-  if (error instanceof StorageError) return error.message
+  if (error instanceof StorageError || error instanceof StructureError) return error.message
   const code = (error as NodeJS.ErrnoException).code
   if (code === 'EPERM' || code === 'EACCES' || code === 'EBUSY') {
     return 'O Windows não deixou mexer na pasta agora (talvez o antivírus ou o Explorer esteja usando). Tente de novo em alguns segundos.'
