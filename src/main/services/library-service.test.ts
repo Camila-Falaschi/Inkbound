@@ -79,6 +79,18 @@ describe('bookFolderName', () => {
     expect(bookFolderName('E então...')).toBe('E então')
   })
 
+  it('não começa com ponto (a estante e o backup pulam essas pastas)', () => {
+    expect(bookFolderName('.Segredo')).toBe('Segredo')
+    expect(bookFolderName('...Fim')).toBe('Fim')
+    expect(bookFolderName('. . Segredo')).toBe('Segredo')
+    expect(bookFolderName('.lixeira')).toBe('lixeira')
+  })
+
+  it('título só com pontos vira "Livro sem título"', () => {
+    expect(bookFolderName('.')).toBe('Livro sem título')
+    expect(bookFolderName('...')).toBe('Livro sem título')
+  })
+
   it('evita os nomes reservados do Windows', () => {
     expect(bookFolderName('CON')).toBe('CON (livro)')
     expect(bookFolderName('nul.txt')).toBe('nul.txt (livro)')
@@ -322,6 +334,14 @@ describe('listBooks', () => {
     mkdirSync(join(libraryDir, 'Pasta qualquer'))
 
     expect(titles(listBooks(libraryDir))).toEqual(['O Último Dragão'])
+  })
+
+  it('encontra um livro cujo título começa com ponto', () => {
+    const result = createBook(libraryDir, { ...info, title: '.Segredo' })
+
+    expect(result.status === 'created' && result.folderName).toBe('Segredo')
+    // O título do livro continua como foi digitado; só a pasta muda.
+    expect(titles(listBooks(libraryDir))).toEqual(['.Segredo'])
   })
 
   it('um livro danificado aparece com o motivo, e não esconde os outros', () => {

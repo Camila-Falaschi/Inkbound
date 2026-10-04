@@ -93,6 +93,10 @@ const MAX_FOLDER_NAME = 80
 export function bookFolderName(title: string): string {
   let name = title.replace(INVALID_CHARS, ' ').replace(/\s+/g, ' ').trim()
 
+  // Sem ponto no começo: a estante e o backup pulam pastas que começam com "."
+  // (é assim que a .lixeira fica de fora), então o livro ficaria invisível.
+  name = name.replace(/^[. ]+/, '')
+
   // Array.from separa por caractere de verdade, para não cortar um emoji ao meio.
   name = Array.from(name).slice(0, MAX_FOLDER_NAME).join('')
 
