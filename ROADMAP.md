@@ -1,0 +1,224 @@
+# Plano de desenvolvimento do Inkbound
+
+Etapas pequenas: cada uma termina com o app funcionando, testes passando e um commit.
+O design de referência fica fora do repositório (`HANDOFF.md` + telas `*.dc.html`).
+Tudo continua 100% offline: sem rede, nuvem ou telemetria.
+
+## Concluído
+
+| Passo | O que entrou |
+|---|---|
+| 1–5 | Esqueleto e segurança, casca visual, navegação, livro em SQLite com migrações, configurações e instância única |
+| 6–8b | Criar, listar, abrir, editar e excluir livro (lixeira com Desfazer) |
+| 9a–9b | Cópias de segurança automáticas e backup manual para o HD externo |
+| 10a | Estrutura do livro no banco (partes, capítulos e cenas) |
+| 10b | Árvore ESTRUTURA na sidebar e tela do Manuscrito |
+
+## Próximos (MVP)
+
+| Passo | O que entra |
+|---|---|
+| 11 | Editor de texto (TipTap, só extensões open source) |
+| 12 | Salvamento automático: 2 s depois de parar de digitar, teto de 10 s, e ao trocar de cena ou fechar |
+| 13 | PT/EN: troca de idioma e modo lado a lado |
+
+## Depois do MVP (nesta ordem)
+
+1. Cópia em Markdown junto do backup
+2. Histórico de versões
+3. **Bloco novo: Commonplace, Story Seeds e Brainstorm** (detalhado abaixo)
+4. Comentários
+5. Personagens, lugares, notas e linha do tempo
+6. Referências
+7. O resto do design
+
+O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
+editor, o histórico é o que protege a escrita.
+
+---
+
+## Bloco novo: Commonplace, Story Seeds e Brainstorm
+
+Design atualizado em 2026-10-03; decisões da Camila em 2026-10-04.
+
+Código das etapas: **B** = base, **C** = Commonplace, **S** = Story Seeds, **BR** = Brainstorm.
+
+### Nomes na interface
+
+As seções se chamam **Commonplace**, **Story Seeds** e **Brainstorm**. No design, o Brainstorm
+aparece como "Earlier version". Botões e textos de dentro usam nomes agradáveis de ler:
+
+| No design | No Inkbound |
+|---|---|
+| Take this quest | Pegue essa quest |
+| Draw a seed | Sortear uma seed |
+| Pin as seed | Guardar como seed |
+| Promote to book | Promover a livro |
+| Earlier version | Brainstorm |
+| Bring into manuscript | Trazer para o manuscrito |
+| To Commonplace | Guardar no Commonplace |
+
+### Quatro coisas diferentes, para não confundir
+
+| | O que é | Onde vive |
+|---|---|---|
+| **Commonplace** | Caderno de inspiração do app inteiro: frases, citações, palavras e notas musicais (só texto) que não pertencem (ainda) a nenhuma história | Biblioteca |
+| **Notas** (etapa futura) | Post-its de um livro: pequenos blocos que é preciso lembrar ao longo da história, ou comentários num trecho | Cada livro |
+| **Brainstorm** | As ideias e cenas originais da história, de antes de escrever o livro de verdade. A história pode mudar por completo (no brainstorm ela era maga; no livro, uma pessoa comum), mas o brainstorm fica guardado para ver o que passava pela cabeça antes | Cada livro |
+| **Histórico de versões** (etapa anterior) | Estados salvos automaticamente do mesmo texto, para voltar atrás | Cada cena |
+
+### B — Base
+
+**B1. Banco da biblioteca e sidebar nova**
+- Um arquivo SQLite para o que não pertence a um livro (fragmentos, humores e seeds), com
+  migrações próprias, cópia de segurança automática (`.seguranca`) e verificação de integridade,
+  do mesmo jeito que os livros.
+- Lugar: `<biblioteca>\.biblioteca\biblioteca.inkbound`. O ponto no começo do nome faz a estante
+  ignorar a pasta, como já acontece com a `.lixeira`.
+- O backup manual passa a copiar essa pasta (hoje ele só copia pastas de livro).
+- Seção BIBLIOTECA da sidebar na ordem nova: Meus livros · Story Seeds · Commonplace · Novo livro,
+  com contagem ao lado e telas vazias ("ainda não há fragmentos").
+
+### C — Commonplace
+
+Só texto: sem imagem e sem áudio.
+
+**C1. Fragmentos no mural**
+- Tipos: frase, citação (com fonte), palavra (com significado), nota musical (descrição em texto).
+- Criar pelo campo do topo do mural; editar; excluir com Desfazer.
+- Filtros por tipo (Tudo · Frases · Citações · Palavras · Músicas).
+
+**C2. Humores**
+- Etiquetas opcionais nos fragmentos; seção HUMORES na sidebar com contagem; filtrar por humor.
+
+**C3. Leitura e fragmento do dia**
+- Visualização de leitura: um fragmento por vez, com anterior, "Outro" (aleatório) e próximo,
+  respeitando o filtro ativo ("12 de 86 · todos os humores").
+- Estante (Meus livros): cartão "Do seu Commonplace" com um fragmento sorteado por dia,
+  guardado nas configurações para não mudar a cada abertura.
+
+**C4. Gaveta do Commonplace nos editores**
+- Painel lateral com busca; arrastar um fragmento para dentro do texto (manuscrito e conto).
+
+### S — Story Seeds
+
+Seeds são pequenas histórias ou ideias de histórias. A ideia é um **quadro de quests de guilda
+de aventureiros**: cada seed é um papel pregado no quadro. **Não é um kanban**: não há colunas,
+abas nem estados para administrar. Também não há prazos nem sequências de dias.
+
+**S1. Quadro de seeds**
+- Seed = ideia de uma ou duas linhas; título opcional (sem título, as primeiras palavras
+  fazem as vezes de título).
+- Campos: tamanho (flash / conto / novela / pode virar livro), pull de 1 a 3 (o quanto a ideia
+  puxa você), humores (os mesmos do Commonplace).
+- Todos os papéis ficam num quadro só. Ordenar por pull. Criar, editar e excluir (com Desfazer).
+
+**S2. Fragmentos nas seeds**
+- "Guardar como seed" a partir de um fragmento; anexar e desanexar fragmentos de uma seed.
+
+**S3. Sortear uma seed**
+- Escolhe um papel do quadro ao acaso, com mais chance para os de pull maior.
+
+**S4. Pegue essa quest: o editor de conto**
+- Abre um editor leve, sem capítulos (reaproveita o editor do passo 11 e o salvamento automático
+  do 12), com o painel da seed ao lado: ideia, tamanho, pull e fragmentos anexados.
+- O papel continua no quadro enquanto o conto está sendo escrito, só com um sinal discreto
+  (ex.: "642 palavras").
+
+**S5. Promover a livro**
+- Toda história pronta vira livro, mesmo curta: é assim que ela sai do quadro.
+- Cria um livro de verdade na biblioteca com o texto do conto (Capítulo 1, Cena 1).
+- O papel **sai do quadro**: a história agora é um livro e vive em Meus livros.
+
+### BR — Brainstorm (por livro)
+
+Cada livro tem duas áreas: o **Brainstorm** (as ideias e cenas originais) e o **Manuscrito**
+(o livro de verdade). São só duas: não há "versão 3".
+
+**BR1. A área de Brainstorm**
+- Item "Brainstorm" na sidebar do livro. Como funciona exatamente depende das dúvidas BR-1 e BR-2.
+- O Brainstorm continua editável.
+- Personagens, linha do tempo e notas são da história de verdade (do livro) e não têm uma
+  cópia no Brainstorm.
+
+**BR2. Brainstorm lado a lado**
+- Botão "Brainstorm" na barra do editor abre o Brainstorm ao lado do manuscrito.
+- Seletor próprio (de cena ou de capítulo) e rolagem independente.
+- O painel ao lado serve para consultar e reaproveitar; para editar, abre-se o Brainstorm em si (BR1).
+
+**BR3. Ações na seleção**
+- Ao selecionar texto no Brainstorm: "Trazer para o manuscrito", "Copiar" e "Guardar no Commonplace".
+- Trechos já reaproveitados ganham a marca "usado no Cap. N" (o número é calculado na hora,
+  então continua certo depois de reordenar os capítulos).
+- Como o Brainstorm continua editável, a marca fica presa ao próprio trecho dentro do texto
+  (e não a uma posição), e acompanha o trecho se o texto em volta mudar.
+
+### Fora do plano (decidido em 2026-10-04)
+
+- **Captura rápida global** (Ctrl+Shift+Space, `QuickCapture.dc.html`): sem necessidade.
+- **"Adicionar a um livro…"** nos fragmentos: sem uso previsto.
+- **Juntar seeds arrastando** uma sobre a outra: copiar, colar e excluir à mão resolve.
+- **Estados e abas das seeds** (On the board / Taken / Written / Released): o quadro é de quests, não um kanban.
+- **Importar .docx/.txt**: a escrita toda acontece no app, então não precisa de leitor de .docx.
+- **Várias versões do livro**: são só duas áreas, Brainstorm e Manuscrito.
+- **Imagem e áudio no Commonplace**: só texto, por enquanto.
+
+### Mudanças no modelo de dados
+
+Tudo local, em SQLite, como o resto. Excluir é sempre lixeira (`deleted_at`) com Desfazer.
+
+**Banco da biblioteca (`biblioteca.inkbound`, arquivo novo)**
+
+| Tabela | Campos principais |
+|---|---|
+| `fragment` | `id`, `kind` (phrase / quote / word / music), `text`, `source` (citação), `meaning` (palavra), `created_at`, `updated_at`, `deleted_at` |
+| `mood` | `id`, `name` (único, sem diferenciar maiúsculas) |
+| `fragment_mood` | `fragment_id`, `mood_id` |
+| `seed` | `id`, `title` (opcional), `premise`, `size` (flash / short / novella / book), `pull` (1–3), `promoted_at` (preenchido ao promover: o papel sai do quadro), `created_at`, `updated_at`, `deleted_at` |
+| `seed_mood` | `seed_id`, `mood_id` |
+| `seed_fragment` | `seed_id`, `fragment_id`, `position` |
+| `seed_story` | `seed_id`, `language`, `title`, `body` (mesmo formato do editor), `word_count`, `updated_at`, `book_folder` (preenchido ao promover) |
+
+**Banco de cada livro (nova migração)**
+
+| Mudança | Detalhe |
+|---|---|
+| Coluna `manuscript_item.area` | `'manuscript'` ou `'brainstorm'`. A árvore e os textos (tabela `item_text`) são os mesmos de hoje; a coluna só diz a qual área o item pertence. Na migração, tudo o que já existe fica em `'manuscript'`. |
+| Marca "usado no Cap. N" | Fica dentro do texto do Brainstorm (no formato do editor), com o id da cena de destino, e não numa tabela à parte. |
+
+Se o Brainstorm for uma lista de cenas soltas (dúvida BR-2), a regra "cena só dentro de capítulo"
+passa a valer só para o Manuscrito.
+
+Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
+
+### Ordem de implementação dentro do bloco
+
+1. **B1** banco da biblioteca + sidebar
+2. **C1 → C2 → C3** fragmentos, humores, leitura e fragmento do dia
+3. **S1 → S2 → S3** quadro, fragmentos nas seeds, sortear
+4. **BR1 → BR2 → BR3** Brainstorm, lado a lado, ações na seleção
+5. **S4 → S5** editor de conto e promover a livro
+6. **C4** gaveta do Commonplace nos editores
+
+### Dúvidas que ainda faltam
+
+**Brainstorm**
+- BR-1. O Brainstorm existe desde o começo em todo livro (você escreve as ideias lá e depois
+  começa o Manuscrito), ou nasce de um botão que move o que está no Manuscrito para o Brainstorm
+  e deixa o Manuscrito vazio?
+- BR-2. Dentro do Brainstorm: uma lista de cenas soltas (cada uma com título e texto), ou a mesma
+  organização do livro (partes, capítulos e cenas)?
+
+**Story Seeds**
+- S-1. "Guardar como seed": a ideia nasce com o texto do fragmento, e o fragmento fica anexado?
+- S-2. O conto tem um idioma só (escolhido ao pegar a quest)?
+- S-3. Promover a livro: abre o formulário de Novo livro já preenchido (título, gênero, capa)?
+
+**Commonplace**
+- C-1. Humores: a pessoa cria livremente, e a mesma lista serve para fragmentos e seeds?
+- C-2. Gaveta nos editores (C4): continua no plano?
+
+Respondidas em 2026-10-04: seeds sem estados (quadro de quests); conto pronto vira livro por
+"Promover a livro", mesmo curto; Brainstorm em vez de versões (só duas áreas), continua editável,
+e o Manuscrito começa vazio (nada é copiado do Brainstorm); personagens, linha do tempo e notas
+são do livro; Commonplace só com texto.
