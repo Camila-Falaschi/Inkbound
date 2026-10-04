@@ -135,16 +135,18 @@ abas nem estados para administrar. Também não há prazos nem sequências de di
 Cada livro tem duas áreas: o **Brainstorm** (as ideias e cenas originais) e o **Manuscrito**
 (o livro de verdade). São só duas: não há "versão 3".
 
-**BR1. A área de Brainstorm**
-- Item "Brainstorm" na sidebar do livro. Como funciona exatamente depende das dúvidas BR-1 e BR-2.
-- O Brainstorm continua editável.
+**BR1. A página de Brainstorm**
+- Todo livro tem um Brainstorm desde o começo: item "Brainstorm" na sidebar do livro.
+- É **uma página só**, como um documento do Google Docs: um texto corrido, sem partes, capítulos
+  ou cenas. Página contínua, sem quebras de página, com o mesmo papel e a mesma fonte do manuscrito.
+- Usa o editor do passo 11 e o salvamento automático do 12. Continua editável sempre.
 - Personagens, linha do tempo e notas são da história de verdade (do livro) e não têm uma
   cópia no Brainstorm.
 
 **BR2. Brainstorm lado a lado**
-- Botão "Brainstorm" na barra do editor abre o Brainstorm ao lado do manuscrito.
-- Seletor próprio (de cena ou de capítulo) e rolagem independente.
-- O painel ao lado serve para consultar e reaproveitar; para editar, abre-se o Brainstorm em si (BR1).
+- Botão "Brainstorm" na barra do editor abre o Brainstorm ao lado do manuscrito, com rolagem
+  independente. (O seletor de capítulo do design não se aplica: o Brainstorm é uma página só.)
+- O painel ao lado serve para consultar e reaproveitar; para escrever nele, abre-se o Brainstorm (BR1).
 
 **BR3. Ações na seleção**
 - Ao selecionar texto no Brainstorm: "Trazer para o manuscrito", "Copiar" e "Guardar no Commonplace".
@@ -183,11 +185,11 @@ Tudo local, em SQLite, como o resto. Excluir é sempre lixeira (`deleted_at`) co
 
 | Mudança | Detalhe |
 |---|---|
-| Coluna `manuscript_item.area` | `'manuscript'` ou `'brainstorm'`. A árvore e os textos (tabela `item_text`) são os mesmos de hoje; a coluna só diz a qual área o item pertence. Na migração, tudo o que já existe fica em `'manuscript'`. |
+| Tabela `brainstorm` | Uma linha por livro: `body` (mesmo formato do editor), `word_count`, `updated_at`. Criada vazia na migração, para todo livro ter o seu desde o começo. |
 | Marca "usado no Cap. N" | Fica dentro do texto do Brainstorm (no formato do editor), com o id da cena de destino, e não numa tabela à parte. |
 
-Se o Brainstorm for uma lista de cenas soltas (dúvida BR-2), a regra "cena só dentro de capítulo"
-passa a valer só para o Manuscrito.
+A estrutura do manuscrito (partes, capítulos e cenas) não muda. O Brainstorm é um texto só, sem
+separação por idioma: é rascunho de ideias, escrito na língua que vier.
 
 Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 
@@ -202,13 +204,6 @@ Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 
 ### Dúvidas que ainda faltam
 
-**Brainstorm**
-- BR-1. O Brainstorm existe desde o começo em todo livro (você escreve as ideias lá e depois
-  começa o Manuscrito), ou nasce de um botão que move o que está no Manuscrito para o Brainstorm
-  e deixa o Manuscrito vazio?
-- BR-2. Dentro do Brainstorm: uma lista de cenas soltas (cada uma com título e texto), ou a mesma
-  organização do livro (partes, capítulos e cenas)?
-
 **Story Seeds**
 - S-1. "Guardar como seed": a ideia nasce com o texto do fragmento, e o fragmento fica anexado?
 - S-2. O conto tem um idioma só (escolhido ao pegar a quest)?
@@ -220,5 +215,6 @@ Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 
 Respondidas em 2026-10-04: seeds sem estados (quadro de quests); conto pronto vira livro por
 "Promover a livro", mesmo curto; Brainstorm em vez de versões (só duas áreas), continua editável,
-e o Manuscrito começa vazio (nada é copiado do Brainstorm); personagens, linha do tempo e notas
-são do livro; Commonplace só com texto.
+e o Manuscrito começa vazio (nada é copiado do Brainstorm); o Brainstorm existe desde o começo
+em todo livro e é uma página só, contínua; personagens, linha do tempo e notas são do livro;
+Commonplace só com texto.
