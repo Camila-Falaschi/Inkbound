@@ -133,3 +133,23 @@ export function LockIcon({ size }: IconProps) {
     </Svg>
   )
 }
+
+/** Desfazer (seta curva para a esquerda). */
+export function UndoIcon({ size = 15 }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M9 14L4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </Svg>
+  )
+}
+
+/** Refazer (seta curva para a direita). */
+export function RedoIcon({ size = 15 }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M15 14l5-5-5-5" />
+      <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+    </Svg>
+  )
+}

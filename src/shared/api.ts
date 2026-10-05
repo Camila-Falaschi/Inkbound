@@ -14,7 +14,15 @@ import type {
   TrashBookResult,
   UpdateBookResult
 } from './book'
-import type { AddItemResult, StructureChangeResult, StructureResult, TrashItemResult } from './manuscript'
+import type {
+  AddItemResult,
+  SaveSceneTextResult,
+  SceneTextResult,
+  StructureChangeResult,
+  StructureResult,
+  TrashItemResult
+} from './manuscript'
+import type { RichTextDoc } from './rich-text'
 
 export type Theme = 'light' | 'dark'
 
@@ -66,4 +74,11 @@ export interface InkboundApi {
   trashItem(folderName: string, itemId: string): Promise<TrashItemResult>
   /** Desfaz uma exclusão (com a "deletedAt" devolvida por trashItem). */
   restoreItem(folderName: string, itemId: string, deletedAt: string): Promise<StructureChangeResult>
+
+  // Texto das cenas (no primeiro idioma do livro, até o passo PT/EN).
+
+  /** O texto de uma cena, no formato do editor. */
+  getSceneText(folderName: string, sceneId: string): Promise<SceneTextResult>
+  /** Grava o texto de uma cena. As palavras são contadas no processo principal. */
+  saveSceneText(folderName: string, sceneId: string, doc: RichTextDoc): Promise<SaveSceneTextResult>
 }

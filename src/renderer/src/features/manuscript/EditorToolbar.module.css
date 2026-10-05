@@ -1,0 +1,67 @@
+/* Barra de formatação (design: Main.dc.html, "Discreet toolbar"). */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 9px;
+  background: var(--color-paper);
+}
+
+.button {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* Formatação ligada onde está o cursor. */
+.button[aria-pressed='true'] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.button:disabled {
+  color: var(--color-text-secondary);
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* As letras N, I e S mostram o próprio efeito, na fonte do texto. */
+.bold,
+.italic,
+.underline {
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.italic {
+  font-style: italic;
+}
+
+.underline {
+  text-decoration: underline;
+}
+
+.divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--color-border-subtle);
+}

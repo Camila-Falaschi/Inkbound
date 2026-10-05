@@ -13,6 +13,8 @@ import type {
 } from '../shared/book'
 import type {
   AddItemResult,
+  SaveSceneTextResult,
+  SceneTextResult,
   StructureChangeResult,
   StructureResult,
   TrashItemResult
@@ -31,10 +33,12 @@ import {
   addBookChapter,
   addBookPart,
   addBookScene,
+  getBookSceneText,
   getBookStructure,
   moveBookItem,
   renameBookItem,
   restoreBookItem,
+  saveBookSceneText,
   trashBookItem
 } from './services/structure-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
@@ -234,6 +238,21 @@ export function registerIpcHandlers(context: IpcContext): void {
         restoreBookItem(libraryDir, folderName, itemId, deletedAt)
         return { status: 'done' }
       })
+  )
+
+  // --- Texto das cenas -------------------------------------------------------------
+
+  ipcMain.handle('text:get', (_event, folderName: unknown, sceneId: unknown): SceneTextResult =>
+    failSafe('ler o texto da cena', () => ({ status: 'ok', ...getBookSceneText(libraryDir, folderName, sceneId) }))
+  )
+
+  ipcMain.handle(
+    'text:save',
+    (_event, folderName: unknown, sceneId: unknown, doc: unknown): SaveSceneTextResult =>
+      failSafe('salvar o texto da cena', () => ({
+        status: 'saved',
+        wordCount: saveBookSceneText(libraryDir, folderName, sceneId, doc)
+      }))
   )
 }
 

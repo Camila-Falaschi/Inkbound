@@ -1,14 +1,17 @@
 import type { Book, Language } from '../../shared/book'
 import type { StructureNode } from '../../shared/manuscript'
+import { isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
 import { withBook } from './library-service'
 import {
   addChapter,
   addPart,
   addScene,
+  getSceneText,
   getStructure,
   moveItem,
   renameItem,
   restoreItem,
+  saveSceneText,
   StructureError,
   trashItem
 } from './manuscript-service'
@@ -86,6 +89,26 @@ export function restoreBookItem(libraryDir: string, folderName: unknown, itemId:
   const id = asId(itemId)
   if (typeof deletedAt !== 'string') throw new StructureError('Pedido inválido: falta a data da exclusão.')
   withBook(libraryDir, folderName, (db) => restoreItem(db, id, deletedAt))
+}
+
+/** O texto de uma cena, no idioma da árvore. */
+export function getBookSceneText(
+  libraryDir: string,
+  folderName: unknown,
+  sceneId: unknown
+): { language: Language; doc: RichTextDoc | null; wordCount: number } {
+  const id = asId(sceneId)
+  return withBook(libraryDir, folderName, (db, book) => {
+    const language = structureLanguage(book)
+    return { language, ...getSceneText(db, id, language) }
+  })
+}
+
+/** Grava o texto de uma cena, no idioma da árvore. Devolve as palavras. */
+export function saveBookSceneText(libraryDir: string, folderName: unknown, sceneId: unknown, doc: unknown): number {
+  const id = asId(sceneId)
+  if (!isRichTextDoc(doc)) throw new StructureError('Pedido inválido: o texto não está no formato do editor.')
+  return withBook(libraryDir, folderName, (db, book) => saveSceneText(db, id, structureLanguage(book), doc))
 }
 
 // O primeiro idioma do livro. Todo livro tem pelo menos um (validateBookInfo exige).

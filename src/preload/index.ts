@@ -26,7 +26,9 @@ const api: InkboundApi = {
   moveItem: (folderName, itemId, direction) => ipcRenderer.invoke('structure:move', folderName, itemId, direction),
   trashItem: (folderName, itemId) => ipcRenderer.invoke('structure:trash', folderName, itemId),
   restoreItem: (folderName, itemId, deletedAt) =>
-    ipcRenderer.invoke('structure:restore', folderName, itemId, deletedAt)
+    ipcRenderer.invoke('structure:restore', folderName, itemId, deletedAt),
+  getSceneText: (folderName, sceneId) => ipcRenderer.invoke('text:get', folderName, sceneId),
+  saveSceneText: (folderName, sceneId, doc) => ipcRenderer.invoke('text:save', folderName, sceneId, doc)
 }
 
 contextBridge.exposeInMainWorld('inkbound', api)

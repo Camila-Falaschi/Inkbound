@@ -2,8 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import type { LibraryEntry } from '../../../../shared/book'
 
 // Guarda a lista de livros para todas as telas que precisam dela
-// (a estante e a contagem na sidebar), lida uma vez só do disco.
-// Depois de criar, editar ou excluir um livro, quem fez a mudança chama reload().
+// (a estante e a contagem na sidebar). É lida ao abrir o app e de novo sempre
+// que a estante aparece. Depois de criar, editar ou excluir um livro, quem fez
+// a mudança também chama reload().
 
 export type LibraryState =
   | { status: 'loading' }

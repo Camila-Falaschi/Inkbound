@@ -33,6 +33,8 @@ interface Structure {
   startRename(id: string): void
   stopRename(): void
 
+  /** Lê de novo a árvore e o livro (ex.: depois de salvar um texto, as palavras mudam). */
+  refresh(): Promise<void>
   addPart(): Promise<void>
   addChapter(partId: string | null): Promise<void>
   addScene(chapterId: string): Promise<void>
@@ -196,6 +198,7 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     renamingId,
     startRename: setRenamingId,
     stopRename: () => setRenamingId(null),
+    refresh: async () => void (await refresh()),
     addPart,
     addChapter,
     addScene,

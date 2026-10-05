@@ -1,14 +1,17 @@
-import { Fragment } from 'react'
+import { useEffect, useState } from 'react'
+import type { Language } from '../../../../shared/book'
 import type { StructureNode } from '../../../../shared/manuscript'
+import type { RichTextDoc } from '../../../../shared/rich-text'
 import { Button } from '../../components/Button'
-import { defaultLabel, findPath, visiblePath } from '../../lib/structure'
+import { findPath } from '../../lib/structure'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { SceneEditor } from './SceneEditor'
 import { useStructure } from './StructureProvider'
 import styles from './ManuscriptScreen.module.css'
 
-// Manuscrito (design: Main.dc.html). Por enquanto mostra só onde a pessoa está
-// (parte / capítulo / cena) numa folha vazia: o editor de texto é o passo 11.
+// Manuscrito (design: Main.dc.html): decide o que mostrar (avisos ou a folha
+// com o editor) e carrega o texto da cena aberta.
 // O texto mora sempre numa cena; quando o capítulo tem uma cena só, ela fica
 // escondida e a tela mostra só o capítulo.
 export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
@@ -44,41 +47,49 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
     )
   }
 
-  return <ScenePage path={path} />
+  // key: cada cena ganha uma página nova (texto carregado do zero, desfazer próprio).
+  return <ScenePage key={path[path.length - 1]!.id} path={path} />
 }
 
+type TextState =
+  | { status: 'loading' }
+  | { status: 'ok'; language: Language; doc: RichTextDoc | null }
+  | { status: 'failed'; message: string }
+
+// Carrega o texto da cena e só então mostra o editor. Se o texto não puder
+// ser lido, mostra o erro em vez de uma página em branco (que, salva, apagaria o texto).
 function ScenePage({ path }: { path: StructureNode[] }) {
-  const chapter = path.find((node) => node.kind === 'chapter')
-  const scene = path[path.length - 1]!
-  const shown = visiblePath(path)
-  const sceneHidden = shown.length < path.length
+  const { folderName } = useOpenBook()
+  const sceneId = path[path.length - 1]!.id
+  const [text, setText] = useState<TextState>({ status: 'loading' })
 
-  return (
-    <div className={styles.screen}>
-      {/* Onde a pessoa está, como no design: "Parte I / Capítulo 1 / Cena 1" (sem a cena escondida). */}
-      <nav aria-label="Você está em" className={styles.topBar}>
-        {shown.map((node, index) => (
-          <Fragment key={node.id}>
-            {index > 0 && <span aria-hidden="true">/</span>}
-            <span className={index === shown.length - 1 ? styles.here : undefined}>{defaultLabel(node)}</span>
-          </Fragment>
-        ))}
-      </nav>
+  useEffect(() => {
+    let current = true // ignora a resposta se a pessoa já saiu desta cena
+    window.inkbound.getSceneText(folderName, sceneId).then(
+      (result) => {
+        if (!current) return
+        setText(
+          result.status === 'ok'
+            ? { status: 'ok', language: result.language, doc: result.doc }
+            : { status: 'failed', message: result.message }
+        )
+      },
+      (error: unknown) => current && setText({ status: 'failed', message: String(error) })
+    )
+    return () => {
+      current = false
+    }
+  }, [folderName, sceneId])
 
-      <div className={styles.paperArea}>
-        <article className={styles.paper}>
-          {chapter && <div className={styles.chapterLabel}>CAPÍTULO {chapter.number}</div>}
-          {chapter?.title && <h1 className={styles.chapterTitle}>{chapter.title}</h1>}
-          {!sceneHidden && (
-            <p className={styles.sceneTitle}>
-              {scene.title ? `${defaultLabel(scene)} · ${scene.title}` : defaultLabel(scene)}
-            </p>
-          )}
-          <p className={styles.placeholder}>O editor de texto chega na próxima etapa.</p>
-        </article>
-      </div>
-    </div>
-  )
+  if (text.status === 'loading') return null // é rápido; evita piscar uma folha vazia
+  if (text.status === 'failed') {
+    return (
+      <Notice title="Não foi possível abrir este texto">
+        <p>{text.message}</p>
+      </Notice>
+    )
+  }
+  return <SceneEditor path={path} language={text.language} initialDoc={text.doc} />
 }
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {

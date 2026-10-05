@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Button } from '../../components/Button'
 import { PlusIcon } from '../../components/icons'
 import { useNavigation } from '../../navigation/NavigationProvider'
@@ -10,6 +11,12 @@ export function LibraryScreen() {
   const { navigate } = useNavigation()
   const { state, reload } = useLibrary()
   const openNewBook = () => navigate({ name: 'new-book' })
+
+  // Lê a lista de novo sempre que a estante aparece: escrever num livro muda
+  // o "Editado há…" e a ordem dos cartões (o mais recente primeiro).
+  useEffect(() => {
+    void reload()
+  }, [reload])
 
   const hasBooks = state.status === 'ok' && state.entries.length > 0
 

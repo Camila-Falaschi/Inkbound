@@ -2,10 +2,13 @@ import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type { BookStats, Language } from '../../shared/book'
 import type { ItemKind, StructureNode } from '../../shared/manuscript'
+import { docWordCount, isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
+import { touchBook } from '../repositories/book-repo'
 import {
   activeChildren,
   countActive,
   getItem,
+  getText,
   insertItem,
   markSubtreeDeleted,
   nextPosition,
@@ -13,6 +16,7 @@ import {
   sceneWords,
   setPlace,
   structureRows,
+  upsertBody,
   upsertTitle,
   type ItemRow
 } from '../repositories/manuscript-repo'
@@ -173,6 +177,52 @@ export function moveItemTo(db: DatabaseSync, id: string, newParentId: string | n
 }
 
 // ---------------------------------------------------------------------------
+// Texto das cenas
+// ---------------------------------------------------------------------------
+
+/** O texto de uma cena num idioma. Cena ainda sem texto: doc null e 0 palavras. */
+export function getSceneText(
+  db: DatabaseSync,
+  sceneId: string,
+  language: Language
+): { doc: RichTextDoc | null; wordCount: number } {
+  sceneItem(db, sceneId)
+  const row = getText(db, sceneId, language)
+  if (!row || row.body === null) return { doc: null, wordCount: 0 }
+
+  // Um texto que não dá para ler NUNCA vira página em branco: se virasse,
+  // salvar por cima apagaria o que estava lá. A tela mostra o erro em vez do editor.
+  let doc: unknown
+  try {
+    doc = JSON.parse(row.body)
+  } catch {
+    doc = null
+  }
+  if (!isRichTextDoc(doc)) throw new StructureError('O texto desta cena está danificado e não pôde ser lido.')
+  return { doc, wordCount: row.word_count }
+}
+
+/**
+ * Grava o texto de uma cena num idioma. As palavras são contadas aqui, a partir
+ * do próprio texto gravado (não se confia num número vindo da tela). Devolve as palavras.
+ */
+export function saveSceneText(
+  db: DatabaseSync,
+  sceneId: string,
+  language: Language,
+  doc: RichTextDoc,
+  now = new Date()
+): number {
+  return transaction(db, () => {
+    sceneItem(db, sceneId)
+    const wordCount = docWordCount(doc)
+    upsertBody(db, sceneId, language, JSON.stringify(doc), wordCount, now)
+    touchBook(db, now)
+    return wordCount
+  })
+}
+
+// ---------------------------------------------------------------------------
 // Lixeira
 // ---------------------------------------------------------------------------
 
@@ -211,6 +261,14 @@ const KIND_NAMES: Record<ItemKind, string> = { part: 'uma parte', chapter: 'um c
 function placeName(parent: ItemRow | null): string {
   if (parent === null) return 'a raiz do livro'
   return KIND_NAMES[parent.kind]
+}
+
+// Uma cena que existe. Pode estar na lixeira: se a pessoa exclui a cena que está
+// escrevendo, o texto ainda é salvo ao sair dela, e volta junto com o Desfazer.
+function sceneItem(db: DatabaseSync, id: string): ItemRow {
+  const item = getItem(db, id)
+  if (!item || item.kind !== 'scene') throw new StructureError('Cena não encontrada no livro.')
+  return item
 }
 
 // Um item que existe e não está na lixeira; senão, erro.

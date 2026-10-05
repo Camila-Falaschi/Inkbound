@@ -5,6 +5,8 @@ import type { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo } from '../../shared/book'
 import type { StructureNode } from '../../shared/manuscript'
+import type { RichTextDoc } from '../../shared/rich-text'
+import { getBook } from '../repositories/book-repo'
 import { createBookFile } from '../storage/book-file'
 import {
   addChapter,
@@ -12,11 +14,13 @@ import {
   addScene,
   canContain,
   getManuscriptStats,
+  getSceneText,
   getStructure,
   moveItem,
   moveItemTo,
   renameItem,
   restoreItem,
+  saveSceneText,
   StructureError,
   trashItem
 } from './manuscript-service'
@@ -227,5 +231,64 @@ describe('números do livro', () => {
     expect(partNode?.wordCount).toBe(500)
     expect(partNode?.children[0]?.wordCount).toBe(500)
     expect(partNode?.children[0]?.children.map((scene) => scene.wordCount)).toEqual([300, 200])
+  })
+})
+
+describe('texto das cenas', () => {
+  // Documento do editor com um parágrafo por texto.
+  const text = (...paragraphs: string[]): RichTextDoc => ({
+    type: 'doc',
+    content: paragraphs.map((paragraph) => ({ type: 'paragraph', content: [{ type: 'text', text: paragraph }] }))
+  })
+
+  it('cena nova ainda não tem texto', () => {
+    const { sceneId } = addChapter(db, null)
+    expect(getSceneText(db, sceneId, 'pt-BR')).toEqual({ doc: null, wordCount: 0 })
+  })
+
+  it('grava, lê de volta e conta as palavras (que aparecem na árvore)', () => {
+    const { sceneId } = addChapter(db, null)
+    const doc = text('O quarto estava em silêncio.', 'Ela olhou para a janela.')
+    expect(saveSceneText(db, sceneId, 'pt-BR', doc)).toBe(10)
+    expect(getSceneText(db, sceneId, 'pt-BR')).toEqual({ doc, wordCount: 10 })
+    expect(getStructure(db, 'pt-BR')[0]?.wordCount).toBe(10)
+  })
+
+  it('cada idioma tem o seu texto, e o título não se perde ao gravar', () => {
+    const { sceneId } = addChapter(db, null)
+    renameItem(db, sceneId, 'pt-BR', 'No mercado')
+    saveSceneText(db, sceneId, 'pt-BR', text('Era uma vez'))
+    saveSceneText(db, sceneId, 'en-US', text('Once upon a time'))
+    expect(getSceneText(db, sceneId, 'pt-BR').wordCount).toBe(3)
+    expect(getSceneText(db, sceneId, 'en-US').wordCount).toBe(4)
+    expect(tree()).toEqual(['Capítulo 1', '  Cena 1 · No mercado'])
+  })
+
+  it('gravar um texto marca o livro como editado', () => {
+    const { sceneId } = addChapter(db, null)
+    saveSceneText(db, sceneId, 'pt-BR', text('Agora'), new Date('2030-01-02T03:04:05Z'))
+    expect(getBook(db)?.updatedAt).toBe('2030-01-02T03:04:05.000Z')
+  })
+
+  it('só cenas têm texto', () => {
+    const { chapterId } = addChapter(db, null)
+    expect(() => saveSceneText(db, chapterId, 'pt-BR', text('Não'))).toThrow(StructureError)
+    expect(() => getSceneText(db, 'não-existe', 'pt-BR')).toThrow(StructureError)
+  })
+
+  it('o texto de uma cena excluída ainda é salvo e volta com o Desfazer', () => {
+    const { chapterId, sceneId } = addChapter(db, null)
+    const deletedAt = trashItem(db, chapterId)
+    saveSceneText(db, sceneId, 'pt-BR', text('Escrito por último'))
+    restoreItem(db, chapterId, deletedAt)
+    expect(getSceneText(db, sceneId, 'pt-BR').wordCount).toBe(3)
+  })
+
+  it('texto danificado no banco dá erro (e não vira página em branco)', () => {
+    const { sceneId } = addChapter(db, null)
+    db.prepare(
+      `INSERT INTO item_text (item_id, language, body, updated_at) VALUES (?, 'pt-BR', '{quebrado', '2026-10-05')`
+    ).run(sceneId)
+    expect(() => getSceneText(db, sceneId, 'pt-BR')).toThrow('danificado')
   })
 })

@@ -33,6 +33,11 @@ export function insertBook(db: DatabaseSync, info: BookInfo, now: Date): Book {
   return { ...info, createdAt: timestamp, updatedAt: timestamp }
 }
 
+/** Marca o livro como editado agora (ex.: ao gravar um texto), para a estante mostrar "Editado agora". */
+export function touchBook(db: DatabaseSync, now: Date): void {
+  db.prepare('UPDATE book SET updated_at = ? WHERE id = 1').run(now.toISOString())
+}
+
 /** Troca as informações do livro. A data de criação fica; a de edição vira "now". */
 export function updateBook(db: DatabaseSync, info: BookInfo, now: Date): void {
   db.prepare(

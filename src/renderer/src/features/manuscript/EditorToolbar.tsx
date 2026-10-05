@@ -1,0 +1,88 @@
+import { useEditorState, type Editor } from '@tiptap/react'
+import { RedoIcon, UndoIcon } from '../../components/icons'
+import styles from './EditorToolbar.module.css'
+
+// Barra discreta de formatação, acima da folha (design: Main.dc.html).
+// Os mesmos comandos funcionam pelo teclado: Ctrl+B, Ctrl+I, Ctrl+U, Ctrl+Z e Ctrl+Y.
+//
+// "onMouseDown + preventDefault" impede o botão de roubar o foco do texto:
+// a seleção continua visível e dá para seguir digitando depois do clique.
+export function EditorToolbar({ editor }: { editor: Editor }) {
+  // Lido de novo a cada mudança no editor (texto ou cursor). A barra só
+  // redesenha quando algum destes valores muda.
+  const state = useEditorState({
+    editor,
+    selector: (snapshot) => ({
+      bold: snapshot.editor.isActive('bold'),
+      italic: snapshot.editor.isActive('italic'),
+      underline: snapshot.editor.isActive('underline'),
+      canUndo: snapshot.editor.can().undo(),
+      canRedo: snapshot.editor.can().redo()
+    })
+  })
+
+  return (
+    <div role="toolbar" aria-label="Formatação" className={styles.toolbar}>
+      <ToolButton
+        label="Negrito (Ctrl+B)"
+        pressed={state.bold}
+        className={styles.bold}
+        onClick={() => editor.chain().focus().toggleBold().run()}
+      >
+        N
+      </ToolButton>
+      <ToolButton
+        label="Itálico (Ctrl+I)"
+        pressed={state.italic}
+        className={styles.italic}
+        onClick={() => editor.chain().focus().toggleItalic().run()}
+      >
+        I
+      </ToolButton>
+      <ToolButton
+        label="Sublinhado (Ctrl+U)"
+        pressed={state.underline}
+        className={styles.underline}
+        onClick={() => editor.chain().focus().toggleUnderline().run()}
+      >
+        S
+      </ToolButton>
+
+      <span className={styles.divider} />
+
+      <ToolButton label="Desfazer (Ctrl+Z)" disabled={!state.canUndo} onClick={() => editor.chain().focus().undo().run()}>
+        <UndoIcon />
+      </ToolButton>
+      <ToolButton label="Refazer (Ctrl+Y)" disabled={!state.canRedo} onClick={() => editor.chain().focus().redo().run()}>
+        <RedoIcon />
+      </ToolButton>
+    </div>
+  )
+}
+
+interface ToolButtonProps {
+  label: string
+  /** Formatação ligada no ponto do cursor (ex.: o texto ali já está em negrito). */
+  pressed?: boolean
+  disabled?: boolean
+  className?: string
+  onClick(): void
+  children: React.ReactNode
+}
+
+function ToolButton({ label, pressed, disabled, className, onClick, children }: ToolButtonProps) {
+  return (
+    <button
+      type="button"
+      className={`${styles.button} ${className ?? ''}`}
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      disabled={disabled}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  )
+}

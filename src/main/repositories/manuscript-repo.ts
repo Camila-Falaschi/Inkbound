@@ -139,3 +139,33 @@ export function sceneWords(db: DatabaseSync, language: string): number {
     .get(language) as { total: number }
   return row.total
 }
+
+export interface TextRow {
+  body: string | null
+  word_count: number
+}
+
+/** O texto de um item num idioma; null se ainda não há linha daquele idioma. */
+export function getText(db: DatabaseSync, id: string, language: string): TextRow | null {
+  const row = db
+    .prepare('SELECT body, word_count FROM item_text WHERE item_id = ? AND language = ?')
+    .get(id, language) as TextRow | undefined
+  return row ?? null
+}
+
+/** Grava o texto (JSON do editor) e as palavras de um idioma. Cria a linha se ainda não existe. */
+export function upsertBody(
+  db: DatabaseSync,
+  id: string,
+  language: string,
+  body: string,
+  wordCount: number,
+  now: Date
+): void {
+  db.prepare(
+    `INSERT INTO item_text (item_id, language, body, word_count, updated_at)
+     VALUES (:id, :language, :body, :wordCount, :now)
+     ON CONFLICT (item_id, language) DO UPDATE
+     SET body = excluded.body, word_count = excluded.word_count, updated_at = excluded.updated_at`
+  ).run({ id, language, body, wordCount, now: now.toISOString() })
+}

@@ -1,0 +1,157 @@
+/* Manuscrito (design: Main.dc.html): barra de 48 px em cima, a barra de
+   formatação e a folha centralizada, que vai até o pé da tela. */
+
+.screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.topBar {
+  height: 48px;
+  flex: 0 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 16px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.here {
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+/* Palavras e situação do salvamento. */
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  font-size: 12.5px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.savedIcon {
+  display: flex;
+  color: var(--color-success);
+}
+
+.status[data-status='failed'] {
+  color: var(--color-error);
+}
+
+.toolbarRow {
+  display: flex;
+  justify-content: center;
+  padding: 2px 16px 14px;
+}
+
+.paperArea {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  padding: 0 24px;
+}
+
+/* A folha: papel com sombra suave. */
+.paper {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  padding: 64px 88px 40px;
+  border-radius: 3px 3px 0 0;
+  background: var(--color-paper);
+  box-shadow:
+    0 1px 2px rgba(60, 45, 30, 0.06),
+    0 8px 28px rgba(60, 45, 30, 0.07);
+  font-family: var(--font-serif);
+}
+
+.chapterLabel {
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+}
+
+/* H1 do capítulo: Literata 34 / 500 */
+.chapterTitle {
+  margin-top: 10px;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.sceneTitle {
+  margin-top: 28px;
+  font-size: 18px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Área do texto: ocupa o resto da folha, para um clique em qualquer
+   lugar dela colocar o cursor no texto. */
+.body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-top: 32px;
+}
+
+.content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* O texto em si (o elemento editável do TipTap). Corpo: Literata 18 / 1,75. */
+.prose {
+  flex: 1;
+  min-height: 240px;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+
+/* Sem a moldura de foco do resto do app (base.css): no texto, o cursor piscando já mostra o foco. */
+.prose:focus-visible {
+  outline: none;
+}
+
+.prose p {
+  margin: 0 0 20px;
+  font-size: 18px;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+/* "Comece a escrever aqui.", por cima da primeira linha quando a página está vazia. */
+.emptyHint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 18px;
+  line-height: 1.75;
+  font-style: italic;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}

@@ -1,6 +1,7 @@
 // Estrutura do manuscrito, usada pelos dois lados (telas e processo principal).
 
 import type { Language } from './book'
+import type { RichTextDoc } from './rich-text'
 
 export type ItemKind = 'part' | 'chapter' | 'scene'
 
@@ -42,6 +43,14 @@ export type AddItemResult =
 
 /** Resposta ao pedido de mandar um item para a lixeira. "deletedAt" serve para desfazer. */
 export type TrashItemResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
+
+/** Resposta ao pedido do texto de uma cena. doc null = a cena ainda não tem texto. */
+export type SceneTextResult =
+  | { status: 'ok'; language: Language; doc: RichTextDoc | null; wordCount: number }
+  | { status: 'failed'; message: string }
+
+/** Resposta de gravar o texto de uma cena, com as palavras contadas no processo principal. */
+export type SaveSceneTextResult = { status: 'saved'; wordCount: number } | { status: 'failed'; message: string }
 
 /** Resposta de renomear, mover e restaurar um item. */
 export type StructureChangeResult = { status: 'done' } | { status: 'failed'; message: string }
