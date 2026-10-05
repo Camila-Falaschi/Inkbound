@@ -25,18 +25,20 @@ const api: InkboundApi = {
   getBackupStatus: () => ipcRenderer.invoke('backup:status'),
   chooseBackupFolder: () => ipcRenderer.invoke('backup:choose-folder'),
   runBackup: () => ipcRenderer.invoke('backup:run'),
-  getStructure: (folderName) => ipcRenderer.invoke('structure:get', folderName),
+  getStructure: (folderName, language) => ipcRenderer.invoke('structure:get', folderName, language),
   addPart: (folderName) => ipcRenderer.invoke('structure:add-part', folderName),
   addChapter: (folderName, partId) => ipcRenderer.invoke('structure:add-chapter', folderName, partId),
   addScene: (folderName, chapterId) => ipcRenderer.invoke('structure:add-scene', folderName, chapterId),
-  renameItem: (folderName, itemId, title) => ipcRenderer.invoke('structure:rename', folderName, itemId, title),
+  renameItem: (folderName, language, itemId, title) =>
+    ipcRenderer.invoke('structure:rename', folderName, language, itemId, title),
   moveItem: (folderName, itemId, direction) => ipcRenderer.invoke('structure:move', folderName, itemId, direction),
   getTrashSummary: (folderName, itemId) => ipcRenderer.invoke('structure:trash-summary', folderName, itemId),
   trashItem: (folderName, itemId) => ipcRenderer.invoke('structure:trash', folderName, itemId),
   restoreItem: (folderName, itemId, deletedAt) =>
     ipcRenderer.invoke('structure:restore', folderName, itemId, deletedAt),
-  getSceneText: (folderName, sceneId) => ipcRenderer.invoke('text:get', folderName, sceneId),
-  saveSceneText: (folderName, sceneId, doc) => ipcRenderer.invoke('text:save', folderName, sceneId, doc)
+  getSceneText: (folderName, language, sceneId) => ipcRenderer.invoke('text:get', folderName, language, sceneId),
+  saveSceneText: (folderName, language, sceneId, doc) =>
+    ipcRenderer.invoke('text:save', folderName, language, sceneId, doc)
 }
 
 contextBridge.exposeInMainWorld('inkbound', api)

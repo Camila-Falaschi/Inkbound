@@ -1,5 +1,5 @@
 import type { Language } from '../../../shared/book'
-import type { StructureNode, TrashSummary } from '../../../shared/manuscript'
+import type { ItemKind, StructureNode, TrashSummary } from '../../../shared/manuscript'
 import { formatNumber, plural } from './format'
 
 // Funções puras sobre a árvore ESTRUTURA (partes, capítulos e cenas).
@@ -38,6 +38,19 @@ export function defaultLabel(node: StructureNode): string {
   if (node.kind === 'part') return `Parte ${toRoman(node.number)}`
   if (node.kind === 'chapter') return `Capítulo ${node.number}`
   return `Cena ${node.number}`
+}
+
+// Palavras dos rótulos da folha, no idioma do texto. A interface (árvore, avisos)
+// continua em português; a folha é o livro, então segue o idioma em que se escreve.
+const PAPER_WORDS: Record<Language, Record<ItemKind, string>> = {
+  'pt-BR': { part: 'Parte', chapter: 'Capítulo', scene: 'Cena' },
+  'en-US': { part: 'Part', chapter: 'Chapter', scene: 'Scene' }
+}
+
+/** Rótulo na folha, no idioma do texto: "Capítulo 3" · "Chapter 3" · "Scene 2" · "Part IV". */
+export function paperLabel(node: StructureNode, language: Language): string {
+  const number = node.kind === 'part' ? toRoman(node.number) : String(node.number)
+  return `${PAPER_WORDS[language][node.kind]} ${number}`
 }
 
 /**

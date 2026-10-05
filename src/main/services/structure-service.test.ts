@@ -2,7 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { BookInfo } from '../../shared/book'
+import type { BookInfo, Language } from '../../shared/book'
+import type { StructureNode } from '../../shared/manuscript'
 import { StorageError } from '../storage/errors'
 import { createBook, withBook } from './library-service'
 import { getStructure, StructureError } from './manuscript-service'
@@ -10,10 +11,12 @@ import {
   addBookChapter,
   addBookPart,
   addBookScene,
+  getBookSceneText,
   getBookStructure,
   moveBookItem,
   renameBookItem,
   restoreBookItem,
+  saveBookSceneText,
   trashBookItem
 } from './structure-service'
 
@@ -41,34 +44,37 @@ function newBook(bookInfo: BookInfo = info): string {
   return result.folderName
 }
 
-// Títulos da árvore, um por linha, com recuo por nível (ex.: "  Capítulo · O Começo").
-function titles(folderName: string): string[] {
+// Títulos da árvore num idioma, um por linha, com recuo por nível (ex.: "  Capítulo · O Começo").
+function titles(folderName: string, language: Language = 'pt-BR'): string[] {
   const names = { part: 'Parte', chapter: 'Capítulo', scene: 'Cena' }
   const lines: string[] = []
-  const walk = (nodes: ReturnType<typeof getBookStructure>['nodes'], depth: number) => {
+  const walk = (nodes: StructureNode[], depth: number) => {
     for (const node of nodes) {
       lines.push(`${'  '.repeat(depth)}${names[node.kind]}${node.title ? ` · ${node.title}` : ''}`)
       walk(node.children, depth + 1)
     }
   }
-  walk(getBookStructure(libraryDir, folderName).nodes, 0)
+  walk(getBookStructure(libraryDir, folderName, language), 0)
   return lines
 }
 
 describe('getBookStructure', () => {
-  it('livro novo: árvore vazia, no primeiro idioma do livro', () => {
+  it('livro novo: árvore vazia', () => {
     const folderName = newBook()
-    expect(getBookStructure(libraryDir, folderName)).toEqual({ language: 'pt-BR', nodes: [] })
+    expect(getBookStructure(libraryDir, folderName, 'pt-BR')).toEqual([])
   })
 
-  it('livro só em inglês: a árvore vem em inglês', () => {
+  it('recusa um idioma que o livro não tem', () => {
     const folderName = newBook({ ...info, languages: ['en-US'] })
-    expect(getBookStructure(libraryDir, folderName).language).toBe('en-US')
+    expect(getBookStructure(libraryDir, folderName, 'en-US')).toEqual([])
+    expect(() => getBookStructure(libraryDir, folderName, 'pt-BR')).toThrow(StructureError)
+    expect(() => getBookStructure(libraryDir, folderName, 'fr-FR')).toThrow(StructureError)
+    expect(() => getBookStructure(libraryDir, folderName, 42)).toThrow(StructureError)
   })
 
   it('recusa um nome de pasta que sai da biblioteca', () => {
-    expect(() => getBookStructure(libraryDir, '..\\..\\Windows')).toThrow(StorageError)
-    expect(() => getBookStructure(libraryDir, 42)).toThrow(StorageError)
+    expect(() => getBookStructure(libraryDir, '..\\..\\Windows', 'pt-BR')).toThrow(StorageError)
+    expect(() => getBookStructure(libraryDir, 42, 'pt-BR')).toThrow(StorageError)
   })
 })
 
@@ -83,7 +89,7 @@ describe('criar', () => {
     const scene = addBookScene(libraryDir, folderName, chapter.itemId)
     expect(scene.sceneId).toBe(scene.itemId)
 
-    const [partNode] = getBookStructure(libraryDir, folderName).nodes
+    const [partNode] = getBookStructure(libraryDir, folderName, 'pt-BR')
     expect(partNode?.id).toBe(part.itemId)
     expect(partNode?.children[0]?.id).toBe(chapter.itemId)
     expect(partNode?.children[0]?.children.map((node) => node.id)).toEqual([chapter.sceneId, scene.itemId])
@@ -106,21 +112,26 @@ describe('criar', () => {
 })
 
 describe('renomear', () => {
-  it('grava o título no primeiro idioma do livro; o outro idioma fica como estava', () => {
+  it('grava o título no idioma pedido; o outro idioma fica como estava', () => {
     const folderName = newBook()
     const chapter = addBookChapter(libraryDir, folderName, null)
-    renameBookItem(libraryDir, folderName, chapter.itemId, '  O Começo  ')
+    renameBookItem(libraryDir, folderName, 'pt-BR', chapter.itemId, '  O Começo  ')
 
     expect(titles(folderName)).toEqual(['Capítulo · O Começo', '  Cena'])
     // Confere direto no arquivo: o título em inglês continua vazio.
     const english = withBook(libraryDir, folderName, (db) => getStructure(db, 'en-US'))
     expect(english[0]?.title).toBe('')
+
+    renameBookItem(libraryDir, folderName, 'en-US', chapter.itemId, 'The Beginning')
+    expect(titles(folderName, 'en-US')).toEqual(['Capítulo · The Beginning', '  Cena'])
+    expect(titles(folderName, 'pt-BR')).toEqual(['Capítulo · O Começo', '  Cena'])
   })
 
-  it('recusa título que não é texto', () => {
-    const folderName = newBook()
+  it('recusa título que não é texto e idioma que o livro não tem', () => {
+    const folderName = newBook({ ...info, languages: ['pt-BR'] })
     const chapter = addBookChapter(libraryDir, folderName, null)
-    expect(() => renameBookItem(libraryDir, folderName, chapter.itemId, 42)).toThrow(StructureError)
+    expect(() => renameBookItem(libraryDir, folderName, 'pt-BR', chapter.itemId, 42)).toThrow(StructureError)
+    expect(() => renameBookItem(libraryDir, folderName, 'en-US', chapter.itemId, 'No')).toThrow(StructureError)
   })
 })
 
@@ -129,8 +140,8 @@ describe('mover', () => {
     const folderName = newBook()
     const first = addBookChapter(libraryDir, folderName, null)
     const second = addBookChapter(libraryDir, folderName, null)
-    renameBookItem(libraryDir, folderName, first.itemId, 'Primeiro')
-    renameBookItem(libraryDir, folderName, second.itemId, 'Segundo')
+    renameBookItem(libraryDir, folderName, 'pt-BR', first.itemId, 'Primeiro')
+    renameBookItem(libraryDir, folderName, 'pt-BR', second.itemId, 'Segundo')
 
     moveBookItem(libraryDir, folderName, second.itemId, 'up')
     expect(titles(folderName)).toEqual(['Capítulo · Segundo', '  Cena', 'Capítulo · Primeiro', '  Cena'])
@@ -168,5 +179,25 @@ describe('lixeira', () => {
     )
     expect(() => restoreBookItem(libraryDir, folderName, chapter.itemId, null)).toThrow(StructureError)
     expect(titles(folderName)).toEqual([])
+  })
+})
+
+describe('texto por idioma', () => {
+  const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+
+  it('cada idioma tem o seu texto', () => {
+    const folderName = newBook()
+    const { sceneId } = addBookChapter(libraryDir, folderName, null)
+    expect(saveBookSceneText(libraryDir, folderName, 'en-US', sceneId, doc('Once upon a time'))).toBe(4)
+    expect(getBookSceneText(libraryDir, folderName, 'pt-BR', sceneId)).toEqual({ doc: null, wordCount: 0 })
+    expect(getBookSceneText(libraryDir, folderName, 'en-US', sceneId).wordCount).toBe(4)
+  })
+
+  it('recusa idioma que o livro não tem e texto fora do formato do editor', () => {
+    const folderName = newBook({ ...info, languages: ['pt-BR'] })
+    const { sceneId } = addBookChapter(libraryDir, folderName, null)
+    expect(() => saveBookSceneText(libraryDir, folderName, 'en-US', sceneId, doc('No'))).toThrow(StructureError)
+    expect(() => getBookSceneText(libraryDir, folderName, 'en-US', sceneId)).toThrow(StructureError)
+    expect(() => saveBookSceneText(libraryDir, folderName, 'pt-BR', sceneId, '<p>html</p>')).toThrow(StructureError)
   })
 })

@@ -1,0 +1,30 @@
+/* Abas de idioma (design: Main.dc.html): um trilho com a aba escolhida em "papel". */
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--color-chip);
+}
+
+.tab {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.tab:hover:not([aria-pressed='true']) {
+  color: var(--color-text);
+}
+
+.tab[aria-pressed='true'] {
+  background: var(--color-paper);
+  font-weight: 600;
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgba(60, 45, 30, 0.12);
+}

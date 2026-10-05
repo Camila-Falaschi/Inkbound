@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import type { Language } from '../../../../shared/book'
 import type { AddItemResult, ItemKind, StructureNode, TrashSummaryResult } from '../../../../shared/manuscript'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useToast } from '../../components/Toast'
@@ -24,6 +25,14 @@ export type StructureState =
 
 interface Structure {
   state: StructureState
+
+  /** Idioma dos títulos, das palavras e do texto (null enquanto o livro carrega). */
+  language: Language | null
+  /** Idiomas do livro, na ordem dele. */
+  languages: Language[]
+  /** Troca o idioma (abas Português | English, Ctrl+Shift+L). */
+  setLanguage(language: Language): void
+
   /** Cena aberta agora no Manuscrito (vem da rota), ou null. */
   currentSceneId: string | null
   /** Última cena aberta nesta sessão: o item "Manuscrito" volta para ela. */
@@ -56,6 +65,12 @@ const StructureContext = createContext<Structure | null>(null)
 
 export function StructureProvider({ children }: { children: React.ReactNode }) {
   const { folderName, state: bookState, reload: reloadBook } = useOpenBook()
+
+  // Idioma: o escolhido nas abas, se ainda for um idioma do livro; senão (ou antes
+  // de escolher), o primeiro idioma do livro. Vale enquanto o livro está aberto.
+  const languages = bookState.status === 'ok' ? bookState.overview.book.languages : []
+  const [chosenLanguage, setChosenLanguage] = useState<Language | null>(null)
+  const language = chosenLanguage && languages.includes(chosenLanguage) ? chosenLanguage : (languages[0] ?? null)
   const { route, navigate } = useNavigation()
   const showToast = useToast()
 
@@ -72,9 +87,11 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   const currentSceneId = route.name === 'book' && route.view === 'manuscript' ? route.sceneId : null
 
   /** Lê a árvore do disco. Devolve os itens lidos (ou null se falhou). */
+  // Trocar de idioma cria um "reload" novo, e o efeito mais abaixo lê a árvore de novo.
   const reload = useCallback(async (): Promise<StructureNode[] | null> => {
+    if (!language) return null
     try {
-      const result = await window.inkbound.getStructure(folderName)
+      const result = await window.inkbound.getStructure(folderName, language)
       if (result.status === 'failed') {
         setState({ status: 'failed', message: result.message })
         return null
@@ -90,7 +107,7 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
       setState({ status: 'failed', message: String(error) })
       return null
     }
-  }, [folderName])
+  }, [folderName, language])
 
   // A árvore é lida depois que o livro abriu: a abertura (Visão geral) é que faz
   // a cópia de segurança do dia. Se o livro estava danificado e foi restaurado,
@@ -154,7 +171,8 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
 
   async function rename(id: string, title: string) {
     setRenamingId(null)
-    const result = await window.inkbound.renameItem(folderName, id, title)
+    if (!language) return
+    const result = await window.inkbound.renameItem(folderName, language, id, title)
     if (result.status === 'failed') {
       showToast(`Não foi possível renomear. ${result.message}`, { tone: 'error' })
       return
@@ -227,6 +245,9 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
 
   const value: Structure = {
     state,
+    language,
+    languages,
+    setLanguage: setChosenLanguage,
     currentSceneId,
     lastSceneId,
     expanded,

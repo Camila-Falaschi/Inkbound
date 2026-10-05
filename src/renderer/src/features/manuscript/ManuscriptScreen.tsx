@@ -47,30 +47,33 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
     )
   }
 
-  // key: cada cena ganha uma página nova (texto carregado do zero, desfazer próprio).
-  return <ScenePage key={path[path.length - 1]!.id} path={path} />
+  // key: cada cena, em cada idioma, ganha uma página nova (texto carregado do zero,
+  // desfazer próprio). Ao trocar, a página que sai salva o que estiver pendente.
+  const language = structure.language
+  if (!language) return null
+  return <ScenePage key={`${path[path.length - 1]!.id}:${language}`} path={path} language={language} />
 }
 
 type TextState =
   | { status: 'loading' }
-  | { status: 'ok'; language: Language; doc: RichTextDoc | null }
+  | { status: 'ok'; doc: RichTextDoc | null }
   | { status: 'failed'; message: string }
 
 // Carrega o texto da cena e só então mostra o editor. Se o texto não puder
 // ser lido, mostra o erro em vez de uma página em branco (que, salva, apagaria o texto).
-function ScenePage({ path }: { path: StructureNode[] }) {
+function ScenePage({ path, language }: { path: StructureNode[]; language: Language }) {
   const { folderName } = useOpenBook()
   const sceneId = path[path.length - 1]!.id
   const [text, setText] = useState<TextState>({ status: 'loading' })
 
   useEffect(() => {
     let current = true // ignora a resposta se a pessoa já saiu desta cena
-    window.inkbound.getSceneText(folderName, sceneId).then(
+    window.inkbound.getSceneText(folderName, language, sceneId).then(
       (result) => {
         if (!current) return
         setText(
           result.status === 'ok'
-            ? { status: 'ok', language: result.language, doc: result.doc }
+            ? { status: 'ok', doc: result.doc }
             : { status: 'failed', message: result.message }
         )
       },
@@ -79,7 +82,7 @@ function ScenePage({ path }: { path: StructureNode[] }) {
     return () => {
       current = false
     }
-  }, [folderName, sceneId])
+  }, [folderName, language, sceneId])
 
   if (text.status === 'loading') return null // é rápido; evita piscar uma folha vazia
   if (text.status === 'failed') {
@@ -89,7 +92,7 @@ function ScenePage({ path }: { path: StructureNode[] }) {
       </Notice>
     )
   }
-  return <SceneEditor path={path} language={text.language} initialDoc={text.doc} />
+  return <SceneEditor path={path} language={language} initialDoc={text.doc} />
 }
 
 function Notice({ title, children }: { title: string; children: React.ReactNode }) {

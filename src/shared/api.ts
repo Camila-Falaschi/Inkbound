@@ -5,6 +5,7 @@
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from './backup'
 import type {
   BookInfo,
+  Language,
   BookOverviewResult,
   CreateBookResult,
   ListBooksResult,
@@ -65,18 +66,18 @@ export interface InkboundApi {
   runBackup(): Promise<RunBackupResult>
 
   // Estrutura do livro (árvore ESTRUTURA): partes, capítulos e cenas.
-  // Os títulos são lidos e gravados no primeiro idioma do livro (até o passo PT/EN).
+  // Títulos e textos são de um idioma (um dos idiomas do livro): as versões são independentes.
 
-  /** A árvore completa, sem os itens na lixeira. */
-  getStructure(folderName: string): Promise<StructureResult>
+  /** A árvore completa, sem os itens na lixeira, com títulos e palavras de um idioma. */
+  getStructure(folderName: string, language: Language): Promise<StructureResult>
   /** Nova parte, no fim do livro. */
   addPart(folderName: string): Promise<AddItemResult>
   /** Novo capítulo no fim do livro (partId null) ou de uma parte. Já nasce com a primeira cena. */
   addChapter(folderName: string, partId: string | null): Promise<AddItemResult>
   /** Nova cena, no fim de um capítulo. */
   addScene(folderName: string, chapterId: string): Promise<AddItemResult>
-  /** Troca o título de um item ('' volta ao nome padrão, ex.: "Capítulo 3"). */
-  renameItem(folderName: string, itemId: string, title: string): Promise<StructureChangeResult>
+  /** Troca o título de um item num idioma ('' volta ao nome padrão, ex.: "Capítulo 3"). */
+  renameItem(folderName: string, language: Language, itemId: string, title: string): Promise<StructureChangeResult>
   /** Sobe ou desce o item um lugar entre os irmãos. */
   moveItem(folderName: string, itemId: string, direction: 'up' | 'down'): Promise<StructureChangeResult>
   /** O que vai junto se o item for excluído: capítulos, cenas e palavras (para a confirmação). */
@@ -86,10 +87,10 @@ export interface InkboundApi {
   /** Desfaz uma exclusão (com a "deletedAt" devolvida por trashItem). */
   restoreItem(folderName: string, itemId: string, deletedAt: string): Promise<StructureChangeResult>
 
-  // Texto das cenas (no primeiro idioma do livro, até o passo PT/EN).
+  // Texto das cenas, num idioma.
 
   /** O texto de uma cena, no formato do editor. */
-  getSceneText(folderName: string, sceneId: string): Promise<SceneTextResult>
+  getSceneText(folderName: string, language: Language, sceneId: string): Promise<SceneTextResult>
   /** Grava o texto de uma cena. As palavras são contadas no processo principal. */
-  saveSceneText(folderName: string, sceneId: string, doc: RichTextDoc): Promise<SaveSceneTextResult>
+  saveSceneText(folderName: string, language: Language, sceneId: string, doc: RichTextDoc): Promise<SaveSceneTextResult>
 }

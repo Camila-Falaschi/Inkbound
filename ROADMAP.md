@@ -17,12 +17,13 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | 11a | Editor de texto (TipTap): escrever na folha, negrito/itálico/sublinhado, palavras ao vivo; salva ao sair do texto e com Ctrl+S |
 | 11b | Excluir parte, capítulo ou cena com texto (em qualquer idioma) pede confirmação; itens vazios saem na hora, com Desfazer |
 | 12 | Salvamento automático: 2 s depois de parar de digitar, teto de 10 s, ao trocar de texto e antes de fechar a janela (com pergunta se falhar) |
+| 13a | Troca de idioma (abas Português \| English e Ctrl+Shift+L): árvore, folha e salvamento seguem o idioma escolhido |
 
 ## Próximos (MVP)
 
 | Passo | O que entra |
 |---|---|
-| 13 | PT/EN: troca de idioma e modo lado a lado |
+| 13b | PT/EN lado a lado: as duas versões em colunas, cada uma com o próprio editor e salvamento |
 
 ## Depois do MVP (nesta ordem)
 

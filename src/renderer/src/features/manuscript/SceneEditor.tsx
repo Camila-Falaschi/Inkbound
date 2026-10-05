@@ -8,9 +8,10 @@ import { docWordCount, type RichTextDoc } from '../../../../shared/rich-text'
 import { AlertIcon, CheckIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { formatNumber, plural } from '../../lib/format'
-import { defaultLabel, visiblePath } from '../../lib/structure'
+import { defaultLabel, paperLabel, visiblePath } from '../../lib/structure'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { EditorToolbar } from './EditorToolbar'
+import { LanguageTabs } from './LanguageTabs'
 import { registerOpenText } from './open-text'
 import { useStructure } from './StructureProvider'
 import styles from './SceneEditor.module.css'
@@ -54,7 +55,7 @@ type SaveStatus = 'saved' | 'unsaved' | 'saving' | 'failed'
 interface SceneEditorProps {
   /** Caminho da raiz até a cena: [parte, capítulo, cena] ou [capítulo, cena]. */
   path: StructureNode[]
-  /** Idioma do texto (por enquanto, o primeiro idioma do livro). */
+  /** Idioma do texto. Trocar de idioma cria um editor novo (ver a "key" em ManuscriptScreen). */
   language: Language
   /** Texto gravado; null = a cena ainda não tem texto. */
   initialDoc: RichTextDoc | null
@@ -144,7 +145,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
 
     let result: SaveSceneTextResult
     try {
-      result = await window.inkbound.saveSceneText(folderName, scene.id, doc.toJSON() as RichTextDoc)
+      result = await window.inkbound.saveSceneText(folderName, language, scene.id, doc.toJSON() as RichTextDoc)
     } catch (error) {
       result = { status: 'failed', message: String(error) }
     }
@@ -201,6 +202,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
             </Fragment>
           ))}
         </nav>
+        <LanguageTabs />
         <div className={styles.meta}>
           <span>
             {formatNumber(words)} {plural(words, 'palavra', 'palavras')}
@@ -215,11 +217,12 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
 
       <div className={styles.paperArea}>
         <article className={styles.paper}>
-          {chapter && <div className={styles.chapterLabel}>CAPÍTULO {chapter.number}</div>}
+          {/* Os rótulos da folha seguem o idioma do texto: "CAPÍTULO 1" ou "CHAPTER 1". */}
+          {chapter && <div className={styles.chapterLabel}>{paperLabel(chapter, language).toUpperCase()}</div>}
           {chapter?.title && <h1 className={styles.chapterTitle}>{chapter.title}</h1>}
           {!sceneHidden && (
             <p className={styles.sceneTitle}>
-              {scene.title ? `${defaultLabel(scene)} · ${scene.title}` : defaultLabel(scene)}
+              {scene.title ? `${paperLabel(scene, language)} · ${scene.title}` : paperLabel(scene, language)}
             </p>
           )}
           <div className={styles.body}>

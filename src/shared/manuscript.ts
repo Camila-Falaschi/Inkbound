@@ -22,14 +22,7 @@ export interface StructureNode {
 }
 
 /** Resposta ao pedido da árvore ESTRUTURA de um livro. */
-export type StructureResult =
-  | {
-      status: 'ok'
-      /** Idioma dos títulos e palavras (por enquanto, o primeiro idioma do livro). */
-      language: Language
-      nodes: StructureNode[]
-    }
-  | { status: 'failed'; message: string }
+export type StructureResult = { status: 'ok'; nodes: StructureNode[] } | { status: 'failed'; message: string }
 
 /** Resposta ao pedido de criar uma parte, um capítulo ou uma cena. */
 export type AddItemResult =
@@ -60,7 +53,7 @@ export type TrashItemResult = { status: 'trashed'; deletedAt: string } | { statu
 
 /** Resposta ao pedido do texto de uma cena. doc null = a cena ainda não tem texto. */
 export type SceneTextResult =
-  | { status: 'ok'; language: Language; doc: RichTextDoc | null; wordCount: number }
+  | { status: 'ok'; doc: RichTextDoc | null; wordCount: number }
   | { status: 'failed'; message: string }
 
 /** Resposta de gravar o texto de uma cena, com as palavras contadas no processo principal. */

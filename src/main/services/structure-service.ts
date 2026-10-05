@@ -22,17 +22,13 @@ import {
 // (eles vêm da tela, então chegam como "unknown"), chama a regra do
 // manuscript-service e fecha o livro.
 //
-// Idioma: até existir a troca PT/EN (passo 13), a árvore mostra e renomeia os
-// títulos no primeiro idioma do livro, o mesmo usado nas palavras da Visão geral.
+// Idioma: a tela escolhe (Português ou English) e manda em cada pedido de títulos
+// e de texto. Ele precisa ser um dos idiomas do livro. As duas versões são
+// independentes: gravar num idioma nunca muda o outro.
 
-export function getBookStructure(
-  libraryDir: string,
-  folderName: unknown
-): { language: Language; nodes: StructureNode[] } {
-  return withBook(libraryDir, folderName, (db, book) => {
-    const language = structureLanguage(book)
-    return { language, nodes: getStructure(db, language) }
-  })
+/** A árvore com títulos e palavras de um idioma. */
+export function getBookStructure(libraryDir: string, folderName: unknown, language: unknown): StructureNode[] {
+  return withBook(libraryDir, folderName, (db, book) => getStructure(db, bookLanguage(book, language)))
 }
 
 /** Nova parte, no fim do livro. */
@@ -66,10 +62,17 @@ export function addBookScene(
   })
 }
 
-export function renameBookItem(libraryDir: string, folderName: unknown, itemId: unknown, title: unknown): void {
+/** Título de um item num idioma. */
+export function renameBookItem(
+  libraryDir: string,
+  folderName: unknown,
+  language: unknown,
+  itemId: unknown,
+  title: unknown
+): void {
   const id = asId(itemId)
   if (typeof title !== 'string') throw new StructureError('Pedido inválido: o título precisa ser um texto.')
-  withBook(libraryDir, folderName, (db, book) => renameItem(db, id, structureLanguage(book), title))
+  withBook(libraryDir, folderName, (db, book) => renameItem(db, id, bookLanguage(book, language), title))
 }
 
 export function moveBookItem(libraryDir: string, folderName: unknown, itemId: unknown, direction: unknown): void {
@@ -98,31 +101,36 @@ export function restoreBookItem(libraryDir: string, folderName: unknown, itemId:
   withBook(libraryDir, folderName, (db) => restoreItem(db, id, deletedAt))
 }
 
-/** O texto de uma cena, no idioma da árvore. */
+/** O texto de uma cena num idioma. */
 export function getBookSceneText(
   libraryDir: string,
   folderName: unknown,
+  language: unknown,
   sceneId: unknown
-): { language: Language; doc: RichTextDoc | null; wordCount: number } {
+): { doc: RichTextDoc | null; wordCount: number } {
   const id = asId(sceneId)
-  return withBook(libraryDir, folderName, (db, book) => {
-    const language = structureLanguage(book)
-    return { language, ...getSceneText(db, id, language) }
-  })
+  return withBook(libraryDir, folderName, (db, book) => getSceneText(db, id, bookLanguage(book, language)))
 }
 
-/** Grava o texto de uma cena, no idioma da árvore. Devolve as palavras. */
-export function saveBookSceneText(libraryDir: string, folderName: unknown, sceneId: unknown, doc: unknown): number {
+/** Grava o texto de uma cena num idioma. Devolve as palavras. */
+export function saveBookSceneText(
+  libraryDir: string,
+  folderName: unknown,
+  language: unknown,
+  sceneId: unknown,
+  doc: unknown
+): number {
   const id = asId(sceneId)
   if (!isRichTextDoc(doc)) throw new StructureError('Pedido inválido: o texto não está no formato do editor.')
-  return withBook(libraryDir, folderName, (db, book) => saveSceneText(db, id, structureLanguage(book), doc))
+  return withBook(libraryDir, folderName, (db, book) => saveSceneText(db, id, bookLanguage(book, language), doc))
 }
 
-// O primeiro idioma do livro. Todo livro tem pelo menos um (validateBookInfo exige).
-function structureLanguage(book: Book): Language {
-  const language = book.languages[0]
-  if (!language) throw new StructureError('O livro não tem nenhum idioma definido.')
-  return language
+// O idioma pedido pela tela, se for um dos idiomas do livro. Um idioma que saiu
+// do livro não recebe texto novo (o texto antigo dele continua guardado).
+function bookLanguage(book: Book, language: unknown): Language {
+  const found = book.languages.find((candidate) => candidate === language)
+  if (!found) throw new StructureError('Este livro não tem o idioma pedido.')
+  return found
 }
 
 // Um identificador de item precisa ser um texto não vazio.

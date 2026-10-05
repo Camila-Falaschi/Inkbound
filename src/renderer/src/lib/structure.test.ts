@@ -5,6 +5,7 @@ import {
   findPath,
   firstSceneId,
   itemLabel,
+  paperLabel,
   siblingPlace,
   soleScene,
   toRoman,
@@ -58,6 +59,15 @@ describe('itemLabel', () => {
 
   it('defaultLabel ignora o título', () => {
     expect(defaultLabel(node('c', 'chapter', 7, [], 'O Começo'))).toBe('Capítulo 7')
+  })
+})
+
+describe('paperLabel', () => {
+  it('rótulo da folha no idioma do texto', () => {
+    expect(paperLabel(node('c', 'chapter', 3), 'pt-BR')).toBe('Capítulo 3')
+    expect(paperLabel(node('c', 'chapter', 3), 'en-US')).toBe('Chapter 3')
+    expect(paperLabel(node('s', 'scene', 2, [], 'No mercado'), 'en-US')).toBe('Scene 2') // sem o título
+    expect(paperLabel(node('p', 'part', 4), 'en-US')).toBe('Part IV')
   })
 })
 

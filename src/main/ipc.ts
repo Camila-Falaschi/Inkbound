@@ -192,8 +192,11 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   const { libraryDir } = context
 
-  ipcMain.handle('structure:get', (_event, folderName: unknown): StructureResult =>
-    failSafe('ler a estrutura do livro', () => ({ status: 'ok', ...getBookStructure(libraryDir, folderName) }))
+  ipcMain.handle('structure:get', (_event, folderName: unknown, language: unknown): StructureResult =>
+    failSafe('ler a estrutura do livro', () => ({
+      status: 'ok',
+      nodes: getBookStructure(libraryDir, folderName, language)
+    }))
   )
 
   ipcMain.handle('structure:add-part', (_event, folderName: unknown): AddItemResult =>
@@ -210,9 +213,9 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle(
     'structure:rename',
-    (_event, folderName: unknown, itemId: unknown, title: unknown): StructureChangeResult =>
+    (_event, folderName: unknown, language: unknown, itemId: unknown, title: unknown): StructureChangeResult =>
       failSafe('renomear item', () => {
-        renameBookItem(libraryDir, folderName, itemId, title)
+        renameBookItem(libraryDir, folderName, language, itemId, title)
         return { status: 'done' }
       })
   )
@@ -251,16 +254,19 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   // --- Texto das cenas -------------------------------------------------------------
 
-  ipcMain.handle('text:get', (_event, folderName: unknown, sceneId: unknown): SceneTextResult =>
-    failSafe('ler o texto da cena', () => ({ status: 'ok', ...getBookSceneText(libraryDir, folderName, sceneId) }))
+  ipcMain.handle('text:get', (_event, folderName: unknown, language: unknown, sceneId: unknown): SceneTextResult =>
+    failSafe('ler o texto da cena', () => ({
+      status: 'ok',
+      ...getBookSceneText(libraryDir, folderName, language, sceneId)
+    }))
   )
 
   ipcMain.handle(
     'text:save',
-    (_event, folderName: unknown, sceneId: unknown, doc: unknown): SaveSceneTextResult =>
+    (_event, folderName: unknown, language: unknown, sceneId: unknown, doc: unknown): SaveSceneTextResult =>
       failSafe('salvar o texto da cena', () => ({
         status: 'saved',
-        wordCount: saveBookSceneText(libraryDir, folderName, sceneId, doc)
+        wordCount: saveBookSceneText(libraryDir, folderName, language, sceneId, doc)
       }))
   )
 }

@@ -3,6 +3,7 @@ import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
 import { CloseGuard } from './features/manuscript/CloseGuard'
+import { useLanguageShortcut } from './features/manuscript/LanguageTabs'
 import { ManuscriptScreen } from './features/manuscript/ManuscriptScreen'
 import { StructureProvider, useStructure, type StructureState } from './features/manuscript/StructureProvider'
 import { LibraryProvider } from './features/library/LibraryProvider'
@@ -69,6 +70,7 @@ function CurrentScreen() {
 function BookArea({ route }: { route: BookRoute }) {
   const { folderName, state } = useOpenBook()
   const structure = useStructure()
+  useLanguageShortcut()
   const title = state.status === 'ok' ? state.overview.book.title : folderName
   const { viewTitle, screen } = bookView(route, structure.state)
 
