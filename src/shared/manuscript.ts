@@ -41,6 +41,20 @@ export type AddItemResult =
     }
   | { status: 'failed'; message: string }
 
+/**
+ * O que vai junto se um item for excluído, para a confirmação
+ * ("Ele tem 2 cenas e 5.230 palavras"). As contas incluem o próprio item
+ * e deixam de fora o que já estava na lixeira.
+ */
+export interface TrashSummary {
+  chapters: number
+  scenes: number
+  /** Palavras por idioma, só dos idiomas com texto (lista vazia = nada escrito). */
+  wordsByLanguage: { language: Language; words: number }[]
+}
+
+export type TrashSummaryResult = { status: 'ok'; summary: TrashSummary } | { status: 'failed'; message: string }
+
 /** Resposta ao pedido de mandar um item para a lixeira. "deletedAt" serve para desfazer. */
 export type TrashItemResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
 

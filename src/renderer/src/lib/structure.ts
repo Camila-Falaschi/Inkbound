@@ -1,4 +1,6 @@
-import type { StructureNode } from '../../../shared/manuscript'
+import type { Language } from '../../../shared/book'
+import type { StructureNode, TrashSummary } from '../../../shared/manuscript'
+import { formatNumber, plural } from './format'
 
 // Funções puras sobre a árvore ESTRUTURA (partes, capítulos e cenas).
 // Não falam com o disco: recebem a árvore já carregada.
@@ -97,4 +99,41 @@ export function siblingPlace(nodes: StructureNode[], id: string): { isFirst: boo
   const siblings = parent ? parent.children : nodes
   const index = siblings.findIndex((node) => node.id === id)
   return { isFirst: index === 0, isLast: index === siblings.length - 1 }
+}
+
+const LANGUAGE_IN: Record<Language, string> = { 'pt-BR': 'em português', 'en-US': 'em inglês' }
+
+/**
+ * Frase da confirmação de exclusão: "Ele tem 2 cenas e 5.230 palavras."
+ * null quando não há texto: aí a exclusão não pede confirmação.
+ */
+export function trashMessage(node: StructureNode, summary: TrashSummary, bookLanguages: Language[]): string | null {
+  const texts = summary.wordsByLanguage
+  if (texts.length === 0) return null
+
+  const subject = node.kind === 'chapter' ? 'Ele' : 'Ela'
+
+  // O que há dentro: os capítulos de uma parte, ou as cenas de um capítulo
+  // (só se forem mais de uma: a cena única fica escondida, não se fala dela).
+  let inside = ''
+  if (node.kind === 'part' && summary.chapters > 0) inside = countOf(summary.chapters, 'capítulo', 'capítulos')
+  if (node.kind === 'chapter' && summary.scenes > 1) inside = countOf(summary.scenes, 'cena', 'cenas')
+
+  // O idioma só fica de fora quando o livro tem um idioma só e o texto é nele.
+  const onlyLanguage = texts.length === 1 && bookLanguages.length === 1 && texts[0]?.language === bookLanguages[0]
+  const words = texts
+    .map(({ language, words: amount }, index) => {
+      const number = index === 0 ? countOf(amount, 'palavra', 'palavras') : formatNumber(amount)
+      return onlyLanguage ? number : `${number} ${LANGUAGE_IN[language]}`
+    })
+    .join(' e ')
+
+  if (!inside) return `${subject} tem ${words}.`
+  // Com dois idiomas, "e" apareceria duas vezes: "3 capítulos, com 100 palavras em português e 80 em inglês".
+  return texts.length > 1 ? `${subject} tem ${inside}, com ${words}.` : `${subject} tem ${inside} e ${words}.`
+}
+
+// 1 → "1 cena"; 5230 → "5.230 cenas"
+function countOf(amount: number, singular: string, pluralForm: string): string {
+  return `${formatNumber(amount)} ${plural(amount, singular, pluralForm)}`
 }

@@ -20,7 +20,8 @@ import type {
   SceneTextResult,
   StructureChangeResult,
   StructureResult,
-  TrashItemResult
+  TrashItemResult,
+  TrashSummaryResult
 } from './manuscript'
 import type { RichTextDoc } from './rich-text'
 
@@ -70,6 +71,8 @@ export interface InkboundApi {
   renameItem(folderName: string, itemId: string, title: string): Promise<StructureChangeResult>
   /** Sobe ou desce o item um lugar entre os irmãos. */
   moveItem(folderName: string, itemId: string, direction: 'up' | 'down'): Promise<StructureChangeResult>
+  /** O que vai junto se o item for excluído: capítulos, cenas e palavras (para a confirmação). */
+  getTrashSummary(folderName: string, itemId: string): Promise<TrashSummaryResult>
   /** Manda o item, com o que está dentro dele, para a lixeira. */
   trashItem(folderName: string, itemId: string): Promise<TrashItemResult>
   /** Desfaz uma exclusão (com a "deletedAt" devolvida por trashItem). */

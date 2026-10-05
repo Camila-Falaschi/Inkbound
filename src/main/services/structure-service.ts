@@ -1,5 +1,5 @@
 import type { Book, Language } from '../../shared/book'
-import type { StructureNode } from '../../shared/manuscript'
+import type { StructureNode, TrashSummary } from '../../shared/manuscript'
 import { isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
 import { withBook } from './library-service'
 import {
@@ -8,6 +8,7 @@ import {
   addScene,
   getSceneText,
   getStructure,
+  getTrashSummary,
   moveItem,
   renameItem,
   restoreItem,
@@ -77,6 +78,12 @@ export function moveBookItem(libraryDir: string, folderName: unknown, itemId: un
     throw new StructureError('Pedido inválido: a direção precisa ser "up" ou "down".')
   }
   withBook(libraryDir, folderName, (db) => moveItem(db, id, direction))
+}
+
+/** O que vai junto se o item for excluído (para a confirmação). */
+export function getBookTrashSummary(libraryDir: string, folderName: unknown, itemId: unknown): TrashSummary {
+  const id = asId(itemId)
+  return withBook(libraryDir, folderName, (db, book) => getTrashSummary(db, id, book.languages))
 }
 
 /** Manda o item (e o que está dentro dele) para a lixeira. Devolve a marca de data para o Desfazer. */

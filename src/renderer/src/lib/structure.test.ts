@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ItemKind, StructureNode } from '../../../shared/manuscript'
+import type { ItemKind, StructureNode, TrashSummary } from '../../../shared/manuscript'
 import {
   defaultLabel,
   findPath,
@@ -8,6 +8,7 @@ import {
   siblingPlace,
   soleScene,
   toRoman,
+  trashMessage,
   visiblePath
 } from './structure'
 
@@ -109,5 +110,47 @@ describe('siblingPlace', () => {
     expect(siblingPlace(book, 'p1')).toEqual({ isFirst: true, isLast: false })
     expect(siblingPlace(book, 'c3')).toEqual({ isFirst: false, isLast: true })
     expect(siblingPlace(book, 'sumiu')).toBeNull()
+  })
+})
+
+describe('trashMessage', () => {
+  const pt = (words: number) => ({ language: 'pt-BR' as const, words })
+  const en = (words: number) => ({ language: 'en-US' as const, words })
+  const summary = (
+    chapters: number,
+    scenes: number,
+    wordsByLanguage: TrashSummary['wordsByLanguage'] = [pt(5230)]
+  ): TrashSummary => ({ chapters, scenes, wordsByLanguage })
+
+  it('sem texto: null (sai sem pedir confirmação)', () => {
+    expect(trashMessage(node('c', 'chapter', 3), summary(1, 2, []), ['pt-BR'])).toBeNull()
+  })
+
+  it('capítulo: cenas só quando são mais de uma', () => {
+    expect(trashMessage(node('c', 'chapter', 3), summary(1, 2), ['pt-BR'])).toBe('Ele tem 2 cenas e 5.230 palavras.')
+    expect(trashMessage(node('c', 'chapter', 3), summary(1, 1), ['pt-BR'])).toBe('Ele tem 5.230 palavras.')
+  })
+
+  it('parte e cena', () => {
+    expect(trashMessage(node('p', 'part', 1), summary(3, 7, [pt(12040)]), ['pt-BR'])).toBe(
+      'Ela tem 3 capítulos e 12.040 palavras.'
+    )
+    expect(trashMessage(node('s', 'scene', 2), summary(0, 1, [pt(1)]), ['pt-BR'])).toBe('Ela tem 1 palavra.')
+  })
+
+  it('livro com dois idiomas: diz o idioma de cada número', () => {
+    expect(trashMessage(node('c', 'chapter', 3), summary(1, 1, [pt(5230), en(4980)]), ['pt-BR', 'en-US'])).toBe(
+      'Ele tem 5.230 palavras em português e 4.980 em inglês.'
+    )
+    expect(trashMessage(node('c', 'chapter', 3), summary(1, 2, [pt(5230), en(4980)]), ['pt-BR', 'en-US'])).toBe(
+      'Ele tem 2 cenas, com 5.230 palavras em português e 4.980 em inglês.'
+    )
+    expect(trashMessage(node('c', 'chapter', 3), summary(1, 1, [en(80)]), ['pt-BR', 'en-US'])).toBe(
+      'Ele tem 80 palavras em inglês.'
+    )
+  })
+
+  it('texto num idioma que saiu do livro também aparece, com o nome do idioma', () => {
+    expect(trashMessage(node('s', 'scene', 1), summary(0, 1, [en(7)]), ['pt-BR'])).toBe('Ela tem 7 palavras em inglês.')
   })
 })

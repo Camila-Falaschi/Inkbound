@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
-import type { BookStats, Language } from '../../shared/book'
-import type { ItemKind, StructureNode } from '../../shared/manuscript'
+import { LANGUAGES, type BookStats, type Language } from '../../shared/book'
+import type { ItemKind, StructureNode, TrashSummary } from '../../shared/manuscript'
 import { docWordCount, isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
 import { touchBook } from '../repositories/book-repo'
 import {
@@ -16,6 +16,8 @@ import {
   sceneWords,
   setPlace,
   structureRows,
+  subtreeKindCounts,
+  subtreeWords,
   upsertBody,
   upsertTitle,
   type ItemRow
@@ -225,6 +227,29 @@ export function saveSceneText(
 // ---------------------------------------------------------------------------
 // Lixeira
 // ---------------------------------------------------------------------------
+
+/**
+ * O que iria para a lixeira junto com o item: capítulos, cenas e palavras por idioma.
+ * Os idiomas do livro vêm primeiro, na ordem dele; um idioma que saiu do livro
+ * (o texto dele continua guardado) aparece depois.
+ */
+export function getTrashSummary(db: DatabaseSync, id: string, bookLanguages: Language[]): TrashSummary {
+  activeItem(db, id)
+  const counts = subtreeKindCounts(db, id)
+  const total = (kind: ItemKind) => counts.find((row) => row.kind === kind)?.total ?? 0
+
+  const order = (language: Language) => {
+    const index = bookLanguages.indexOf(language)
+    return index === -1 ? bookLanguages.length : index
+  }
+  const wordsByLanguage = subtreeWords(db, id)
+    .filter((row): row is { language: Language; words: number } =>
+      (LANGUAGES as readonly string[]).includes(row.language)
+    )
+    .sort((a, b) => order(a.language) - order(b.language))
+
+  return { chapters: total('chapter'), scenes: total('scene'), wordsByLanguage }
+}
 
 /**
  * Manda o item (e tudo dentro dele) para a lixeira. Nada é apagado do banco.

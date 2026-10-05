@@ -169,3 +169,40 @@ export function upsertBody(
      SET body = excluded.body, word_count = excluded.word_count, updated_at = excluded.updated_at`
   ).run({ id, language, body, wordCount, now: now.toISOString() })
 }
+
+// Como SUBTREE, mas sem o que já está na lixeira (nem o que está dentro disso).
+const ACTIVE_SUBTREE = `
+  WITH RECURSIVE subtree(id) AS (
+    SELECT id FROM manuscript_item WHERE id = :id
+    UNION ALL
+    SELECT child.id FROM manuscript_item child JOIN subtree ON child.parent_id = subtree.id
+    WHERE child.deleted_at IS NULL
+  )`
+
+/** Quantos itens de cada tipo há no item e dentro dele (contando o próprio item), sem a lixeira. */
+export function subtreeKindCounts(db: DatabaseSync, id: string): { kind: ItemKind; total: number }[] {
+  return db
+    .prepare(
+      `${ACTIVE_SUBTREE}
+       SELECT item.kind, count(*) AS total
+       FROM subtree JOIN manuscript_item item ON item.id = subtree.id
+       GROUP BY item.kind`
+    )
+    .all({ id }) as unknown as { kind: ItemKind; total: number }[]
+}
+
+/** Palavras das cenas do item e de dentro dele, por idioma, sem a lixeira. Só idiomas com palavras. */
+export function subtreeWords(db: DatabaseSync, id: string): { language: string; words: number }[] {
+  return db
+    .prepare(
+      `${ACTIVE_SUBTREE}
+       SELECT text.language, sum(text.word_count) AS words
+       FROM subtree
+       JOIN manuscript_item item ON item.id = subtree.id
+       JOIN item_text text ON text.item_id = item.id
+       WHERE item.kind = 'scene'
+       GROUP BY text.language
+       HAVING sum(text.word_count) > 0`
+    )
+    .all({ id }) as unknown as { language: string; words: number }[]
+}

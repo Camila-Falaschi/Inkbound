@@ -138,6 +138,10 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   saveRef.current = save
   useEffect(() => () => void saveRef.current(), [])
 
+  // Antes de excluir um item, a árvore salva o texto aberto (ver StructureProvider).
+  const { registerTextSaver } = structure
+  useEffect(() => registerTextSaver(() => saveRef.current()), [registerTextSaver])
+
   // Ctrl+S salva (funciona com o foco em qualquer lugar da tela).
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

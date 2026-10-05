@@ -24,6 +24,7 @@ const api: InkboundApi = {
   addScene: (folderName, chapterId) => ipcRenderer.invoke('structure:add-scene', folderName, chapterId),
   renameItem: (folderName, itemId, title) => ipcRenderer.invoke('structure:rename', folderName, itemId, title),
   moveItem: (folderName, itemId, direction) => ipcRenderer.invoke('structure:move', folderName, itemId, direction),
+  getTrashSummary: (folderName, itemId) => ipcRenderer.invoke('structure:trash-summary', folderName, itemId),
   trashItem: (folderName, itemId) => ipcRenderer.invoke('structure:trash', folderName, itemId),
   restoreItem: (folderName, itemId, deletedAt) =>
     ipcRenderer.invoke('structure:restore', folderName, itemId, deletedAt),

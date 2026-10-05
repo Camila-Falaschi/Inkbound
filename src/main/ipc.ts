@@ -17,7 +17,8 @@ import type {
   SceneTextResult,
   StructureChangeResult,
   StructureResult,
-  TrashItemResult
+  TrashItemResult,
+  TrashSummaryResult
 } from '../shared/manuscript'
 import {
   createBook,
@@ -35,6 +36,7 @@ import {
   addBookScene,
   getBookSceneText,
   getBookStructure,
+  getBookTrashSummary,
   moveBookItem,
   renameBookItem,
   restoreBookItem,
@@ -222,6 +224,13 @@ export function registerIpcHandlers(context: IpcContext): void {
         moveBookItem(libraryDir, folderName, itemId, direction)
         return { status: 'done' }
       })
+  )
+
+  ipcMain.handle('structure:trash-summary', (_event, folderName: unknown, itemId: unknown): TrashSummaryResult =>
+    failSafe('contar o texto do item', () => ({
+      status: 'ok',
+      summary: getBookTrashSummary(libraryDir, folderName, itemId)
+    }))
   )
 
   ipcMain.handle('structure:trash', (_event, folderName: unknown, itemId: unknown): TrashItemResult =>

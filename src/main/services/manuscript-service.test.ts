@@ -16,6 +16,7 @@ import {
   getManuscriptStats,
   getSceneText,
   getStructure,
+  getTrashSummary,
   moveItem,
   moveItemTo,
   renameItem,
@@ -290,5 +291,54 @@ describe('texto das cenas', () => {
       `INSERT INTO item_text (item_id, language, body, updated_at) VALUES (?, 'pt-BR', '{quebrado', '2026-10-05')`
     ).run(sceneId)
     expect(() => getSceneText(db, sceneId, 'pt-BR')).toThrow('danificado')
+  })
+})
+
+describe('o que vai junto na exclusão', () => {
+  const languages = ['pt-BR', 'en-US'] as const
+
+  it('capítulo: cenas e palavras por idioma, idiomas do livro na ordem dele', () => {
+    const { chapterId, sceneId } = addChapter(db, null)
+    const second = addScene(db, chapterId)
+    setWords(sceneId, 'en-US', 40)
+    setWords(sceneId, 'pt-BR', 100)
+    setWords(second, 'pt-BR', 23)
+    expect(getTrashSummary(db, chapterId, [...languages])).toEqual({
+      chapters: 1,
+      scenes: 2,
+      wordsByLanguage: [
+        { language: 'pt-BR', words: 123 },
+        { language: 'en-US', words: 40 }
+      ]
+    })
+  })
+
+  it('parte: conta capítulos e cenas de dentro; o que já estava na lixeira fica de fora', () => {
+    const partId = addPart(db)
+    const one = addChapter(db, partId)
+    const two = addChapter(db, partId)
+    setWords(one.sceneId, 'pt-BR', 10)
+    setWords(two.sceneId, 'pt-BR', 5)
+    trashItem(db, two.chapterId)
+    expect(getTrashSummary(db, partId, [...languages])).toEqual({
+      chapters: 1,
+      scenes: 1,
+      wordsByLanguage: [{ language: 'pt-BR', words: 10 }]
+    })
+  })
+
+  it('item sem texto: lista de palavras vazia; idioma fora do livro aparece no fim', () => {
+    const { chapterId, sceneId } = addChapter(db, null)
+    expect(getTrashSummary(db, chapterId, ['pt-BR']).wordsByLanguage).toEqual([])
+    setWords(sceneId, 'en-US', 7) // o livro só tem português agora, mas o texto em inglês continua guardado
+    setWords(sceneId, 'pt-BR', 3)
+    expect(getTrashSummary(db, sceneId, ['pt-BR'])).toEqual({
+      chapters: 0,
+      scenes: 1,
+      wordsByLanguage: [
+        { language: 'pt-BR', words: 3 },
+        { language: 'en-US', words: 7 }
+      ]
+    })
   })
 })

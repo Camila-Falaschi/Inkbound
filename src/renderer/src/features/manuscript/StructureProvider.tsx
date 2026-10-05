@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import type { AddItemResult, StructureNode } from '../../../../shared/manuscript'
+import type { AddItemResult, ItemKind, StructureNode, TrashSummaryResult } from '../../../../shared/manuscript'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useToast } from '../../components/Toast'
-import { findPath, itemLabel } from '../../lib/structure'
+import { findPath, itemLabel, trashMessage } from '../../lib/structure'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
 
@@ -11,6 +12,9 @@ import { useOpenBook } from '../book/OpenBookProvider'
 //
 // Depois de cada mudança, a árvore é lida de novo do disco: o que aparece
 // na tela é sempre o que está gravado no arquivo do livro.
+//
+// Excluir um item com texto pede confirmação ("Ele tem 2 cenas e 5.230 palavras").
+// A caixa de confirmação é desenhada aqui mesmo, junto com a ação.
 
 export type StructureState =
   | { status: 'loading' }
@@ -40,8 +44,19 @@ interface Structure {
   addScene(chapterId: string): Promise<void>
   rename(id: string, title: string): Promise<void>
   move(id: string, direction: 'up' | 'down'): Promise<void>
+  /** Manda para a lixeira. Se o item tiver texto, pede confirmação antes. */
   trash(node: StructureNode): Promise<void>
+
+  /**
+   * O editor registra aqui a função que salva o texto aberto. Ela é chamada antes
+   * de contar o texto de um item para a exclusão, para a conta incluir o que acabou
+   * de ser digitado. Devolve a função que desfaz o registro.
+   */
+  registerTextSaver(save: () => Promise<void>): () => void
 }
+
+// Botão "não excluir" da confirmação.
+const KEEP_LABELS: Record<ItemKind, string> = { part: 'Manter parte', chapter: 'Manter capítulo', scene: 'Manter cena' }
 
 const StructureContext = createContext<Structure | null>(null)
 
@@ -55,6 +70,19 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [lastSceneId, setLastSceneId] = useState<string | null>(null)
   const initialized = useRef(false)
+
+  // Exclusão esperando confirmação (item com texto), e se ela está acontecendo agora.
+  const [confirming, setConfirming] = useState<{ node: StructureNode; message: string } | null>(null)
+  const [trashing, setTrashing] = useState(false)
+
+  // Função que salva o texto aberto no editor (ver registerTextSaver).
+  const textSaver = useRef<(() => Promise<void>) | null>(null)
+  const registerTextSaver = useCallback((save: () => Promise<void>) => {
+    textSaver.current = save
+    return () => {
+      if (textSaver.current === save) textSaver.current = null
+    }
+  }, [])
 
   const currentSceneId = route.name === 'book' && route.view === 'manuscript' ? route.sceneId : null
 
@@ -159,6 +187,34 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function trash(node: StructureNode) {
+    await textSaver.current?.()
+
+    let result: TrashSummaryResult
+    try {
+      result = await window.inkbound.getTrashSummary(folderName, node.id)
+    } catch (error) {
+      result = { status: 'failed', message: String(error) }
+    }
+    if (result.status === 'failed') {
+      showToast(`Não foi possível excluir. ${result.message}`, { tone: 'error' })
+      return
+    }
+
+    const languages = bookState.status === 'ok' ? bookState.overview.book.languages : []
+    const message = trashMessage(node, result.summary, languages)
+    if (message) setConfirming({ node, message })
+    else await trashNow(node) // sem texto: sai na hora, com Desfazer
+  }
+
+  async function confirmTrash() {
+    if (!confirming) return
+    setTrashing(true)
+    await trashNow(confirming.node)
+    setTrashing(false)
+    setConfirming(null)
+  }
+
+  async function trashNow(node: StructureNode) {
     const label = itemLabel(node)
     const result = await window.inkbound.trashItem(folderName, node.id)
     if (result.status === 'failed') {
@@ -204,10 +260,30 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     addScene,
     rename,
     move,
-    trash
+    trash,
+    registerTextSaver
   }
 
-  return <StructureContext.Provider value={value}>{children}</StructureContext.Provider>
+  return (
+    <StructureContext.Provider value={value}>
+      {children}
+      {confirming && (
+        <ConfirmDialog
+          open
+          title={`Excluir “${itemLabel(confirming.node)}”?`}
+          secondaryLabel={KEEP_LABELS[confirming.node.kind]}
+          onSecondary={() => setConfirming(null)}
+          confirmLabel="Mover para a lixeira"
+          busyLabel="Movendo…"
+          busy={trashing}
+          onConfirm={() => void confirmTrash()}
+          onClose={() => setConfirming(null)}
+        >
+          {confirming.message} Nada é apagado: vai para a lixeira do livro, e logo depois aparece a opção Desfazer.
+        </ConfirmDialog>
+      )}
+    </StructureContext.Provider>
+  )
 }
 
 export function useStructure(): Structure {
