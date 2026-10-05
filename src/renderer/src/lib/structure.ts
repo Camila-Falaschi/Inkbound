@@ -62,6 +62,23 @@ export function findPath(nodes: StructureNode[], id: string): StructureNode[] | 
   return null
 }
 
+/**
+ * Cenas são opcionais: um capítulo com uma cena só aparece como texto corrido,
+ * sem a cena (o texto continua morando nela, no banco). Devolve essa cena
+ * escondida, ou null quando não há cena escondida (capítulo com 0 ou 2+ cenas,
+ * parte ou cena).
+ */
+export function soleScene(node: StructureNode): StructureNode | null {
+  if (node.kind !== 'chapter' || node.children.length !== 1) return null
+  return node.children[0] ?? null
+}
+
+/** O caminho sem a cena escondida: [parte, capítulo] em vez de [parte, capítulo, cena]. */
+export function visiblePath(path: StructureNode[]): StructureNode[] {
+  const parent = path.at(-2)
+  return parent && soleScene(parent) ? path.slice(0, -1) : path
+}
+
 /** A primeira cena do livro, na ordem de leitura; null se não houver nenhuma. */
 export function firstSceneId(nodes: StructureNode[]): string | null {
   for (const node of nodes) {

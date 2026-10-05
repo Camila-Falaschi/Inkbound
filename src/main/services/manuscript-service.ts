@@ -182,7 +182,11 @@ export function moveItemTo(db: DatabaseSync, id: string, newParentId: string | n
  */
 export function trashItem(db: DatabaseSync, id: string, now = new Date()): string {
   return transaction(db, () => {
-    activeItem(db, id)
+    const item = activeItem(db, id)
+    // Cenas são opcionais, mas o texto do capítulo mora nelas: a última não sai sozinha.
+    if (item.kind === 'scene' && activeChildren(db, item.parent_id).length === 1) {
+      throw new StructureError('Um capítulo precisa ter pelo menos uma cena. Para tirar o texto, exclua o capítulo.')
+    }
     const deletedAt = now.toISOString()
     markSubtreeDeleted(db, id, deletedAt)
     return deletedAt

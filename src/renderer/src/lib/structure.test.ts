@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { ItemKind, StructureNode } from '../../../shared/manuscript'
-import { defaultLabel, findPath, firstSceneId, itemLabel, siblingPlace, toRoman } from './structure'
+import {
+  defaultLabel,
+  findPath,
+  firstSceneId,
+  itemLabel,
+  siblingPlace,
+  soleScene,
+  toRoman,
+  visiblePath
+} from './structure'
 
 // Monta um item de teste com o mínimo necessário.
 function node(id: string, kind: ItemKind, number: number, children: StructureNode[] = [], title = ''): StructureNode {
@@ -61,6 +70,22 @@ describe('findPath', () => {
   it('null quando o item não está na árvore', () => {
     expect(findPath(book, 'sumiu')).toBeNull()
     expect(findPath([], 's1')).toBeNull()
+  })
+})
+
+describe('cenas escondidas', () => {
+  it('soleScene: só capítulo com exatamente uma cena esconde a cena', () => {
+    expect(soleScene(book[1]!.children[0]!)?.id).toBe('s3') // c2: uma cena
+    expect(soleScene(book[0]!.children[0]!)).toBeNull() // c1: duas cenas
+    expect(soleScene(node('c', 'chapter', 9))).toBeNull() // sem cenas
+    expect(soleScene(book[1]!)).toBeNull() // parte com um capítulo só não esconde nada
+  })
+
+  it('visiblePath: tira a cena escondida do caminho', () => {
+    expect(visiblePath(findPath(book, 's3')!).map((item) => item.id)).toEqual(['p2', 'c2'])
+    expect(visiblePath(findPath(book, 's4')!).map((item) => item.id)).toEqual(['c3'])
+    expect(visiblePath(findPath(book, 's2')!).map((item) => item.id)).toEqual(['p1', 'c1', 's2'])
+    expect(visiblePath(findPath(book, 'c2')!).map((item) => item.id)).toEqual(['p2', 'c2'])
   })
 })
 

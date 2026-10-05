@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import type { StructureNode } from '../../../../shared/manuscript'
 import { Button } from '../../components/Button'
-import { defaultLabel, findPath } from '../../lib/structure'
+import { defaultLabel, findPath, visiblePath } from '../../lib/structure'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { useStructure } from './StructureProvider'
@@ -9,6 +9,8 @@ import styles from './ManuscriptScreen.module.css'
 
 // Manuscrito (design: Main.dc.html). Por enquanto mostra só onde a pessoa está
 // (parte / capítulo / cena) numa folha vazia: o editor de texto é o passo 11.
+// O texto mora sempre numa cena; quando o capítulo tem uma cena só, ela fica
+// escondida e a tela mostra só o capítulo.
 export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
   const { state: bookState } = useOpenBook()
   const structure = useStructure()
@@ -27,7 +29,7 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
   if (state.nodes.length === 0) {
     return (
       <Notice title="Este livro ainda não tem capítulos">
-        <p>O texto do livro fica nas cenas, dentro dos capítulos. O primeiro capítulo já vem com uma cena.</p>
+        <p>O texto do livro fica nos capítulos. Se quiser, depois dá para dividir um capítulo em cenas.</p>
         <Button onClick={() => void structure.addChapter(null)}>Criar o primeiro capítulo</Button>
       </Notice>
     )
@@ -36,8 +38,8 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
   const path = sceneId ? findPath(state.nodes, sceneId) : null
   if (!path) {
     return (
-      <Notice title={sceneId ? 'Esta cena não está mais na estrutura' : 'Nenhuma cena aberta'}>
-        <p>Escolha uma cena na ESTRUTURA, à esquerda.</p>
+      <Notice title={sceneId ? 'Este texto não está mais na estrutura' : 'Nenhum capítulo aberto'}>
+        <p>Escolha um capítulo na ESTRUTURA, à esquerda.</p>
       </Notice>
     )
   }
@@ -48,15 +50,17 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
 function ScenePage({ path }: { path: StructureNode[] }) {
   const chapter = path.find((node) => node.kind === 'chapter')
   const scene = path[path.length - 1]!
+  const shown = visiblePath(path)
+  const sceneHidden = shown.length < path.length
 
   return (
     <div className={styles.screen}>
-      {/* Onde a pessoa está, como no design: "Parte I / Capítulo 1 / Cena 1". */}
+      {/* Onde a pessoa está, como no design: "Parte I / Capítulo 1 / Cena 1" (sem a cena escondida). */}
       <nav aria-label="Você está em" className={styles.topBar}>
-        {path.map((node, index) => (
+        {shown.map((node, index) => (
           <Fragment key={node.id}>
             {index > 0 && <span aria-hidden="true">/</span>}
-            <span className={index === path.length - 1 ? styles.here : undefined}>{defaultLabel(node)}</span>
+            <span className={index === shown.length - 1 ? styles.here : undefined}>{defaultLabel(node)}</span>
           </Fragment>
         ))}
       </nav>
@@ -65,9 +69,11 @@ function ScenePage({ path }: { path: StructureNode[] }) {
         <article className={styles.paper}>
           {chapter && <div className={styles.chapterLabel}>CAPÍTULO {chapter.number}</div>}
           {chapter?.title && <h1 className={styles.chapterTitle}>{chapter.title}</h1>}
-          <p className={styles.sceneTitle}>
-            {scene.title ? `${defaultLabel(scene)} · ${scene.title}` : defaultLabel(scene)}
-          </p>
+          {!sceneHidden && (
+            <p className={styles.sceneTitle}>
+              {scene.title ? `${defaultLabel(scene)} · ${scene.title}` : defaultLabel(scene)}
+            </p>
+          )}
           <p className={styles.placeholder}>O editor de texto chega na próxima etapa.</p>
         </article>
       </div>

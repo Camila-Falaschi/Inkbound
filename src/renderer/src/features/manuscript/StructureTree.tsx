@@ -3,7 +3,7 @@ import type { ItemKind, StructureNode } from '../../../../shared/manuscript'
 import { ChevronIcon, MoreIcon, PlusIcon } from '../../components/icons'
 import { Menu, type MenuEntry } from '../../components/Menu'
 import { formatNumber } from '../../lib/format'
-import { defaultLabel, findPath, itemLabel, siblingPlace } from '../../lib/structure'
+import { defaultLabel, findPath, itemLabel, siblingPlace, soleScene } from '../../lib/structure'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { useStructure } from './StructureProvider'
@@ -11,6 +11,8 @@ import styles from './StructureTree.module.css'
 
 // Árvore ESTRUTURA da sidebar do livro (design: Main.dc.html / ManuscriptDark.dc.html).
 // - Clicar numa parte ou capítulo abre/fecha; clicar numa cena abre a cena no Manuscrito.
+// - Cenas são opcionais: capítulo com uma cena só aparece sem ela (texto corrido),
+//   e clicar nele abre o texto. A partir da segunda cena, as cenas aparecem.
 // - Renomear: duplo clique, F2 ou "Renomear" no menu do item.
 // - Menu do item: botão ⋯ (aparece com o mouse em cima) ou clique com o botão direito.
 // - Arrastar para mudar de lugar fica para depois; por enquanto, "Mover para cima/baixo".
@@ -186,8 +188,11 @@ function TreeItem({ node, indent, openMenuKey, onToggleMenu }: TreeItemProps) {
   const buttonRef = useRef<HTMLButtonElement>(null)
 
   const isScene = node.kind === 'scene'
-  const isOpen = !isScene && structure.expanded.has(node.id)
-  const isCurrent = isScene && structure.currentSceneId === node.id
+  // Cena que esta linha abre: a própria cena, ou a cena escondida do capítulo.
+  // null = parte ou capítulo com 0 ou 2+ cenas, que abrem e fecham.
+  const textId = isScene ? node.id : (soleScene(node)?.id ?? null)
+  const isOpen = textId === null && structure.expanded.has(node.id)
+  const isCurrent = textId !== null && structure.currentSceneId === textId
   const isRenaming = structure.renamingId === node.id
   const menuOpen = openMenuKey === node.id
   const label = itemLabel(node)
@@ -203,12 +208,16 @@ function TreeItem({ node, indent, openMenuKey, onToggleMenu }: TreeItemProps) {
   }, [isRenaming])
 
   function activate() {
-    if (isScene) navigate({ name: 'book', folderName, view: 'manuscript', sceneId: node.id })
+    if (textId) navigate({ name: 'book', folderName, view: 'manuscript', sceneId: textId })
     else structure.toggleExpanded(node.id)
   }
 
+  // Cena: bolinha. Capítulo sem cenas à vista: um espaço do tamanho da seta,
+  // para o nome ficar alinhado com o dos outros capítulos. O resto: a seta.
   const marker = isScene ? (
     <span className={styles.dot} />
+  ) : textId ? (
+    <span className={styles.noChevron} />
   ) : (
     <span className={styles.chevron} data-open={isOpen}>
       <ChevronIcon />
@@ -240,7 +249,7 @@ function TreeItem({ node, indent, openMenuKey, onToggleMenu }: TreeItemProps) {
             ref={buttonRef}
             type="button"
             className={styles.rowMain}
-            aria-expanded={isScene ? undefined : isOpen}
+            aria-expanded={textId ? undefined : isOpen}
             aria-current={isCurrent ? 'page' : undefined}
             title={label}
             onClick={activate}

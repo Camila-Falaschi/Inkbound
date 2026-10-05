@@ -13,12 +13,12 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | 9a–9b | Cópias de segurança automáticas e backup manual para o HD externo |
 | 10a | Estrutura do livro no banco (partes, capítulos e cenas) |
 | 10b | Árvore ESTRUTURA na sidebar e tela do Manuscrito |
+| 10c | Cenas opcionais: capítulo com uma cena só aparece como texto corrido; as cenas aparecem a partir da segunda |
 
 ## Próximos (MVP)
 
 | Passo | O que entra |
 |---|---|
-| 10c | Cenas opcionais: capítulo com uma cena só aparece na árvore sem cenas (texto corrido; clicar no capítulo abre o texto dele). A partir da segunda cena ("Nova cena neste capítulo"), as cenas aparecem; voltando a uma só, somem de novo. O banco não muda |
 | 11 | Editor de texto (TipTap, só extensões open source). Junto: excluir parte, capítulo ou cena **que tenha texto** passa a pedir confirmação ("Ele tem 2 cenas e 5.230 palavras"); itens vazios continuam saindo na hora, com Desfazer |
 | 12 | Salvamento automático: 2 s depois de parar de digitar, teto de 10 s, e ao trocar de cena ou fechar |
 | 13 | PT/EN: troca de idioma e modo lado a lado |

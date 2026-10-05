@@ -182,6 +182,16 @@ describe('lixeira', () => {
     restoreItem(db, chapterId, deletedAt)
     expect(tree()).toEqual(['Capítulo 1', '  Cena 1']) // só a cena que não tinha sido excluída
   })
+
+  it('a última cena de um capítulo não sai sozinha (o texto do capítulo mora nela)', () => {
+    const { chapterId, sceneId } = addChapter(db, null)
+    expect(() => trashItem(db, sceneId)).toThrow(StructureError)
+
+    const second = addScene(db, chapterId)
+    trashItem(db, sceneId) // com duas cenas, uma pode sair
+    expect(tree()).toEqual(['Capítulo 1', '  Cena 1'])
+    expect(() => trashItem(db, second)).toThrow(StructureError)
+  })
 })
 
 describe('números do livro', () => {
