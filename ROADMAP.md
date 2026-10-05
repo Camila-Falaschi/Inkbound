@@ -18,22 +18,28 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 
 | Passo | O que entra |
 |---|---|
-| 11 | Editor de texto (TipTap, só extensões open source) |
+| 10c | Cenas opcionais: capítulo com uma cena só aparece na árvore sem cenas (texto corrido; clicar no capítulo abre o texto dele). A partir da segunda cena ("Nova cena neste capítulo"), as cenas aparecem; voltando a uma só, somem de novo. O banco não muda |
+| 11 | Editor de texto (TipTap, só extensões open source). Junto: excluir parte, capítulo ou cena **que tenha texto** passa a pedir confirmação ("Ele tem 2 cenas e 5.230 palavras"); itens vazios continuam saindo na hora, com Desfazer |
 | 12 | Salvamento automático: 2 s depois de parar de digitar, teto de 10 s, e ao trocar de cena ou fechar |
 | 13 | PT/EN: troca de idioma e modo lado a lado |
 
 ## Depois do MVP (nesta ordem)
 
 1. Cópia em Markdown junto do backup
-2. Histórico de versões
-3. **Bloco novo: Commonplace, Story Seeds e Brainstorm** (detalhado abaixo)
-4. Comentários
-5. Personagens, lugares, notas e linha do tempo
-6. Referências
-7. O resto do design
+2. Lixeira do livro: tela para ver e restaurar partes, capítulos e cenas excluídos
+3. Histórico de versões
+4. **Bloco novo: Commonplace, Story Seeds e Brainstorm** (detalhado abaixo)
+5. Comentários
+6. Personagens, lugares, notas e linha do tempo
+7. Referências
+8. O resto do design
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
-editor, o histórico é o que protege a escrita.
+editor, o histórico é o que protege a escrita. Pelo mesmo motivo, a lixeira vem logo no começo.
+
+Fora por enquanto: "Mover para…" (levar um capítulo para dentro de uma parte, ou uma cena para
+outro capítulo). O livro deve ter só capítulos, e "Mover para cima/baixo" já reordena.
+Se fizer falta, entra junto com o arrastar e soltar na árvore.
 
 ---
 
