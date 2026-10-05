@@ -5,6 +5,13 @@ import type { InkboundApi } from '../shared/api'
 // Ele expõe uma API pequena e com nomes claros em window.inkbound.
 // A tela nunca recebe o ipcRenderer em si: só estas funções.
 const api: InkboundApi = {
+  onCloseRequested: (callback) => {
+    // A tela recebe só o aviso, sem o objeto do evento (que daria acesso ao ipcRenderer).
+    const listener = () => callback()
+    ipcRenderer.on('app:close-requested', listener)
+    return () => ipcRenderer.removeListener('app:close-requested', listener)
+  },
+  answerClose: (answer) => ipcRenderer.send('app:close-answer', answer),
   toggleTheme: () => ipcRenderer.invoke('theme:toggle'),
   getLibraryLocation: () => ipcRenderer.invoke('library:location'),
   listBooks: () => ipcRenderer.invoke('books:list'),

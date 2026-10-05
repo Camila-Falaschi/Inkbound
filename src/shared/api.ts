@@ -28,6 +28,14 @@ import type { RichTextDoc } from './rich-text'
 export type Theme = 'light' | 'dark'
 
 export interface InkboundApi {
+  /**
+   * Avisa quando a pessoa pede para fechar a janela (o fechamento fica esperando
+   * a resposta em answerClose). Devolve a função que para de escutar.
+   */
+  onCloseRequested(callback: () => void): () => void
+  /** Resposta ao pedido de fechar: "close" fecha a janela; "stay" a mantém aberta. */
+  answerClose(answer: 'close' | 'stay'): void
+
   /** Alterna entre tema claro e escuro, salva a escolha e devolve o tema novo. */
   toggleTheme(): Promise<Theme>
   /** Pasta onde ficam os livros (em desenvolvimento, a pasta de teste). */

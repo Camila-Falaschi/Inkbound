@@ -5,6 +5,7 @@ import { useToast } from '../../components/Toast'
 import { findPath, itemLabel, trashMessage } from '../../lib/structure'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { saveOpenText } from './open-text'
 
 // A estrutura do livro aberto (partes, capítulos e cenas) e as ações sobre ela.
 // Fica disponível para a árvore da sidebar e para a tela do Manuscrito.
@@ -46,13 +47,6 @@ interface Structure {
   move(id: string, direction: 'up' | 'down'): Promise<void>
   /** Manda para a lixeira. Se o item tiver texto, pede confirmação antes. */
   trash(node: StructureNode): Promise<void>
-
-  /**
-   * O editor registra aqui a função que salva o texto aberto. Ela é chamada antes
-   * de contar o texto de um item para a exclusão, para a conta incluir o que acabou
-   * de ser digitado. Devolve a função que desfaz o registro.
-   */
-  registerTextSaver(save: () => Promise<void>): () => void
 }
 
 // Botão "não excluir" da confirmação.
@@ -74,15 +68,6 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   // Exclusão esperando confirmação (item com texto), e se ela está acontecendo agora.
   const [confirming, setConfirming] = useState<{ node: StructureNode; message: string } | null>(null)
   const [trashing, setTrashing] = useState(false)
-
-  // Função que salva o texto aberto no editor (ver registerTextSaver).
-  const textSaver = useRef<(() => Promise<void>) | null>(null)
-  const registerTextSaver = useCallback((save: () => Promise<void>) => {
-    textSaver.current = save
-    return () => {
-      if (textSaver.current === save) textSaver.current = null
-    }
-  }, [])
 
   const currentSceneId = route.name === 'book' && route.view === 'manuscript' ? route.sceneId : null
 
@@ -187,7 +172,8 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function trash(node: StructureNode) {
-    await textSaver.current?.()
+    // Salva antes o texto aberto: a conta precisa incluir o que acabou de ser digitado.
+    await saveOpenText()
 
     let result: TrashSummaryResult
     try {
@@ -260,8 +246,7 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     addScene,
     rename,
     move,
-    trash,
-    registerTextSaver
+    trash
   }
 
   return (

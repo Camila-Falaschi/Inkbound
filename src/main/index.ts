@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { app, BrowserWindow, Menu } from 'electron'
+import { guardWindowClose } from './close-guard'
 import { registerIpcHandlers } from './ipc'
 import { resolveLibraryDir } from './library-location'
 import { applySecurity } from './security'
@@ -92,6 +93,9 @@ function createWindow(): void {
   })
 
   win.once('ready-to-show', () => win.show())
+
+  // Antes de fechar, a tela salva o texto aberto (ver close-guard.ts).
+  guardWindowClose(win)
 
   if (devServerUrl) {
     // Em desenvolvimento, as mensagens do console da tela aparecem também no terminal.

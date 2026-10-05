@@ -2,6 +2,7 @@ import { ToastProvider } from './components/Toast'
 import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
+import { CloseGuard } from './features/manuscript/CloseGuard'
 import { ManuscriptScreen } from './features/manuscript/ManuscriptScreen'
 import { StructureProvider, useStructure, type StructureState } from './features/manuscript/StructureProvider'
 import { LibraryProvider } from './features/library/LibraryProvider'
@@ -23,6 +24,7 @@ export function App() {
       <ToastProvider>
         <LibraryProvider>
           <CurrentScreen />
+          <CloseGuard />
         </LibraryProvider>
       </ToastProvider>
     </NavigationProvider>

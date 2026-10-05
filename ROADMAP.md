@@ -16,12 +16,12 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | 10c | Cenas opcionais: capítulo com uma cena só aparece como texto corrido; as cenas aparecem a partir da segunda |
 | 11a | Editor de texto (TipTap): escrever na folha, negrito/itálico/sublinhado, palavras ao vivo; salva ao sair do texto e com Ctrl+S |
 | 11b | Excluir parte, capítulo ou cena com texto (em qualquer idioma) pede confirmação; itens vazios saem na hora, com Desfazer |
+| 12 | Salvamento automático: 2 s depois de parar de digitar, teto de 10 s, ao trocar de texto e antes de fechar a janela (com pergunta se falhar) |
 
 ## Próximos (MVP)
 
 | Passo | O que entra |
 |---|---|
-| 12 | Salvamento automático: 2 s depois de parar de digitar, teto de 10 s, e ao trocar de cena ou fechar |
 | 13 | PT/EN: troca de idioma e modo lado a lado |
 
 ## Depois do MVP (nesta ordem)

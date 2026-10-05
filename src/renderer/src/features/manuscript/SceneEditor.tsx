@@ -11,16 +11,22 @@ import { formatNumber, plural } from '../../lib/format'
 import { defaultLabel, visiblePath } from '../../lib/structure'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { EditorToolbar } from './EditorToolbar'
+import { registerOpenText } from './open-text'
 import { useStructure } from './StructureProvider'
 import styles from './SceneEditor.module.css'
 
 // A folha do Manuscrito com o editor de texto (TipTap), para uma cena.
 // Quando o capítulo tem uma cena só, ela fica escondida e a página é "do capítulo".
 //
-// Quando o texto é salvo (provisório, até o salvamento automático do passo 12):
+// Quando o texto é salvo:
+//   - sozinho, 2 s depois da última tecla;
+//   - sozinho, no máximo 10 s depois da primeira mudança não salva (para quem digita sem parar);
 //   - ao sair do texto (trocar de capítulo ou cena, ir para outra tela, fechar o livro);
-//   - com Ctrl+S.
-// Fechar a janela do app sem uma dessas duas coisas ainda perde o que foi digitado.
+//   - antes de fechar a janela (ver CloseGuard.tsx) e antes de excluir um item;
+//   - com Ctrl+S, para quem quiser salvar na hora.
+
+const IDLE_SAVE_MS = 2_000
+const MAX_WAIT_MS = 10_000
 
 // O que o editor sabe fazer. O StarterKit traz um pacote pronto de extensões;
 // aqui ficam só parágrafos, negrito, itálico, sublinhado, quebra de linha
@@ -70,6 +76,12 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   const pending = useRef<ProseMirrorNode | null>(null)
   const [status, setStatus] = useState<SaveStatus>('saved')
 
+  // Os dois relógios do salvamento automático (null = parado).
+  const idleTimer = useRef<number | null>(null)
+  const maxTimer = useRef<number | null>(null)
+  // Se o último salvamento falhou: o aviso de erro aparece uma vez, e não a cada nova tentativa.
+  const lastSaveFailed = useRef(false)
+
   const editor = useEditor({
     extensions: EXTENSIONS,
     content: initialDoc ?? '',
@@ -87,8 +99,24 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
     onUpdate: ({ editor: current }) => {
       pending.current = current.state.doc
       setStatus('unsaved')
+      scheduleSave()
     }
   })
+
+  // A cada mudança, o relógio de 2 s recomeça. O de 10 s só começa na primeira
+  // mudança depois de um salvamento, e não recomeça: assim ele é o teto.
+  function scheduleSave() {
+    if (idleTimer.current !== null) window.clearTimeout(idleTimer.current)
+    idleTimer.current = window.setTimeout(() => void saveRef.current(), IDLE_SAVE_MS)
+    maxTimer.current ??= window.setTimeout(() => void saveRef.current(), MAX_WAIT_MS)
+  }
+
+  function stopTimers() {
+    if (idleTimer.current !== null) window.clearTimeout(idleTimer.current)
+    if (maxTimer.current !== null) window.clearTimeout(maxTimer.current)
+    idleTimer.current = null
+    maxTimer.current = null
+  }
 
   // Palavras ao vivo e se a página está vazia. Mudar só o cursor não muda o
   // documento: a contagem vem do cache (ver wordsOf).
@@ -99,16 +127,18 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
 
   // Um salvamento de cada vez, na ordem: assim uma versão antiga nunca
   // é gravada por cima de uma mais nova.
-  const queue = useRef<Promise<void>>(Promise.resolve())
+  const queue = useRef<Promise<boolean>>(Promise.resolve(true))
 
-  function save(): Promise<void> {
+  /** Salva o que estiver pendente. Devolve false se não foi possível salvar. */
+  function save(): Promise<boolean> {
+    stopTimers() // este salvamento já leva tudo o que foi digitado até agora
     queue.current = queue.current.then(saveNow)
     return queue.current
   }
 
-  async function saveNow(): Promise<void> {
+  async function saveNow(): Promise<boolean> {
     const doc = pending.current
-    if (!doc) return
+    if (!doc) return true // nada pendente
     pending.current = null
     setStatus('saving')
 
@@ -120,15 +150,20 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
     }
 
     if (result.status === 'failed') {
-      // Volta a ficar pendente (se nada mais novo foi digitado enquanto isso),
-      // para o próximo Ctrl+S ou a saída do texto tentarem de novo.
+      // Volta a ficar pendente (se nada mais novo foi digitado enquanto isso):
+      // a próxima pausa, o Ctrl+S ou a saída do texto tentam de novo.
       pending.current ??= doc
       setStatus('failed')
-      showToast(`Não foi possível salvar o texto. ${result.message}`, { tone: 'error' })
-      return
+      if (!lastSaveFailed.current) {
+        showToast(`Não foi possível salvar o texto. ${result.message}`, { tone: 'error' })
+      }
+      lastSaveFailed.current = true
+      return false
     }
+    lastSaveFailed.current = false
     setStatus(pending.current ? 'unsaved' : 'saved')
     void structure.refresh() // palavras na árvore e na Visão geral
+    return true
   }
 
   // O componente é recriado para cada cena (key = id da cena). Ao sair dele,
@@ -138,9 +173,9 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   saveRef.current = save
   useEffect(() => () => void saveRef.current(), [])
 
-  // Antes de excluir um item, a árvore salva o texto aberto (ver StructureProvider).
-  const { registerTextSaver } = structure
-  useEffect(() => registerTextSaver(() => saveRef.current()), [registerTextSaver])
+  // Quem precisa salvar este texto de fora daqui (excluir um item, fechar a janela)
+  // chama saveOpenText(), que chega até esta função.
+  useEffect(() => registerOpenText(() => saveRef.current()), [])
 
   // Ctrl+S salva (funciona com o foco em qualquer lugar da tela).
   useEffect(() => {
