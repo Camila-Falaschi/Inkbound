@@ -19,12 +19,13 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | 12 | Salvamento automático: 2 s depois de parar de digitar, teto de 10 s, ao trocar de texto e antes de fechar a janela (com pergunta se falhar) |
 | 13a | Troca de idioma (abas Português \| English e Ctrl+Shift+L): árvore, folha e salvamento seguem o idioma escolhido |
 | 13b | PT/EN lado a lado: as duas versões em colunas, cada uma com o próprio editor e salvamento; parágrafos numerados |
+| Pós 1 | Cópia em Markdown junto do backup: um arquivo por livro e por idioma, na pasta `Markdown` do backup |
 
 O MVP ficou completo em 2026-10-06.
 
 ## Depois do MVP (nesta ordem)
 
-1. Cópia em Markdown junto do backup
+1. ~~Cópia em Markdown junto do backup~~ (concluído)
 2. Lixeira do livro: tela para ver e restaurar partes, capítulos e cenas excluídos
 3. Histórico de versões
 4. **Bloco novo: Commonplace, Story Seeds e Brainstorm** (detalhado abaixo)

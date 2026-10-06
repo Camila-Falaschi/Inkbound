@@ -2,9 +2,12 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, renameSync, r
 import { basename, join, parse, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { BackupReport } from '../../shared/backup'
+import type { Language } from '../../shared/book'
+import { LANGUAGE_NAMES } from '../../shared/labels'
 import { getBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, openBookFile } from '../storage/book-file'
 import { StorageError } from '../storage/errors'
+import { exportBookMarkdown } from './markdown-export'
 
 // Backup manual da biblioteca inteira para uma pasta escolhida (o HD externo).
 // Cada backup é uma pasta nova, com data:
@@ -13,10 +16,13 @@ import { StorageError } from '../storage/errors'
 //     Inkbound 2026-10-03 16h45\
 //       LEIA-ME.txt         ← como restaurar, em português
 //       backup.json         ← o que foi copiado
-//       Livros\
+//       Livros\               ← para restaurar no Inkbound
 //         O Último Dragão\
 //           livro.inkbound
 //           .seguranca\...
+//       Markdown\             ← para ler em qualquer programa, sem o Inkbound
+//         O Último Dragão (Português).md
+//         O Último Dragão (English).md
 //
 // Cuidados:
 // - O backup é montado em "... (incompleto)" e só ganha o nome final no fim.
@@ -26,11 +32,17 @@ import { StorageError } from '../storage/errors'
 // - Livro danificado é copiado como está: o backup nunca deixa nada para trás.
 // - A lixeira (.lixeira) fica de fora: é temporária, e um livro excluído
 //   já estava nos backups anteriores.
+// - O Markdown é um extra: se ele falhar, o backup segue (e o relatório avisa).
+//   O que vale para restaurar é o livro.inkbound.
 
 interface ManifestBook {
   folderName: string
   title: string | null
   status: 'ok' | 'copied-as-is'
+  /** Arquivos .md gerados para este livro (vazio se o livro está danificado ou o Markdown falhou). */
+  markdown: string[]
+  /** Por que o Markdown não foi gerado, quando falhou. */
+  markdownError?: string
 }
 
 /** Faz o backup e devolve o relatório. Lança StorageError("unavailable") se a pasta não estiver acessível. */
@@ -49,6 +61,8 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
   try {
     const booksDir = join(partialPath, 'Livros')
     mkdirSync(booksDir)
+    const markdownDir = join(partialPath, 'Markdown')
+    mkdirSync(markdownDir)
 
     const books: ManifestBook[] = []
     if (existsSync(libraryDir)) {
@@ -56,7 +70,7 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
         // Só pastas de livro; pastas que começam com "." (como .lixeira) ficam de fora.
         if (!item.isDirectory() || item.name.startsWith('.')) continue
         if (!existsSync(join(libraryDir, item.name, BOOK_FILE_NAME))) continue
-        books.push(backupBook(join(libraryDir, item.name), join(booksDir, item.name), item.name))
+        books.push(backupBook(join(libraryDir, item.name), join(booksDir, item.name), markdownDir, item.name))
       }
     }
 
@@ -75,6 +89,7 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
       path: finalPath,
       books: books.length,
       copiedAsIs: books.filter((book) => book.status === 'copied-as-is').map((book) => book.folderName),
+      markdownFailed: books.filter((book) => book.markdownError).map((book) => book.folderName),
       bytes: folderSize(finalPath),
       createdAt: now.toISOString()
     }
@@ -89,7 +104,7 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
   }
 }
 
-function backupBook(sourceDir: string, destDir: string, folderName: string): ManifestBook {
+function backupBook(sourceDir: string, destDir: string, markdownDir: string, folderName: string): ManifestBook {
   const sourceFile = join(sourceDir, BOOK_FILE_NAME)
   const destFile = join(destDir, BOOK_FILE_NAME)
   const databaseFiles = new Set([sourceFile, `${sourceFile}-wal`, `${sourceFile}-shm`])
@@ -106,13 +121,22 @@ function backupBook(sourceDir: string, destDir: string, folderName: string): Man
     for (const path of databaseFiles) {
       if (existsSync(path)) copyFileSync(path, join(destDir, basename(path)))
     }
-    return { folderName, title: null, status: 'copied-as-is' }
+    return { folderName, title: null, status: 'copied-as-is', markdown: [] }
   }
 
   let title: string | null
+  let markdown: { files: { language: Language; content: string }[] } | { error: string }
   try {
     db.prepare('VACUUM INTO ?').run(destFile)
-    title = getBook(db)?.title ?? null
+    const book = getBook(db)
+    title = book?.title ?? null
+    // O Markdown sai do mesmo livro aberto, no mesmo momento da cópia.
+    try {
+      if (!book) throw new Error('o arquivo não tem as informações do livro')
+      markdown = { files: exportBookMarkdown(db, book).map(({ language, markdown: content }) => ({ language, content })) }
+    } catch (error) {
+      markdown = { error: String(error) }
+    }
   } finally {
     db.close()
   }
@@ -121,7 +145,24 @@ function backupBook(sourceDir: string, destDir: string, folderName: string): Man
   if (!copyIsGood(destFile, title)) {
     throw new Error(`A cópia de "${folderName}" não passou na conferência.`)
   }
-  return { folderName, title, status: 'ok' }
+
+  // 4. Grava os arquivos .md: "O Último Dragão (Português).md".
+  if ('error' in markdown) {
+    console.error(`[inkbound] Markdown de "${folderName}" não foi gerado:`, markdown.error)
+    return { folderName, title, status: 'ok', markdown: [], markdownError: markdown.error }
+  }
+  const written: string[] = []
+  try {
+    for (const { language, content } of markdown.files) {
+      const fileName = `${folderName} (${LANGUAGE_NAMES[language]}).md`
+      writeFileSync(join(markdownDir, fileName), content, 'utf8')
+      written.push(fileName)
+    }
+  } catch (error) {
+    console.error(`[inkbound] Markdown de "${folderName}" não foi gravado:`, error)
+    return { folderName, title, status: 'ok', markdown: written, markdownError: String(error) }
+  }
+  return { folderName, title, status: 'ok', markdown: written }
 }
 
 function copyIsGood(copyPath: string, expectedTitle: string | null): boolean {
@@ -171,6 +212,11 @@ function readme(libraryDir: string): string {
     '',
     'Cada livro é uma pasta com o arquivo livro.inkbound (um banco SQLite) e,',
     'em .seguranca, as cópias automáticas mais recentes daquele livro.',
+    '',
+    'Na pasta "Markdown" está o texto de cada livro, um arquivo por idioma',
+    '(ex.: "O Último Dragão (Português).md"). Eles abrem em qualquer programa',
+    '(Bloco de Notas, Word, Obsidian...), mesmo sem o Inkbound. Servem para ler;',
+    'para restaurar no Inkbound, use a pasta "Livros".',
     ''
   ].join('\r\n')
 }

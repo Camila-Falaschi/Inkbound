@@ -1,0 +1,175 @@
+import type { DatabaseSync } from 'node:sqlite'
+import type { Book, Language } from '../../shared/book'
+import { paperLabel } from '../../shared/labels'
+import type { StructureNode } from '../../shared/manuscript'
+import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
+import { getSceneText, getStructure } from './manuscript-service'
+
+// Cópia em Markdown de um livro, para o backup: um arquivo por idioma, que abre
+// em qualquer programa (Bloco de Notas, Word, Obsidian...) mesmo sem o Inkbound.
+//
+//   # O Último Dragão
+//   *Camila*
+//   ## Parte I · A Partida
+//   ### Capítulo 1 · O Começo
+//   Texto, parágrafo por parágrafo, com **negrito**, *itálico* e <u>sublinhado</u>.
+//
+// Os rótulos seguem o idioma do texto ("Capítulo 1" / "Chapter 1"), como na folha.
+// Cenas só aparecem quando o capítulo tem mais de uma (como na árvore).
+// Partes, capítulos e cenas na lixeira ficam de fora.
+
+/** Texto de uma cena: o documento, null (ainda sem texto) ou "unreadable" (não deu para ler). */
+export type SceneTextForExport = RichTextDoc | null | 'unreadable'
+
+export interface BookForExport {
+  title: string
+  author: string
+  language: Language
+  nodes: StructureNode[]
+  textOf(sceneId: string): SceneTextForExport
+}
+
+const UNREADABLE = '\\[Este texto não pôde ser lido.\\]'
+
+/** O livro inteiro, num idioma, em Markdown. */
+export function bookToMarkdown(book: BookForExport): string {
+  const blocks: string[] = [`# ${escapeHeading(book.title)}`]
+  if (book.author.trim()) blocks.push(`*${escapeInline(book.author.trim())}*`)
+
+  // Nível do título: partes e capítulos soltos são "##"; o que está dentro ganha um "#" a mais.
+  function addItem(node: StructureNode, level: number) {
+    if (node.kind === 'scene') {
+      const text = book.textOf(node.id)
+      if (text === 'unreadable') blocks.push(UNREADABLE)
+      else if (text) blocks.push(...docToBlocks(text))
+      return
+    }
+    blocks.push(`${'#'.repeat(level)} ${heading(node, book.language)}`)
+
+    if (node.kind === 'chapter' && node.children.length > 1) {
+      // Capítulo dividido em cenas: cada cena com o próprio título.
+      for (const scene of node.children) {
+        blocks.push(`${'#'.repeat(level + 1)} ${heading(scene, book.language)}`)
+        addItem(scene, level + 1)
+      }
+    } else {
+      for (const child of node.children) addItem(child, level + 1)
+    }
+  }
+
+  for (const node of book.nodes) addItem(node, 2)
+  return blocks.join('\n\n') + '\n'
+}
+
+// "Capítulo 1 · O Começo", ou só "Capítulo 1" sem título.
+function heading(node: StructureNode, language: Language): string {
+  const label = paperLabel(node, language)
+  return node.title ? `${label} · ${escapeHeading(node.title)}` : label
+}
+
+/** O texto do editor em Markdown: um bloco por parágrafo (parágrafos vazios ficam de fora). */
+export function docToMarkdown(doc: RichTextNode): string {
+  return docToBlocks(doc).join('\n\n')
+}
+
+function docToBlocks(doc: RichTextNode): string[] {
+  return (doc.content ?? [])
+    .map((paragraph) => paragraphToMarkdown(paragraph.content ?? []))
+    .filter((paragraph) => paragraph.trim() !== '')
+}
+
+// Ordem fixa das marcas: negrito por fora, itálico, sublinhado por dentro.
+// Assim, "abrir" e "fechar" sempre se encaixam: **negrito *e itálico***.
+const MARKS = ['bold', 'italic', 'underline'] as const
+type Mark = (typeof MARKS)[number]
+const OPEN: Record<Mark, string> = { bold: '**', italic: '*', underline: '<u>' }
+const CLOSE: Record<Mark, string> = { bold: '**', italic: '*', underline: '</u>' }
+
+/**
+ * Um parágrafo em Markdown. As marcas abertas ficam numa pilha: quando um trecho
+ * tem marcas diferentes do anterior, fecha o que precisa e abre o que falta.
+ * No Markdown, "**" não pode vir colado a um espaço do lado de dentro
+ * ("** palavra**" não vira negrito): os espaços ficam do lado de fora.
+ */
+function paragraphToMarkdown(inline: RichTextNode[]): string {
+  let out = ''
+  let open: Mark[] = []
+
+  function closeFrom(index: number) {
+    const trailing = out.match(/\s*$/)?.[0] ?? ''
+    out = out.slice(0, out.length - trailing.length)
+    for (const mark of open.slice(index).reverse()) out += CLOSE[mark]
+    out += trailing
+    open = open.slice(0, index)
+  }
+
+  for (const node of inline) {
+    if (node.type === 'hardBreak') {
+      closeFrom(0)
+      out += '\\\n' // quebra de linha (Shift+Enter): barra invertida no fim da linha
+      continue
+    }
+    const text = escapeInline(node.text ?? '')
+    if (text === '') continue
+    // Trecho só com espaços: segue com as marcas que já estão abertas.
+    const wanted = text.trim() === '' ? open : MARKS.filter((mark) => node.marks?.some((m) => m.type === mark))
+
+    let same = 0
+    while (same < open.length && same < wanted.length && open[same] === wanted[same]) same++
+    if (same === open.length && same === wanted.length) {
+      out += text
+      continue
+    }
+    closeFrom(same)
+    const leading = text.match(/^\s*/)?.[0] ?? ''
+    out += leading
+    for (const mark of wanted.slice(same)) out += OPEN[mark]
+    out += text.slice(leading.length)
+    open = [...wanted]
+  }
+  closeFrom(0)
+
+  return out
+    .split('\n')
+    .map((line) => protectLineStart(line.trimStart()))
+    .join('\n')
+}
+
+// Caracteres que o Markdown entenderia como formatação ganham uma barra
+// invertida na frente: "* * *" digitado no texto continua sendo "* * *".
+function escapeInline(text: string): string {
+  return text.replace(/[\\`*_[\]<>~]/g, '\\$&')
+}
+
+function escapeHeading(text: string): string {
+  return escapeInline(text).replace(/#/g, '\\#')
+}
+
+// No começo de uma linha, "#", "-", "+", "=" e "1." viram título, lista ou linha:
+// também ganham a barra invertida.
+function protectLineStart(line: string): string {
+  return line.replace(/^([#+=-])/, '\\$1').replace(/^(\d+)([.)])(\s|$)/, '$1\\$2$3')
+}
+
+/**
+ * Lê o livro aberto e devolve um Markdown por idioma do livro. Um texto que não
+ * pode ser lido vira um aviso no lugar dele: o resto do livro sai normalmente.
+ */
+export function exportBookMarkdown(db: DatabaseSync, book: Book): { language: Language; markdown: string }[] {
+  return book.languages.map((language) => ({
+    language,
+    markdown: bookToMarkdown({
+      title: book.title,
+      author: book.author,
+      language,
+      nodes: getStructure(db, language),
+      textOf: (sceneId) => {
+        try {
+          return getSceneText(db, sceneId, language).doc
+        } catch {
+          return 'unreadable'
+        }
+      }
+    })
+  }))
+}

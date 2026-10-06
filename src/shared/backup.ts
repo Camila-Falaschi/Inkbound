@@ -18,6 +18,8 @@ export interface BackupReport {
   books: number
   /** Livros danificados, copiados como estavam (para nada se perder). */
   copiedAsIs: string[]
+  /** Livros copiados sem a cópia em Markdown, porque ela falhou (o livro em si foi copiado). */
+  markdownFailed: string[]
   bytes: number
   createdAt: string
 }

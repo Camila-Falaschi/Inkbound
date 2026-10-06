@@ -3,12 +3,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { BookInfo } from '../../shared/book'
+import type { BookInfo, CreateBookResult } from '../../shared/book'
 import { BOOK_FILE_NAME } from '../storage/book-file'
 import { StorageError } from '../storage/errors'
 import { checkBackupDir, createBackup } from './backup-service'
-import { createBook, getBookOverview } from './library-service'
+import { createBook, getBookOverview, withBook } from './library-service'
+import { addChapter, saveSceneText } from './manuscript-service'
 import { moveBookToTrash } from './trash-service'
+
+function created(result: CreateBookResult): { folderName: string } {
+  if (result.status !== 'created') throw new Error('o livro de teste não foi criado')
+  return result
+}
 
 const info: BookInfo = {
   title: 'O Último Dragão',
@@ -58,10 +64,36 @@ describe('createBackup', () => {
     expect(readdirSync(backupDir)).toEqual(['Inkbound 2026-10-03 16h45']) // nada "(incompleto)"
 
     const backup = join(backupDir, report.folderName)
-    expect(readdirSync(backup).sort()).toEqual(['LEIA-ME.txt', 'Livros', 'backup.json'])
+    expect(readdirSync(backup).sort()).toEqual(['LEIA-ME.txt', 'Livros', 'Markdown', 'backup.json'])
     expect(titleIn(join(backup, 'Livros', 'O Último Dragão', BOOK_FILE_NAME))).toBe('O Último Dragão')
     expect(titleIn(join(backup, 'Livros', 'Moonfall', BOOK_FILE_NAME))).toBe('Moonfall')
     expect(readdirSync(join(backup, 'Livros', 'Moonfall', '.seguranca'))).toHaveLength(1)
+  })
+
+  it('cópia em Markdown: um arquivo por livro e por idioma, com o texto', () => {
+    const { folderName } = created(createBook(libraryDir, info))
+    withBook(libraryDir, folderName, (db) => {
+      const { sceneId } = addChapter(db, null)
+      saveSceneText(db, sceneId, 'pt-BR', {
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [{ type: 'text', text: 'O quarto estava em silêncio.' }] }]
+      })
+    })
+
+    const report = createBackup(libraryDir, backupDir, now)
+
+    expect(report.markdownFailed).toEqual([])
+    const markdownDir = join(backupDir, report.folderName, 'Markdown')
+    expect(readdirSync(markdownDir).sort()).toEqual(['O Último Dragão (English).md', 'O Último Dragão (Português).md'])
+    expect(readFileSync(join(markdownDir, 'O Último Dragão (Português).md'), 'utf8')).toBe(
+      '# O Último Dragão\n\n*Camila*\n\n## Capítulo 1\n\nO quarto estava em silêncio.\n'
+    )
+    expect(readFileSync(join(markdownDir, 'O Último Dragão (English).md'), 'utf8')).toBe(
+      '# O Último Dragão\n\n*Camila*\n\n## Chapter 1\n'
+    )
+    expect(readFileSync(join(backupDir, report.folderName, 'LEIA-ME.txt'), 'utf8')).toContain('Markdown')
+    const manifest = JSON.parse(readFileSync(join(backupDir, report.folderName, 'backup.json'), 'utf8'))
+    expect(manifest.books[0].markdown).toEqual(['O Último Dragão (Português).md', 'O Último Dragão (English).md'])
   })
 
   it('não mexe na biblioteca original', () => {
@@ -91,6 +123,9 @@ describe('createBackup', () => {
     expect(report.copiedAsIs).toEqual(['Estragado'])
     const copied = readFileSync(join(backupDir, report.folderName, 'Livros', 'Estragado', BOOK_FILE_NAME), 'utf8')
     expect(copied).toContain('não é um banco de dados')
+    // Sem Markdown para o livro danificado (não dá para ler o texto), sem derrubar o backup.
+    expect(readdirSync(join(backupDir, report.folderName, 'Markdown')).filter((name) => name.startsWith('Estragado'))).toEqual([])
+    expect(report.markdownFailed).toEqual([])
   })
 
   it('dois backups no mesmo minuto ganham pastas diferentes', () => {

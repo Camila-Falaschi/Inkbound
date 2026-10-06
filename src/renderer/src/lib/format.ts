@@ -1,4 +1,8 @@
 import type { Language } from '../../../shared/book'
+import { LANGUAGE_NAMES } from '../../../shared/labels'
+
+// LANGUAGE_NAMES mora em src/shared/labels.ts (o processo principal também usa).
+export { LANGUAGE_NAMES }
 
 // Textos formatados para as telas. Funções puras: recebem "agora" como
 // parâmetro para que os testes não dependam do relógio.
@@ -90,12 +94,6 @@ export function plural(count: number, singular: string, pluralForm: string): str
 /** ["pt-BR", "en-US"] → "PT · EN" (etiqueta do cartão). O separador pode mudar: "PT / EN". */
 export function formatLanguages(languages: Language[], separator = ' · '): string {
   return languages.map((language) => language.slice(0, 2).toUpperCase()).join(separator)
-}
-
-/** Nome de cada idioma escrito nele mesmo, como no design. */
-export const LANGUAGE_NAMES: Record<Language, string> = {
-  'pt-BR': 'Português',
-  'en-US': 'English'
 }
 
 /** ["pt-BR", "en-US"] → "Português & English" */

@@ -45,9 +45,12 @@ export function BackupSection() {
     switch (result.status) {
       case 'done': {
         setStatus(await window.inkbound.getBackupStatus())
-        const { books, bytes, copiedAsIs } = result.report
+        const { books, bytes, copiedAsIs, markdownFailed } = result.report
         const damaged = copiedAsIs.length > 0 ? ` (${copiedAsIs.length} danificado copiado como estava)` : ''
-        showToast(`Backup concluído — ${books} ${plural(books, 'livro', 'livros')}, ${formatBytes(bytes)}${damaged}.`)
+        const noMarkdown = markdownFailed.length > 0 ? ` Sem a cópia em Markdown: ${markdownFailed.join(', ')}.` : ''
+        showToast(
+          `Backup concluído — ${books} ${plural(books, 'livro', 'livros')}, ${formatBytes(bytes)}${damaged}.${noMarkdown}`
+        )
         break
       }
       case 'no-folder':
