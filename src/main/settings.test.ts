@@ -4,13 +4,13 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
-  rmSync,
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SETTINGS, loadSettings, parseSettings, saveSettings } from './settings'
+import { removeTempDir } from './test-helpers'
 
 let dir: string
 let file: string
@@ -22,9 +22,9 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks()
-  rmSync(dir, { recursive: true, force: true })
+  await removeTempDir(dir)
 })
 
 describe('loadSettings', () => {

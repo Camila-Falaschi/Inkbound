@@ -1,9 +1,10 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo } from '../../shared/book'
 import { StorageError } from '../storage/errors'
+import { removeTempDir } from '../test-helpers'
 import { createBook, getBookOverview, listBooks } from './library-service'
 import { moveBookToTrash, restoreBookFromTrash, TRASH_DIR_NAME } from './trash-service'
 
@@ -22,8 +23,8 @@ beforeEach(() => {
   createBook(libraryDir, info)
 })
 
-afterEach(() => {
-  rmSync(join(libraryDir, '..'), { recursive: true, force: true })
+afterEach(async () => {
+  await removeTempDir(join(libraryDir, '..'))
 })
 
 const shelf = () => listBooks(libraryDir).map((entry) => entry.folderName)

@@ -1,10 +1,11 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo } from '../../shared/book'
 import { getBook, updateBook } from '../repositories/book-repo'
+import { removeTempDir } from '../test-helpers'
 import { createBookFile, openBookFile } from './book-file'
 import { StorageError } from './errors'
 import { getSchemaVersion, type Migration } from './migrate'
@@ -35,8 +36,8 @@ beforeEach(() => {
   createBookFile(file, info).close()
 })
 
-afterEach(() => {
-  rmSync(dir, { recursive: true, force: true })
+afterEach(async () => {
+  await removeTempDir(dir)
 })
 
 // Lê o título direto de um arquivo, sem passar pelo openBookFile.

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo, CreateBookResult } from '../../shared/book'
 import { BOOK_FILE_NAME } from '../storage/book-file'
 import { StorageError } from '../storage/errors'
+import { removeTempDir } from '../test-helpers'
 import { checkBackupDir, createBackup } from './backup-service'
 import { createBook, getBookOverview, withBook } from './library-service'
 import { addChapter, saveSceneText } from './manuscript-service'
@@ -38,8 +39,8 @@ beforeEach(() => {
   mkdirSync(backupDir, { recursive: true })
 })
 
-afterEach(() => {
-  rmSync(root, { recursive: true, force: true })
+afterEach(async () => {
+  await removeTempDir(root)
 })
 
 function titleIn(path: string): string {

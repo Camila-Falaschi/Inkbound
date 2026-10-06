@@ -1,8 +1,9 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { removeTempDir } from '../test-helpers'
 import { openDatabase, transaction } from './database'
 
 // Cada teste usa uma pasta temporária própria, apagada no final.
@@ -15,9 +16,9 @@ beforeEach(() => {
   db.exec('CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT NOT NULL)')
 })
 
-afterEach(() => {
+afterEach(async () => {
   if (db.isOpen) db.close()
-  rmSync(dir, { recursive: true, force: true })
+  await removeTempDir(dir)
 })
 
 function count(): number {

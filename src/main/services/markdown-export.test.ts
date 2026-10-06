@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
@@ -7,6 +7,7 @@ import type { ItemKind, StructureNode } from '../../shared/manuscript'
 import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
 import { getBook } from '../repositories/book-repo'
 import { createBookFile } from '../storage/book-file'
+import { removeTempDir } from '../test-helpers'
 import { addChapter, addPart, addScene, renameItem, saveSceneText, trashItem } from './manuscript-service'
 import { bookToMarkdown, docToMarkdown, exportBookMarkdown, type SceneTextForExport } from './markdown-export'
 
@@ -123,9 +124,9 @@ describe('exportBookMarkdown', () => {
     })
   })
 
-  afterEach(() => {
+  afterEach(async () => {
     db.close()
-    rmSync(dir, { recursive: true, force: true })
+    await removeTempDir(dir)
   })
 
   it('um Markdown por idioma do livro, sem o que está na lixeira', () => {

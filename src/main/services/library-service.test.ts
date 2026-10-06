@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -6,6 +6,7 @@ import type { BookInfo } from '../../shared/book'
 import { getBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, openBookFile } from '../storage/book-file'
 import { StorageError } from '../storage/errors'
+import { removeTempDir } from '../test-helpers'
 import {
   bookFilePath,
   bookFolderName,
@@ -115,8 +116,8 @@ describe('createBook', () => {
     libraryDir = join(mkdtempSync(join(tmpdir(), 'inkbound-teste-')), 'Livros')
   })
 
-  afterEach(() => {
-    rmSync(join(libraryDir, '..'), { recursive: true, force: true })
+  afterEach(async () => {
+    await removeTempDir(join(libraryDir, '..'))
   })
 
   it('cria a pasta do livro com o arquivo dentro, e o livro pode ser lido', () => {
@@ -203,8 +204,8 @@ describe('getBookOverview', () => {
     libraryDir = join(mkdtempSync(join(tmpdir(), 'inkbound-teste-')), 'Livros')
   })
 
-  afterEach(() => {
-    rmSync(join(libraryDir, '..'), { recursive: true, force: true })
+  afterEach(async () => {
+    await removeTempDir(join(libraryDir, '..'))
   })
 
   it('devolve o livro e os números (ainda zero) por idioma', () => {
@@ -259,8 +260,8 @@ describe('updateBookInfo', () => {
     createBook(libraryDir, info, new Date('2026-10-01T10:00:00.000Z'))
   })
 
-  afterEach(() => {
-    rmSync(join(libraryDir, '..'), { recursive: true, force: true })
+  afterEach(async () => {
+    await removeTempDir(join(libraryDir, '..'))
   })
 
   it('salva as informações novas e a data de edição; a de criação fica', () => {
@@ -308,8 +309,8 @@ describe('listBooks', () => {
     libraryDir = join(mkdtempSync(join(tmpdir(), 'inkbound-teste-')), 'Livros')
   })
 
-  afterEach(() => {
-    rmSync(join(libraryDir, '..'), { recursive: true, force: true })
+  afterEach(async () => {
+    await removeTempDir(join(libraryDir, '..'))
   })
 
   const titles = (entries: ReturnType<typeof listBooks>) =>

@@ -1,10 +1,11 @@
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo } from '../../shared/book'
 import { getBook, insertBook } from '../repositories/book-repo'
+import { removeTempDir } from '../test-helpers'
 import { createBookFile, openBookFile } from './book-file'
 import { openDatabase } from './database'
 import { StorageError, type StorageErrorCode } from './errors'
@@ -30,10 +31,10 @@ beforeEach(() => {
   file = join(dir, 'livro.inkbound')
 })
 
-afterEach(() => {
+afterEach(async () => {
   // No Windows, um arquivo aberto não pode ser apagado: fecha tudo antes.
   for (const db of opened.splice(0)) if (db.isOpen) db.close()
-  rmSync(dir, { recursive: true, force: true })
+  await removeTempDir(dir)
 })
 
 // Guarda a conexão para ser fechada no final do teste.

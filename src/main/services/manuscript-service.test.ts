@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
@@ -8,6 +8,7 @@ import type { StructureNode } from '../../shared/manuscript'
 import type { RichTextDoc } from '../../shared/rich-text'
 import { getBook } from '../repositories/book-repo'
 import { createBookFile } from '../storage/book-file'
+import { removeTempDir } from '../test-helpers'
 import {
   addChapter,
   addPart,
@@ -43,9 +44,9 @@ beforeEach(() => {
   db = createBookFile(join(dir, 'livro.inkbound'), info)
 })
 
-afterEach(() => {
+afterEach(async () => {
   db.close()
-  rmSync(dir, { recursive: true, force: true })
+  await removeTempDir(dir)
 })
 
 // Resumo legível da árvore, ex.: ["Parte 1", "  Capítulo 1 · O Começo", "    Cena 1"]

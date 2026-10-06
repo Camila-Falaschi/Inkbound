@@ -1,10 +1,11 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo, Language } from '../../shared/book'
 import type { StructureNode } from '../../shared/manuscript'
 import { StorageError } from '../storage/errors'
+import { removeTempDir } from '../test-helpers'
 import { createBook, withBook } from './library-service'
 import { getStructure, StructureError } from './manuscript-service'
 import {
@@ -34,8 +35,8 @@ beforeEach(() => {
   libraryDir = mkdtempSync(join(tmpdir(), 'inkbound-teste-'))
 })
 
-afterEach(() => {
-  rmSync(libraryDir, { recursive: true, force: true })
+afterEach(async () => {
+  await removeTempDir(libraryDir)
 })
 
 function newBook(bookInfo: BookInfo = info): string {
