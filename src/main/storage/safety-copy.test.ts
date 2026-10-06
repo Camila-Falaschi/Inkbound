@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -83,9 +83,16 @@ describe('needsSafetyCopy', () => {
     expect(needsSafetyCopy(file)).toBe(true)
 
     let db = openBookFile(file)
-    createSafetyCopy(db, file, 'abertura')
+    const copyPath = createSafetyCopy(db, file, 'abertura')
     db.close()
     expect(needsSafetyCopy(file)).toBe(false)
+
+    // No Windows, a cópia e a escrita logo abaixo podem ganhar a mesma hora de
+    // modificação (o relógio não anda entre as duas). No uso real passam segundos.
+    // Simula isso: livro e cópia "parados" desde 1 minuto atrás; só a escrita muda o livro.
+    const aMinuteAgo = new Date(Date.now() - 60_000)
+    utimesSync(file, aMinuteAgo, aMinuteAgo)
+    utimesSync(copyPath, aMinuteAgo, aMinuteAgo)
 
     db = openBookFile(file)
     updateBook(db, { ...info, title: 'Título novo' }, new Date())
