@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { registerOpenText, saveOpenText } from './open-text'
 
-describe('texto aberto', () => {
+describe('textos abertos', () => {
   it('sem editor aberto, não há o que salvar', async () => {
     expect(await saveOpenText()).toBe(true)
   })
@@ -11,6 +11,24 @@ describe('texto aberto', () => {
     expect(await saveOpenText()).toBe(false)
     unregister()
     expect(await saveOpenText()).toBe(true)
+  })
+
+  it('lado a lado: salva os dois; se um falhar, o resultado é false', async () => {
+    const saved: string[] = []
+    const unregisterPt = registerOpenText(async () => {
+      saved.push('pt')
+      return true
+    })
+    const unregisterEn = registerOpenText(async () => {
+      saved.push('en')
+      return false
+    })
+    expect(await saveOpenText()).toBe(false)
+    expect(saved.sort()).toEqual(['en', 'pt'])
+
+    unregisterEn()
+    expect(await saveOpenText()).toBe(true)
+    unregisterPt()
   })
 
   it('o editor antigo, ao sair, não apaga o registro do editor novo', async () => {

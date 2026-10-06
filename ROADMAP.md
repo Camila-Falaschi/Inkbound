@@ -18,12 +18,9 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | 11b | Excluir parte, capítulo ou cena com texto (em qualquer idioma) pede confirmação; itens vazios saem na hora, com Desfazer |
 | 12 | Salvamento automático: 2 s depois de parar de digitar, teto de 10 s, ao trocar de texto e antes de fechar a janela (com pergunta se falhar) |
 | 13a | Troca de idioma (abas Português \| English e Ctrl+Shift+L): árvore, folha e salvamento seguem o idioma escolhido |
+| 13b | PT/EN lado a lado: as duas versões em colunas, cada uma com o próprio editor e salvamento; parágrafos numerados |
 
-## Próximos (MVP)
-
-| Passo | O que entra |
-|---|---|
-| 13b | PT/EN lado a lado: as duas versões em colunas, cada uma com o próprio editor e salvamento |
+O MVP ficou completo em 2026-10-06.
 
 ## Depois do MVP (nesta ordem)
 
@@ -38,6 +35,9 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
 editor, o histórico é o que protege a escrita. Pelo mesmo motivo, a lixeira vem logo no começo.
+
+Do lado a lado, ficaram para depois: "Alinhar parágrafos" (o parágrafo 3 de um idioma na mesma
+altura do parágrafo 3 do outro) e recolher a sidebar para ganhar espaço. Entram com "O resto do design".
 
 Fora por enquanto: "Mover para…" (levar um capítulo para dentro de uma parte, ou uma cena para
 outro capítulo). O livro deve ter só capítulos, e "Mover para cima/baixo" já reordena.

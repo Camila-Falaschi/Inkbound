@@ -1,0 +1,154 @@
+import type { Editor } from '@tiptap/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { Language } from '../../../../shared/book'
+import type { StructureNode } from '../../../../shared/manuscript'
+import type { RichTextDoc } from '../../../../shared/rich-text'
+import { LANGUAGE_NAMES } from '../../lib/format'
+import { findPath, visiblePath } from '../../lib/structure'
+import { useOpenBook } from '../book/OpenBookProvider'
+import { useStructure } from './StructureProvider'
+import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
+import { useStoredText, useTextEditor } from './useSceneText'
+import styles from './SplitView.module.css'
+
+// Manuscrito lado a lado (design: Bilingual.dc.html): as duas versões da mesma
+// cena em colunas, cada uma com o próprio editor e o próprio salvamento.
+// - Uma rolagem só para as duas colunas.
+// - Parágrafos numerados, para comparar as versões.
+// - Sem barra de formatação, como no design: Ctrl+B, Ctrl+I e Ctrl+U valem na coluna do cursor.
+// - Ctrl+Shift+L leva o cursor para a outra coluna.
+// Quem usa recria o componente a cada cena (key), e cada coluna salva ao sair.
+export function SplitView({ path }: { path: StructureNode[] }) {
+  const { languages } = useStructure()
+
+  // Os editores das colunas, para o Ctrl+Shift+L saber onde está o cursor.
+  const editors = useRef(new Map<Language, Editor>())
+  const registerEditor = useCallback((language: Language, editor: Editor | null) => {
+    if (editor) editors.current.set(language, editor)
+    else editors.current.delete(language)
+  }, [])
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.ctrlKey && event.shiftKey && !event.altKey && event.code === 'KeyL') {
+        event.preventDefault()
+        const list = languages.flatMap((language) => editors.current.get(language) ?? [])
+        const focused = list.findIndex((editor) => editor.isFocused)
+        list[(focused + 1) % list.length]?.commands.focus() // nenhum com o cursor: vai para o primeiro
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [languages])
+
+  return (
+    <div className={styles.screen}>
+      <TopBar path={path} />
+      <p className={styles.notice}>Duas versões independentes: editar uma nunca muda a outra. Nada é traduzido.</p>
+      <div className={styles.columns}>
+        {languages.map((language) => (
+          <SplitColumn key={language} path={path} language={language} onEditor={registerEditor} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+interface ColumnProps {
+  path: StructureNode[]
+  language: Language
+  onEditor(language: Language, editor: Editor | null): void
+}
+
+// Uma coluna: carrega o texto deste idioma e, se der certo, mostra o editor.
+function SplitColumn({ path, language, onEditor }: ColumnProps) {
+  const text = useStoredText(language, path[path.length - 1]!.id)
+  const languagePath = useLanguagePath(path, language)
+
+  if (text.status === 'ok') {
+    return <ColumnEditor path={languagePath} language={language} initialDoc={text.doc} onEditor={onEditor} />
+  }
+  // Carregando (é rápido) ou erro: a folha aparece, mas sem editor. Um texto que
+  // não pôde ser lido nunca vira página em branco (que, salva, apagaria o texto).
+  return (
+    <section className={styles.column} aria-label={LANGUAGE_NAMES[language]}>
+      <ColumnHeader language={language} />
+      <article className={`${paperClass} ${styles.columnPaper}`}>
+        <PaperHeading path={languagePath} language={language} />
+        {text.status === 'failed' && (
+          <p className={styles.error}>Não foi possível abrir este texto. {text.message}</p>
+        )}
+      </article>
+    </section>
+  )
+}
+
+function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { initialDoc: RichTextDoc | null }) {
+  const sceneHidden = visiblePath(path).length < path.length
+  const { editor, status, words, isEmpty } = useTextEditor({
+    sceneId: path[path.length - 1]!.id,
+    language,
+    initialDoc,
+    label: `${sceneHidden ? 'Texto do capítulo' : 'Texto da cena'} em ${LANGUAGE_NAMES[language]}`,
+    className: proseClass
+  })
+
+  useEffect(() => {
+    onEditor(language, editor)
+    return () => onEditor(language, null)
+  }, [editor, language, onEditor])
+
+  return (
+    <section className={styles.column} aria-label={LANGUAGE_NAMES[language]}>
+      <ColumnHeader language={language}>
+        <WordCount words={words} />
+        <SaveStatusLabel status={status} />
+      </ColumnHeader>
+      <article className={`${paperClass} ${styles.columnPaper} ${styles.numbered}`}>
+        <PaperHeading path={path} language={language} />
+        <TextBody editor={editor} isEmpty={isEmpty} />
+      </article>
+    </section>
+  )
+}
+
+// "PORTUGUÊS · 2.231 palavras · Salvo", em cima de cada coluna.
+function ColumnHeader({ language, children }: { language: Language; children?: React.ReactNode }) {
+  return (
+    <header className={styles.columnHeader}>
+      <span className={styles.columnName}>{LANGUAGE_NAMES[language].toUpperCase()}</span>
+      {children && <span className={styles.columnMeta}>{children}</span>}
+    </header>
+  )
+}
+
+/**
+ * O caminho até a cena com os títulos num idioma (os títulos do capítulo e da cena
+ * na folha). No idioma da árvore, vem da própria árvore, que está sempre atualizada;
+ * no outro idioma, é lido do livro.
+ */
+function useLanguagePath(path: StructureNode[], language: Language): StructureNode[] {
+  const { folderName } = useOpenBook()
+  const structure = useStructure()
+  const sceneId = path[path.length - 1]!.id
+  const isTreeLanguage = language === structure.language
+  const [other, setOther] = useState<StructureNode[] | null>(null)
+
+  useEffect(() => {
+    if (isTreeLanguage) return
+    let current = true
+    window.inkbound.getStructure(folderName, language).then(
+      (result) => {
+        if (current && result.status === 'ok') setOther(findPath(result.nodes, sceneId))
+      },
+      () => {} // sem os títulos deste idioma, a folha mostra só "CHAPTER 2"
+    )
+    return () => {
+      current = false
+    }
+  }, [folderName, language, sceneId, isTreeLanguage])
+
+  if (isTreeLanguage) return path
+  // Enquanto lê (ou se não conseguir), sem títulos: nunca o título do outro idioma.
+  return other ?? path.map((node) => ({ ...node, title: '' }))
+}

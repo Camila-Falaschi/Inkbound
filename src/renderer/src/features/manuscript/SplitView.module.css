@@ -1,0 +1,90 @@
+/* Manuscrito lado a lado (design: Bilingual.dc.html). As peças compartilhadas
+   com a página única (barra de cima, folha, texto) estão em TextParts.module.css. */
+
+.screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* "Duas versões independentes…" */
+.notice {
+  padding: 0 16px 14px;
+  font-size: 12.5px;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+/* As duas colunas, do mesmo tamanho, numa rolagem só (a da área principal). */
+.columns {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 0 20px;
+}
+
+.column {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.columnHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 8px;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+.columnName {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+}
+
+.columnMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* A folha de cada coluna. A margem esquerda é maior para caber o número dos parágrafos. */
+.columnPaper {
+  flex: 1;
+  padding: 44px 40px 32px 56px;
+}
+
+/* Parágrafos numerados: 1, 2, 3... na margem. ".ProseMirror" é a classe que o
+   TipTap dá ao texto editável. O número não entra ao copiar o texto. */
+.numbered :global(.ProseMirror) {
+  counter-reset: paragraph;
+}
+
+.numbered :global(.ProseMirror) > p {
+  position: relative;
+  counter-increment: paragraph;
+}
+
+.numbered :global(.ProseMirror) > p::before {
+  content: counter(paragraph);
+  position: absolute;
+  left: -38px;
+  width: 24px;
+  text-align: right;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: calc(18px * 1.75); /* centralizado na primeira linha do parágrafo */
+  color: var(--color-text-secondary);
+  user-select: none;
+}
+
+.error {
+  margin-top: 24px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--color-error);
+}

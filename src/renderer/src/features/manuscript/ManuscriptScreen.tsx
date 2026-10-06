@@ -1,17 +1,17 @@
-import { useEffect, useState } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { StructureNode } from '../../../../shared/manuscript'
-import type { RichTextDoc } from '../../../../shared/rich-text'
 import { Button } from '../../components/Button'
 import { findPath } from '../../lib/structure'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { SceneEditor } from './SceneEditor'
+import { SplitView } from './SplitView'
 import { useStructure } from './StructureProvider'
+import { useStoredText } from './useSceneText'
 import styles from './ManuscriptScreen.module.css'
 
-// Manuscrito (design: Main.dc.html): decide o que mostrar (avisos ou a folha
-// com o editor) e carrega o texto da cena aberta.
+// Manuscrito (design: Main.dc.html): decide o que mostrar — avisos, a folha de
+// um idioma ou os dois idiomas lado a lado (Bilingual.dc.html).
 // O texto mora sempre numa cena; quando o capítulo tem uma cena só, ela fica
 // escondida e a tela mostra só o capítulo.
 export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
@@ -47,42 +47,19 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
     )
   }
 
-  // key: cada cena, em cada idioma, ganha uma página nova (texto carregado do zero,
-  // desfazer próprio). Ao trocar, a página que sai salva o que estiver pendente.
+  // key: cada cena (e, na página única, cada idioma) ganha uma página nova: texto
+  // carregado do zero e desfazer próprio. Ao trocar, a página que sai salva o que estiver pendente.
+  const openId = path[path.length - 1]!.id
+  if (structure.sideBySide) return <SplitView key={openId} path={path} />
   const language = structure.language
   if (!language) return null
-  return <ScenePage key={`${path[path.length - 1]!.id}:${language}`} path={path} language={language} />
+  return <ScenePage key={`${openId}:${language}`} path={path} language={language} />
 }
-
-type TextState =
-  | { status: 'loading' }
-  | { status: 'ok'; doc: RichTextDoc | null }
-  | { status: 'failed'; message: string }
 
 // Carrega o texto da cena e só então mostra o editor. Se o texto não puder
 // ser lido, mostra o erro em vez de uma página em branco (que, salva, apagaria o texto).
 function ScenePage({ path, language }: { path: StructureNode[]; language: Language }) {
-  const { folderName } = useOpenBook()
-  const sceneId = path[path.length - 1]!.id
-  const [text, setText] = useState<TextState>({ status: 'loading' })
-
-  useEffect(() => {
-    let current = true // ignora a resposta se a pessoa já saiu desta cena
-    window.inkbound.getSceneText(folderName, language, sceneId).then(
-      (result) => {
-        if (!current) return
-        setText(
-          result.status === 'ok'
-            ? { status: 'ok', doc: result.doc }
-            : { status: 'failed', message: result.message }
-        )
-      },
-      (error: unknown) => current && setText({ status: 'failed', message: String(error) })
-    )
-    return () => {
-      current = false
-    }
-  }, [folderName, language, sceneId])
+  const text = useStoredText(language, path[path.length - 1]!.id)
 
   if (text.status === 'loading') return null // é rápido; evita piscar uma folha vazia
   if (text.status === 'failed') {

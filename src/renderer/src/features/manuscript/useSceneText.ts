@@ -1,0 +1,243 @@
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { useEditor, useEditorState, type Editor } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+import { useEffect, useRef, useState } from 'react'
+import type { Language } from '../../../../shared/book'
+import type { SaveSceneTextResult } from '../../../../shared/manuscript'
+import { docWordCount, type RichTextDoc } from '../../../../shared/rich-text'
+import { useToast } from '../../components/Toast'
+import { useOpenBook } from '../book/OpenBookProvider'
+import { registerOpenText } from './open-text'
+import { useStructure } from './StructureProvider'
+
+// O texto de uma cena num idioma: carregar (useStoredText) e editar e salvar
+// (useTextEditor). A folha única (SceneEditor) usa um editor; o modo lado a lado
+// (SplitView), um por idioma.
+//
+// Quando o texto é salvo:
+//   - sozinho, 2 s depois da última tecla;
+//   - sozinho, no máximo 10 s depois da primeira mudança não salva (para quem digita sem parar);
+//   - ao sair do texto (trocar de capítulo, cena ou idioma, ir para outra tela, fechar o livro);
+//   - antes de fechar a janela (ver CloseGuard.tsx) e antes de excluir um item;
+//   - com Ctrl+S, para quem quiser salvar na hora.
+
+const IDLE_SAVE_MS = 2_000
+const MAX_WAIT_MS = 10_000
+
+// O que o editor sabe fazer. O StarterKit traz um pacote pronto de extensões;
+// aqui ficam só parágrafos, negrito, itálico, sublinhado, quebra de linha
+// (Shift+Enter) e desfazer/refazer. O resto fica desligado: um texto colado
+// do Word ou do Google Docs mantém só o que está ligado aqui.
+const EXTENSIONS = [
+  StarterKit.configure({
+    blockquote: false,
+    bulletList: false,
+    code: false,
+    codeBlock: false,
+    heading: false,
+    horizontalRule: false,
+    link: false,
+    listItem: false,
+    listKeymap: false,
+    orderedList: false,
+    strike: false,
+    trailingNode: false
+  })
+]
+
+// ---------------------------------------------------------------------------
+// Carregar
+// ---------------------------------------------------------------------------
+
+export type StoredText =
+  | { status: 'loading' }
+  | { status: 'ok'; doc: RichTextDoc | null }
+  | { status: 'failed'; message: string }
+
+/**
+ * Lê o texto gravado de uma cena num idioma. Se o texto não puder ser lido, quem
+ * usa mostra o erro em vez de um editor vazio (que, salvo, apagaria o texto).
+ */
+export function useStoredText(language: Language, sceneId: string): StoredText {
+  const { folderName } = useOpenBook()
+  const [text, setText] = useState<StoredText>({ status: 'loading' })
+
+  useEffect(() => {
+    let current = true // ignora a resposta se a pessoa já saiu desta cena
+    window.inkbound.getSceneText(folderName, language, sceneId).then(
+      (result) => {
+        if (!current) return
+        setText(
+          result.status === 'ok' ? { status: 'ok', doc: result.doc } : { status: 'failed', message: result.message }
+        )
+      },
+      (error: unknown) => current && setText({ status: 'failed', message: String(error) })
+    )
+    return () => {
+      current = false
+    }
+  }, [folderName, language, sceneId])
+
+  return text
+}
+
+// ---------------------------------------------------------------------------
+// Editar e salvar
+// ---------------------------------------------------------------------------
+
+export type SaveStatus = 'saved' | 'unsaved' | 'saving' | 'failed'
+
+interface TextEditorOptions {
+  sceneId: string
+  language: Language
+  /** Texto gravado; null = a cena ainda não tem texto. */
+  initialDoc: RichTextDoc | null
+  /** Nome do campo de texto para leitores de tela (ex.: "Texto do capítulo"). */
+  label: string
+  /** Classe CSS do elemento editável. */
+  className: string
+}
+
+/**
+ * Um editor TipTap para o texto de uma cena num idioma, com salvamento automático.
+ * Quem usa deve recriar o componente (com "key") ao mudar de cena ou de idioma:
+ * ao sair, o componente salva o que estiver pendente.
+ */
+export function useTextEditor({ sceneId, language, initialDoc, label, className }: TextEditorOptions): {
+  editor: Editor
+  status: SaveStatus
+  words: number
+  isEmpty: boolean
+} {
+  const { folderName } = useOpenBook()
+  const structure = useStructure()
+  const showToast = useToast()
+
+  // Versão do texto que ainda não foi salva (null = nada pendente).
+  // É um documento do ProseMirror, que nunca muda depois de criado:
+  // guardar a referência a cada tecla não custa nada.
+  const pending = useRef<ProseMirrorNode | null>(null)
+  const [status, setStatus] = useState<SaveStatus>('saved')
+
+  // Os dois relógios do salvamento automático (null = parado).
+  const idleTimer = useRef<number | null>(null)
+  const maxTimer = useRef<number | null>(null)
+  // Se o último salvamento falhou: o aviso de erro aparece uma vez, e não a cada nova tentativa.
+  const lastSaveFailed = useRef(false)
+
+  const editor = useEditor({
+    extensions: EXTENSIONS,
+    content: initialDoc ?? '',
+    // Sem atalhos automáticos (ex.: "# " virar título, "*palavra*" virar itálico):
+    // nada muda sozinho enquanto se escreve.
+    enableInputRules: false,
+    enablePasteRules: false,
+    editorProps: { attributes: { class: className, lang: language, 'aria-label': label } },
+    onUpdate: ({ editor: current }) => {
+      pending.current = current.state.doc
+      setStatus('unsaved')
+      scheduleSave()
+    }
+  })
+
+  // A cada mudança, o relógio de 2 s recomeça. O de 10 s só começa na primeira
+  // mudança depois de um salvamento, e não recomeça: assim ele é o teto.
+  function scheduleSave() {
+    if (idleTimer.current !== null) window.clearTimeout(idleTimer.current)
+    idleTimer.current = window.setTimeout(() => void saveRef.current(), IDLE_SAVE_MS)
+    maxTimer.current ??= window.setTimeout(() => void saveRef.current(), MAX_WAIT_MS)
+  }
+
+  function stopTimers() {
+    if (idleTimer.current !== null) window.clearTimeout(idleTimer.current)
+    if (maxTimer.current !== null) window.clearTimeout(maxTimer.current)
+    idleTimer.current = null
+    maxTimer.current = null
+  }
+
+  // Palavras ao vivo e se a página está vazia. Mudar só o cursor não muda o
+  // documento: a contagem vem do cache (ver wordsOf).
+  const { words, isEmpty } = useEditorState({
+    editor,
+    selector: (snapshot) => ({ words: wordsOf(snapshot.editor.state.doc), isEmpty: snapshot.editor.isEmpty })
+  })
+
+  // Um salvamento de cada vez, na ordem: assim uma versão antiga nunca
+  // é gravada por cima de uma mais nova.
+  const queue = useRef<Promise<boolean>>(Promise.resolve(true))
+
+  /** Salva o que estiver pendente. Devolve false se não foi possível salvar. */
+  function save(): Promise<boolean> {
+    stopTimers() // este salvamento já leva tudo o que foi digitado até agora
+    queue.current = queue.current.then(saveNow)
+    return queue.current
+  }
+
+  async function saveNow(): Promise<boolean> {
+    const doc = pending.current
+    if (!doc) return true // nada pendente
+    pending.current = null
+    setStatus('saving')
+
+    let result: SaveSceneTextResult
+    try {
+      result = await window.inkbound.saveSceneText(folderName, language, sceneId, doc.toJSON() as RichTextDoc)
+    } catch (error) {
+      result = { status: 'failed', message: String(error) }
+    }
+
+    if (result.status === 'failed') {
+      // Volta a ficar pendente (se nada mais novo foi digitado enquanto isso):
+      // a próxima pausa, o Ctrl+S ou a saída do texto tentam de novo.
+      pending.current ??= doc
+      setStatus('failed')
+      if (!lastSaveFailed.current) {
+        showToast(`Não foi possível salvar o texto. ${result.message}`, { tone: 'error' })
+      }
+      lastSaveFailed.current = true
+      return false
+    }
+    lastSaveFailed.current = false
+    setStatus(pending.current ? 'unsaved' : 'saved')
+    void structure.refresh() // palavras na árvore e na Visão geral
+    return true
+  }
+
+  // Ao sair (o componente é recriado a cada cena e idioma), salva o que estiver
+  // pendente. "saveRef" aponta sempre para a versão mais nova de save, que é a
+  // que o React chama na saída.
+  const saveRef = useRef(save)
+  saveRef.current = save
+  useEffect(() => () => void saveRef.current(), [])
+
+  // Quem precisa salvar este texto de fora daqui (excluir um item, fechar a janela)
+  // chama saveOpenText(), que chega até esta função.
+  useEffect(() => registerOpenText(() => saveRef.current()), [])
+
+  // Ctrl+S salva (funciona com o foco em qualquer lugar da tela; lado a lado, salva os dois).
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.ctrlKey && !event.shiftKey && !event.altKey && event.code === 'KeyS') {
+        event.preventDefault()
+        void saveRef.current()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  return { editor, status, words, isEmpty }
+}
+
+// Contagem de palavras guardada por documento. Como um documento do ProseMirror
+// nunca muda, a mesma versão do texto não precisa ser contada duas vezes.
+const wordCache = new WeakMap<ProseMirrorNode, number>()
+
+function wordsOf(doc: ProseMirrorNode): number {
+  let words = wordCache.get(doc)
+  if (words === undefined) {
+    words = docWordCount(doc.toJSON() as RichTextDoc)
+    wordCache.set(doc, words)
+  }
+  return words
+}

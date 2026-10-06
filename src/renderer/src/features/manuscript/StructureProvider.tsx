@@ -32,6 +32,9 @@ interface Structure {
   languages: Language[]
   /** Troca o idioma (abas Português | English, Ctrl+Shift+L). */
   setLanguage(language: Language): void
+  /** Manuscrito com os dois idiomas lado a lado (só em livros com dois idiomas). */
+  sideBySide: boolean
+  setSideBySide(on: boolean): void
 
   /** Cena aberta agora no Manuscrito (vem da rota), ou null. */
   currentSceneId: string | null
@@ -71,6 +74,9 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   const languages = bookState.status === 'ok' ? bookState.overview.book.languages : []
   const [chosenLanguage, setChosenLanguage] = useState<Language | null>(null)
   const language = chosenLanguage && languages.includes(chosenLanguage) ? chosenLanguage : (languages[0] ?? null)
+  // Lado a lado: só vale enquanto o livro tiver os dois idiomas.
+  const [sideBySideChosen, setSideBySide] = useState(false)
+  const sideBySide = sideBySideChosen && languages.length > 1
   const { route, navigate } = useNavigation()
   const showToast = useToast()
 
@@ -248,6 +254,8 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     language,
     languages,
     setLanguage: setChosenLanguage,
+    sideBySide,
+    setSideBySide,
     currentSceneId,
     lastSceneId,
     expanded,

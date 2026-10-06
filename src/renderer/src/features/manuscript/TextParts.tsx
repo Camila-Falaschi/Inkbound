@@ -1,0 +1,121 @@
+import { EditorContent, type Editor } from '@tiptap/react'
+import { Fragment } from 'react'
+import type { Language } from '../../../../shared/book'
+import type { StructureNode } from '../../../../shared/manuscript'
+import { AlertIcon, CheckIcon } from '../../components/icons'
+import { formatNumber, plural } from '../../lib/format'
+import { defaultLabel, paperLabel, visiblePath } from '../../lib/structure'
+import { LanguageTabs } from './LanguageTabs'
+import type { SaveStatus } from './useSceneText'
+import styles from './TextParts.module.css'
+
+// Peças do Manuscrito usadas pela folha única (SceneEditor) e pelo modo lado a lado (SplitView).
+
+/**
+ * Barra de cima: onde a pessoa está à esquerda, abas de idioma no centro e,
+ * à direita, o que for passado em "right" (palavras e salvamento).
+ */
+export function TopBar({ path, right }: { path: StructureNode[]; right?: React.ReactNode }) {
+  const shown = visiblePath(path)
+  return (
+    <div className={styles.topBar}>
+      {/* Como no design: "Parte I / Capítulo 1 / Cena 1" (sem a cena escondida). Interface em português. */}
+      <nav aria-label="Você está em" className={styles.breadcrumb}>
+        {shown.map((node, index) => (
+          <Fragment key={node.id}>
+            {index > 0 && <span aria-hidden="true">/</span>}
+            <span className={index === shown.length - 1 ? styles.here : undefined}>{defaultLabel(node)}</span>
+          </Fragment>
+        ))}
+      </nav>
+      <LanguageTabs />
+      {right && <div className={styles.meta}>{right}</div>}
+    </div>
+  )
+}
+
+/** Classe da folha (papel com sombra). Cada tela completa com tamanho e margens. */
+export const paperClass = styles.paper ?? ''
+
+/** Classe do elemento editável (o texto em si). */
+export const proseClass = styles.prose ?? ''
+
+/**
+ * Começo da folha, no idioma do texto: "CAPÍTULO 1" ou "CHAPTER 1", o título do
+ * capítulo e, quando as cenas aparecem, a linha da cena.
+ */
+export function PaperHeading({ path, language }: { path: StructureNode[]; language: Language }) {
+  const chapter = path.find((node) => node.kind === 'chapter')
+  const scene = path[path.length - 1]!
+  const sceneHidden = visiblePath(path).length < path.length
+  return (
+    <>
+      {chapter && <div className={styles.chapterLabel}>{paperLabel(chapter, language).toUpperCase()}</div>}
+      {chapter?.title && <h1 className={styles.chapterTitle}>{chapter.title}</h1>}
+      {!sceneHidden && (
+        <p className={styles.sceneTitle}>
+          {scene.title ? `${paperLabel(scene, language)} · ${scene.title}` : paperLabel(scene, language)}
+        </p>
+      )}
+    </>
+  )
+}
+
+/** O texto: ocupa o resto da folha, com a dica "Comece a escrever aqui." na página vazia. */
+export function TextBody({ editor, isEmpty }: { editor: Editor; isEmpty: boolean }) {
+  return (
+    <div className={styles.body}>
+      {isEmpty && (
+        <p className={styles.emptyHint} aria-hidden="true">
+          Comece a escrever aqui.
+        </p>
+      )}
+      <EditorContent editor={editor} className={styles.content} />
+    </div>
+  )
+}
+
+/** "1.234 palavras" */
+export function WordCount({ words }: { words: number }) {
+  return (
+    <span>
+      {formatNumber(words)} {plural(words, 'palavra', 'palavras')}
+    </span>
+  )
+}
+
+/** Situação do salvamento (como o "Saved" do design). */
+export function SaveStatusLabel({ status }: { status: SaveStatus }) {
+  let content: React.ReactNode
+  if (status === 'saved') {
+    content = (
+      <>
+        <span className={styles.savedIcon}>
+          <CheckIcon size={13} />
+        </span>
+        Salvo
+      </>
+    )
+  } else if (status === 'saving') {
+    content = 'Salvando…'
+  } else if (status === 'unsaved') {
+    content = 'Alterações não salvas'
+  } else {
+    content = (
+      <>
+        <AlertIcon size={13} />
+        Não foi possível salvar
+      </>
+    )
+  }
+  return (
+    <span
+      role="status"
+      className={styles.status}
+      data-status={status}
+      title={status === 'saved' ? undefined : 'Ctrl+S salva agora'}
+    >
+      {content}
+    </span>
+  )
+}
