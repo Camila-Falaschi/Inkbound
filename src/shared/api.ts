@@ -22,6 +22,7 @@ import type {
   StructureChangeResult,
   StructureResult,
   TrashItemResult,
+  TrashListResult,
   TrashSummaryResult
 } from './manuscript'
 import type { RichTextDoc } from './rich-text'
@@ -84,6 +85,8 @@ export interface InkboundApi {
   getTrashSummary(folderName: string, itemId: string): Promise<TrashSummaryResult>
   /** Manda o item, com o que está dentro dele, para a lixeira. */
   trashItem(folderName: string, itemId: string): Promise<TrashItemResult>
+  /** A lixeira do livro: uma entrada por exclusão que dá para restaurar, a mais recente primeiro. */
+  listTrash(folderName: string, language: Language): Promise<TrashListResult>
   /** Desfaz uma exclusão (com a "deletedAt" devolvida por trashItem). */
   restoreItem(folderName: string, itemId: string, deletedAt: string): Promise<StructureChangeResult>
 

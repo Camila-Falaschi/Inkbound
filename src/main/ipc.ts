@@ -18,6 +18,7 @@ import type {
   StructureChangeResult,
   StructureResult,
   TrashItemResult,
+  TrashListResult,
   TrashSummaryResult
 } from '../shared/manuscript'
 import {
@@ -37,6 +38,7 @@ import {
   getBookSceneText,
   getBookStructure,
   getBookTrashSummary,
+  listBookTrash,
   moveBookItem,
   renameBookItem,
   restoreBookItem,
@@ -240,6 +242,13 @@ export function registerIpcHandlers(context: IpcContext): void {
     failSafe('mover item para a lixeira', () => ({
       status: 'trashed',
       deletedAt: trashBookItem(libraryDir, folderName, itemId)
+    }))
+  )
+
+  ipcMain.handle('structure:trash-list', (_event, folderName: unknown, language: unknown): TrashListResult =>
+    failSafe('ler a lixeira do livro', () => ({
+      status: 'ok',
+      entries: listBookTrash(libraryDir, folderName, language)
     }))
   )
 

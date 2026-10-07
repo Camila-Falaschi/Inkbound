@@ -20,13 +20,14 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | 13a | Troca de idioma (abas Português \| English e Ctrl+Shift+L): árvore, folha e salvamento seguem o idioma escolhido |
 | 13b | PT/EN lado a lado: as duas versões em colunas, cada uma com o próprio editor e salvamento; parágrafos numerados |
 | Pós 1 | Cópia em Markdown junto do backup: um arquivo por livro e por idioma, na pasta `Markdown` do backup |
+| Pós 2 | Lixeira do livro: tela com as partes, capítulos e cenas excluídos, para ver e restaurar (sem apagar para sempre) |
 
 O MVP ficou completo em 2026-10-06.
 
 ## Depois do MVP (nesta ordem)
 
 1. ~~Cópia em Markdown junto do backup~~ (concluído)
-2. Lixeira do livro: tela para ver e restaurar partes, capítulos e cenas excluídos
+2. ~~Lixeira do livro: tela para ver e restaurar partes, capítulos e cenas excluídos~~ (concluído)
 3. Histórico de versões
 4. **Bloco novo: Commonplace, Story Seeds e Brainstorm** (detalhado abaixo)
 5. Comentários

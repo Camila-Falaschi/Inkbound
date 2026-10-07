@@ -1,5 +1,5 @@
 import { COVER_PALETTES } from '../components/BookCover'
-import { LockIcon, ManuscriptIcon, OverviewIcon, SwitchIcon } from '../components/icons'
+import { LockIcon, ManuscriptIcon, OverviewIcon, SwitchIcon, TrashIcon } from '../components/icons'
 import { useOpenBook } from '../features/book/OpenBookProvider'
 import { useStructure } from '../features/manuscript/StructureProvider'
 import { StructureTree } from '../features/manuscript/StructureTree'
@@ -80,6 +80,15 @@ export function BookSidebar() {
         >
           <ManuscriptIcon />
           Manuscrito
+        </button>
+        <button
+          type="button"
+          className={styles.item}
+          aria-current={route.name === 'book' && route.view === 'trash' ? 'page' : undefined}
+          onClick={() => navigate({ name: 'book', folderName, view: 'trash' })}
+        >
+          <TrashIcon />
+          Lixeira
         </button>
       </nav>
 

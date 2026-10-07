@@ -34,6 +34,7 @@ const api: InkboundApi = {
   moveItem: (folderName, itemId, direction) => ipcRenderer.invoke('structure:move', folderName, itemId, direction),
   getTrashSummary: (folderName, itemId) => ipcRenderer.invoke('structure:trash-summary', folderName, itemId),
   trashItem: (folderName, itemId) => ipcRenderer.invoke('structure:trash', folderName, itemId),
+  listTrash: (folderName, language) => ipcRenderer.invoke('structure:trash-list', folderName, language),
   restoreItem: (folderName, itemId, deletedAt) =>
     ipcRenderer.invoke('structure:restore', folderName, itemId, deletedAt),
   getSceneText: (folderName, language, sceneId) => ipcRenderer.invoke('text:get', folderName, language, sceneId),

@@ -83,7 +83,11 @@ const LANGUAGE_IN: Record<Language, string> = { 'pt-BR': 'em português', 'en-US
  * Frase da confirmação de exclusão: "Ele tem 2 cenas e 5.230 palavras."
  * null quando não há texto: aí a exclusão não pede confirmação.
  */
-export function trashMessage(node: StructureNode, summary: TrashSummary, bookLanguages: Language[]): string | null {
+export function trashMessage(
+  node: Pick<StructureNode, 'kind'>,
+  summary: TrashSummary,
+  bookLanguages: Language[]
+): string | null {
   const texts = summary.wordsByLanguage
   if (texts.length === 0) return null
 

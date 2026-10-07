@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { LANGUAGES, type BookStats, type Language } from '../../shared/book'
-import type { ItemKind, StructureNode, TrashSummary } from '../../shared/manuscript'
-import { docWordCount, isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
+import type { ItemKind, StructureNode, TrashEntry, TrashSummary } from '../../shared/manuscript'
+import { docPlainText, docWordCount, isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
 import { touchBook } from '../repositories/book-repo'
 import {
   activeChildren,
+  childrenInState,
   countActive,
   getItem,
   getText,
@@ -18,6 +19,7 @@ import {
   structureRows,
   subtreeKindCounts,
   subtreeWords,
+  trashRoots,
   upsertBody,
   upsertTitle,
   type ItemRow
@@ -235,20 +237,76 @@ export function saveSceneText(
  */
 export function getTrashSummary(db: DatabaseSync, id: string, bookLanguages: Language[]): TrashSummary {
   activeItem(db, id)
-  const counts = subtreeKindCounts(db, id)
+  return summarize(db, id, null, bookLanguages)
+}
+
+// Conta o que está no item e dentro dele: os ativos (deletedAt null) ou os
+// excluídos naquela exclusão (deletedAt = a data dela).
+function summarize(db: DatabaseSync, id: string, deletedAt: string | null, bookLanguages: Language[]): TrashSummary {
+  const counts = subtreeKindCounts(db, id, deletedAt)
   const total = (kind: ItemKind) => counts.find((row) => row.kind === kind)?.total ?? 0
 
   const order = (language: Language) => {
     const index = bookLanguages.indexOf(language)
     return index === -1 ? bookLanguages.length : index
   }
-  const wordsByLanguage = subtreeWords(db, id)
+  const wordsByLanguage = subtreeWords(db, id, deletedAt)
     .filter((row): row is { language: Language; words: number } =>
       (LANGUAGES as readonly string[]).includes(row.language)
     )
     .sort((a, b) => order(a.language) - order(b.language))
 
   return { chapters: total('chapter'), scenes: total('scene'), wordsByLanguage }
+}
+
+/**
+ * A lixeira do livro: uma entrada por exclusão que dá para restaurar, da mais
+ * recente para a mais antiga (ver trashRoots), com título e primeiras palavras
+ * num idioma e o que veio junto em cada exclusão.
+ */
+export function listTrash(db: DatabaseSync, language: Language, bookLanguages: Language[]): TrashEntry[] {
+  return trashRoots(db).map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    title: getText(db, row.id, language)?.title ?? '',
+    parentId: row.parent_id,
+    deletedAt: row.deleted_at,
+    summary: summarize(db, row.id, row.deleted_at, bookLanguages),
+    snippet: firstWords(db, row.id, row.deleted_at, language)
+  }))
+}
+
+const SNIPPET_LENGTH = 160
+
+// As primeiras palavras do primeiro texto, na ordem de leitura, dentro desta exclusão.
+function firstWords(db: DatabaseSync, id: string, deletedAt: string, language: Language): string {
+  const item = getItem(db, id)
+  if (!item) return ''
+  if (item.kind === 'scene') {
+    const body = getText(db, id, language)?.body
+    if (!body) return ''
+    let doc: unknown
+    try {
+      doc = JSON.parse(body)
+    } catch {
+      return '' // texto ilegível: a entrada aparece sem as primeiras palavras
+    }
+    return isRichTextDoc(doc) ? shorten(docPlainText(doc)) : ''
+  }
+  for (const child of childrenInState(db, id, deletedAt)) {
+    const words = firstWords(db, child.id, deletedAt, language)
+    if (words) return words
+  }
+  return ''
+}
+
+// Uma linha só, cortada num espaço perto de 160 caracteres, com "…" no fim.
+function shorten(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim()
+  if (flat.length <= SNIPPET_LENGTH) return flat
+  const cut = flat.slice(0, SNIPPET_LENGTH)
+  const lastSpace = cut.lastIndexOf(' ')
+  return `${(lastSpace > SNIPPET_LENGTH / 2 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`
 }
 
 /**

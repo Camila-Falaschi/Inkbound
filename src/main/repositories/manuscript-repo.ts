@@ -141,14 +141,15 @@ export function sceneWords(db: DatabaseSync, language: string): number {
 }
 
 export interface TextRow {
+  title: string
   body: string | null
   word_count: number
 }
 
-/** O texto de um item num idioma; null se ainda não há linha daquele idioma. */
+/** O título e o texto de um item num idioma; null se ainda não há linha daquele idioma. */
 export function getText(db: DatabaseSync, id: string, language: string): TextRow | null {
   const row = db
-    .prepare('SELECT body, word_count FROM item_text WHERE item_id = ? AND language = ?')
+    .prepare('SELECT title, body, word_count FROM item_text WHERE item_id = ? AND language = ?')
     .get(id, language) as TextRow | undefined
   return row ?? null
 }
@@ -170,32 +171,46 @@ export function upsertBody(
   ).run({ id, language, body, wordCount, now: now.toISOString() })
 }
 
-// Como SUBTREE, mas sem o que já está na lixeira (nem o que está dentro disso).
-const ACTIVE_SUBTREE = `
+// Como SUBTREE, mas só com os itens de dentro que estão no mesmo estado:
+// - deletedAt null: os ativos (o que já estava na lixeira fica de fora);
+// - deletedAt preenchido: os que foram excluídos junto, naquela mesma exclusão.
+// ("IS" compara tanto com NULL quanto com uma data.)
+const SAME_STATE_SUBTREE = `
   WITH RECURSIVE subtree(id) AS (
     SELECT id FROM manuscript_item WHERE id = :id
     UNION ALL
     SELECT child.id FROM manuscript_item child JOIN subtree ON child.parent_id = subtree.id
-    WHERE child.deleted_at IS NULL
+    WHERE child.deleted_at IS :deletedAt
   )`
 
-/** Quantos itens de cada tipo há no item e dentro dele (contando o próprio item), sem a lixeira. */
-export function subtreeKindCounts(db: DatabaseSync, id: string): { kind: ItemKind; total: number }[] {
+/**
+ * Quantos itens de cada tipo há no item e dentro dele (contando o próprio item).
+ * deletedAt null = só os ativos; uma data = os excluídos naquela exclusão.
+ */
+export function subtreeKindCounts(
+  db: DatabaseSync,
+  id: string,
+  deletedAt: string | null = null
+): { kind: ItemKind; total: number }[] {
   return db
     .prepare(
-      `${ACTIVE_SUBTREE}
+      `${SAME_STATE_SUBTREE}
        SELECT item.kind, count(*) AS total
        FROM subtree JOIN manuscript_item item ON item.id = subtree.id
        GROUP BY item.kind`
     )
-    .all({ id }) as unknown as { kind: ItemKind; total: number }[]
+    .all({ id, deletedAt }) as unknown as { kind: ItemKind; total: number }[]
 }
 
-/** Palavras das cenas do item e de dentro dele, por idioma, sem a lixeira. Só idiomas com palavras. */
-export function subtreeWords(db: DatabaseSync, id: string): { language: string; words: number }[] {
+/** Palavras das cenas do item e de dentro dele, por idioma (só idiomas com palavras). deletedAt: como acima. */
+export function subtreeWords(
+  db: DatabaseSync,
+  id: string,
+  deletedAt: string | null = null
+): { language: string; words: number }[] {
   return db
     .prepare(
-      `${ACTIVE_SUBTREE}
+      `${SAME_STATE_SUBTREE}
        SELECT text.language, sum(text.word_count) AS words
        FROM subtree
        JOIN manuscript_item item ON item.id = subtree.id
@@ -204,5 +219,41 @@ export function subtreeWords(db: DatabaseSync, id: string): { language: string; 
        GROUP BY text.language
        HAVING sum(text.word_count) > 0`
     )
-    .all({ id }) as unknown as { language: string; words: number }[]
+    .all({ id, deletedAt }) as unknown as { language: string; words: number }[]
+}
+
+export interface TrashRow {
+  id: string
+  parent_id: string | null
+  kind: ItemKind
+  deleted_at: string
+}
+
+/**
+ * As exclusões que dá para restaurar: itens na lixeira cujo "pai" está ativo
+ * (ou que estavam na raiz), da mais recente para a mais antiga. O que foi
+ * excluído junto com o pai não aparece sozinho: volta com ele. E o que estava
+ * na lixeira dentro de um pai que também foi excluído só aparece depois que o pai voltar.
+ */
+export function trashRoots(db: DatabaseSync): TrashRow[] {
+  return db
+    .prepare(
+      `SELECT item.id, item.parent_id, item.kind, item.deleted_at
+       FROM manuscript_item item
+       LEFT JOIN manuscript_item parent ON parent.id = item.parent_id
+       WHERE item.deleted_at IS NOT NULL AND (item.parent_id IS NULL OR parent.deleted_at IS NULL)
+       ORDER BY item.deleted_at DESC, item.position`
+    )
+    .all() as unknown as TrashRow[]
+}
+
+/** Filhos de um item no mesmo estado (ativos, ou da mesma exclusão), na ordem. */
+export function childrenInState(db: DatabaseSync, parentId: string, deletedAt: string | null): ItemRow[] {
+  return db
+    .prepare(
+      `SELECT id, parent_id, kind, position, deleted_at FROM manuscript_item
+       WHERE parent_id = :parentId AND deleted_at IS :deletedAt
+       ORDER BY position`
+    )
+    .all({ parentId, deletedAt }) as unknown as ItemRow[]
 }

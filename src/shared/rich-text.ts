@@ -40,6 +40,11 @@ export function docWordCount(doc: RichTextNode): number {
   return countWords(plainText(doc))
 }
 
+/** O texto puro de um documento, sem formatação: um parágrafo por linha. */
+export function docPlainText(doc: RichTextNode): string {
+  return plainText(doc).trim()
+}
+
 // O texto puro, com uma quebra de linha depois de cada parágrafo (e em cada
 // Shift+Enter), para a última palavra de um parágrafo não grudar na primeira do outro.
 function plainText(node: RichTextNode): string {

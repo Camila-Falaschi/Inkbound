@@ -6,7 +6,7 @@ export type Route = { name: 'library' } | { name: 'new-book' } | BookRoute
 
 // Um livro aberto. "view" é a área do livro.
 export type BookRoute =
-  | { name: 'book'; folderName: string; view: 'overview' | 'edit' }
+  | { name: 'book'; folderName: string; view: 'overview' | 'edit' | 'trash' }
   // Manuscrito: a cena aberta (null = nenhuma, ex.: livro ainda sem capítulos).
   | { name: 'book'; folderName: string; view: 'manuscript'; sceneId: string | null }
 

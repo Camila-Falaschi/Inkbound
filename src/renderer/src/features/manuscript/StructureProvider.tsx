@@ -59,6 +59,8 @@ interface Structure {
   move(id: string, direction: 'up' | 'down'): Promise<void>
   /** Manda para a lixeira. Se o item tiver texto, pede confirmação antes. */
   trash(node: StructureNode): Promise<void>
+  /** Traz da lixeira para o mesmo lugar (Desfazer e tela Lixeira). "label" vai no aviso. Devolve se deu certo. */
+  restore(id: string, deletedAt: string, label: string): Promise<boolean>
 }
 
 // Botão "não excluir" da confirmação.
@@ -233,20 +235,21 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     }
     await refresh()
     showToast(`“${label}” foi para a lixeira.`, {
-      action: { label: 'Desfazer', onClick: () => void undoTrash(node.id, label, result.deletedAt) }
+      action: { label: 'Desfazer', onClick: () => void restore(node.id, result.deletedAt, label) }
     })
   }
 
-  // Pode rodar depois de a pessoa ter saído do livro (o aviso continua na tela).
+  // O Desfazer pode rodar depois de a pessoa ter saído do livro (o aviso continua na tela).
   // Nesse caso o item volta do mesmo jeito; só a árvore, que já saiu, não é atualizada.
-  async function undoTrash(id: string, label: string, deletedAt: string) {
+  async function restore(id: string, deletedAt: string, label: string): Promise<boolean> {
     const result = await window.inkbound.restoreItem(folderName, id, deletedAt)
     if (result.status === 'failed') {
-      showToast(`Não foi possível desfazer. ${result.message}`, { tone: 'error' })
-      return
+      showToast(`Não foi possível restaurar “${label}”. ${result.message}`, { tone: 'error' })
+      return false
     }
     await refresh()
     showToast(`“${label}” voltou para a estrutura.`)
+    return true
   }
 
   const value: Structure = {
@@ -275,7 +278,8 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     addScene,
     rename,
     move,
-    trash
+    trash,
+    restore
   }
 
   return (

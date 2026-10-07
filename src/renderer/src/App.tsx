@@ -3,6 +3,7 @@ import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
 import { CloseGuard } from './features/manuscript/CloseGuard'
+import { TrashScreen } from './features/manuscript/TrashScreen'
 import { useLanguageShortcut } from './features/manuscript/LanguageTabs'
 import { ManuscriptScreen } from './features/manuscript/ManuscriptScreen'
 import { StructureProvider, useStructure, type StructureState } from './features/manuscript/StructureProvider'
@@ -88,6 +89,8 @@ function bookView(route: BookRoute, structure: StructureState): { viewTitle: str
       return { viewTitle: 'Visão geral', screen: <OverviewScreen /> }
     case 'edit':
       return { viewTitle: 'Editar informações', screen: <EditBookScreen /> }
+    case 'trash':
+      return { viewTitle: 'Lixeira', screen: <TrashScreen /> }
     case 'manuscript': {
       // Como no design: "O Último Dragão — Capítulo 1".
       const path = structure.status === 'ok' && route.sceneId ? findPath(structure.nodes, route.sceneId) : null

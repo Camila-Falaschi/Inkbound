@@ -48,6 +48,23 @@ export interface TrashSummary {
 
 export type TrashSummaryResult = { status: 'ok'; summary: TrashSummary } | { status: 'failed'; message: string }
 
+/** Uma exclusão na lixeira do livro (tela Lixeira): o item excluído e o que foi junto com ele. */
+export interface TrashEntry {
+  id: string
+  kind: ItemKind
+  /** Título no idioma pedido ('' = sem título). */
+  title: string
+  /** Onde estava: o item "pai" (ativo), ou null se estava solto no livro. */
+  parentId: string | null
+  /** Quando foi excluído. É também o que o Desfazer/Restaurar precisa. */
+  deletedAt: string
+  summary: TrashSummary
+  /** Primeiras palavras do texto, no idioma pedido ('' se não houver). */
+  snippet: string
+}
+
+export type TrashListResult = { status: 'ok'; entries: TrashEntry[] } | { status: 'failed'; message: string }
+
 /** Resposta ao pedido de mandar um item para a lixeira. "deletedAt" serve para desfazer. */
 export type TrashItemResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
 

@@ -17,6 +17,7 @@ import {
   getSceneText,
   getStructure,
   getTrashSummary,
+  listTrash,
   moveItem,
   moveItemTo,
   renameItem,
@@ -340,5 +341,79 @@ describe('o que vai junto na exclusão', () => {
         { language: 'en-US', words: 7 }
       ]
     })
+  })
+})
+
+describe('lixeira do livro (tela)', () => {
+  const languages = ['pt-BR', 'en-US'] as const
+  const say = (text: string): RichTextDoc => ({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text }] }]
+  })
+  const at = (time: string) => new Date(`2026-10-06T${time}:00Z`)
+
+  it('lixeira vazia: nenhuma entrada', () => {
+    addChapter(db, null)
+    expect(listTrash(db, 'pt-BR', [...languages])).toEqual([])
+  })
+
+  it('uma entrada por exclusão, a mais recente primeiro, com título, contas e primeiras palavras', () => {
+    const one = addChapter(db, null)
+    const two = addChapter(db, null)
+    const extra = addScene(db, two.chapterId)
+    renameItem(db, two.chapterId, 'pt-BR', 'A Estrada')
+    saveSceneText(db, two.sceneId, 'pt-BR', say('Ela olhou para a janela.'))
+    saveSceneText(db, extra, 'en-US', say('She looked away.'))
+    trashItem(db, one.chapterId, at('09:00'))
+    trashItem(db, two.chapterId, at('14:20'))
+
+    const entries = listTrash(db, 'pt-BR', [...languages])
+    expect(entries.map((entry) => entry.id)).toEqual([two.chapterId, one.chapterId])
+    expect(entries[0]).toEqual({
+      id: two.chapterId,
+      kind: 'chapter',
+      title: 'A Estrada',
+      parentId: null,
+      deletedAt: at('14:20').toISOString(),
+      summary: {
+        chapters: 1,
+        scenes: 2,
+        wordsByLanguage: [
+          { language: 'pt-BR', words: 5 },
+          { language: 'en-US', words: 3 }
+        ]
+      },
+      snippet: 'Ela olhou para a janela.'
+    })
+    expect(entries[1]).toMatchObject({ title: '', snippet: '', summary: { scenes: 1, wordsByLanguage: [] } })
+    // Em inglês: título vazio, primeiras palavras da cena que tem texto em inglês.
+    expect(listTrash(db, 'en-US', [...languages])[0]).toMatchObject({ title: '', snippet: 'She looked away.' })
+  })
+
+  it('o que estava dentro de algo também excluído só aparece depois que o pai volta', () => {
+    const { chapterId } = addChapter(db, null)
+    const second = addScene(db, chapterId)
+    trashItem(db, second, at('10:00')) // a cena sai antes
+    const chapterDeletedAt = trashItem(db, chapterId, at('11:00')) // depois, o capítulo
+
+    expect(listTrash(db, 'pt-BR', [...languages]).map((entry) => entry.id)).toEqual([chapterId])
+    expect(listTrash(db, 'pt-BR', [...languages])[0]?.summary.scenes).toBe(1) // só a cena que saiu junto
+
+    restoreItem(db, chapterId, chapterDeletedAt)
+    const [scene] = listTrash(db, 'pt-BR', [...languages])
+    expect(scene).toMatchObject({ id: second, kind: 'scene', parentId: chapterId })
+    expect(tree()).toEqual(['Capítulo 1', '  Cena 1'])
+  })
+
+  it('primeiras palavras: uma linha só, cortada perto de 160 caracteres', () => {
+    const { chapterId, sceneId } = addChapter(db, null)
+    addChapter(db, null)
+    const long = Array.from({ length: 60 }, (_, index) => `palavra${index}`).join(' ')
+    saveSceneText(db, sceneId, 'pt-BR', say(long))
+    trashItem(db, chapterId)
+    const [entry] = listTrash(db, 'pt-BR', [...languages])
+    expect(entry?.snippet.endsWith('…')).toBe(true)
+    expect(entry?.snippet.length).toBeLessThanOrEqual(161)
+    expect(entry?.snippet.startsWith('palavra0 palavra1')).toBe(true)
   })
 })
