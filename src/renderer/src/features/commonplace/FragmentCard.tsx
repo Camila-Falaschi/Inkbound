@@ -1,6 +1,8 @@
-import type { Fragment } from '../../../../shared/library-data'
-import { MusicIcon } from '../../components/icons'
+import { useRef, useState } from 'react'
+import type { Fragment, FragmentInput } from '../../../../shared/library-data'
+import { MusicIcon, TrashIcon } from '../../components/icons'
 import { formatDayMonth } from '../../lib/format'
+import { FragmentEditor } from './FragmentEditor'
 import { KIND_LABELS } from './kinds'
 import styles from './FragmentCard.module.css'
 
@@ -8,14 +10,67 @@ import styles from './FragmentCard.module.css'
 // Cada tipo tem o seu jeito: frase em Literata; citação com "— Fonte" embaixo;
 // palavra grande, em itálico, com o significado; música com o ícone de nota.
 // Embaixo de todos: o tipo e a data em que o fragmento foi guardado.
-export function FragmentCard({ fragment }: { fragment: Fragment }) {
+//
+// Selecionar = o cartão ter o foco. Clicar nele (ou chegar com Tab) seleciona e
+// mostra Editar · Excluir; clicar fora, Tab para longe ou Esc tira a seleção.
+// Como só um elemento tem o foco por vez, só um cartão fica selecionado.
+// A aparência vem do CSS (:focus-within), sem estado no React.
+
+interface FragmentCardProps {
+  fragment: Fragment
+  /** Escondido pelo filtro. O cartão continua montado: uma edição aberta não se perde. */
+  hidden: boolean
+  /** Salva a edição e devolve se deu certo. */
+  onEdit(input: FragmentInput): Promise<boolean>
+  onTrash(): void
+}
+
+export function FragmentCard({ fragment, hidden, onEdit, onTrash }: FragmentCardProps) {
+  const [editing, setEditing] = useState(false)
+  const cardRef = useRef<HTMLElement>(null)
+
+  // Ao fechar a edição, o foco volta para o cartão: ele continua selecionado.
+  function finishEditing() {
+    setEditing(false)
+    cardRef.current?.focus()
+  }
+
+  // Esc tira a seleção. (Durante a edição, o Esc é do formulário: cancela.)
+  function deselectOnEscape(event: React.KeyboardEvent) {
+    if (event.key === 'Escape' && !editing && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur()
+    }
+  }
+
   return (
-    <article className={styles.card}>
-      <FragmentBody fragment={fragment} />
-      <footer className={styles.meta}>
-        <span>{KIND_LABELS[fragment.kind]}</span>
-        <time dateTime={fragment.createdAt}>{formatDayMonth(fragment.createdAt)}</time>
-      </footer>
+    <article
+      ref={cardRef}
+      tabIndex={0}
+      hidden={hidden}
+      className={styles.card}
+      data-editing={editing || undefined}
+      onKeyDown={deselectOnEscape}
+    >
+      {editing ? (
+        <FragmentEditor fragment={fragment} onSave={onEdit} onClose={finishEditing} />
+      ) : (
+        <>
+          <FragmentBody fragment={fragment} />
+          <footer className={styles.meta}>
+            <span>{KIND_LABELS[fragment.kind]}</span>
+            <time dateTime={fragment.createdAt}>{formatDayMonth(fragment.createdAt)}</time>
+          </footer>
+          <div className={styles.actions}>
+            <button type="button" className={styles.action} onClick={() => setEditing(true)}>
+              Editar
+            </button>
+            <button type="button" className={styles.action} onClick={onTrash}>
+              <TrashIcon size={13} />
+              Excluir
+            </button>
+          </div>
+        </>
+      )}
     </article>
   )
 }

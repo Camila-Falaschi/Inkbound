@@ -9,11 +9,14 @@ import { removeTempDir } from '../test-helpers'
 import { createBook, listBooks } from './library-service'
 import {
   addFragment,
+  editFragment,
   getLibraryData,
   latestLibraryCopyAt,
   LibraryDataError,
   listCommonplace,
-  restoreLibraryData
+  restoreFragment,
+  restoreLibraryData,
+  trashFragment
 } from './library-data-service'
 
 let libraryDir: string
@@ -141,7 +144,6 @@ describe('Commonplace: fragmentos', () => {
   })
 
   it('lista os mais novos primeiro e deixa de fora os da lixeira', () => {
-    const phrase = (text: string) => ({ kind: 'phrase', text, source: '', meaning: '' })
     const first = addFragment(libraryDir, phrase('Primeira.'), new Date('2026-09-01T10:00:00Z'))
     const second = addFragment(libraryDir, phrase('Segunda.'), new Date('2026-09-02T10:00:00Z'))
     // Mesmo instante: o último gravado vem antes.
@@ -152,4 +154,71 @@ describe('Commonplace: fragmentos', () => {
     `)
     expect(listCommonplace(libraryDir).map((fragment) => fragment.id)).toEqual([third.id, second.id, first.id])
   })
+
+  it('editar muda o texto e o tipo; a data de criação (e o lugar no mural) fica', () => {
+    const created = new Date('2026-09-01T10:00:00Z')
+    const edited = new Date('2026-10-08T18:00:00Z')
+    const older = addFragment(libraryDir, phrase('Mais antiga.'), new Date('2026-08-01T10:00:00Z'))
+    const fragment = addFragment(libraryDir, phrase('A esperança é a coisa com penas.'), created)
+    const newer = addFragment(libraryDir, phrase('Mais nova.'), new Date('2026-09-02T10:00:00Z'))
+
+    const saved = editFragment(
+      libraryDir,
+      fragment.id,
+      { kind: 'quote', text: ' A esperança é a coisa com penas. ', source: 'Emily Dickinson', meaning: 'x' },
+      edited
+    )
+    expect(saved).toEqual({
+      ...fragment,
+      kind: 'quote',
+      source: 'Emily Dickinson',
+      updatedAt: edited.toISOString()
+    })
+    expect(listCommonplace(libraryDir).map((item) => item.id)).toEqual([newer.id, fragment.id, older.id])
+
+    // De volta a frase: a fonte sai (só a citação tem fonte).
+    const back = editFragment(libraryDir, fragment.id, { ...phrase(saved.text), source: 'Emily Dickinson' })
+    expect([back.kind, back.source]).toEqual(['phrase', ''])
+  })
+
+  it('editar recusa texto vazio e fragmento que não existe ou está na lixeira', () => {
+    const fragment = addFragment(libraryDir, phrase('Mapas são promessas.'))
+    expect(() => editFragment(libraryDir, fragment.id, phrase('  '))).toThrow('Escreva alguma coisa')
+    expect(listCommonplace(libraryDir)[0]?.text).toBe('Mapas são promessas.')
+    expect(() => editFragment(libraryDir, 'nao-existe', phrase('Outra.'))).toThrow(LibraryDataError)
+    expect(() => editFragment(libraryDir, '', phrase('Outra.'))).toThrow(LibraryDataError)
+    trashFragment(libraryDir, fragment.id)
+    expect(() => editFragment(libraryDir, fragment.id, phrase('Outra.'))).toThrow('não encontrado')
+  })
+
+  it('excluir tira do mural e da contagem; Desfazer devolve ao mesmo lugar', () => {
+    const first = addFragment(libraryDir, phrase('Primeira.'), new Date('2026-09-01T10:00:00Z'))
+    const second = addFragment(libraryDir, phrase('Segunda.'), new Date('2026-09-02T10:00:00Z'))
+    const third = addFragment(libraryDir, phrase('Terceira.'), new Date('2026-09-03T10:00:00Z'))
+
+    const deletedAt = trashFragment(libraryDir, second.id, new Date('2026-10-08T18:00:00Z'))
+    expect(deletedAt).toBe('2026-10-08T18:00:00.000Z')
+    expect(listCommonplace(libraryDir).map((item) => item.id)).toEqual([third.id, first.id])
+    expect(getLibraryData(libraryDir).fragments).toBe(2)
+    expect(() => trashFragment(libraryDir, second.id)).toThrow(LibraryDataError) // já está na lixeira
+
+    restoreFragment(libraryDir, second.id, deletedAt)
+    expect(listCommonplace(libraryDir).map((item) => item.id)).toEqual([third.id, second.id, first.id])
+    expect(getLibraryData(libraryDir).fragments).toBe(3)
+  })
+
+  it('Desfazer só vale para aquela exclusão (mesma data)', () => {
+    const fragment = addFragment(libraryDir, phrase('Um farol.'))
+    expect(() => restoreFragment(libraryDir, fragment.id, '2026-10-08T18:00:00.000Z')).toThrow('não está mais na lixeira')
+    const deletedAt = trashFragment(libraryDir, fragment.id)
+    expect(() => restoreFragment(libraryDir, fragment.id, '2020-01-01T00:00:00.000Z')).toThrow(LibraryDataError)
+    expect(() => restoreFragment(libraryDir, fragment.id, null)).toThrow(LibraryDataError)
+    restoreFragment(libraryDir, fragment.id, deletedAt)
+    expect(() => restoreFragment(libraryDir, fragment.id, deletedAt)).toThrow('não está mais na lixeira')
+  })
 })
+
+// Um pedido de frase, como a tela manda.
+function phrase(text: string) {
+  return { kind: 'phrase', text, source: '', meaning: '' }
+}

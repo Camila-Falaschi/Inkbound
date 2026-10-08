@@ -5,10 +5,13 @@
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from './backup'
 import type {
   AddFragmentResult,
+  EditFragmentResult,
   FragmentInput,
   FragmentListResult,
   LibraryDataResult,
-  RestoreLibraryDataResult
+  RestoreFragmentResult,
+  RestoreLibraryDataResult,
+  TrashFragmentResult
 } from './library-data'
 import type {
   BookInfo,
@@ -61,6 +64,12 @@ export interface InkboundApi {
   listFragments(): Promise<FragmentListResult>
   /** Guarda um fragmento novo no Commonplace. Os dados são conferidos no processo principal. */
   addFragment(input: FragmentInput): Promise<AddFragmentResult>
+  /** Salva as mudanças de um fragmento (texto, tipo, fonte, significado). */
+  editFragment(id: string, input: FragmentInput): Promise<EditFragmentResult>
+  /** Põe um fragmento na lixeira. Devolve a data da exclusão, para o Desfazer. */
+  trashFragment(id: string): Promise<TrashFragmentResult>
+  /** Desfaz a exclusão de um fragmento (a data é a que trashFragment devolveu). */
+  restoreFragment(id: string, deletedAt: string): Promise<RestoreFragmentResult>
   /** Abre a Visão geral de um livro, pelo nome da pasta dele na biblioteca. */
   getBookOverview(folderName: string): Promise<BookOverviewResult>
   /** Cria um livro novo na biblioteca. Os dados são validados no processo principal. */

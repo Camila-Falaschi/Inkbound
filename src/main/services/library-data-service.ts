@@ -7,7 +7,10 @@ import {
   countSeedsOnBoard,
   getFragment,
   insertFragment,
-  listFragments
+  listFragments,
+  markFragmentDeleted,
+  undeleteFragment,
+  updateFragment
 } from '../repositories/library-data-repo'
 import { libraryFilePath, openLibraryFile } from '../storage/library-file'
 import { createSafetyCopy, listSafetyCopies, needsSafetyCopy, restoreLatestSafetyCopy } from '../storage/safety-copy'
@@ -68,10 +71,58 @@ export function addFragment(libraryDir: string, input: unknown, now = new Date()
   const fragment = { id: randomUUID(), ...asFragmentInput(input) }
   return withLibrary(libraryDir, (db) => {
     insertFragment(db, fragment, now)
-    const saved = getFragment(db, fragment.id)
-    if (!saved) throw new Error('O fragmento foi gravado, mas não pôde ser lido de volta.')
-    return saved
+    return readBack(db, fragment.id)
   })
+}
+
+/** Muda um fragmento (texto, tipo, fonte, significado) e devolve como ficou gravado. */
+export function editFragment(libraryDir: string, id: unknown, input: unknown, now = new Date()): Fragment {
+  const fragment = { id: asFragmentId(id), ...asFragmentInput(input) }
+  return withLibrary(libraryDir, (db) => {
+    if (!updateFragment(db, fragment, now)) throw new LibraryDataError(NOT_FOUND)
+    return readBack(db, fragment.id)
+  })
+}
+
+/** Põe um fragmento na lixeira. Devolve a data da exclusão, que o Desfazer usa. */
+export function trashFragment(libraryDir: string, id: unknown, now = new Date()): string {
+  const fragmentId = asFragmentId(id)
+  const deletedAt = now.toISOString()
+  withLibrary(libraryDir, (db) => {
+    if (!markFragmentDeleted(db, fragmentId, deletedAt)) throw new LibraryDataError(NOT_FOUND)
+  })
+  return deletedAt
+}
+
+/**
+ * Desfaz uma exclusão: tira o fragmento da lixeira, se a data for a daquela exclusão.
+ * Ele volta ao mesmo lugar no mural (a ordem é pela data de criação).
+ */
+export function restoreFragment(libraryDir: string, id: unknown, deletedAt: unknown, now = new Date()): void {
+  const fragmentId = asFragmentId(id)
+  if (typeof deletedAt !== 'string') throw new LibraryDataError('Pedido inválido: exclusão sem data.')
+  withLibrary(libraryDir, (db) => {
+    if (!undeleteFragment(db, fragmentId, deletedAt, now)) {
+      throw new LibraryDataError('Este fragmento não está mais na lixeira.')
+    }
+  })
+}
+
+const NOT_FOUND = 'Fragmento não encontrado no Commonplace (talvez já tenha sido excluído).'
+
+// Lê de volta o que acabou de ser gravado: a tela recebe exatamente o que está no banco.
+function readBack(db: DatabaseSync, id: string): Fragment {
+  const saved = getFragment(db, id)
+  if (!saved) throw new Error('O fragmento foi gravado, mas não pôde ser lido de volta.')
+  return saved
+}
+
+// Um identificador de fragmento precisa ser um texto não vazio.
+function asFragmentId(value: unknown): string {
+  if (typeof value !== 'string' || value === '') {
+    throw new LibraryDataError('Pedido inválido: fragmento sem identificador.')
+  }
+  return value
 }
 
 // Confere o que veio da tela e arruma: corta os espaços das pontas (as quebras de

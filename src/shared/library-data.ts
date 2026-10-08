@@ -41,7 +41,7 @@ export interface Fragment {
   updatedAt: string
 }
 
-/** O que a tela manda para criar um fragmento. */
+/** O que a tela manda para criar ou editar um fragmento. */
 export interface FragmentInput {
   kind: FragmentKind
   text: string
@@ -54,3 +54,12 @@ export type FragmentListResult = { status: 'ok'; fragments: Fragment[] } | { sta
 
 /** Resposta ao criar um fragmento. */
 export type AddFragmentResult = { status: 'added'; fragment: Fragment } | { status: 'failed'; message: string }
+
+/** Resposta ao editar um fragmento. */
+export type EditFragmentResult = { status: 'saved'; fragment: Fragment } | { status: 'failed'; message: string }
+
+/** Resposta ao excluir um fragmento. deletedAt: a data da exclusão, para o Desfazer. */
+export type TrashFragmentResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
+
+/** Resposta ao desfazer a exclusão de um fragmento. */
+export type RestoreFragmentResult = { status: 'restored' } | { status: 'failed'; message: string }

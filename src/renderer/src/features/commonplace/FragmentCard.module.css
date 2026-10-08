@@ -1,9 +1,6 @@
 /* Papel do mural (design: Commonplace.dc.html). */
 
 .card {
-  /* No mural em colunas, um cartão nunca é cortado entre uma coluna e outra. */
-  break-inside: avoid;
-  margin-bottom: 18px;
   padding: 22px 22px 16px;
   display: flex;
   flex-direction: column;
@@ -11,6 +8,89 @@
   background: var(--color-paper);
   border: 1px solid var(--color-border-subtle);
   border-radius: 4px;
+}
+
+/* Escondido pelo filtro ("display: flex" acima venceria o atributo hidden). */
+.card[hidden] {
+  display: none;
+}
+
+/* Selecionado (o foco está no cartão ou em algo dentro dele) ou editando:
+   borda verde com um halo, como no design. */
+.card:focus-within,
+.card[data-editing] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+/* A borda verde já mostra a seleção: sem o contorno de foco geral. */
+.card:focus-visible {
+  outline: none;
+}
+
+/* Editar · Excluir: só no cartão selecionado. */
+.actions {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.card:focus-within .actions {
+  display: flex;
+}
+
+.action {
+  height: 30px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: transparent;
+  font-size: 12.5px;
+}
+
+.action:hover {
+  background: var(--color-hover);
+}
+
+/* Edição dentro do cartão */
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Cresce com o texto (field-sizing), como o campo do topo. */
+.editText {
+  min-height: 64px;
+  max-height: 320px;
+  field-sizing: content;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: var(--color-input);
+  resize: none;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.editText:focus {
+  border-color: var(--color-accent);
+}
+
+.editText:focus-visible {
+  outline: none;
+}
+
+.editActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 /* Frase e citação. pre-line mantém as quebras de linha (um diálogo em duas falas). */

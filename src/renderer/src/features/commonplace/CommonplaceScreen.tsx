@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { FRAGMENT_KINDS, type Fragment } from '../../../../shared/library-data'
+import { useCallback, useEffect, useState } from 'react'
+import { FRAGMENT_KINDS, type Fragment, type FragmentInput } from '../../../../shared/library-data'
+import { useToast } from '../../components/Toast'
 import { useLibraryData } from '../library/LibraryDataProvider'
 import { EmptyNote } from '../library/LibraryDataScreen'
 import { FragmentCapture } from './FragmentCapture'
@@ -18,40 +19,93 @@ type ListState =
 
 export function CommonplaceScreen() {
   const { reload } = useLibraryData()
+  const showToast = useToast()
   const [list, setList] = useState<ListState>({ status: 'loading' })
   const [filter, setFilter] = useState<KindFilter>('all')
 
-  // Lê os fragmentos ao abrir a tela.
-  useEffect(() => {
-    let current = true // ignora a resposta se a tela já foi fechada
-    window.inkbound.listFragments().then(
-      (result) => {
-        if (!current) return
-        setList(
-          result.status === 'ok'
-            ? { status: 'ok', fragments: result.fragments }
-            : { status: 'failed', message: result.message }
-        )
-      },
-      (error: unknown) => current && setList({ status: 'failed', message: String(error) })
+  // Lê os fragmentos do banco: ao abrir a tela e depois de um Desfazer.
+  const loadList = useCallback(async () => {
+    const result = await window.inkbound
+      .listFragments()
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    setList(
+      result.status === 'ok'
+        ? { status: 'ok', fragments: result.fragments }
+        : { status: 'failed', message: result.message }
     )
-    return () => {
-      current = false
-    }
   }, [])
 
-  // O fragmento novo entra no começo do mural, sem ler a lista de novo.
-  function added(fragment: Fragment) {
+  useEffect(() => {
+    void loadList()
+  }, [loadList])
+
+  // Muda a lista que está na tela, sem ler o banco de novo.
+  function changeList(change: (fragments: Fragment[]) => Fragment[]) {
     setList((previous) =>
-      previous.status === 'ok' ? { status: 'ok', fragments: [fragment, ...previous.fragments] } : previous
+      previous.status === 'ok' ? { status: 'ok', fragments: change(previous.fragments) } : previous
     )
-    // Se o filtro escondesse o fragmento novo, volta para Tudo: guardar e não ver nada confunde.
+  }
+
+  // Se o filtro esconderia o fragmento, volta para Tudo: guardar e não ver nada confunde.
+  function keepVisible(fragment: Fragment) {
     if (filter !== 'all' && filter !== fragment.kind) setFilter('all')
+  }
+
+  // O fragmento novo entra no começo do mural.
+  function added(fragment: Fragment) {
+    changeList((fragments) => [fragment, ...fragments])
+    keepVisible(fragment)
     void reload() // atualiza a contagem da sidebar
   }
 
+  async function edit(id: string, input: FragmentInput): Promise<boolean> {
+    const result = await window.inkbound
+      .editFragment(id, input)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status === 'failed') {
+      showToast(`Não foi possível salvar. ${result.message}`, { tone: 'error' })
+      return false
+    }
+    const saved = result.fragment
+    changeList((fragments) => fragments.map((fragment) => (fragment.id === saved.id ? saved : fragment)))
+    keepVisible(saved)
+    return true
+  }
+
+  // Excluir não pergunta: o fragmento vai para a lixeira e o aviso oferece Desfazer.
+  async function trash(fragment: Fragment) {
+    const result = await window.inkbound
+      .trashFragment(fragment.id)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status === 'failed') {
+      showToast(`Não foi possível excluir. ${result.message}`, { tone: 'error' })
+      return
+    }
+    changeList((fragments) => fragments.filter((item) => item.id !== fragment.id))
+    void reload()
+    showToast('Fragmento na lixeira.', {
+      action: { label: 'Desfazer', onClick: () => void restore(fragment.id, result.deletedAt) }
+    })
+  }
+
+  // O Desfazer pode ser clicado depois de sair do Commonplace (o aviso continua na tela).
+  // Lê a lista de novo: o fragmento volta ao lugar dele, pela data de criação.
+  async function restore(id: string, deletedAt: string) {
+    const result = await window.inkbound
+      .restoreFragment(id, deletedAt)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status === 'failed') {
+      showToast(`Não foi possível desfazer. ${result.message}`, { tone: 'error' })
+      return
+    }
+    await loadList()
+    void reload()
+    showToast('O fragmento voltou para o mural.')
+  }
+
   const fragments = list.status === 'ok' ? list.fragments : []
-  const visible = filter === 'all' ? fragments : fragments.filter((fragment) => fragment.kind === filter)
+  const shows = (fragment: Fragment) => filter === 'all' || fragment.kind === filter
+  const visibleCount = fragments.filter(shows).length
 
   return (
     <div className={styles.commonplace}>
@@ -77,17 +131,24 @@ export function CommonplaceScreen() {
           Não foi possível ler o Commonplace. {list.message}
         </p>
       )}
-      {list.status === 'ok' && visible.length === 0 && (
+      {list.status === 'ok' && visibleCount === 0 && (
         <EmptyNote>
-          {filter === 'all'
+          {filter === 'all' || fragments.length === 0
             ? 'Ainda não há fragmentos. Escreva o primeiro no campo acima.'
             : `Ainda não há ${KIND_PLURALS[filter].toLowerCase()}.`}
         </EmptyNote>
       )}
-      {visible.length > 0 && (
+      {/* Os cartões fora do filtro ficam só escondidos: uma edição aberta não se perde. */}
+      {fragments.length > 0 && (
         <div className={styles.wall}>
-          {visible.map((fragment) => (
-            <FragmentCard key={fragment.id} fragment={fragment} />
+          {fragments.map((fragment) => (
+            <FragmentCard
+              key={fragment.id}
+              fragment={fragment}
+              hidden={!shows(fragment)}
+              onEdit={(input) => edit(fragment.id, input)}
+              onTrash={() => void trash(fragment)}
+            />
           ))}
         </div>
       )}

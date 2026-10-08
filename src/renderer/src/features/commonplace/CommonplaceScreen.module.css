@@ -32,11 +32,17 @@
   color: var(--color-bg);
 }
 
-/* Mural em colunas (como um quadro de recados): até 3 colunas de pelo menos 240 px.
-   Os papéis descem pela primeira coluna e continuam na seguinte. */
+/* Mural em grade: até 3 colunas de pelo menos 240 px; os papéis seguem em linhas,
+   da esquerda para a direita (os mais novos no alto).
+   O design usa colunas do CSS ("columns"), mas lá um cartão que cresce (selecionado,
+   em edição) faz os outros pularem de coluna. Na grade, ele só empurra os de baixo.
+   O max() limita a 3 colunas: cada uma tem pelo menos um terço da largura. */
 .wall {
-  columns: 3 240px;
-  column-gap: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 2 * 18px) / 3)), 1fr));
+  gap: 18px;
+  /* Cada cartão com a própria altura (sem esticar até o mais alto da linha). */
+  align-items: start;
 }
 
 .failure {

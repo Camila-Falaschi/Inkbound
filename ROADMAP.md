@@ -24,7 +24,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | Pós 3a | Histórico de versões: uma versão guardada sozinha a cada hora de escrita e ao dar nome; ver e restaurar (o texto atual vira "Antes de restaurar") |
 | Pós 3b | Comparar duas versões: o que entrou e o que saiu, em linha ou lado a lado, com "+148 palavras · 3 parágrafos mudaram" |
 | B1 | Banco da biblioteca (`.biblioteca\biblioteca.inkbound`, com as mesmas proteções dos livros e incluído no backup) e sidebar nova: Meus livros · Story Seeds · Commonplace · Novo livro |
-| C1a | Mural do Commonplace: guardar frase, citação (com fonte), palavra (com significado) ou música pelo campo do topo; filtros por tipo |
+| C1 | Mural do Commonplace: guardar frase, citação (com fonte), palavra (com significado) ou música pelo campo do topo; filtros por tipo; selecionar um papel para editar no próprio cartão ou excluir (com Desfazer) |
 
 O MVP ficou completo em 2026-10-06.
 

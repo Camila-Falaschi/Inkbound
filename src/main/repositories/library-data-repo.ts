@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { Fragment, FragmentKind } from '../../shared/library-data'
+import type { Fragment, FragmentInput } from '../../shared/library-data'
 
 // SQL do banco da biblioteca (Story Seeds e Commonplace). Sem regras: quem
 // decide o que pode é o library-data-service.
@@ -38,13 +38,42 @@ export function getFragment(db: DatabaseSync, id: string): Fragment | null {
   return row ?? null
 }
 
-export function insertFragment(
-  db: DatabaseSync,
-  fragment: { id: string; kind: FragmentKind; text: string; source: string; meaning: string },
-  now: Date
-): void {
+export function insertFragment(db: DatabaseSync, fragment: FragmentInput & { id: string }, now: Date): void {
   db.prepare(
     `INSERT INTO fragment (id, kind, text, source, meaning, created_at, updated_at)
      VALUES (:id, :kind, :text, :source, :meaning, :now, :now)`
   ).run({ ...fragment, now: now.toISOString() })
+}
+
+// As funções abaixo devolvem se acharam o fragmento no estado esperado
+// ("changes" = quantas linhas o UPDATE mudou: 0 quer dizer que não achou).
+
+/** Muda um fragmento fora da lixeira. A data de criação fica (o lugar no mural não muda). */
+export function updateFragment(db: DatabaseSync, fragment: FragmentInput & { id: string }, now: Date): boolean {
+  const result = db
+    .prepare(
+      `UPDATE fragment SET kind = :kind, text = :text, source = :source, meaning = :meaning, updated_at = :now
+       WHERE id = :id AND deleted_at IS NULL`
+    )
+    .run({ ...fragment, now: now.toISOString() })
+  return Number(result.changes) > 0
+}
+
+/** Põe um fragmento na lixeira, com a data da exclusão. */
+export function markFragmentDeleted(db: DatabaseSync, id: string, deletedAt: string): boolean {
+  const result = db
+    .prepare(
+      `UPDATE fragment SET deleted_at = :deletedAt, updated_at = :deletedAt
+       WHERE id = :id AND deleted_at IS NULL`
+    )
+    .run({ id, deletedAt })
+  return Number(result.changes) > 0
+}
+
+/** Tira da lixeira, se a data da exclusão for a mesma (o Desfazer daquela exclusão). */
+export function undeleteFragment(db: DatabaseSync, id: string, deletedAt: string, now: Date): boolean {
+  const result = db
+    .prepare('UPDATE fragment SET deleted_at = NULL, updated_at = :now WHERE id = :id AND deleted_at = :deletedAt')
+    .run({ id, deletedAt, now: now.toISOString() })
+  return Number(result.changes) > 0
 }

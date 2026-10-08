@@ -3,9 +3,12 @@ import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
   AddFragmentResult,
+  EditFragmentResult,
   FragmentListResult,
   LibraryDataResult,
-  RestoreLibraryDataResult
+  RestoreFragmentResult,
+  RestoreLibraryDataResult,
+  TrashFragmentResult
 } from '../shared/library-data'
 import type {
   BookOverviewResult,
@@ -59,11 +62,14 @@ import {
 } from './services/structure-service'
 import {
   addFragment,
+  editFragment,
   getLibraryData,
   latestLibraryCopyAt,
   LibraryDataError,
   listCommonplace,
-  restoreLibraryData
+  restoreFragment,
+  restoreLibraryData,
+  trashFragment
 } from './services/library-data-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
@@ -129,6 +135,21 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('fragments:add', (_event, input: unknown): AddFragmentResult =>
     failSafe('guardar o fragmento', () => ({ status: 'added', fragment: addFragment(context.libraryDir, input) }))
+  )
+
+  ipcMain.handle('fragments:update', (_event, id: unknown, input: unknown): EditFragmentResult =>
+    failSafe('salvar o fragmento', () => ({ status: 'saved', fragment: editFragment(context.libraryDir, id, input) }))
+  )
+
+  ipcMain.handle('fragments:trash', (_event, id: unknown): TrashFragmentResult =>
+    failSafe('excluir o fragmento', () => ({ status: 'trashed', deletedAt: trashFragment(context.libraryDir, id) }))
+  )
+
+  ipcMain.handle('fragments:restore', (_event, id: unknown, deletedAt: unknown): RestoreFragmentResult =>
+    failSafe('restaurar o fragmento', () => {
+      restoreFragment(context.libraryDir, id, deletedAt)
+      return { status: 'restored' }
+    })
   )
 
   // --- Backup -----------------------------------------------------------------
