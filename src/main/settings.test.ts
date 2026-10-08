@@ -33,14 +33,19 @@ describe('loadSettings', () => {
   })
 
   it('lê de volta o que foi salvo', () => {
-    const settings = { theme: 'dark', backupDir: 'E:\\Backups Inkbound', lastBackupAt: '2026-10-03T19:45:00.000Z' } as const
+    const settings = {
+      theme: 'dark',
+      backupDir: 'E:\\Backups Inkbound',
+      lastBackupAt: '2026-10-03T19:45:00.000Z',
+      fragmentOfTheDay: { date: '2026-10-08', fragmentId: 'f1' }
+    } as const
     saveSettings(file, settings)
     expect(loadSettings(file)).toEqual(settings)
   })
 
   it('um settings.json antigo (só com o tema) ganha os campos novos com o padrão', () => {
     writeFileSync(file, '{ "theme": "dark" }', 'utf8')
-    expect(loadSettings(file)).toEqual({ theme: 'dark', backupDir: null, lastBackupAt: null })
+    expect(loadSettings(file)).toEqual({ theme: 'dark', backupDir: null, lastBackupAt: null, fragmentOfTheDay: null })
   })
 
   it('arquivo estragado não impede o app de abrir e é guardado ao lado', () => {
@@ -63,13 +68,23 @@ describe('parseSettings', () => {
     expect(parseSettings({ theme: 'roxo', backupDir: 'E:\\Backups' })).toEqual({
       theme: 'light',
       backupDir: 'E:\\Backups',
-      lastBackupAt: null
+      lastBackupAt: null,
+      fragmentOfTheDay: null
     })
     expect(parseSettings({ theme: 'dark', backupDir: 42, lastBackupAt: '' })).toEqual({
       theme: 'dark',
       backupDir: null,
-      lastBackupAt: null
+      lastBackupAt: null,
+      fragmentOfTheDay: null
     })
+  })
+
+  it('fragmento do dia: só com data "AAAA-MM-DD" e id', () => {
+    const valid = { date: '2026-10-08', fragmentId: 'f1' }
+    expect(parseSettings({ fragmentOfTheDay: valid }).fragmentOfTheDay).toEqual(valid)
+    expect(parseSettings({ fragmentOfTheDay: { date: 'ontem', fragmentId: 'f1' } }).fragmentOfTheDay).toBeNull()
+    expect(parseSettings({ fragmentOfTheDay: { date: '2026-10-08' } }).fragmentOfTheDay).toBeNull()
+    expect(parseSettings({ fragmentOfTheDay: 'f1' }).fragmentOfTheDay).toBeNull()
   })
 
   it('aceita qualquer formato estranho sem quebrar', () => {

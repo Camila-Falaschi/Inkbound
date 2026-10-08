@@ -8,6 +8,7 @@ import type {
   EditFragmentResult,
   FragmentInput,
   FragmentListResult,
+  FragmentOfTheDayResult,
   LibraryDataResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
@@ -70,6 +71,10 @@ export interface InkboundApi {
   trashFragment(id: string): Promise<TrashFragmentResult>
   /** Desfaz a exclusão de um fragmento (a data é a que trashFragment devolveu). */
   restoreFragment(id: string, deletedAt: string): Promise<RestoreFragmentResult>
+  /** O fragmento do dia, para a estante: o mesmo o dia inteiro (sorteado na 1ª vez do dia). */
+  getFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
+  /** "Outro →": sorteia outro fragmento, que passa a ser o do dia. */
+  drawAnotherFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
   /** Abre a Visão geral de um livro, pelo nome da pasta dele na biblioteca. */
   getBookOverview(folderName: string): Promise<BookOverviewResult>
   /** Cria um livro novo na biblioteca. Os dados são validados no processo principal. */

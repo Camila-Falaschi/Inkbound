@@ -1,0 +1,56 @@
+/* Faixa "Do seu Commonplace" na estante (design: Library.dc.html). */
+
+.strip {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  /* Mais perto do título, como no design. */
+  margin-top: -12px;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--color-text-secondary);
+}
+
+/* O texto é um botão (abre a leitura), mas com cara de texto. Até duas linhas. */
+.text {
+  flex: 1;
+  min-width: 240px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.text:hover {
+  color: var(--color-accent);
+}
+
+.another {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.another:hover {
+  text-decoration: underline;
+}

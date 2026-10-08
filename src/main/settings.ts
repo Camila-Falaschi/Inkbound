@@ -14,9 +14,22 @@ export interface Settings {
   backupDir: string | null
   /** Quando foi o último backup que deu certo (ISO 8601), ou null. */
   lastBackupAt: string | null
+  /** Fragmento do Commonplace sorteado para a estante, e em que dia; ou null. */
+  fragmentOfTheDay: FragmentOfTheDay | null
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'light', backupDir: null, lastBackupAt: null }
+/** O fragmento do dia: date é o dia do calendário ("2026-10-08"), no relógio do computador. */
+export interface FragmentOfTheDay {
+  date: string
+  fragmentId: string
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: 'light',
+  backupDir: null,
+  lastBackupAt: null,
+  fragmentOfTheDay: null
+}
 
 export function loadSettings(filePath: string): Settings {
   let text: string
@@ -53,8 +66,18 @@ export function parseSettings(data: unknown): Settings {
   return {
     theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : DEFAULT_SETTINGS.theme,
     backupDir: nonEmptyString(raw['backupDir']),
-    lastBackupAt: nonEmptyString(raw['lastBackupAt'])
+    lastBackupAt: nonEmptyString(raw['lastBackupAt']),
+    fragmentOfTheDay: parseFragmentOfTheDay(raw['fragmentOfTheDay'])
   }
+}
+
+// O fragmento do dia só vale com uma data no formato "2026-10-08" e um id.
+function parseFragmentOfTheDay(value: unknown): FragmentOfTheDay | null {
+  const raw = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
+  const date = nonEmptyString(raw['date'])
+  const fragmentId = nonEmptyString(raw['fragmentId'])
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !fragmentId) return null
+  return { date, fragmentId }
 }
 
 function nonEmptyString(value: unknown): string | null {

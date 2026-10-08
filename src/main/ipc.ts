@@ -4,7 +4,9 @@ import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../sh
 import type {
   AddFragmentResult,
   EditFragmentResult,
+  Fragment,
   FragmentListResult,
+  FragmentOfTheDayResult,
   LibraryDataResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
@@ -71,6 +73,7 @@ import {
   restoreLibraryData,
   trashFragment
 } from './services/library-data-service'
+import { chooseFragmentOfTheDay, localDateKey } from './services/fragment-of-the-day'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
@@ -143,6 +146,15 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('fragments:trash', (_event, id: unknown): TrashFragmentResult =>
     failSafe('excluir o fragmento', () => ({ status: 'trashed', deletedAt: trashFragment(context.libraryDir, id) }))
+  )
+
+  // Fragmento do dia, para a estante. "another" é o "Outro →": sorteia outro.
+  ipcMain.handle('fragments:of-the-day', (): FragmentOfTheDayResult =>
+    failSafe('sortear o fragmento do dia', () => ({ status: 'ok', fragment: fragmentOfTheDay(context, false) }))
+  )
+
+  ipcMain.handle('fragments:another-of-the-day', (): FragmentOfTheDayResult =>
+    failSafe('sortear outro fragmento', () => ({ status: 'ok', fragment: fragmentOfTheDay(context, true) }))
   )
 
   ipcMain.handle('fragments:restore', (_event, id: unknown, deletedAt: unknown): RestoreFragmentResult =>
@@ -415,6 +427,20 @@ function updateSettings(context: IpcContext, changes: Partial<Settings>): void {
     // Não conseguir guardar uma configuração não é motivo para atrapalhar quem está escrevendo.
     console.error(`[inkbound] não foi possível salvar as configurações: ${String(error)}`)
   }
+}
+
+// Escolhe o fragmento do dia (regras em fragment-of-the-day.ts) e guarda a escolha
+// nas configurações, se ela mudou: assim reabrir o app no mesmo dia mostra o mesmo.
+function fragmentOfTheDay(context: IpcContext, another: boolean): Fragment | null {
+  const today = localDateKey(new Date())
+  const fragments = listCommonplace(context.libraryDir)
+  const saved = context.settings.fragmentOfTheDay
+  const id = chooseFragmentOfTheDay(fragments.map((fragment) => fragment.id), saved, today, { another })
+  const next = id ? { date: today, fragmentId: id } : null
+  if (next?.date !== saved?.date || next?.fragmentId !== saved?.fragmentId) {
+    updateSettings(context, { fragmentOfTheDay: next })
+  }
+  return fragments.find((fragment) => fragment.id === id) ?? null
 }
 
 function backupStatus(context: IpcContext): BackupStatus {

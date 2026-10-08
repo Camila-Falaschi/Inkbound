@@ -26,7 +26,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | B1 | Banco da biblioteca (`.biblioteca\biblioteca.inkbound`, com as mesmas proteções dos livros e incluído no backup) e sidebar nova: Meus livros · Story Seeds · Commonplace · Novo livro |
 | C1 | Mural do Commonplace: guardar frase, citação (com fonte), palavra (com significado) ou música pelo campo do topo; filtros por tipo; selecionar um papel para editar no próprio cartão ou excluir (com Desfazer) |
 | C2 | Humores nos fragmentos: etiquetas livres (sempre em minúsculas), com sugestões dos humores em uso; seção HUMORES na sidebar do Commonplace (mais usados primeiro) e filtro do mural por humor, somado ao filtro de tipo |
-| C3a | Leitura do Commonplace: um fragmento por vez, com anterior, "Outro" (sorteado) e próximo, circular, respeitando os filtros do mural (que agora ficam na rota e não criam passos no Alt+←) |
+| C3 | Leitura do Commonplace: um fragmento por vez, com anterior, "Outro" (sorteado) e próximo, circular, respeitando os filtros do mural (que agora ficam na rota e não criam passos no Alt+←); na estante, a faixa "Do seu Commonplace" com o fragmento do dia (guardado nas configurações; "Outro →" sorteia outro) |
 
 O MVP ficou completo em 2026-10-06.
 

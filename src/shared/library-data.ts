@@ -94,3 +94,6 @@ export type TrashFragmentResult = { status: 'trashed'; deletedAt: string } | { s
 
 /** Resposta ao desfazer a exclusão de um fragmento. */
 export type RestoreFragmentResult = { status: 'restored' } | { status: 'failed'; message: string }
+
+/** Resposta ao pedido do fragmento do dia (null = ainda não há fragmentos). */
+export type FragmentOfTheDayResult = { status: 'ok'; fragment: Fragment | null } | { status: 'failed'; message: string }
