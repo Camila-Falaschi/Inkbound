@@ -68,7 +68,7 @@ function CurrentScreen() {
       return (
         <AppShell title="Commonplace" sidebar={<LibrarySidebar />}>
           <LibraryDataScreen title="Commonplace" tagline="Fragmentos que ainda não pertencem a lugar nenhum.">
-            <CommonplaceScreen />
+            <CommonplaceScreen mood={route.mood ?? null} />
           </LibraryDataScreen>
         </AppShell>
       )

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { LockIcon, LogoIcon } from '../components/icons'
 import { BackupSection } from './BackupSection'
 import { LibraryNav } from './LibraryNav'
+import { MoodNav } from './MoodNav'
 import styles from './Sidebar.module.css'
 
 // Sidebar das telas da biblioteca (design: Library.dc.html).
@@ -22,6 +23,7 @@ export function LibrarySidebar() {
       </div>
 
       <LibraryNav />
+      <MoodNav />
 
       <div className={styles.spacer} />
 

@@ -7,7 +7,8 @@ export type Route =
   | { name: 'new-book' }
   // Story Seeds e Commonplace: seções da biblioteca, fora de qualquer livro.
   | { name: 'seeds' }
-  | { name: 'commonplace' }
+  // mood: o mural filtrado por um humor (escolhido na seção HUMORES da sidebar).
+  | { name: 'commonplace'; mood?: string }
   | BookRoute
 
 // Um livro aberto. "view" é a área do livro.

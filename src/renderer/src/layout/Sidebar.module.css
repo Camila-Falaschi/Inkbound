@@ -151,6 +151,30 @@
   font-weight: 600;
 }
 
+/* Seção HUMORES (design: Commonplace.dc.html): itens um pouco mais baixos, sem ícone. */
+.moodItem {
+  height: 28px;
+}
+
+/* Nome comprido não empurra a contagem para fora: corta com "…". */
+.moodItem .itemLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moodCount {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* Humor do filtro ativo. aria-current="true" (e não "page"): a tela continua sendo o Commonplace. */
+.moodItem[aria-current='true'] {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 11%, var(--color-surface));
+  font-weight: 600;
+}
+
 .spacer {
   flex: 1;
 }

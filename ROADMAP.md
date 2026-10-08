@@ -25,7 +25,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | Pós 3b | Comparar duas versões: o que entrou e o que saiu, em linha ou lado a lado, com "+148 palavras · 3 parágrafos mudaram" |
 | B1 | Banco da biblioteca (`.biblioteca\biblioteca.inkbound`, com as mesmas proteções dos livros e incluído no backup) e sidebar nova: Meus livros · Story Seeds · Commonplace · Novo livro |
 | C1 | Mural do Commonplace: guardar frase, citação (com fonte), palavra (com significado) ou música pelo campo do topo; filtros por tipo; selecionar um papel para editar no próprio cartão ou excluir (com Desfazer) |
-| C2a | Humores nos fragmentos: etiquetas livres (sempre em minúsculas), com sugestões dos humores em uso; aparecem no rodapé do papel |
+| C2 | Humores nos fragmentos: etiquetas livres (sempre em minúsculas), com sugestões dos humores em uso; seção HUMORES na sidebar do Commonplace (mais usados primeiro) e filtro do mural por humor, somado ao filtro de tipo |
 
 O MVP ficou completo em 2026-10-06.
 
