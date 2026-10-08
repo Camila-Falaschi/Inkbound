@@ -18,7 +18,9 @@ import type {
 import type {
   AddItemResult,
   SaveSceneTextResult,
+  SceneHistoryResult,
   SceneTextResult,
+  SceneVersionResult,
   StructureChangeResult,
   StructureResult,
   TrashItemResult,
@@ -96,4 +98,20 @@ export interface InkboundApi {
   getSceneText(folderName: string, language: Language, sceneId: string): Promise<SceneTextResult>
   /** Grava o texto de uma cena. As palavras são contadas no processo principal. */
   saveSceneText(folderName: string, language: Language, sceneId: string, doc: RichTextDoc): Promise<SaveSceneTextResult>
+
+  // Histórico de versões do texto de uma cena, num idioma.
+
+  /** Como o texto está agora e as versões guardadas, a mais recente primeiro. */
+  getSceneHistory(folderName: string, language: Language, sceneId: string): Promise<SceneHistoryResult>
+  /** O texto de uma versão guardada. */
+  getSceneVersion(folderName: string, language: Language, sceneId: string, versionId: number): Promise<SceneVersionResult>
+  /** Guarda o texto atual como uma versão com nome. */
+  nameSceneVersion(folderName: string, language: Language, sceneId: string, name: string): Promise<StructureChangeResult>
+  /** Volta o texto para uma versão guardada; o texto atual vira a versão "Antes de restaurar". */
+  restoreSceneVersion(
+    folderName: string,
+    language: Language,
+    sceneId: string,
+    versionId: number
+  ): Promise<StructureChangeResult>
 }

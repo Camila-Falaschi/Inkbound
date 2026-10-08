@@ -17,8 +17,12 @@ import {
   getManuscriptStats,
   getSceneText,
   getStructure,
+  getSceneHistory,
+  getSceneVersion,
   getTrashSummary,
   listTrash,
+  nameCurrentVersion,
+  restoreSceneVersion,
   moveItem,
   moveItemTo,
   renameItem,
@@ -416,5 +420,84 @@ describe('lixeira do livro (tela)', () => {
     expect(entry?.snippet.endsWith('…')).toBe(true)
     expect(entry?.snippet.length).toBeLessThanOrEqual(161)
     expect(entry?.snippet.startsWith('palavra0 palavra1')).toBe(true)
+  })
+})
+
+describe('histórico de versões', () => {
+  const say = (text: string): RichTextDoc => ({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text }] }]
+  })
+  const at = (time: string) => new Date(`2026-10-07T${time}:00Z`)
+  const history = (sceneId: string) => getSceneHistory(db, sceneId, 'pt-BR')
+
+  it('o primeiro texto não gera versão (não havia nada antes)', () => {
+    const { sceneId } = addChapter(db, null)
+    saveSceneText(db, sceneId, 'pt-BR', say('Primeira frase.'), at('10:00'))
+    expect(history(sceneId).versions).toEqual([])
+    expect(history(sceneId).current?.wordCount).toBe(2)
+  })
+
+  it('guarda o texto de antes no começo da sessão e depois uma vez por hora', () => {
+    const { sceneId } = addChapter(db, null)
+    saveSceneText(db, sceneId, 'pt-BR', say('Versão um.'), at('09:00'))
+    saveSceneText(db, sceneId, 'pt-BR', say('Versão dois aqui.'), at('10:00')) // guarda "Versão um."
+    saveSceneText(db, sceneId, 'pt-BR', say('Versão três aqui agora.'), at('10:30')) // menos de 1 hora: não guarda
+    saveSceneText(db, sceneId, 'pt-BR', say('Versão quatro.'), at('11:05')) // guarda "Versão três..."
+
+    const versions = history(sceneId).versions
+    expect(versions.map((version) => [version.createdAt, version.wordCount, version.reason])).toEqual([
+      [at('11:05').toISOString(), 4, 'auto'],
+      [at('10:00').toISOString(), 2, 'auto']
+    ])
+    expect(getSceneVersion(db, sceneId, 'pt-BR', versions[1]!.id)).toEqual(say('Versão um.'))
+  })
+
+  it('não repete uma versão igual à última, nem guarda texto vazio', () => {
+    const { sceneId } = addChapter(db, null)
+    saveSceneText(db, sceneId, 'pt-BR', say(''), at('09:00'))
+    saveSceneText(db, sceneId, 'pt-BR', say('Algo.'), at('10:00')) // o texto de antes estava vazio
+    expect(history(sceneId).versions).toEqual([])
+
+    nameCurrentVersion(db, sceneId, 'pt-BR', 'Marco', at('10:01'))
+    saveSceneText(db, sceneId, 'pt-BR', say('Algo mais.'), at('12:00')) // igual à versão "Marco": não repete
+    expect(history(sceneId).versions.map((version) => version.name)).toEqual(['Marco'])
+  })
+
+  it('dar nome à versão atual; nome e texto são obrigatórios', () => {
+    const { sceneId } = addChapter(db, null)
+    expect(() => nameCurrentVersion(db, sceneId, 'pt-BR', 'Cedo demais')).toThrow('vazio')
+    saveSceneText(db, sceneId, 'pt-BR', say('O quarto estava em silêncio.'))
+    expect(() => nameCurrentVersion(db, sceneId, 'pt-BR', '   ')).toThrow(StructureError)
+    expect(() => nameCurrentVersion(db, sceneId, 'pt-BR', 'x'.repeat(81))).toThrow(StructureError)
+
+    nameCurrentVersion(db, sceneId, 'pt-BR', '  Antes da revisão  ')
+    expect(history(sceneId).versions).toMatchObject([{ name: 'Antes da revisão', reason: 'named', wordCount: 5 }])
+  })
+
+  it('restaurar volta o texto e guarda o atual como "antes de restaurar"', () => {
+    const { sceneId } = addChapter(db, null)
+    saveSceneText(db, sceneId, 'pt-BR', say('Primeiro rascunho.'), at('09:00'))
+    const draft = nameCurrentVersion(db, sceneId, 'pt-BR', 'Rascunho', at('09:01'))
+    saveSceneText(db, sceneId, 'pt-BR', say('Texto revisado bem diferente.'), at('09:30'))
+
+    restoreSceneVersion(db, sceneId, 'pt-BR', draft, at('09:40'))
+
+    expect(getSceneText(db, sceneId, 'pt-BR')).toEqual({ doc: say('Primeiro rascunho.'), wordCount: 2 })
+    expect(getStructure(db, 'pt-BR')[0]?.wordCount).toBe(2) // a árvore acompanha
+    const [beforeRestore] = history(sceneId).versions
+    expect(beforeRestore).toMatchObject({ reason: 'before-restore', wordCount: 4 })
+    expect(getSceneVersion(db, sceneId, 'pt-BR', beforeRestore!.id)).toEqual(say('Texto revisado bem diferente.'))
+  })
+
+  it('versão de outro texto ou de outro idioma não serve', () => {
+    const one = addChapter(db, null)
+    const two = addChapter(db, null)
+    saveSceneText(db, one.sceneId, 'pt-BR', say('Um.'))
+    const version = nameCurrentVersion(db, one.sceneId, 'pt-BR', 'Um')
+    expect(() => getSceneVersion(db, two.sceneId, 'pt-BR', version)).toThrow('não encontrada')
+    expect(() => getSceneVersion(db, one.sceneId, 'en-US', version)).toThrow('não encontrada')
+    expect(() => restoreSceneVersion(db, two.sceneId, 'pt-BR', version)).toThrow('não encontrada')
+    expect(history(two.sceneId).current).toBeNull()
   })
 })

@@ -28,7 +28,8 @@ const MAX_WAIT_MS = 10_000
 // aqui ficam só parágrafos, negrito, itálico, sublinhado, quebra de linha
 // (Shift+Enter) e desfazer/refazer. O resto fica desligado: um texto colado
 // do Word ou do Google Docs mantém só o que está ligado aqui.
-const EXTENSIONS = [
+// (O histórico de versões usa as mesmas extensões para mostrar uma versão.)
+export const EXTENSIONS = [
   StarterKit.configure({
     blockquote: false,
     bulletList: false,

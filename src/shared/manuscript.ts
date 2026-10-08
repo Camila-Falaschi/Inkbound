@@ -73,6 +73,32 @@ export type SceneTextResult =
   | { status: 'ok'; doc: RichTextDoc | null; wordCount: number }
   | { status: 'failed'; message: string }
 
+/** Por que uma versão foi guardada: sozinha (a cada hora de escrita), com nome, ou antes de restaurar. */
+export type VersionReason = 'auto' | 'named' | 'before-restore'
+
+/** Uma versão guardada do texto de uma cena num idioma (sem o texto em si). */
+export interface VersionInfo {
+  id: number
+  /** Nome dado pela pessoa ('' = sem nome). */
+  name: string
+  reason: VersionReason
+  /** Quando o texto estava assim. */
+  createdAt: string
+  wordCount: number
+}
+
+/** O histórico de um texto: como ele está agora e as versões guardadas, a mais recente primeiro. */
+export interface SceneHistory {
+  /** O texto atual; null se a cena ainda não tem texto neste idioma. */
+  current: { wordCount: number; updatedAt: string } | null
+  versions: VersionInfo[]
+}
+
+export type SceneHistoryResult = { status: 'ok'; history: SceneHistory } | { status: 'failed'; message: string }
+
+/** O texto de uma versão guardada. */
+export type SceneVersionResult = { status: 'ok'; doc: RichTextDoc } | { status: 'failed'; message: string }
+
 /** Resposta de gravar o texto de uma cena, com as palavras contadas no processo principal. */
 export type SaveSceneTextResult = { status: 'saved'; wordCount: number } | { status: 'failed'; message: string }
 

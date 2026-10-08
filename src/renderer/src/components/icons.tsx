@@ -134,6 +134,17 @@ export function LockIcon({ size }: IconProps) {
   )
 }
 
+/** Histórico de versões (relógio com seta para trás), como no design. */
+export function HistoryIcon({ size = 17 }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+      <path d="M3 4v4h4" />
+      <path d="M12 8v4l3 2" />
+    </Svg>
+  )
+}
+
 /** Lixeira (cesto com tampa). */
 export function TrashIcon({ size }: IconProps) {
   return (

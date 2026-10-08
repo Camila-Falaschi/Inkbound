@@ -1,18 +1,22 @@
 import type { Book, Language } from '../../shared/book'
-import type { StructureNode, TrashEntry, TrashSummary } from '../../shared/manuscript'
+import type { SceneHistory, StructureNode, TrashEntry, TrashSummary } from '../../shared/manuscript'
 import { isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
 import { withBook } from './library-service'
 import {
   addChapter,
   addPart,
   addScene,
+  getSceneHistory,
   getSceneText,
+  getSceneVersion,
   getStructure,
   getTrashSummary,
   listTrash,
   moveItem,
+  nameCurrentVersion,
   renameItem,
   restoreItem,
+  restoreSceneVersion,
   saveSceneText,
   StructureError,
   trashItem
@@ -129,6 +133,64 @@ export function saveBookSceneText(
   const id = asId(sceneId)
   if (!isRichTextDoc(doc)) throw new StructureError('Pedido inválido: o texto não está no formato do editor.')
   return withBook(libraryDir, folderName, (db, book) => saveSceneText(db, id, bookLanguage(book, language), doc))
+}
+
+/** O histórico de versões de um texto (cena, num idioma). */
+export function getBookSceneHistory(
+  libraryDir: string,
+  folderName: unknown,
+  language: unknown,
+  sceneId: unknown
+): SceneHistory {
+  const id = asId(sceneId)
+  return withBook(libraryDir, folderName, (db, book) => getSceneHistory(db, id, bookLanguage(book, language)))
+}
+
+/** O texto de uma versão guardada. */
+export function getBookSceneVersion(
+  libraryDir: string,
+  folderName: unknown,
+  language: unknown,
+  sceneId: unknown,
+  versionId: unknown
+): RichTextDoc {
+  const id = asId(sceneId)
+  const version = asVersionId(versionId)
+  return withBook(libraryDir, folderName, (db, book) => getSceneVersion(db, id, bookLanguage(book, language), version))
+}
+
+/** Guarda o texto atual como uma versão com nome. */
+export function nameBookSceneVersion(
+  libraryDir: string,
+  folderName: unknown,
+  language: unknown,
+  sceneId: unknown,
+  name: unknown
+): void {
+  const id = asId(sceneId)
+  if (typeof name !== 'string') throw new StructureError('Pedido inválido: o nome da versão precisa ser um texto.')
+  withBook(libraryDir, folderName, (db, book) => nameCurrentVersion(db, id, bookLanguage(book, language), name))
+}
+
+/** Volta o texto para uma versão guardada (o atual vira "Antes de restaurar"). */
+export function restoreBookSceneVersion(
+  libraryDir: string,
+  folderName: unknown,
+  language: unknown,
+  sceneId: unknown,
+  versionId: unknown
+): void {
+  const id = asId(sceneId)
+  const version = asVersionId(versionId)
+  withBook(libraryDir, folderName, (db, book) => restoreSceneVersion(db, id, bookLanguage(book, language), version))
+}
+
+// O número de uma versão precisa ser um inteiro positivo.
+function asVersionId(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
+    throw new StructureError('Pedido inválido: versão sem identificador.')
+  }
+  return value
 }
 
 // O idioma pedido pela tela, se for um dos idiomas do livro. Um idioma que saiu

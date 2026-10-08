@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { LANGUAGES, type BookStats, type Language } from '../../shared/book'
-import type { ItemKind, StructureNode, TrashEntry, TrashSummary } from '../../shared/manuscript'
+import type { ItemKind, SceneHistory, StructureNode, TrashEntry, TrashSummary } from '../../shared/manuscript'
 import { docPlainText, docWordCount, isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
 import { touchBook } from '../repositories/book-repo'
 import {
@@ -24,6 +24,7 @@ import {
   upsertTitle,
   type ItemRow
 } from '../repositories/manuscript-repo'
+import { getVersion, insertVersion, latestVersion, listVersions, type VersionRow } from '../repositories/version-repo'
 import { transaction } from '../storage/database'
 
 // Regras da estrutura do livro (a árvore ESTRUTURA da sidebar).
@@ -219,11 +220,143 @@ export function saveSceneText(
 ): number {
   return transaction(db, () => {
     sceneItem(db, sceneId)
+    autoVersionBeforeSave(db, sceneId, language, now)
     const wordCount = docWordCount(doc)
     upsertBody(db, sceneId, language, JSON.stringify(doc), wordCount, now)
     touchBook(db, now)
     return wordCount
   })
+}
+
+// ---------------------------------------------------------------------------
+// Histórico de versões
+// ---------------------------------------------------------------------------
+
+/** De quanto em quanto tempo de escrita uma versão é guardada sozinha. */
+export const AUTO_VERSION_EVERY_MS = 60 * 60 * 1000
+
+/**
+ * Chamada ao salvar um texto, ANTES de gravar o novo. Se a última versão tem mais
+ * de 1 hora (ou não há nenhuma), guarda o texto como está gravado agora: assim o
+ * começo de cada sessão de escrita fica guardado, e depois uma versão por hora.
+ * Não guarda texto vazio nem um texto igual à última versão.
+ */
+function autoVersionBeforeSave(db: DatabaseSync, sceneId: string, language: Language, now: Date): void {
+  const current = getText(db, sceneId, language)
+  if (!current?.body || current.word_count === 0) return
+  const latest = latestVersion(db, sceneId, language)
+  if (latest && now.getTime() - Date.parse(latest.created_at) < AUTO_VERSION_EVERY_MS) return
+  if (latest?.body === current.body) return
+  insertVersion(db, {
+    itemId: sceneId,
+    language,
+    body: current.body,
+    wordCount: current.word_count,
+    name: '',
+    reason: 'auto',
+    createdAt: now.toISOString()
+  })
+}
+
+/** O histórico de um texto: como está agora e as versões guardadas, a mais recente primeiro. */
+export function getSceneHistory(db: DatabaseSync, sceneId: string, language: Language): SceneHistory {
+  sceneItem(db, sceneId)
+  const text = getText(db, sceneId, language)
+  return {
+    current: text?.body ? { wordCount: text.word_count, updatedAt: text.updated_at } : null,
+    versions: listVersions(db, sceneId, language).map((row) => ({
+      id: row.id,
+      name: row.name,
+      reason: row.reason,
+      createdAt: row.created_at,
+      wordCount: row.word_count
+    }))
+  }
+}
+
+/** O texto de uma versão guardada. A versão precisa ser deste texto (cena e idioma). */
+export function getSceneVersion(db: DatabaseSync, sceneId: string, language: Language, versionId: number): RichTextDoc {
+  const version = versionOf(db, sceneId, language, versionId)
+  let doc: unknown
+  try {
+    doc = JSON.parse(version.body)
+  } catch {
+    doc = null
+  }
+  if (!isRichTextDoc(doc)) throw new StructureError('Esta versão está danificada e não pôde ser lida.')
+  return doc
+}
+
+const MAX_VERSION_NAME = 80
+
+/** Guarda o texto atual como uma versão com nome (ex.: "Antes da revisão"). Devolve o id da versão. */
+export function nameCurrentVersion(
+  db: DatabaseSync,
+  sceneId: string,
+  language: Language,
+  name: string,
+  now = new Date()
+): number {
+  const trimmed = name.trim()
+  if (!trimmed) throw new StructureError('Dê um nome à versão.')
+  if (trimmed.length > MAX_VERSION_NAME) {
+    throw new StructureError(`O nome da versão pode ter até ${MAX_VERSION_NAME} caracteres.`)
+  }
+  return transaction(db, () => {
+    sceneItem(db, sceneId)
+    const current = getText(db, sceneId, language)
+    if (!current?.body) throw new StructureError('Este texto ainda está vazio: não há o que guardar.')
+    return insertVersion(db, {
+      itemId: sceneId,
+      language,
+      body: current.body,
+      wordCount: current.word_count,
+      name: trimmed,
+      reason: 'named',
+      createdAt: now.toISOString()
+    })
+  })
+}
+
+/**
+ * Volta o texto para uma versão guardada. Antes, o texto atual vira a versão
+ * "Antes de restaurar": restaurar nunca perde nada.
+ */
+export function restoreSceneVersion(
+  db: DatabaseSync,
+  sceneId: string,
+  language: Language,
+  versionId: number,
+  now = new Date()
+): void {
+  transaction(db, () => {
+    const version = versionOf(db, sceneId, language, versionId)
+    const current = getText(db, sceneId, language)
+    if (current?.body === version.body) return // já está igual: nada a fazer
+    if (current?.body) {
+      insertVersion(db, {
+        itemId: sceneId,
+        language,
+        body: current.body,
+        wordCount: current.word_count,
+        name: '',
+        reason: 'before-restore',
+        createdAt: now.toISOString()
+      })
+    }
+    upsertBody(db, sceneId, language, version.body, version.word_count, now)
+    touchBook(db, now)
+  })
+}
+
+// Uma versão que existe e é deste texto (cena e idioma); senão, erro.
+function versionOf(db: DatabaseSync, sceneId: string, language: Language, versionId: number): VersionRow {
+  sceneItem(db, sceneId)
+  const version = getVersion(db, versionId)
+  if (!version || version.item_id !== sceneId || version.language !== language) {
+    throw new StructureError('Versão não encontrada.')
+  }
+  return version
 }
 
 // ---------------------------------------------------------------------------

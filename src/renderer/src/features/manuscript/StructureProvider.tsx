@@ -92,7 +92,9 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   const [confirming, setConfirming] = useState<{ node: StructureNode; message: string } | null>(null)
   const [trashing, setTrashing] = useState(false)
 
-  const currentSceneId = route.name === 'book' && route.view === 'manuscript' ? route.sceneId : null
+  // No histórico de um texto, a árvore também marca esse texto.
+  const currentSceneId =
+    route.name === 'book' && (route.view === 'manuscript' || route.view === 'history') ? route.sceneId : null
 
   /** Lê a árvore do disco. Devolve os itens lidos (ou null se falhou). */
   // Trocar de idioma cria um "reload" novo, e o efeito mais abaixo lê a árvore de novo.

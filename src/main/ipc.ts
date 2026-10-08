@@ -14,7 +14,9 @@ import type {
 import type {
   AddItemResult,
   SaveSceneTextResult,
+  SceneHistoryResult,
   SceneTextResult,
+  SceneVersionResult,
   StructureChangeResult,
   StructureResult,
   TrashItemResult,
@@ -35,13 +37,17 @@ import {
   addBookChapter,
   addBookPart,
   addBookScene,
+  getBookSceneHistory,
   getBookSceneText,
+  getBookSceneVersion,
   getBookStructure,
   getBookTrashSummary,
   listBookTrash,
   moveBookItem,
+  nameBookSceneVersion,
   renameBookItem,
   restoreBookItem,
+  restoreBookSceneVersion,
   saveBookSceneText,
   trashBookItem
 } from './services/structure-service'
@@ -277,6 +283,44 @@ export function registerIpcHandlers(context: IpcContext): void {
         status: 'saved',
         wordCount: saveBookSceneText(libraryDir, folderName, language, sceneId, doc)
       }))
+  )
+
+  // --- Histórico de versões ---------------------------------------------------------
+
+  ipcMain.handle(
+    'history:get',
+    (_event, folderName: unknown, language: unknown, sceneId: unknown): SceneHistoryResult =>
+      failSafe('ler o histórico do texto', () => ({
+        status: 'ok',
+        history: getBookSceneHistory(libraryDir, folderName, language, sceneId)
+      }))
+  )
+
+  ipcMain.handle(
+    'history:version',
+    (_event, folderName: unknown, language: unknown, sceneId: unknown, versionId: unknown): SceneVersionResult =>
+      failSafe('ler uma versão do texto', () => ({
+        status: 'ok',
+        doc: getBookSceneVersion(libraryDir, folderName, language, sceneId, versionId)
+      }))
+  )
+
+  ipcMain.handle(
+    'history:name',
+    (_event, folderName: unknown, language: unknown, sceneId: unknown, name: unknown): StructureChangeResult =>
+      failSafe('guardar a versão', () => {
+        nameBookSceneVersion(libraryDir, folderName, language, sceneId, name)
+        return { status: 'done' }
+      })
+  )
+
+  ipcMain.handle(
+    'history:restore',
+    (_event, folderName: unknown, language: unknown, sceneId: unknown, versionId: unknown): StructureChangeResult =>
+      failSafe('restaurar a versão', () => {
+        restoreBookSceneVersion(libraryDir, folderName, language, sceneId, versionId)
+        return { status: 'done' }
+      })
   )
 }
 

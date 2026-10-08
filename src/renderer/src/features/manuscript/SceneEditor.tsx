@@ -1,7 +1,10 @@
 import type { Language } from '../../../../shared/book'
 import type { StructureNode } from '../../../../shared/manuscript'
 import type { RichTextDoc } from '../../../../shared/rich-text'
+import { HistoryIcon } from '../../components/icons'
 import { visiblePath } from '../../lib/structure'
+import { useNavigation } from '../../navigation/NavigationProvider'
+import { useOpenBook } from '../book/OpenBookProvider'
 import { EditorToolbar } from './EditorToolbar'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
 import { useTextEditor } from './useSceneText'
@@ -21,6 +24,8 @@ interface SceneEditorProps {
 }
 
 export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
+  const { folderName } = useOpenBook()
+  const { navigate } = useNavigation()
   const scene = path[path.length - 1]!
   const sceneHidden = visiblePath(path).length < path.length
   const { editor, status, words, isEmpty } = useTextEditor({
@@ -39,6 +44,16 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
           <>
             <WordCount words={words} />
             <SaveStatusLabel status={status} />
+            {/* Histórico de versões (relógio), como no design. Ao sair daqui, o texto pendente é salvo. */}
+            <button
+              type="button"
+              className={styles.iconButton}
+              aria-label="Histórico de versões"
+              title="Histórico de versões"
+              onClick={() => navigate({ name: 'book', folderName, view: 'history', sceneId: scene.id })}
+            >
+              <HistoryIcon />
+            </button>
           </>
         }
       />

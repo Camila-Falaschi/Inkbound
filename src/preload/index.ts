@@ -39,7 +39,14 @@ const api: InkboundApi = {
     ipcRenderer.invoke('structure:restore', folderName, itemId, deletedAt),
   getSceneText: (folderName, language, sceneId) => ipcRenderer.invoke('text:get', folderName, language, sceneId),
   saveSceneText: (folderName, language, sceneId, doc) =>
-    ipcRenderer.invoke('text:save', folderName, language, sceneId, doc)
+    ipcRenderer.invoke('text:save', folderName, language, sceneId, doc),
+  getSceneHistory: (folderName, language, sceneId) => ipcRenderer.invoke('history:get', folderName, language, sceneId),
+  getSceneVersion: (folderName, language, sceneId, versionId) =>
+    ipcRenderer.invoke('history:version', folderName, language, sceneId, versionId),
+  nameSceneVersion: (folderName, language, sceneId, name) =>
+    ipcRenderer.invoke('history:name', folderName, language, sceneId, name),
+  restoreSceneVersion: (folderName, language, sceneId, versionId) =>
+    ipcRenderer.invoke('history:restore', folderName, language, sceneId, versionId)
 }
 
 contextBridge.exposeInMainWorld('inkbound', api)

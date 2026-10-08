@@ -144,12 +144,13 @@ export interface TextRow {
   title: string
   body: string | null
   word_count: number
+  updated_at: string
 }
 
 /** O título e o texto de um item num idioma; null se ainda não há linha daquele idioma. */
 export function getText(db: DatabaseSync, id: string, language: string): TextRow | null {
   const row = db
-    .prepare('SELECT title, body, word_count FROM item_text WHERE item_id = ? AND language = ?')
+    .prepare('SELECT title, body, word_count, updated_at FROM item_text WHERE item_id = ? AND language = ?')
     .get(id, language) as TextRow | undefined
   return row ?? null
 }

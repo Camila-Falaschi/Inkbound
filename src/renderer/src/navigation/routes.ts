@@ -9,6 +9,8 @@ export type BookRoute =
   | { name: 'book'; folderName: string; view: 'overview' | 'edit' | 'trash' }
   // Manuscrito: a cena aberta (null = nenhuma, ex.: livro ainda sem capítulos).
   | { name: 'book'; folderName: string; view: 'manuscript'; sceneId: string | null }
+  // Histórico de versões do texto de uma cena (no idioma escolhido no Manuscrito).
+  | { name: 'book'; folderName: string; view: 'history'; sceneId: string }
 
 // Duas rotas são a mesma tela quando todos os campos são iguais
 // (campo a campo, sem depender da ordem em que foram escritos).

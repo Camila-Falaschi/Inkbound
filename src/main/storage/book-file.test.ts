@@ -134,9 +134,10 @@ describe('openBookFile', () => {
     expect(getSchemaVersion(db)).toBe(MIGRATIONS.length)
     expect(getBook(db)?.title).toBe('O Último Dragão')
     expect(db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name = 'manuscript_item'").get()).toEqual({ n: 1 })
-    // A cópia de segurança foi feita antes, ainda na versão 1.
+    expect(db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name = 'text_version'").get()).toEqual({ n: 1 })
+    // A cópia de segurança foi feita antes, ainda na versão 1. O nome diz para qual versão o livro foi.
     expect(listSafetyCopies(file).map((copy) => copy.fileName)).toEqual([
-      expect.stringMatching(/antes-da-versao-2\.inkbound$/)
+      expect.stringMatching(new RegExp(`antes-da-versao-${MIGRATIONS.length}\\.inkbound$`))
     ])
   })
 

@@ -3,6 +3,7 @@ import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
 import { CloseGuard } from './features/manuscript/CloseGuard'
+import { HistoryScreen } from './features/manuscript/HistoryScreen'
 import { TrashScreen } from './features/manuscript/TrashScreen'
 import { useLanguageShortcut } from './features/manuscript/LanguageTabs'
 import { ManuscriptScreen } from './features/manuscript/ManuscriptScreen'
@@ -98,6 +99,15 @@ function bookView(route: BookRoute, structure: StructureState): { viewTitle: str
       return {
         viewTitle: chapter ? defaultLabel(chapter) : 'Manuscrito',
         screen: <ManuscriptScreen sceneId={route.sceneId} />
+      }
+    }
+    case 'history': {
+      // "O Último Dragão — Histórico do Capítulo 1"
+      const path = structure.status === 'ok' ? findPath(structure.nodes, route.sceneId) : null
+      const chapter = path?.find((node) => node.kind === 'chapter')
+      return {
+        viewTitle: chapter ? `Histórico do ${defaultLabel(chapter)}` : 'Histórico',
+        screen: <HistoryScreen key={route.sceneId} sceneId={route.sceneId} />
       }
     }
   }

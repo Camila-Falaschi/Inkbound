@@ -26,3 +26,21 @@
   max-width: 720px;
   padding: 64px 88px 40px;
 }
+
+/* Botão de ícone na barra de cima (histórico de versões), 30 px como no design. */
+.iconButton {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.iconButton:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}

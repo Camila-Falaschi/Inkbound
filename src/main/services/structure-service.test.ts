@@ -12,11 +12,15 @@ import {
   addBookChapter,
   addBookPart,
   addBookScene,
+  getBookSceneHistory,
   getBookSceneText,
+  getBookSceneVersion,
   getBookStructure,
   moveBookItem,
+  nameBookSceneVersion,
   renameBookItem,
   restoreBookItem,
+  restoreBookSceneVersion,
   saveBookSceneText,
   trashBookItem
 } from './structure-service'
@@ -200,5 +204,34 @@ describe('texto por idioma', () => {
     expect(() => saveBookSceneText(libraryDir, folderName, 'en-US', sceneId, doc('No'))).toThrow(StructureError)
     expect(() => getBookSceneText(libraryDir, folderName, 'en-US', sceneId)).toThrow(StructureError)
     expect(() => saveBookSceneText(libraryDir, folderName, 'pt-BR', sceneId, '<p>html</p>')).toThrow(StructureError)
+  })
+})
+
+describe('histórico de versões (pedidos da tela)', () => {
+  const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+
+  it('dar nome, listar, ler e restaurar uma versão', () => {
+    const folderName = newBook()
+    const { sceneId } = addBookChapter(libraryDir, folderName, null)
+    saveBookSceneText(libraryDir, folderName, 'pt-BR', sceneId, doc('Primeiro rascunho.'))
+    nameBookSceneVersion(libraryDir, folderName, 'pt-BR', sceneId, 'Rascunho')
+    saveBookSceneText(libraryDir, folderName, 'pt-BR', sceneId, doc('Texto novo.'))
+
+    const { versions } = getBookSceneHistory(libraryDir, folderName, 'pt-BR', sceneId)
+    expect(versions.map((version) => version.name)).toEqual(['Rascunho'])
+    expect(getBookSceneVersion(libraryDir, folderName, 'pt-BR', sceneId, versions[0]!.id)).toEqual(doc('Primeiro rascunho.'))
+
+    restoreBookSceneVersion(libraryDir, folderName, 'pt-BR', sceneId, versions[0]!.id)
+    expect(getBookSceneText(libraryDir, folderName, 'pt-BR', sceneId).doc).toEqual(doc('Primeiro rascunho.'))
+  })
+
+  it('recusa versão sem identificador válido e nome que não é texto', () => {
+    const folderName = newBook()
+    const { sceneId } = addBookChapter(libraryDir, folderName, null)
+    for (const bad of ['1', 1.5, 0, -2, null]) {
+      expect(() => getBookSceneVersion(libraryDir, folderName, 'pt-BR', sceneId, bad)).toThrow(StructureError)
+      expect(() => restoreBookSceneVersion(libraryDir, folderName, 'pt-BR', sceneId, bad)).toThrow(StructureError)
+    }
+    expect(() => nameBookSceneVersion(libraryDir, folderName, 'pt-BR', sceneId, 42)).toThrow(StructureError)
   })
 })
