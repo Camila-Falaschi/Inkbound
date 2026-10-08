@@ -1,24 +1,33 @@
 import { useRef, useState } from 'react'
-import type { AddFragmentResult, Fragment, FragmentInput, FragmentKind } from '../../../../shared/library-data'
+import type { AddFragmentResult, Fragment, FragmentKind } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
-import { EMPTY_DRAFT, ExtraField, isSaveKey, KindPicker, PLACEHOLDERS } from './FragmentFields'
+import {
+  draftToInput,
+  EMPTY_DRAFT,
+  ExtraField,
+  isSaveKey,
+  KindPicker,
+  MoodField,
+  PLACEHOLDERS,
+  type FragmentDraft
+} from './FragmentFields'
 import styles from './FragmentCapture.module.css'
 
 // Campo do topo do mural, para escrever um fragmento e guardar (design: Commonplace.dc.html).
 // O design só mostra o campo. Ao clicar nele, aparece embaixo a escolha do tipo
-// (Frase vem marcada) e, na citação e na palavra, o campo extra (Fonte, Significado).
-// Enter guarda; Shift+Enter quebra a linha (um diálogo pode ter duas falas).
+// (Frase vem marcada), na citação e na palavra o campo extra (Fonte, Significado)
+// e os humores. Enter guarda; Shift+Enter quebra a linha (um diálogo pode ter duas falas).
 
 export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void }) {
   const showToast = useToast()
-  const [draft, setDraft] = useState<FragmentInput>(EMPTY_DRAFT)
+  const [draft, setDraft] = useState<FragmentDraft>(EMPTY_DRAFT)
   const [saving, setSaving] = useState(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const empty = draft.text.trim() === ''
 
-  function update(changes: Partial<FragmentInput>) {
+  function update(changes: Partial<FragmentDraft>) {
     setDraft((previous) => ({ ...previous, ...changes }))
   }
 
@@ -26,7 +35,7 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
     if (saving || empty) return
     setSaving(true)
     const result: AddFragmentResult = await window.inkbound
-      .addFragment(draft)
+      .addFragment(draftToInput(draft))
       .catch((error: unknown) => ({ status: 'failed', message: String(error) }))
     setSaving(false)
     if (result.status === 'failed') {
@@ -34,7 +43,7 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
       showToast(`Não foi possível guardar. ${result.message}`, { tone: 'error' })
       return
     }
-    // Pronto para o próximo: campo limpo, de volta a Frase, cursor no campo.
+    // Pronto para o próximo: campo limpo, de volta a Frase, sem humores, cursor no campo.
     setDraft(EMPTY_DRAFT)
     textRef.current?.focus()
     onAdded(result.fragment)
@@ -71,12 +80,19 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
       </div>
 
       <div className={styles.options}>
-        <KindPicker kind={draft.kind} onChange={chooseKind} />
-        <ExtraField draft={draft} onChange={update} onKeyDown={saveOnEnter} />
-        <span className={styles.hint}>Enter guarda · Shift+Enter quebra a linha</span>
-        <Button onClick={() => void save()} disabled={saving || empty}>
-          {saving ? 'Guardando…' : 'Guardar'}
-        </Button>
+        <div className={styles.row}>
+          <KindPicker kind={draft.kind} onChange={chooseKind} />
+          <ExtraField draft={draft} onChange={update} onKeyDown={saveOnEnter} />
+        </div>
+        <div className={styles.row}>
+          <div className={styles.moodSlot}>
+            <MoodField draft={draft} onChange={update} onSave={() => void save()} />
+          </div>
+          <span className={styles.hint}>Enter guarda · Shift+Enter quebra a linha</span>
+          <Button onClick={() => void save()} disabled={saving || empty}>
+            {saving ? 'Guardando…' : 'Guardar'}
+          </Button>
+        </div>
       </div>
     </div>
   )

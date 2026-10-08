@@ -9,7 +9,7 @@ import styles from './FragmentCard.module.css'
 // Um papel no mural do Commonplace (design: Commonplace.dc.html).
 // Cada tipo tem o seu jeito: frase em Literata; citação com "— Fonte" embaixo;
 // palavra grande, em itálico, com o significado; música com o ícone de nota.
-// Embaixo de todos: o tipo e a data em que o fragmento foi guardado.
+// Embaixo de todos: o tipo, os humores ("Frase · melancolia · mar") e a data.
 //
 // Selecionar = o cartão ter o foco. Clicar nele (ou chegar com Tab) seleciona e
 // mostra Editar · Excluir; clicar fora, Tab para longe ou Esc tira a seleção.
@@ -57,7 +57,7 @@ export function FragmentCard({ fragment, hidden, onEdit, onTrash }: FragmentCard
         <>
           <FragmentBody fragment={fragment} />
           <footer className={styles.meta}>
-            <span>{KIND_LABELS[fragment.kind]}</span>
+            <span>{[KIND_LABELS[fragment.kind], ...fragment.moods].join(' · ')}</span>
             <time dateTime={fragment.createdAt}>{formatDayMonth(fragment.createdAt)}</time>
           </footer>
           <div className={styles.actions}>

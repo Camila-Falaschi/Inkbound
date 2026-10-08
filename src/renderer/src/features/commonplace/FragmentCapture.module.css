@@ -51,16 +51,22 @@
   color: var(--color-text-secondary);
 }
 
-/* Linha de baixo (tipo, campo extra, Guardar): só aparece com o cursor no campo
-   ou com algo escrito. */
+/* Parte de baixo (tipo e campo extra; humores e Guardar): só aparece com o cursor
+   no campo ou com algo escrito. */
 .options {
   display: none;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   padding: 8px 0 2px 28px;
   border-top: 1px dashed var(--color-border);
   margin-top: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .capture:focus-within .options,
@@ -68,9 +74,11 @@
   display: flex;
 }
 
-/* O campo extra (Fonte, Significado) ocupa o espaço que sobra na linha. */
-.options input {
+/* O campo extra (Fonte, Significado) e os humores ocupam o espaço que sobra na linha. */
+.row > input,
+.moodSlot {
   flex: 1 1 200px;
+  min-width: 0;
 }
 
 .hint {

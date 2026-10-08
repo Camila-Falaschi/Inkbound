@@ -25,6 +25,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | Pós 3b | Comparar duas versões: o que entrou e o que saiu, em linha ou lado a lado, com "+148 palavras · 3 parágrafos mudaram" |
 | B1 | Banco da biblioteca (`.biblioteca\biblioteca.inkbound`, com as mesmas proteções dos livros e incluído no backup) e sidebar nova: Meus livros · Story Seeds · Commonplace · Novo livro |
 | C1 | Mural do Commonplace: guardar frase, citação (com fonte), palavra (com significado) ou música pelo campo do topo; filtros por tipo; selecionar um papel para editar no próprio cartão ou excluir (com Desfazer) |
+| C2a | Humores nos fragmentos: etiquetas livres (sempre em minúsculas), com sugestões dos humores em uso; aparecem no rodapé do papel |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -224,7 +225,6 @@ Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 - S-3. Promover a livro: abre o formulário de Novo livro já preenchido (título, gênero, capa)?
 
 **Commonplace**
-- C-1. Humores: a pessoa cria livremente, e a mesma lista serve para fragmentos e seeds?
 - C-2. Gaveta nos editores (C4): continua no plano?
 
 Respondidas em 2026-10-04: seeds sem estados (quadro de quests); conto pronto vira livro por
@@ -232,3 +232,6 @@ Respondidas em 2026-10-04: seeds sem estados (quadro de quests); conto pronto vi
 e o Manuscrito começa vazio (nada é copiado do Brainstorm); o Brainstorm existe desde o começo
 em todo livro e é uma página só, contínua; personagens, linha do tempo e notas são do livro;
 Commonplace só com texto.
+
+Respondida em 2026-10-08 (C-1): humores criados livremente, digitando, sempre em minúsculas;
+a mesma lista vale para fragmentos e seeds; a seção HUMORES fica só na tela do Commonplace.

@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Fragment, FragmentInput } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
-import { ExtraField, isSaveKey, KindPicker, PLACEHOLDERS } from './FragmentFields'
+import {
+  draftToInput,
+  ExtraField,
+  isSaveKey,
+  KindPicker,
+  MoodField,
+  PLACEHOLDERS,
+  type FragmentDraft
+} from './FragmentFields'
 import styles from './FragmentCard.module.css'
 
 // Edição de um fragmento dentro do próprio cartão, com os mesmos campos do topo do mural.
@@ -17,11 +25,13 @@ interface FragmentEditorProps {
 }
 
 export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProps) {
-  const [draft, setDraft] = useState<FragmentInput>({
+  const [draft, setDraft] = useState<FragmentDraft>({
     kind: fragment.kind,
     text: fragment.text,
     source: fragment.source,
-    meaning: fragment.meaning
+    meaning: fragment.meaning,
+    moods: fragment.moods,
+    moodText: ''
   })
   const [saving, setSaving] = useState(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
@@ -35,14 +45,14 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
     field.setSelectionRange(field.value.length, field.value.length)
   }, [])
 
-  function update(changes: Partial<FragmentInput>) {
+  function update(changes: Partial<FragmentDraft>) {
     setDraft((previous) => ({ ...previous, ...changes }))
   }
 
   async function save() {
     if (saving || empty) return
     setSaving(true)
-    const saved = await onSave(draft)
+    const saved = await onSave(draftToInput(draft))
     setSaving(false)
     if (saved) onClose()
   }
@@ -76,6 +86,7 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
       />
       <KindPicker kind={draft.kind} onChange={(kind) => update({ kind })} />
       <ExtraField draft={draft} onChange={update} onKeyDown={saveOnEnter} />
+      <MoodField draft={draft} onChange={update} onSave={() => void save()} />
       <div className={styles.editActions}>
         <Button variant="secondary" onClick={onClose}>
           Cancelar

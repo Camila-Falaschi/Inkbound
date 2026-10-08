@@ -1,7 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
-import { FRAGMENT_KINDS, type Fragment, type FragmentInput, type LibraryCounts } from '../../shared/library-data'
+import {
+  cleanMoodList,
+  FRAGMENT_KINDS,
+  MAX_MOOD_LENGTH,
+  type Fragment,
+  type FragmentInput,
+  type LibraryCounts,
+  type MoodCount
+} from '../../shared/library-data'
 import {
   countFragments,
   countSeedsOnBoard,
@@ -9,9 +17,13 @@ import {
   insertFragment,
   listFragments,
   markFragmentDeleted,
+  moodCounts,
+  moodId,
+  setFragmentMoods,
   undeleteFragment,
   updateFragment
 } from '../repositories/library-data-repo'
+import { transaction } from '../storage/database'
 import { libraryFilePath, openLibraryFile } from '../storage/library-file'
 import { createSafetyCopy, listSafetyCopies, needsSafetyCopy, restoreLatestSafetyCopy } from '../storage/safety-copy'
 
@@ -38,7 +50,7 @@ export function getLibraryData(libraryDir: string, options: { safetyCopy?: boole
   const db = openLibraryFile(libraryDir)
   try {
     if (options.safetyCopy && existed && needsSafetyCopy(filePath)) createSafetyCopy(db, filePath, 'abertura')
-    return { fragments: countFragments(db), seeds: countSeedsOnBoard(db) }
+    return { fragments: countFragments(db), seeds: countSeedsOnBoard(db), moods: moodsInUse(db) }
   } finally {
     db.close()
   }
@@ -70,16 +82,23 @@ export function listCommonplace(libraryDir: string): Fragment[] {
 export function addFragment(libraryDir: string, input: unknown, now = new Date()): Fragment {
   const fragment = { id: randomUUID(), ...asFragmentInput(input) }
   return withLibrary(libraryDir, (db) => {
-    insertFragment(db, fragment, now)
+    // Transação: o fragmento e os humores dele são gravados juntos, ou nada é.
+    transaction(db, () => {
+      insertFragment(db, fragment, now)
+      saveMoods(db, fragment.id, fragment.moods, now)
+    })
     return readBack(db, fragment.id)
   })
 }
 
-/** Muda um fragmento (texto, tipo, fonte, significado) e devolve como ficou gravado. */
+/** Muda um fragmento (texto, tipo, fonte, significado, humores) e devolve como ficou gravado. */
 export function editFragment(libraryDir: string, id: unknown, input: unknown, now = new Date()): Fragment {
   const fragment = { id: asFragmentId(id), ...asFragmentInput(input) }
   return withLibrary(libraryDir, (db) => {
-    if (!updateFragment(db, fragment, now)) throw new LibraryDataError(NOT_FOUND)
+    transaction(db, () => {
+      if (!updateFragment(db, fragment, now)) throw new LibraryDataError(NOT_FOUND)
+      saveMoods(db, fragment.id, fragment.moods, now)
+    })
     return readBack(db, fragment.id)
   })
 }
@@ -110,6 +129,17 @@ export function restoreFragment(libraryDir: string, id: unknown, deletedAt: unkn
 
 const NOT_FOUND = 'Fragmento não encontrado no Commonplace (talvez já tenha sido excluído).'
 
+// Liga o fragmento aos humores da lista (que já vem arrumada), criando os que ainda não existem.
+function saveMoods(db: DatabaseSync, fragmentId: string, moods: readonly string[], now: Date): void {
+  setFragmentMoods(db, fragmentId, moods.map((name) => moodId(db, name, now)))
+}
+
+// Humores em uso, os mais usados primeiro; empate em ordem alfabética do português
+// (o ORDER BY do SQLite poria "ânimo" depois de "zelo").
+function moodsInUse(db: DatabaseSync): MoodCount[] {
+  return moodCounts(db).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'))
+}
+
 // Lê de volta o que acabou de ser gravado: a tela recebe exatamente o que está no banco.
 function readBack(db: DatabaseSync, id: string): Fragment {
   const saved = getFragment(db, id)
@@ -138,8 +168,21 @@ function asFragmentInput(input: unknown): FragmentInput {
     kind,
     text,
     source: kind === 'quote' ? asTrimmedString(raw['source']) : '',
-    meaning: kind === 'word' ? asTrimmedString(raw['meaning']) : ''
+    meaning: kind === 'word' ? asTrimmedString(raw['meaning']) : '',
+    moods: asMoodList(raw['moods'])
   }
+}
+
+// Os humores: cada nome arrumado (minúsculas, um espaço só), sem vazios nem repetidos.
+// A tela já não deixa passar de MAX_MOOD_LENGTH; aqui é a garantia.
+function asMoodList(value: unknown): string[] {
+  const names = Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
+  const moods = cleanMoodList(names)
+  const tooLong = moods.find((mood) => mood.length > MAX_MOOD_LENGTH)
+  if (tooLong) {
+    throw new LibraryDataError(`O humor “${tooLong}” é longo demais: use até ${MAX_MOOD_LENGTH} letras.`)
+  }
+  return moods
 }
 
 function asTrimmedString(value: unknown): string {

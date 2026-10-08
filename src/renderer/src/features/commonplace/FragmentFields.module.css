@@ -49,3 +49,64 @@
 .extra::placeholder {
   color: var(--color-text-secondary);
 }
+
+/* Humores (design: QuickCapture.dc.html) */
+.moods {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.moodsLabel {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.mood {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 10px;
+  border-radius: 13px;
+  /* Um pouco da cor do texto: aparece sobre o campo e sobre o papel, nos dois temas. */
+  background: color-mix(in srgb, var(--color-text) 9%, transparent);
+  font-size: 12.5px;
+}
+
+.moodRemove {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.moodRemove:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.moodInput {
+  flex: 1 1 90px;
+  min-width: 90px;
+  height: 26px;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+}
+
+.moodInput:focus-visible {
+  outline: none;
+}
+
+.moodInput::placeholder {
+  color: var(--color-text-secondary);
+}

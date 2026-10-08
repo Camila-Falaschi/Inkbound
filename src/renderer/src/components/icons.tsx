@@ -155,6 +155,15 @@ export function CommonplaceIcon({ size }: IconProps) {
   )
 }
 
+/** Fechar / tirar (um X), como no × das etiquetas de humor do design. */
+export function CloseIcon({ size = 9 }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={2.6}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </Svg>
+  )
+}
+
 /** Nota musical (fragmento de música no Commonplace), como no design. */
 export function MusicIcon({ size = 15 }: IconProps) {
   return (

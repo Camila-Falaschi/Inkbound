@@ -69,6 +69,7 @@ export function CommonplaceScreen() {
     const saved = result.fragment
     changeList((fragments) => fragments.map((fragment) => (fragment.id === saved.id ? saved : fragment)))
     keepVisible(saved)
+    void reload() // os humores podem ter mudado (sugestões e contagens)
     return true
   }
 

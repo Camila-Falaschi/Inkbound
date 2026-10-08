@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { StorageError } from '../storage/errors'
 import { libraryFilePath, LIBRARY_DIR_NAME, openLibraryFile } from '../storage/library-file'
+import { LIBRARY_MIGRATIONS } from '../storage/library-migrations'
 import { SAFETY_DIR_NAME } from '../storage/safety-copy'
 import { removeTempDir } from '../test-helpers'
 import { createBook, listBooks } from './library-service'
@@ -42,7 +43,7 @@ function insertRows(sql: string): void {
 describe('banco da biblioteca', () => {
   it('nasce vazio na primeira vez, numa pasta que a estante ignora', () => {
     createBook(libraryDir, { title: 'O Último Dragão', author: '', genre: '', languages: ['pt-BR'], coverColor: 'green' })
-    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0 })
+    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0, moods: [] })
     expect(existsSync(libraryFilePath(libraryDir))).toBe(true)
     expect(listBooks(libraryDir).map((entry) => entry.folderName)).toEqual(['O Último Dragão'])
   })
@@ -55,7 +56,7 @@ describe('banco da biblioteca', () => {
       INSERT INTO seed (id, premise, created_at, updated_at) VALUES ('s1', 'Um faroleiro recebe cartas para o mar.', 'x', 'x');
       INSERT INTO seed (id, premise, created_at, updated_at, promoted_at) VALUES ('s2', 'A última encadernadora.', 'x', 'x', 'x');
     `)
-    expect(getLibraryData(libraryDir)).toEqual({ fragments: 1, seeds: 1 })
+    expect(getLibraryData(libraryDir)).toEqual({ fragments: 1, seeds: 1, moods: [] })
   })
 
   it('o banco recusa dados inválidos (tipo de fragmento, pull fora de 1–3)', () => {
@@ -88,7 +89,7 @@ describe('banco da biblioteca', () => {
 
     expect(() => getLibraryData(libraryDir)).toThrow(StorageError)
     restoreLibraryData(libraryDir)
-    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0 })
+    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0, moods: [] })
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
     expect(safety.some((name) => name.endsWith('biblioteca.inkbound.danificado'))).toBe(true)
   })
@@ -108,6 +109,7 @@ describe('Commonplace: fragmentos', () => {
       text: 'A casa guardava a forma das vozes.',
       source: '',
       meaning: '',
+      moods: [],
       createdAt: now.toISOString(),
       updatedAt: now.toISOString()
     })
@@ -215,6 +217,73 @@ describe('Commonplace: fragmentos', () => {
     expect(() => restoreFragment(libraryDir, fragment.id, null)).toThrow(LibraryDataError)
     restoreFragment(libraryDir, fragment.id, deletedAt)
     expect(() => restoreFragment(libraryDir, fragment.id, deletedAt)).toThrow('não está mais na lixeira')
+  })
+})
+
+describe('Commonplace: humores', () => {
+  it('banco da versão 1 (com fragmentos) ganha os humores, com cópia de segurança antes', () => {
+    // Banco como o B1/C1 deixou: só a migração 1.
+    const old = openLibraryFile(libraryDir, LIBRARY_MIGRATIONS.slice(0, 1))
+    old.exec(`INSERT INTO fragment (id, kind, text, created_at, updated_at) VALUES ('f1', 'phrase', 'Antigo.', 'x', 'x')`)
+    old.close()
+
+    expect(listCommonplace(libraryDir)).toEqual([expect.objectContaining({ id: 'f1', text: 'Antigo.', moods: [] })])
+    const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
+    expect(safety.some((name) => name.endsWith('antes-da-versao-2.inkbound'))).toBe(true)
+    expect(editFragment(libraryDir, 'f1', { ...phrase('Antigo.'), moods: ['mar'] }).moods).toEqual(['mar'])
+  })
+
+  it('arruma os nomes: minúsculas, um espaço só, sem vazios nem repetidos, na ordem escrita', () => {
+    const fragment = addFragment(libraryDir, {
+      ...phrase('O sal nas janelas.'),
+      moods: ['  Mar  Aberto ', 'saudade', '', 'MAR aberto', 'Ânimo']
+    })
+    expect(fragment.moods).toEqual(['mar aberto', 'saudade', 'ânimo'])
+    expect(listCommonplace(libraryDir)[0]?.moods).toEqual(['mar aberto', 'saudade', 'ânimo'])
+  })
+
+  it('o mesmo humor é reaproveitado (sem duplicar) e as contagens vêm dos mais usados', () => {
+    addFragment(libraryDir, { ...phrase('Um.'), moods: ['Mar'] })
+    addFragment(libraryDir, { ...phrase('Dois.'), moods: ['mar', 'zelo'] })
+    addFragment(libraryDir, { ...phrase('Três.'), moods: ['ânimo', 'MAR'] })
+    // Empate: ordem alfabética do português ("ânimo" antes de "zelo").
+    expect(getLibraryData(libraryDir).moods).toEqual([
+      { name: 'mar', count: 3 },
+      { name: 'ânimo', count: 1 },
+      { name: 'zelo', count: 1 }
+    ])
+    const db = openLibraryFile(libraryDir)
+    try {
+      expect(db.prepare('SELECT count(*) AS total FROM mood').get()).toEqual({ total: 3 })
+    } finally {
+      db.close()
+    }
+  })
+
+  it('editar troca a lista; humor sem fragmentos some das contagens', () => {
+    const fragment = addFragment(libraryDir, { ...phrase('Mapas.'), moods: ['viagem', 'mar'] })
+    const saved = editFragment(libraryDir, fragment.id, { ...phrase('Mapas.'), moods: ['mar', 'promessa'] })
+    expect(saved.moods).toEqual(['mar', 'promessa'])
+    expect(getLibraryData(libraryDir).moods.map((mood) => mood.name)).toEqual(['mar', 'promessa'])
+    expect(editFragment(libraryDir, fragment.id, phrase('Mapas.')).moods).toEqual([])
+    expect(getLibraryData(libraryDir).moods).toEqual([])
+  })
+
+  it('fragmento na lixeira não conta; o Desfazer traz os humores de volta', () => {
+    const fragment = addFragment(libraryDir, { ...phrase('Um farol.'), moods: ['mar', 'saudade'] })
+    const deletedAt = trashFragment(libraryDir, fragment.id)
+    expect(getLibraryData(libraryDir).moods).toEqual([])
+    restoreFragment(libraryDir, fragment.id, deletedAt)
+    expect(listCommonplace(libraryDir)[0]?.moods).toEqual(['mar', 'saudade'])
+    expect(getLibraryData(libraryDir).moods).toHaveLength(2)
+  })
+
+  it('recusa humor longo demais; ignora o que não for lista de textos', () => {
+    const long = 'a'.repeat(41)
+    expect(() => addFragment(libraryDir, { ...phrase('Um.'), moods: [long] })).toThrow('longo demais')
+    expect(listCommonplace(libraryDir)).toEqual([]) // nada gravado pela metade
+    expect(addFragment(libraryDir, { ...phrase('Dois.'), moods: 'mar' }).moods).toEqual([])
+    expect(addFragment(libraryDir, { ...phrase('Três.'), moods: [42, 'mar'] }).moods).toEqual(['mar'])
   })
 })
 

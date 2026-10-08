@@ -6,6 +6,14 @@ export interface LibraryCounts {
   fragments: number
   /** Seeds no quadro (fora da lixeira e ainda não promovidas a livro). */
   seeds: number
+  /** Humores em uso (com pelo menos um fragmento fora da lixeira), os mais usados primeiro. */
+  moods: MoodCount[]
+}
+
+/** Um humor e quantos fragmentos o usam. */
+export interface MoodCount {
+  name: string
+  count: number
 }
 
 /** Resposta ao abrir o banco da biblioteca. */
@@ -37,6 +45,8 @@ export interface Fragment {
   source: string
   /** O que a palavra quer dizer. Vazio nos outros tipos. */
   meaning: string
+  /** Humores, na ordem em que foram escritos ("melancolia", "mar"). */
+  moods: string[]
   createdAt: string
   updatedAt: string
 }
@@ -47,6 +57,27 @@ export interface FragmentInput {
   text: string
   source: string
   meaning: string
+  moods: string[]
+}
+
+// --- Humores --------------------------------------------------------------------------
+
+/** Tamanho máximo do nome de um humor. */
+export const MAX_MOOD_LENGTH = 40
+
+/**
+ * Arruma o nome de um humor: sem espaços nas pontas, um espaço só entre as
+ * palavras e tudo em minúsculas ("  Mar  Aberto " → "mar aberto").
+ * Assim "Mar" e "mar" são sempre o mesmo humor.
+ */
+export function normalizeMoodName(name: string): string {
+  return name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')
+}
+
+/** Arruma uma lista de humores: cada nome arrumado, sem vazios e sem repetidos (fica o primeiro). */
+export function cleanMoodList(names: readonly string[]): string[] {
+  const cleaned = names.map(normalizeMoodName).filter((name) => name !== '')
+  return [...new Set(cleaned)]
 }
 
 /** Resposta ao pedido da lista de fragmentos (mais novos primeiro). */
