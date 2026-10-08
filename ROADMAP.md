@@ -22,6 +22,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | Pós 1 | Cópia em Markdown junto do backup: um arquivo por livro e por idioma, na pasta `Markdown` do backup |
 | Pós 2 | Lixeira do livro: tela com as partes, capítulos e cenas excluídos, para ver e restaurar (sem apagar para sempre) |
 | Pós 3a | Histórico de versões: uma versão guardada sozinha a cada hora de escrita e ao dar nome; ver e restaurar (o texto atual vira "Antes de restaurar") |
+| Pós 3b | Comparar duas versões: o que entrou e o que saiu, em linha ou lado a lado, com "+148 palavras · 3 parágrafos mudaram" |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -29,7 +30,7 @@ O MVP ficou completo em 2026-10-06.
 
 1. ~~Cópia em Markdown junto do backup~~ (concluído)
 2. ~~Lixeira do livro: tela para ver e restaurar partes, capítulos e cenas excluídos~~ (concluído)
-3. Histórico de versões — falta o 14b: comparar duas versões (o que entrou e o que saiu)
+3. ~~Histórico de versões~~ (concluído, com a comparação entre versões)
 4. **Bloco novo: Commonplace, Story Seeds e Brainstorm** (detalhado abaixo)
 5. Comentários
 6. Personagens, lugares, notas e linha do tempo

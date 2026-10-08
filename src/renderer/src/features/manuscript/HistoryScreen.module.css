@@ -164,3 +164,73 @@
 .readOnly {
   margin-top: 32px;
 }
+
+/* Comparar versões */
+
+.previewTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.compareLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.select {
+  height: 34px;
+  max-width: 260px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-input);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+/* "+148 palavras · 3 parágrafos mudaram", legenda e "Em linha | Lado a lado". */
+.compareBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.layoutTabs {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--color-chip);
+}
+
+.layoutTabs button {
+  height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.layoutTabs button[aria-pressed='true'] {
+  background: var(--color-paper);
+  font-weight: 600;
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgba(60, 45, 30, 0.12);
+}
+
+/* Lado a lado precisa da largura toda (e de margens menores, para as colunas respirarem). */
+.paperWide {
+  max-width: none;
+  padding-left: 44px;
+  padding-right: 44px;
+}

@@ -1,10 +1,12 @@
 import { useEditor, EditorContent } from '@tiptap/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import type { Language } from '../../../../shared/book'
 import type { SceneHistory, StructureNode, VersionInfo } from '../../../../shared/manuscript'
-import type { RichTextDoc } from '../../../../shared/rich-text'
+import { docParagraphs, type RichTextDoc } from '../../../../shared/rich-text'
 import { Button } from '../../components/Button'
 import { useToast } from '../../components/Toast'
 import { formatNumber, formatRelativeDateTime, LANGUAGE_NAMES, plural } from '../../lib/format'
+import { compareParagraphs, type Comparison } from '../../lib/diff'
 import { defaultLabel, findPath, visiblePath } from '../../lib/structure'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { BookUnavailable } from '../book/OverviewScreen'
@@ -12,13 +14,16 @@ import { useOpenBook } from '../book/OpenBookProvider'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass } from './TextParts'
 import { EXTENSIONS } from './useSceneText'
+import { DiffLegend, VersionDiff, type DiffLayout } from './VersionDiff'
 import styles from './HistoryScreen.module.css'
 
 // Histórico de versões do texto de uma cena (design: VersionHistory.dc.html).
 // À esquerda, a lista: o texto atual e as versões guardadas (sozinhas a cada hora
 // de escrita, com nome, ou antes de restaurar). À direita, a versão escolhida na
 // folha, só para leitura, com "Restaurar esta versão".
-// A comparação entre duas versões (o que entrou e o que saiu) é o passo 14b.
+// Com uma versão escolhida, "Comparar com" mostra a diferença para outra versão
+// (o que entrou e o que saiu), em linha ou lado a lado. A comparação vai sempre
+// da versão mais antiga para a mais nova.
 
 type Loaded<T> = { status: 'loading' } | { status: 'ok'; value: T } | { status: 'failed'; message: string }
 
@@ -35,7 +40,8 @@ export function HistoryScreen({ sceneId }: { sceneId: string }) {
   const [history, setHistory] = useState<Loaded<SceneHistory>>({ status: 'loading' })
   const [reloadKey, setReloadKey] = useState(0) // muda para ler o histórico de novo
   const [selection, setSelection] = useState<Selection>('current')
-  const [preview, setPreview] = useState<Loaded<RichTextDoc | null>>({ status: 'loading' })
+  const [compareWith, setCompareWith] = useState<Selection | null>(null) // null = não comparar
+  const [layout, setLayout] = useState<DiffLayout>('inline')
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -59,27 +65,28 @@ export function HistoryScreen({ sceneId }: { sceneId: string }) {
 
   // Trocar de idioma volta para o texto atual (as versões são de cada idioma).
   useEffect(() => setSelection('current'), [language])
+  // Escolher outra versão desliga a comparação (a outra ponta podia ser ela mesma).
+  useEffect(() => setCompareWith(null), [selection, language])
 
-  // O texto da versão escolhida, para a folha.
-  useEffect(() => {
-    if (!language) return
-    let current = true
-    setPreview({ status: 'loading' })
-    const request =
-      selection === 'current'
-        ? window.inkbound.getSceneText(folderName, language, sceneId)
-        : window.inkbound.getSceneVersion(folderName, language, sceneId, selection)
-    request.then(
-      (result) => {
-        if (!current) return
-        setPreview(result.status === 'ok' ? { status: 'ok', value: result.doc } : { status: 'failed', message: result.message })
-      },
-      (error: unknown) => current && setPreview({ status: 'failed', message: String(error) })
-    )
-    return () => {
-      current = false
+  // Os textos: o da versão escolhida e, comparando, o da outra versão.
+  const preview = useVersionText(language, sceneId, selection)
+  const other = useVersionText(language, sceneId, compareWith)
+
+  // A comparação vai sempre da versão mais antiga para a mais nova ("Atual" é a mais nova).
+  const comparison = useMemo(() => {
+    if (compareWith === null || preview?.status !== 'ok' || other?.status !== 'ok') return null
+    const list = history.status === 'ok' ? history.value.versions : []
+    const timeOf = (item: Selection) =>
+      item === 'current' ? Infinity : Date.parse(list.find((version) => version.id === item)?.createdAt ?? '')
+    const selectedIsOlder = timeOf(selection) <= timeOf(compareWith)
+    const olderDoc = selectedIsOlder ? preview.value : other.value
+    const newerDoc = selectedIsOlder ? other.value : preview.value
+    return {
+      older: selectedIsOlder ? selection : compareWith,
+      newer: selectedIsOlder ? compareWith : selection,
+      result: compareParagraphs(olderDoc ? docParagraphs(olderDoc) : [], newerDoc ? docParagraphs(newerDoc) : [])
     }
-  }, [folderName, language, sceneId, selection])
+  }, [compareWith, preview, other, history, selection])
 
   function backToText() {
     navigate({ name: 'book', folderName, view: 'manuscript', sceneId })
@@ -127,6 +134,13 @@ export function HistoryScreen({ sceneId }: { sceneId: string }) {
 
   const versions = history.status === 'ok' ? history.value.versions : []
   const selectedVersion = selection === 'current' ? null : (versions.find((version) => version.id === selection) ?? null)
+
+  // "Atual" ou "Hoje, 15:20 · Antes da revisão".
+  function itemName(item: Selection): string {
+    if (item === 'current') return 'Atual'
+    const version = versions.find((candidate) => candidate.id === item)
+    return version ? `${capitalize(formatRelativeDateTime(version.createdAt))} · ${versionLabel(version)}` : ''
+  }
 
   return (
     <div className={styles.screen}>
@@ -190,10 +204,12 @@ export function HistoryScreen({ sceneId }: { sceneId: string }) {
 
         <section className={styles.previewArea} aria-label="Versão escolhida">
           <div className={styles.previewBar}>
-            <span>
-              {selectedVersion
-                ? `${capitalize(formatRelativeDateTime(selectedVersion.createdAt))} · ${versionLabel(selectedVersion)}`
-                : 'Texto atual'}
+            <span className={styles.previewTitle}>
+              {comparison
+                ? `${itemName(comparison.older)} → ${itemName(comparison.newer)}`
+                : selection === 'current'
+                  ? 'Texto atual'
+                  : itemName(selection)}
             </span>
             {selectedVersion && (
               <Button disabled={busy} onClick={() => void restore(selectedVersion)}>
@@ -201,10 +217,66 @@ export function HistoryScreen({ sceneId }: { sceneId: string }) {
               </Button>
             )}
           </div>
-          <article className={`${paperClass} ${styles.paper}`}>
+
+          {/* Linha da comparação: com quem comparar e, comparando, o resumo e o layout. */}
+          {selectedVersion && (
+            <div className={styles.compareBar}>
+              <label className={styles.compareLabel}>
+                Comparar com
+                <select
+                  className={styles.select}
+                  value={compareWith === null ? '' : String(compareWith)}
+                  onChange={(event) => setCompareWith(parseSelection(event.target.value))}
+                >
+                  <option value="">não comparar</option>
+                  <option value="current">Atual</option>
+                  {versions
+                    .filter((version) => version.id !== selection)
+                    .map((version) => (
+                      <option key={version.id} value={version.id}>
+                        {itemName(version.id)}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              {comparison && (
+                <>
+                  <span>{summaryOf(comparison.result)}</span>
+                  <DiffLegend />
+                  <div role="group" aria-label="Como mostrar a comparação" className={styles.layoutTabs}>
+                    <button type="button" aria-pressed={layout === 'inline'} onClick={() => setLayout('inline')}>
+                      Em linha
+                    </button>
+                    <button type="button" aria-pressed={layout === 'side'} onClick={() => setLayout('side')}>
+                      Lado a lado
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          <article
+            className={`${paperClass} ${styles.paper} ${comparison && layout === 'side' ? styles.paperWide : ''}`}
+          >
             {path && language && <PaperHeading path={path} language={language} />}
-            {preview.status === 'failed' && <p className={styles.error}>{preview.message}</p>}
-            {preview.status === 'ok' && <ReadOnlyText key={String(selection)} doc={preview.value} />}
+            {compareWith !== null ? (
+              <>
+                {other?.status === 'failed' && <p className={styles.error}>{other.message}</p>}
+                {comparison && (
+                  <VersionDiff
+                    comparison={comparison.result}
+                    layout={layout}
+                    labels={[itemName(comparison.older), itemName(comparison.newer)]}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                {preview?.status === 'failed' && <p className={styles.error}>{preview.message}</p>}
+                {preview?.status === 'ok' && <ReadOnlyText key={String(selection)} doc={preview.value} />}
+              </>
+            )}
           </article>
         </section>
       </div>
@@ -248,5 +320,57 @@ function versionLabel(version: VersionInfo): string {
   return 'Guardada sozinha'
 }
 
+// "+148 palavras · 3 parágrafos mudaram"
+function summaryOf(comparison: Comparison): string {
+  const { wordsDelta, changedParagraphs } = comparison
+  if (changedParagraphs === 0) return 'Nenhuma diferença no texto.'
+  const amount = Math.abs(wordsDelta)
+  const sign = wordsDelta > 0 ? '+' : wordsDelta < 0 ? '−' : '±'
+  const paragraphs = plural(changedParagraphs, 'parágrafo mudou', 'parágrafos mudaram')
+  return `${sign}${formatNumber(amount)} ${plural(amount, 'palavra', 'palavras')} · ${changedParagraphs} ${paragraphs}`
+}
+
+// O valor do seletor "Comparar com": '' = não comparar; 'current' = Atual; um número = versão.
+function parseSelection(value: string): Selection | null {
+  if (value === '') return null
+  if (value === 'current') return 'current'
+  return Number(value)
+}
+
 const words = (count: number) => `${formatNumber(count)} ${plural(count, 'palavra', 'palavras')}`
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/**
+ * O texto de um item da lista (o atual ou uma versão), lido do livro.
+ * Com "selection" null, não lê nada (devolve null).
+ */
+function useVersionText(
+  language: Language | null,
+  sceneId: string,
+  selection: Selection | null
+): Loaded<RichTextDoc | null> | null {
+  const { folderName } = useOpenBook()
+  const [text, setText] = useState<Loaded<RichTextDoc | null>>({ status: 'loading' })
+
+  useEffect(() => {
+    if (!language || selection === null) return
+    let current = true
+    setText({ status: 'loading' })
+    const request =
+      selection === 'current'
+        ? window.inkbound.getSceneText(folderName, language, sceneId)
+        : window.inkbound.getSceneVersion(folderName, language, sceneId, selection)
+    request.then(
+      (result) => {
+        if (!current) return
+        setText(result.status === 'ok' ? { status: 'ok', value: result.doc } : { status: 'failed', message: result.message })
+      },
+      (error: unknown) => current && setText({ status: 'failed', message: String(error) })
+    )
+    return () => {
+      current = false
+    }
+  }, [folderName, language, sceneId, selection])
+
+  return selection === null ? null : text
+}

@@ -45,6 +45,14 @@ export function docPlainText(doc: RichTextNode): string {
   return plainText(doc).trim()
 }
 
+/**
+ * O texto de cada parágrafo, sem formatação (Shift+Enter vira quebra de linha).
+ * Parágrafos vazios ficam de fora. Usado para comparar versões.
+ */
+export function docParagraphs(doc: RichTextNode): string[] {
+  return (doc.content ?? []).map((paragraph) => plainText(paragraph).trim()).filter((text) => text !== '')
+}
+
 // O texto puro, com uma quebra de linha depois de cada parágrafo (e em cada
 // Shift+Enter), para a última palavra de um parágrafo não grudar na primeira do outro.
 function plainText(node: RichTextNode): string {
