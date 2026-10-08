@@ -2,6 +2,7 @@ import { ToastProvider } from './components/Toast'
 import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
+import { CommonplaceScreen } from './features/commonplace/CommonplaceScreen'
 import { CloseGuard } from './features/manuscript/CloseGuard'
 import { HistoryScreen } from './features/manuscript/HistoryScreen'
 import { TrashScreen } from './features/manuscript/TrashScreen'
@@ -9,7 +10,7 @@ import { useLanguageShortcut } from './features/manuscript/LanguageTabs'
 import { ManuscriptScreen } from './features/manuscript/ManuscriptScreen'
 import { StructureProvider, useStructure, type StructureState } from './features/manuscript/StructureProvider'
 import { LibraryDataProvider } from './features/library/LibraryDataProvider'
-import { LibraryDataScreen } from './features/library/LibraryDataScreen'
+import { EmptyNote, LibraryDataScreen } from './features/library/LibraryDataScreen'
 import { LibraryProvider } from './features/library/LibraryProvider'
 import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
@@ -58,21 +59,17 @@ function CurrentScreen() {
     case 'seeds':
       return (
         <AppShell title="Story Seeds" sidebar={<LibrarySidebar />}>
-          <LibraryDataScreen
-            title="Story Seeds"
-            tagline="Pequenas histórias esperando alguém pegar."
-            emptyText="Ainda não há seeds no quadro."
-          />
+          <LibraryDataScreen title="Story Seeds" tagline="Pequenas histórias esperando alguém pegar.">
+            <EmptyNote>Ainda não há seeds no quadro.</EmptyNote>
+          </LibraryDataScreen>
         </AppShell>
       )
     case 'commonplace':
       return (
         <AppShell title="Commonplace" sidebar={<LibrarySidebar />}>
-          <LibraryDataScreen
-            title="Commonplace"
-            tagline="Fragmentos que ainda não pertencem a lugar nenhum."
-            emptyText="Ainda não há fragmentos."
-          />
+          <LibraryDataScreen title="Commonplace" tagline="Fragmentos que ainda não pertencem a lugar nenhum.">
+            <CommonplaceScreen />
+          </LibraryDataScreen>
         </AppShell>
       )
     case 'book':

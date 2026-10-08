@@ -1,0 +1,88 @@
+/* Papel do mural (design: Commonplace.dc.html). */
+
+.card {
+  /* No mural em colunas, um cartão nunca é cortado entre uma coluna e outra. */
+  break-inside: avoid;
+  margin-bottom: 18px;
+  padding: 22px 22px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 4px;
+}
+
+/* Frase e citação. pre-line mantém as quebras de linha (um diálogo em duas falas). */
+.text {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.source {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+/* Palavra: grande e em itálico, com o significado embaixo. */
+.wordBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.word {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-style: italic;
+  line-height: 1.25;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.meaning {
+  font-size: 13.5px;
+  color: var(--color-text-muted);
+  white-space: pre-line;
+}
+
+/* Música: ícone de nota num círculo, ao lado da descrição. */
+.musicBlock {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.musicIcon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  /* Um pouco da cor do texto sobre o papel: aparece nos dois temas (--color-chip some no escuro). */
+  background: color-mix(in srgb, var(--color-text) 8%, var(--color-paper));
+  color: var(--color-text-muted);
+}
+
+.musicText {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  /* Alinha a primeira linha com o meio do círculo. */
+  padding-top: 5px;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}

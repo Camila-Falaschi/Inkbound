@@ -1,0 +1,118 @@
+/* Campo de captura do topo do mural (design: Commonplace.dc.html, "inline capture"). */
+
+.capture {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 6px 16px;
+  background: var(--color-input);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+
+/* O contorno do campo inteiro mostra onde está o cursor (no lugar do contorno de cada campo). */
+.capture:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+}
+
+.main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.plus {
+  display: flex;
+  /* Centraliza o "+" com a primeira linha do texto. */
+  padding-top: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* field-sizing: content faz o campo crescer com o texto, sem JavaScript. */
+.text {
+  flex: 1;
+  min-height: 40px;
+  max-height: 240px;
+  field-sizing: content;
+  padding: 9px 8px 9px 0;
+  border: 0;
+  background: transparent;
+  resize: none;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* Sem o contorno de foco de cada campo: quem mostra o foco é o contorno do campo inteiro. */
+.text:focus-visible,
+.extra:focus-visible {
+  outline: none;
+}
+
+.text::placeholder,
+.extra::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* Linha de baixo (tipo, campo extra, Guardar): só aparece com o cursor no campo
+   ou com algo escrito. */
+.options {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 0 2px 28px;
+  border-top: 1px dashed var(--color-border);
+  margin-top: 4px;
+}
+
+.capture:focus-within .options,
+.capture[data-filled] .options {
+  display: flex;
+}
+
+.kinds {
+  display: flex;
+  gap: 4px;
+}
+
+.kind {
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.kind:hover {
+  background: var(--color-hover);
+}
+
+.kind[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.extra {
+  flex: 1 1 200px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: transparent;
+  font-size: 13.5px;
+}
+
+.extra:focus {
+  border-color: var(--color-accent);
+}
+
+.hint {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}

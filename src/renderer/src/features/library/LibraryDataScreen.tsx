@@ -6,19 +6,19 @@ import { useLibraryData } from './LibraryDataProvider'
 import styles from './LibraryDataScreen.module.css'
 
 // Moldura das telas que usam o banco da biblioteca (Story Seeds e Commonplace):
-// título e frase do design e, por enquanto, o estado vazio. Se o banco estiver
-// danificado, mostra o problema e oferece restaurar a cópia de segurança.
-// (As listas de seeds e fragmentos chegam no S1 e no C1.)
+// título e frase do design e, embaixo, o conteúdo da tela (só quando o banco abriu
+// bem). Se o banco estiver danificado, mostra o problema e oferece restaurar a
+// cópia de segurança.
 
 interface LibraryDataScreenProps {
   title: string
   /** Frase em itálico embaixo do título, como no design. */
   tagline: string
-  /** Texto da tela vazia: "Ainda não há fragmentos." */
-  emptyText: string
+  /** O conteúdo da tela (ex.: o mural do Commonplace). */
+  children: React.ReactNode
 }
 
-export function LibraryDataScreen({ title, tagline, emptyText }: LibraryDataScreenProps) {
+export function LibraryDataScreen({ title, tagline, children }: LibraryDataScreenProps) {
   const { state } = useLibraryData()
 
   return (
@@ -28,7 +28,7 @@ export function LibraryDataScreen({ title, tagline, emptyText }: LibraryDataScre
         <p className={styles.tagline}>{tagline}</p>
       </header>
 
-      {state.status === 'ok' && <p className={styles.empty}>{emptyText}</p>}
+      {state.status === 'ok' && children}
       {state.status === 'failed' && (
         <p className={styles.failure} role="alert">
           Não foi possível abrir as Story Seeds e o Commonplace. {state.message}
@@ -37,6 +37,11 @@ export function LibraryDataScreen({ title, tagline, emptyText }: LibraryDataScre
       {state.status === 'damaged' && <DamagedLibraryData message={state.message} latestCopyAt={state.latestCopyAt} />}
     </div>
   )
+}
+
+/** Aviso de tela vazia, num cartão tracejado: "Ainda não há fragmentos." */
+export function EmptyNote({ children }: { children: React.ReactNode }) {
+  return <p className={styles.empty}>{children}</p>
 }
 
 // Banco danificado: como num livro, oferece trocar pela cópia de segurança mais

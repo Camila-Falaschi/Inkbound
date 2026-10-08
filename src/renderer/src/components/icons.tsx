@@ -155,6 +155,17 @@ export function CommonplaceIcon({ size }: IconProps) {
   )
 }
 
+/** Nota musical (fragmento de música no Commonplace), como no design. */
+export function MusicIcon({ size = 15 }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={1.8}>
+      <path d="M9 18V5l11-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="17" cy="16" r="3" />
+    </Svg>
+  )
+}
+
 /** Histórico de versões (relógio com seta para trás), como no design. */
 export function HistoryIcon({ size = 17 }: IconProps) {
   return (

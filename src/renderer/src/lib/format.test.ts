@@ -4,6 +4,7 @@ import {
   formatRelativeDateTime,
   formatDate,
   formatDateTime,
+  formatDayMonth,
   formatEditedAt,
   formatLanguageNames,
   formatLanguages,
@@ -86,5 +87,15 @@ describe('números e datas', () => {
     expect(formatBytes(48 * 1024)).toBe('48 KB')
     expect(formatBytes(1.25 * 1024 * 1024)).toBe('1,3 MB')
     expect(formatBytes(3.4 * 1024 ** 3)).toBe('3,4 GB')
+  })
+})
+
+describe('formatDayMonth', () => {
+  it('no ano atual, só dia e mês', () => {
+    expect(formatDayMonth(new Date(2026, 8, 28, 15, 0).toISOString(), now)).toBe('28 de set.')
+  })
+
+  it('em outro ano, com o ano', () => {
+    expect(formatDayMonth(new Date(2025, 11, 2, 9, 0).toISOString(), now)).toBe('2 de dez. de 2025')
   })
 })

@@ -1,7 +1,12 @@
 import { existsSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
-import type { LibraryDataResult, RestoreLibraryDataResult } from '../shared/library-data'
+import type {
+  AddFragmentResult,
+  FragmentListResult,
+  LibraryDataResult,
+  RestoreLibraryDataResult
+} from '../shared/library-data'
 import type {
   BookOverviewResult,
   CreateBookResult,
@@ -52,7 +57,14 @@ import {
   saveBookSceneText,
   trashBookItem
 } from './services/structure-service'
-import { getLibraryData, latestLibraryCopyAt, restoreLibraryData } from './services/library-data-service'
+import {
+  addFragment,
+  getLibraryData,
+  latestLibraryCopyAt,
+  LibraryDataError,
+  listCommonplace,
+  restoreLibraryData
+} from './services/library-data-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
@@ -107,6 +119,16 @@ export function registerIpcHandlers(context: IpcContext): void {
       status: 'restored',
       copyCreatedAt: restoreLibraryData(context.libraryDir)
     }))
+  )
+
+  // --- Commonplace (fragmentos) ------------------------------------------------------
+
+  ipcMain.handle('fragments:list', (): FragmentListResult =>
+    failSafe('ler o Commonplace', () => ({ status: 'ok', fragments: listCommonplace(context.libraryDir) }))
+  )
+
+  ipcMain.handle('fragments:add', (_event, input: unknown): AddFragmentResult =>
+    failSafe('guardar o fragmento', () => ({ status: 'added', fragment: addFragment(context.libraryDir, input) }))
   )
 
   // --- Backup -----------------------------------------------------------------
@@ -386,7 +408,9 @@ function backupStatus(context: IpcContext): BackupStatus {
 }
 
 function describeError(error: unknown): string {
-  if (error instanceof StorageError || error instanceof StructureError) return error.message
+  if (error instanceof StorageError || error instanceof StructureError || error instanceof LibraryDataError) {
+    return error.message
+  }
   const code = (error as NodeJS.ErrnoException).code
   if (code === 'EPERM' || code === 'EACCES' || code === 'EBUSY') {
     return 'O Windows não deixou mexer na pasta agora (talvez o antivírus ou o Explorer esteja usando). Tente de novo em alguns segundos.'

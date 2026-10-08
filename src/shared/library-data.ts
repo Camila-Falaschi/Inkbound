@@ -19,3 +19,38 @@ export type LibraryDataResult =
 export type RestoreLibraryDataResult =
   | { status: 'restored'; copyCreatedAt: string }
   | { status: 'failed'; message: string }
+
+// --- Commonplace -------------------------------------------------------------------
+
+/** Tipos de fragmento, na ordem dos filtros do mural. */
+export const FRAGMENT_KINDS = ['phrase', 'quote', 'word', 'music'] as const
+
+/** Frase, citação (com fonte), palavra (com significado) ou nota musical (descrição em texto). */
+export type FragmentKind = (typeof FRAGMENT_KINDS)[number]
+
+/** Um fragmento do Commonplace, como as telas recebem. */
+export interface Fragment {
+  id: string
+  kind: FragmentKind
+  text: string
+  /** De quem é a citação. Vazio nos outros tipos. */
+  source: string
+  /** O que a palavra quer dizer. Vazio nos outros tipos. */
+  meaning: string
+  createdAt: string
+  updatedAt: string
+}
+
+/** O que a tela manda para criar um fragmento. */
+export interface FragmentInput {
+  kind: FragmentKind
+  text: string
+  source: string
+  meaning: string
+}
+
+/** Resposta ao pedido da lista de fragmentos (mais novos primeiro). */
+export type FragmentListResult = { status: 'ok'; fragments: Fragment[] } | { status: 'failed'; message: string }
+
+/** Resposta ao criar um fragmento. */
+export type AddFragmentResult = { status: 'added'; fragment: Fragment } | { status: 'failed'; message: string }

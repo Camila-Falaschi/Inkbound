@@ -40,6 +40,16 @@ export function formatDate(isoDate: string): string {
   )
 }
 
+/** "28 de set." no ano atual; "28 de set. de 2025" em outro ano (ex.: data de um fragmento). */
+export function formatDayMonth(isoDate: string, now: Date = new Date()): string {
+  const date = new Date(isoDate)
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'short',
+    year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric'
+  }).format(date)
+}
+
 /** "3 de out. de 2026, 16:28" */
 export function formatDateTime(isoDate: string): string {
   return new Intl.DateTimeFormat('pt-BR', {

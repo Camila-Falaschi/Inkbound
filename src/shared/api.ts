@@ -3,7 +3,13 @@
 // O preload implementa esta interface; o renderer a enxerga em window.inkbound.
 
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from './backup'
-import type { LibraryDataResult, RestoreLibraryDataResult } from './library-data'
+import type {
+  AddFragmentResult,
+  FragmentInput,
+  FragmentListResult,
+  LibraryDataResult,
+  RestoreLibraryDataResult
+} from './library-data'
 import type {
   BookInfo,
   Language,
@@ -51,6 +57,10 @@ export interface InkboundApi {
   getLibraryData(): Promise<LibraryDataResult>
   /** Troca o banco da biblioteca danificado pela cópia de segurança íntegra mais recente. */
   restoreLibraryData(): Promise<RestoreLibraryDataResult>
+  /** Fragmentos do Commonplace (fora da lixeira), os mais novos primeiro. */
+  listFragments(): Promise<FragmentListResult>
+  /** Guarda um fragmento novo no Commonplace. Os dados são conferidos no processo principal. */
+  addFragment(input: FragmentInput): Promise<AddFragmentResult>
   /** Abre a Visão geral de um livro, pelo nome da pasta dele na biblioteca. */
   getBookOverview(folderName: string): Promise<BookOverviewResult>
   /** Cria um livro novo na biblioteca. Os dados são validados no processo principal. */

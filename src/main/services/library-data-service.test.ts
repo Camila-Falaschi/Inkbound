@@ -7,7 +7,14 @@ import { libraryFilePath, LIBRARY_DIR_NAME, openLibraryFile } from '../storage/l
 import { SAFETY_DIR_NAME } from '../storage/safety-copy'
 import { removeTempDir } from '../test-helpers'
 import { createBook, listBooks } from './library-service'
-import { getLibraryData, latestLibraryCopyAt, restoreLibraryData } from './library-data-service'
+import {
+  addFragment,
+  getLibraryData,
+  latestLibraryCopyAt,
+  LibraryDataError,
+  listCommonplace,
+  restoreLibraryData
+} from './library-data-service'
 
 let libraryDir: string
 
@@ -81,5 +88,68 @@ describe('banco da biblioteca', () => {
     expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0 })
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
     expect(safety.some((name) => name.endsWith('biblioteca.inkbound.danificado'))).toBe(true)
+  })
+})
+
+describe('Commonplace: fragmentos', () => {
+  it('guarda um fragmento e devolve como ficou gravado', () => {
+    const now = new Date('2026-10-08T15:00:00.000Z')
+    const fragment = addFragment(
+      libraryDir,
+      { kind: 'phrase', text: '  A casa guardava a forma das vozes.  ', source: '', meaning: '' },
+      now
+    )
+    expect(fragment).toEqual({
+      id: expect.any(String),
+      kind: 'phrase',
+      text: 'A casa guardava a forma das vozes.',
+      source: '',
+      meaning: '',
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString()
+    })
+    expect(listCommonplace(libraryDir)).toEqual([fragment])
+    expect(getLibraryData(libraryDir).fragments).toBe(1)
+  })
+
+  it('mantém as quebras de linha do meio (um diálogo em duas falas)', () => {
+    const fragment = addFragment(libraryDir, {
+      kind: 'phrase',
+      text: '\n“Não dá para pegar uma tempestade emprestada.”\n“Veja só.”\n',
+      source: '',
+      meaning: ''
+    })
+    expect(fragment.text).toBe('“Não dá para pegar uma tempestade emprestada.”\n“Veja só.”')
+  })
+
+  it('fonte só na citação e significado só na palavra', () => {
+    const quote = addFragment(libraryDir, { kind: 'quote', text: 'A esperança…', source: ' Emily Dickinson ', meaning: 'x' })
+    const word = addFragment(libraryDir, { kind: 'word', text: 'petricor', source: 'x', meaning: 'cheiro de chuva' })
+    const music = addFragment(libraryDir, { kind: 'music', text: 'Violoncelo, três notas.', source: 'x', meaning: 'x' })
+    expect([quote.source, quote.meaning]).toEqual(['Emily Dickinson', ''])
+    expect([word.source, word.meaning]).toEqual(['', 'cheiro de chuva'])
+    expect([music.source, music.meaning]).toEqual(['', ''])
+  })
+
+  it('recusa texto vazio e tipo desconhecido', () => {
+    const blank = { kind: 'phrase', text: '   \n ', source: '', meaning: '' }
+    expect(() => addFragment(libraryDir, blank)).toThrow('Escreva alguma coisa')
+    const image = { kind: 'image', text: 'porto ao entardecer', source: '', meaning: '' }
+    expect(() => addFragment(libraryDir, image)).toThrow(LibraryDataError)
+    expect(() => addFragment(libraryDir, null)).toThrow(LibraryDataError)
+    expect(listCommonplace(libraryDir)).toEqual([])
+  })
+
+  it('lista os mais novos primeiro e deixa de fora os da lixeira', () => {
+    const phrase = (text: string) => ({ kind: 'phrase', text, source: '', meaning: '' })
+    const first = addFragment(libraryDir, phrase('Primeira.'), new Date('2026-09-01T10:00:00Z'))
+    const second = addFragment(libraryDir, phrase('Segunda.'), new Date('2026-09-02T10:00:00Z'))
+    // Mesmo instante: o último gravado vem antes.
+    const third = addFragment(libraryDir, phrase('Terceira.'), new Date('2026-09-02T10:00:00Z'))
+    insertRows(`
+      INSERT INTO fragment (id, kind, text, created_at, updated_at, deleted_at)
+      VALUES ('f-lixo', 'phrase', 'Excluída.', '2026-09-03T10:00:00Z', 'x', 'x')
+    `)
+    expect(listCommonplace(libraryDir).map((fragment) => fragment.id)).toEqual([third.id, second.id, first.id])
   })
 })

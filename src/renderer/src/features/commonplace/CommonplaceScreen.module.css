@@ -1,0 +1,50 @@
+/* Mural do Commonplace (design: Commonplace.dc.html). */
+
+.commonplace {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filter {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  background: transparent;
+  font-size: 12.5px;
+}
+
+.filter:hover {
+  background: var(--color-hover);
+}
+
+/* Filtro ativo: invertido (fundo da cor do texto), como no design. */
+.filter[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+/* Mural em colunas (como um quadro de recados): até 3 colunas de pelo menos 240 px.
+   Os papéis descem pela primeira coluna e continuam na seguinte. */
+.wall {
+  columns: 3 240px;
+  column-gap: 18px;
+}
+
+.failure {
+  max-width: 640px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  font-size: 13.5px;
+  color: var(--color-error);
+}
