@@ -23,6 +23,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | Pós 2 | Lixeira do livro: tela com as partes, capítulos e cenas excluídos, para ver e restaurar (sem apagar para sempre) |
 | Pós 3a | Histórico de versões: uma versão guardada sozinha a cada hora de escrita e ao dar nome; ver e restaurar (o texto atual vira "Antes de restaurar") |
 | Pós 3b | Comparar duas versões: o que entrou e o que saiu, em linha ou lado a lado, com "+148 palavras · 3 parágrafos mudaram" |
+| B1 | Banco da biblioteca (`.biblioteca\biblioteca.inkbound`, com as mesmas proteções dos livros e incluído no backup) e sidebar nova: Meus livros · Story Seeds · Commonplace · Novo livro |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -207,7 +208,7 @@ Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 
 ### Ordem de implementação dentro do bloco
 
-1. **B1** banco da biblioteca + sidebar
+1. ~~**B1** banco da biblioteca + sidebar~~ (concluído)
 2. **C1 → C2 → C3** fragmentos, humores, leitura e fragmento do dia
 3. **S1 → S2 → S3** quadro, fragmentos nas seeds, sortear
 4. **BR1 → BR2 → BR3** Brainstorm, lado a lado, ações na seleção

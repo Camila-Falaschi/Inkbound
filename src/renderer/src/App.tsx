@@ -8,6 +8,8 @@ import { TrashScreen } from './features/manuscript/TrashScreen'
 import { useLanguageShortcut } from './features/manuscript/LanguageTabs'
 import { ManuscriptScreen } from './features/manuscript/ManuscriptScreen'
 import { StructureProvider, useStructure, type StructureState } from './features/manuscript/StructureProvider'
+import { LibraryDataProvider } from './features/library/LibraryDataProvider'
+import { LibraryDataScreen } from './features/library/LibraryDataScreen'
 import { LibraryProvider } from './features/library/LibraryProvider'
 import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
@@ -26,8 +28,10 @@ export function App() {
     <NavigationProvider>
       <ToastProvider>
         <LibraryProvider>
-          <CurrentScreen />
-          <CloseGuard />
+          <LibraryDataProvider>
+            <CurrentScreen />
+            <CloseGuard />
+          </LibraryDataProvider>
         </LibraryProvider>
       </ToastProvider>
     </NavigationProvider>
@@ -49,6 +53,26 @@ function CurrentScreen() {
       return (
         <AppShell title="Novo livro" sidebar={<LibrarySidebar />}>
           <NewBookScreen />
+        </AppShell>
+      )
+    case 'seeds':
+      return (
+        <AppShell title="Story Seeds" sidebar={<LibrarySidebar />}>
+          <LibraryDataScreen
+            title="Story Seeds"
+            tagline="Pequenas histórias esperando alguém pegar."
+            emptyText="Ainda não há seeds no quadro."
+          />
+        </AppShell>
+      )
+    case 'commonplace':
+      return (
+        <AppShell title="Commonplace" sidebar={<LibrarySidebar />}>
+          <LibraryDataScreen
+            title="Commonplace"
+            tagline="Fragmentos que ainda não pertencem a lugar nenhum."
+            emptyText="Ainda não há fragmentos."
+          />
         </AppShell>
       )
     case 'book':

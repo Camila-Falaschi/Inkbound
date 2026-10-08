@@ -1,0 +1,84 @@
+import { useState } from 'react'
+import { Button } from '../../components/Button'
+import { useToast } from '../../components/Toast'
+import { formatDateTime } from '../../lib/format'
+import { useLibraryData } from './LibraryDataProvider'
+import styles from './LibraryDataScreen.module.css'
+
+// Moldura das telas que usam o banco da biblioteca (Story Seeds e Commonplace):
+// título e frase do design e, por enquanto, o estado vazio. Se o banco estiver
+// danificado, mostra o problema e oferece restaurar a cópia de segurança.
+// (As listas de seeds e fragmentos chegam no S1 e no C1.)
+
+interface LibraryDataScreenProps {
+  title: string
+  /** Frase em itálico embaixo do título, como no design. */
+  tagline: string
+  /** Texto da tela vazia: "Ainda não há fragmentos." */
+  emptyText: string
+}
+
+export function LibraryDataScreen({ title, tagline, emptyText }: LibraryDataScreenProps) {
+  const { state } = useLibraryData()
+
+  return (
+    <div className={styles.screen}>
+      <header className={styles.heading}>
+        <h1 className={styles.title}>{title}</h1>
+        <p className={styles.tagline}>{tagline}</p>
+      </header>
+
+      {state.status === 'ok' && <p className={styles.empty}>{emptyText}</p>}
+      {state.status === 'failed' && (
+        <p className={styles.failure} role="alert">
+          Não foi possível abrir as Story Seeds e o Commonplace. {state.message}
+        </p>
+      )}
+      {state.status === 'damaged' && <DamagedLibraryData message={state.message} latestCopyAt={state.latestCopyAt} />}
+    </div>
+  )
+}
+
+// Banco danificado: como num livro, oferece trocar pela cópia de segurança mais
+// recente. O arquivo danificado não é apagado: fica guardado em .seguranca.
+function DamagedLibraryData({ message, latestCopyAt }: { message: string; latestCopyAt: string | null }) {
+  const { reload } = useLibraryData()
+  const showToast = useToast()
+  const [restoring, setRestoring] = useState(false)
+
+  async function restore() {
+    setRestoring(true)
+    const result = await window.inkbound.restoreLibraryData()
+    setRestoring(false)
+    if (result.status === 'failed') {
+      showToast(`Não foi possível restaurar. ${result.message}`, { tone: 'error' })
+      return
+    }
+    await reload()
+    showToast(`Story Seeds e Commonplace restaurados a partir da cópia de ${formatDateTime(result.copyCreatedAt)}.`)
+  }
+
+  return (
+    <section role="alert" className={styles.damaged}>
+      <h2 className={styles.damagedTitle}>O arquivo das Story Seeds e do Commonplace está danificado</h2>
+      <p>{message}</p>
+      {latestCopyAt ? (
+        <>
+          <p>
+            Existe uma cópia de segurança automática dele, de <strong>{formatDateTime(latestCopyAt)}</strong>.
+            Restaurar troca o arquivo atual por ela; o arquivo danificado fica guardado na pasta{' '}
+            <code>.biblioteca\.seguranca</code>.
+          </p>
+          <Button onClick={() => void restore()} disabled={restoring}>
+            {restoring ? 'Restaurando…' : 'Restaurar a cópia de segurança'}
+          </Button>
+        </>
+      ) : (
+        <p>
+          Não há cópia de segurança automática. Se você tiver um backup no HD externo, copie de lá a pasta{' '}
+          <code>Livros\.biblioteca</code> para a biblioteca, com o Inkbound fechado.
+        </p>
+      )}
+    </section>
+  )
+}

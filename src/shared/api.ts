@@ -3,6 +3,7 @@
 // O preload implementa esta interface; o renderer a enxerga em window.inkbound.
 
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from './backup'
+import type { LibraryDataResult, RestoreLibraryDataResult } from './library-data'
 import type {
   BookInfo,
   Language,
@@ -46,6 +47,10 @@ export interface InkboundApi {
   getLibraryLocation(): Promise<string>
   /** Lista os livros da biblioteca (mais recentes primeiro). */
   listBooks(): Promise<ListBooksResult>
+  /** Abre o banco da biblioteca (Story Seeds e Commonplace), criando na primeira vez. */
+  getLibraryData(): Promise<LibraryDataResult>
+  /** Troca o banco da biblioteca danificado pela cópia de segurança íntegra mais recente. */
+  restoreLibraryData(): Promise<RestoreLibraryDataResult>
   /** Abre a Visão geral de um livro, pelo nome da pasta dele na biblioteca. */
   getBookOverview(folderName: string): Promise<BookOverviewResult>
   /** Cria um livro novo na biblioteca. Os dados são validados no processo principal. */

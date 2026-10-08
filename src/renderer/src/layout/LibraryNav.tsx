@@ -1,13 +1,18 @@
-import { LibraryIcon, PlusIcon } from '../components/icons'
+import { CommonplaceIcon, LibraryIcon, PlusIcon, SeedIcon } from '../components/icons'
+import { useLibraryData } from '../features/library/LibraryDataProvider'
 import { useLibrary } from '../features/library/LibraryProvider'
 import { useNavigation } from '../navigation/NavigationProvider'
 import styles from './Sidebar.module.css'
 
-// Seção BIBLIOTECA, igual nas duas sidebars (biblioteca e livro aberto).
+// Seção BIBLIOTECA, igual nas duas sidebars (biblioteca e livro aberto), na ordem
+// do design: Meus livros · Story Seeds · Commonplace · Novo livro.
+// A contagem ao lado só aparece quando há alguma coisa.
 export function LibraryNav() {
   const { route, navigate } = useNavigation()
   const { state } = useLibrary()
+  const { state: data } = useLibraryData()
   const bookCount = state.status === 'ok' ? state.entries.length : 0
+  const counts = data.status === 'ok' ? data.counts : { seeds: 0, fragments: 0 }
 
   // aria-current marca o item da tela atual; o CSS usa isso para destacá-lo.
   const current = (name: string) => (route.name === name ? 'page' : undefined)
@@ -24,6 +29,26 @@ export function LibraryNav() {
         <LibraryIcon />
         <span className={styles.itemLabel}>Meus livros</span>
         {bookCount > 0 && <span className={styles.itemCount}>{bookCount}</span>}
+      </button>
+      <button
+        type="button"
+        className={styles.item}
+        aria-current={current('seeds')}
+        onClick={() => navigate({ name: 'seeds' })}
+      >
+        <SeedIcon />
+        <span className={styles.itemLabel}>Story Seeds</span>
+        {counts.seeds > 0 && <span className={styles.itemCount}>{counts.seeds}</span>}
+      </button>
+      <button
+        type="button"
+        className={styles.item}
+        aria-current={current('commonplace')}
+        onClick={() => navigate({ name: 'commonplace' })}
+      >
+        <CommonplaceIcon />
+        <span className={styles.itemLabel}>Commonplace</span>
+        {counts.fragments > 0 && <span className={styles.itemCount}>{counts.fragments}</span>}
       </button>
       <button
         type="button"

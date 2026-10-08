@@ -5,9 +5,11 @@ import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo, CreateBookResult } from '../../shared/book'
 import { BOOK_FILE_NAME } from '../storage/book-file'
+import { libraryFilePath, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME } from '../storage/library-file'
 import { StorageError } from '../storage/errors'
 import { removeTempDir } from '../test-helpers'
 import { checkBackupDir, createBackup } from './backup-service'
+import { getLibraryData } from './library-data-service'
 import { createBook, getBookOverview, withBook } from './library-service'
 import { addChapter, saveSceneText } from './manuscript-service'
 import { moveBookToTrash } from './trash-service'
@@ -152,6 +154,34 @@ describe('createBackup', () => {
   it('biblioteca ainda vazia também gera um backup válido', () => {
     const report = createBackup(libraryDir, backupDir, now)
     expect(report.books).toBe(0)
+  })
+
+  it('copia também o banco da biblioteca (Story Seeds e Commonplace), conferido', () => {
+    createBook(libraryDir, info)
+    getLibraryData(libraryDir) // cria o banco da biblioteca
+    getLibraryData(libraryDir, { safetyCopy: true }) // e uma cópia de segurança dele
+
+    const report = createBackup(libraryDir, backupDir, now)
+
+    const copied = join(backupDir, report.folderName, 'Livros', LIBRARY_DIR_NAME)
+    expect(readdirSync(copied).sort()).toEqual(['.seguranca', LIBRARY_FILE_NAME])
+    const db = new DatabaseSync(join(copied, LIBRARY_FILE_NAME), { readOnly: true })
+    expect(db.prepare('SELECT count(*) AS n FROM seed').get()).toEqual({ n: 0 })
+    db.close()
+    expect(report.books).toBe(1) // a .biblioteca não conta como livro
+    expect(report.copiedAsIs).toEqual([])
+    expect(readFileSync(join(backupDir, report.folderName, 'LEIA-ME.txt'), 'utf8')).toContain('.biblioteca')
+  })
+
+  it('banco da biblioteca danificado: copiado como está e avisado', () => {
+    getLibraryData(libraryDir)
+    writeFileSync(libraryFilePath(libraryDir), 'não é um banco de dados '.repeat(10))
+
+    const report = createBackup(libraryDir, backupDir, now)
+
+    expect(report.copiedAsIs).toEqual(['Story Seeds e Commonplace'])
+    const copied = readFileSync(join(backupDir, report.folderName, 'Livros', LIBRARY_DIR_NAME, LIBRARY_FILE_NAME), 'utf8')
+    expect(copied).toContain('não é um banco de dados')
   })
 })
 

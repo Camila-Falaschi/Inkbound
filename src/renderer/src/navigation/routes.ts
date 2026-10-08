@@ -2,7 +2,13 @@
 // Cada tela é um objeto com "name"; telas que precisam de dados extras
 // (ex.: qual livro está aberto) ganham outros campos quando existirem.
 // Se uma tela nova for criada e esquecida em algum switch, o TypeScript avisa.
-export type Route = { name: 'library' } | { name: 'new-book' } | BookRoute
+export type Route =
+  | { name: 'library' }
+  | { name: 'new-book' }
+  // Story Seeds e Commonplace: seções da biblioteca, fora de qualquer livro.
+  | { name: 'seeds' }
+  | { name: 'commonplace' }
+  | BookRoute
 
 // Um livro aberto. "view" é a área do livro.
 export type BookRoute =

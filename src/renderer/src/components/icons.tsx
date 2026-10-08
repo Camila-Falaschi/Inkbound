@@ -134,6 +134,27 @@ export function LockIcon({ size }: IconProps) {
   )
 }
 
+/** Story Seeds (um broto), como no design. */
+export function SeedIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M12 21v-9" />
+      <path d="M12 12c0-3.6-2.6-6.2-7-6.2 0 3.6 2.6 6.2 7 6.2z" />
+      <path d="M12 14.5c0-3.1 2.1-5.6 6.2-5.6 0 3.1-2.1 5.6-6.2 5.6z" />
+    </Svg>
+  )
+}
+
+/** Commonplace (aspas), como no design. */
+export function CommonplaceIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M5 7h5v5c0 3.2-1.6 5.3-4.3 6" />
+      <path d="M14 7h5v5c0 3.2-1.6 5.3-4.3 6" />
+    </Svg>
+  )
+}
+
 /** Histórico de versões (relógio com seta para trás), como no design. */
 export function HistoryIcon({ size = 17 }: IconProps) {
   return (

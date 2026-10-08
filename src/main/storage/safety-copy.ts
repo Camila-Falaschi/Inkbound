@@ -1,5 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { StorageError } from './errors'
 
@@ -80,12 +80,13 @@ export function needsSafetyCopy(bookFilePath: string): boolean {
  */
 export function restoreLatestSafetyCopy(bookFilePath: string, now = new Date()): SafetyCopy {
   const copy = listSafetyCopies(bookFilePath).find((candidate) => isHealthy(candidate.path))
-  if (!copy) throw new StorageError('not-found', 'Não há cópia de segurança íntegra deste livro.')
+  if (!copy) throw new StorageError('not-found', 'Não há cópia de segurança íntegra deste arquivo.')
 
-  // Guarda o arquivo danificado (e os auxiliares do WAL, se existirem).
+  // Guarda o arquivo danificado (e os auxiliares do WAL, se existirem), com o nome
+  // dele: "livro.inkbound.danificado" ou "biblioteca.inkbound.danificado".
   // A extensão diferente impede que ele seja confundido com uma cópia ou apagado na limpeza.
   const stamp = now.toISOString().replace(/[:.]/g, '-')
-  const damagedBase = join(dirname(copy.path), `${stamp} livro.inkbound.danificado`)
+  const damagedBase = join(dirname(copy.path), `${stamp} ${basename(bookFilePath)}.danificado`)
   for (const suffix of ['', '-wal', '-shm']) {
     if (existsSync(bookFilePath + suffix)) renameSync(bookFilePath + suffix, damagedBase + suffix)
   }

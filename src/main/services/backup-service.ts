@@ -7,6 +7,7 @@ import { LANGUAGE_NAMES } from '../../shared/labels'
 import { getBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, openBookFile } from '../storage/book-file'
 import { StorageError } from '../storage/errors'
+import { LIBRARY_DIR_NAME, LIBRARY_FILE_NAME, openLibraryFile } from '../storage/library-file'
 import { exportBookMarkdown } from './markdown-export'
 
 // Backup manual da biblioteca inteira para uma pasta escolhida (o HD externo).
@@ -20,6 +21,7 @@ import { exportBookMarkdown } from './markdown-export'
 //         O Último Dragão\
 //           livro.inkbound
 //           .seguranca\...
+//         .biblioteca\        ← Story Seeds e Commonplace (biblioteca.inkbound + .seguranca)
 //       Markdown\             ← para ler em qualquer programa, sem o Inkbound
 //         O Último Dragão (Português).md
 //         O Último Dragão (English).md
@@ -74,9 +76,14 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
       }
     }
 
+    // O banco da biblioteca (Story Seeds e Commonplace), se já existir.
+    const library = existsSync(join(libraryDir, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME))
+      ? backupLibraryData(libraryDir, booksDir)
+      : 'none'
+
     writeFileSync(
       join(partialPath, 'backup.json'),
-      JSON.stringify({ app: 'Inkbound', createdAt: now.toISOString(), library: libraryDir, books }, null, 2),
+      JSON.stringify({ app: 'Inkbound', createdAt: now.toISOString(), library: libraryDir, books, libraryData: library }, null, 2),
       'utf8'
     )
     writeFileSync(join(partialPath, 'LEIA-ME.txt'), readme(libraryDir), 'utf8')
@@ -88,7 +95,10 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
       folderName,
       path: finalPath,
       books: books.length,
-      copiedAsIs: books.filter((book) => book.status === 'copied-as-is').map((book) => book.folderName),
+      copiedAsIs: [
+        ...books.filter((book) => book.status === 'copied-as-is').map((book) => book.folderName),
+        ...(library === 'copied-as-is' ? [LIBRARY_DATA_NAME] : [])
+      ],
       markdownFailed: books.filter((book) => book.markdownError).map((book) => book.folderName),
       bytes: folderSize(finalPath),
       createdAt: now.toISOString()
@@ -169,12 +179,56 @@ function copyIsGood(copyPath: string, expectedTitle: string | null): boolean {
   // As cópias feitas com VACUUM INTO não usam WAL: abrir só para leitura não deixa arquivos extras.
   const db = new DatabaseSync(copyPath, { readOnly: true })
   try {
-    const rows = db.prepare('PRAGMA quick_check').all() as { quick_check: string }[]
-    const healthy = rows.length === 1 && rows[0]?.quick_check === 'ok'
-    return healthy && getBook(db)?.title === expectedTitle
+    return isHealthy(db) && getBook(db)?.title === expectedTitle
   } finally {
     db.close()
   }
+}
+
+function isHealthy(db: DatabaseSync): boolean {
+  const rows = db.prepare('PRAGMA quick_check').all() as { quick_check: string }[]
+  return rows.length === 1 && rows[0]?.quick_check === 'ok'
+}
+
+/** Nome do banco da biblioteca nos avisos (ex.: "1 danificado copiado como estava"). */
+const LIBRARY_DATA_NAME = 'Story Seeds e Commonplace'
+
+/**
+ * Copia a pasta .biblioteca (Story Seeds e Commonplace) do mesmo jeito que um livro:
+ * as cópias de segurança como estão, o banco com VACUUM INTO, e depois confere.
+ * Danificado: copia os arquivos como estão (nada fica para trás).
+ */
+function backupLibraryData(libraryDir: string, destLibraryDir: string): 'ok' | 'copied-as-is' {
+  const sourceDir = join(libraryDir, LIBRARY_DIR_NAME)
+  const destDir = join(destLibraryDir, LIBRARY_DIR_NAME)
+  const sourceFile = join(sourceDir, LIBRARY_FILE_NAME)
+  const destFile = join(destDir, LIBRARY_FILE_NAME)
+  const databaseFiles = new Set([sourceFile, `${sourceFile}-wal`, `${sourceFile}-shm`])
+
+  cpSync(sourceDir, destDir, { recursive: true, filter: (path) => !databaseFiles.has(path) })
+
+  let db: DatabaseSync
+  try {
+    db = openLibraryFile(libraryDir)
+  } catch {
+    for (const path of databaseFiles) {
+      if (existsSync(path)) copyFileSync(path, join(destDir, basename(path)))
+    }
+    return 'copied-as-is'
+  }
+  try {
+    db.prepare('VACUUM INTO ?').run(destFile)
+  } finally {
+    db.close()
+  }
+
+  const copy = new DatabaseSync(destFile, { readOnly: true })
+  try {
+    if (!isHealthy(copy)) throw new Error(`A cópia de ${LIBRARY_DATA_NAME} não passou na conferência.`)
+  } finally {
+    copy.close()
+  }
+  return 'ok'
 }
 
 // "Inkbound 2026-10-03 16h45"; se já existir (dois backups no mesmo minuto), "(2)", "(3)"...
@@ -217,6 +271,9 @@ function readme(libraryDir: string): string {
     '(ex.: "O Último Dragão (Português).md"). Eles abrem em qualquer programa',
     '(Bloco de Notas, Word, Obsidian...), mesmo sem o Inkbound. Servem para ler;',
     'para restaurar no Inkbound, use a pasta "Livros".',
+    '',
+    'A pasta "Livros\\.biblioteca" guarda as Story Seeds e o Commonplace. Para',
+    'restaurar, feche o Inkbound e copie a pasta .biblioteca para a biblioteca.',
     ''
   ].join('\r\n')
 }

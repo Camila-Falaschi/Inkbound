@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
+import type { LibraryDataResult, RestoreLibraryDataResult } from '../shared/library-data'
 import type {
   BookOverviewResult,
   CreateBookResult,
@@ -51,6 +52,7 @@ import {
   saveBookSceneText,
   trashBookItem
 } from './services/structure-service'
+import { getLibraryData, latestLibraryCopyAt, restoreLibraryData } from './services/library-data-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
@@ -80,6 +82,32 @@ export function registerIpcHandlers(context: IpcContext): void {
   })
 
   ipcMain.handle('library:location', () => context.libraryDir)
+
+  // --- Banco da biblioteca (Story Seeds e Commonplace) ---------------------------
+
+  // Como nos livros: a cópia de segurança "de abertura" é feita uma vez por sessão.
+  let libraryDataCopied = false
+
+  ipcMain.handle('library-data:get', (): LibraryDataResult => {
+    try {
+      const counts = getLibraryData(context.libraryDir, { safetyCopy: !libraryDataCopied })
+      libraryDataCopied = true
+      return { status: 'ok', counts }
+    } catch (error) {
+      console.error('[inkbound] erro ao abrir o banco da biblioteca:', error)
+      if (error instanceof StorageError && error.code === 'corrupt') {
+        return { status: 'damaged', message: describeError(error), latestCopyAt: latestLibraryCopyAt(context.libraryDir) }
+      }
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
+  ipcMain.handle('library-data:restore', (): RestoreLibraryDataResult =>
+    failSafe('restaurar a cópia de segurança da biblioteca', () => ({
+      status: 'restored',
+      copyCreatedAt: restoreLibraryData(context.libraryDir)
+    }))
+  )
 
   // --- Backup -----------------------------------------------------------------
 
