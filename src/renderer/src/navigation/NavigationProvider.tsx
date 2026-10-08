@@ -6,6 +6,8 @@ interface Navigation {
   route: Route
   navigate(route: Route): void
   back(): void
+  /** Troca a tela atual por outra sem criar um passo no histórico (ex.: mudar um filtro). */
+  replace(route: Route): void
   /** Vai para uma tela e esquece o histórico anterior. */
   reset(route: Route): void
   canGoBack: boolean
@@ -36,6 +38,7 @@ export function NavigationProvider({ children }: { children: React.ReactNode }) 
       route: currentRoute(history),
       navigate: (route) => dispatch({ type: 'navigate', route }),
       back: () => dispatch({ type: 'back' }),
+      replace: (route) => dispatch({ type: 'replace', route }),
       reset: (route) => dispatch({ type: 'reset', route }),
       canGoBack: canGoBack(history)
     }),

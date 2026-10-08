@@ -155,6 +155,28 @@ export function CommonplaceIcon({ size }: IconProps) {
   )
 }
 
+/** Seta para a esquerda (anterior), como na leitura do Commonplace. */
+export function ChevronLeftIcon({ size = 16 }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={2}>
+      <path d="M15 6l-6 6 6 6" />
+    </Svg>
+  )
+}
+
+/** Sortear (setas cruzadas), como no botão "Outro" da leitura do Commonplace. */
+export function ShuffleIcon({ size = 15 }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={1.9}>
+      <path d="M16 3h5v5" />
+      <path d="M4 20L21 3" />
+      <path d="M21 16v5h-5" />
+      <path d="M15 15l6 6" />
+      <path d="M4 4l5 5" />
+    </Svg>
+  )
+}
+
 /** Fechar / tirar (um X), como no × das etiquetas de humor do design. */
 export function CloseIcon({ size = 9 }: IconProps) {
   return (

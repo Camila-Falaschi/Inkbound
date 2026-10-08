@@ -17,6 +17,3 @@ export const KIND_PLURALS: Record<FragmentKind, string> = {
   word: 'Palavras',
   music: 'Músicas'
 }
-
-/** Filtro do mural: um tipo, ou "all" (Tudo). */
-export type KindFilter = FragmentKind | 'all'

@@ -7,6 +7,15 @@
   padding: 56px 72px 40px;
 }
 
+/* Título e frase à esquerda; controles (ex.: Mural | Leitura) à direita, embaixo. */
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
 .heading {
   display: flex;
   flex-direction: column;

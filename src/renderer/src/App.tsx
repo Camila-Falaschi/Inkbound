@@ -2,7 +2,9 @@ import { ToastProvider } from './components/Toast'
 import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
+import { CommonplaceReadingScreen } from './features/commonplace/CommonplaceReadingScreen'
 import { CommonplaceScreen } from './features/commonplace/CommonplaceScreen'
+import { CommonplaceTabs } from './features/commonplace/CommonplaceTabs'
 import { CloseGuard } from './features/manuscript/CloseGuard'
 import { HistoryScreen } from './features/manuscript/HistoryScreen'
 import { TrashScreen } from './features/manuscript/TrashScreen'
@@ -64,12 +66,28 @@ function CurrentScreen() {
           </LibraryDataScreen>
         </AppShell>
       )
-    case 'commonplace':
+    case 'commonplace': {
+      const filters = { kind: route.kind ?? null, mood: route.mood ?? null }
       return (
         <AppShell title="Commonplace" sidebar={<LibrarySidebar />}>
-          <LibraryDataScreen title="Commonplace" tagline="Fragmentos que ainda não pertencem a lugar nenhum.">
-            <CommonplaceScreen mood={route.mood ?? null} />
+          <LibraryDataScreen
+            title="Commonplace"
+            tagline="Fragmentos que ainda não pertencem a lugar nenhum."
+            actions={<CommonplaceTabs filters={filters} />}
+          >
+            <CommonplaceScreen filters={filters} />
           </LibraryDataScreen>
+        </AppShell>
+      )
+    }
+    case 'commonplace-reading':
+      // Como no design, a leitura ocupa a janela toda, sem sidebar.
+      return (
+        <AppShell title="Commonplace — leitura" sidebar={null}>
+          <CommonplaceReadingScreen
+            filters={{ kind: route.kind ?? null, mood: route.mood ?? null }}
+            startId={route.fragmentId ?? null}
+          />
         </AppShell>
       )
     case 'book':

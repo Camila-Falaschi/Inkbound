@@ -14,18 +14,23 @@ interface LibraryDataScreenProps {
   title: string
   /** Frase em itálico embaixo do título, como no design. */
   tagline: string
+  /** Controles à direita do título (ex.: as abas Mural | Leitura). Só com o banco aberto. */
+  actions?: React.ReactNode
   /** O conteúdo da tela (ex.: o mural do Commonplace). */
   children: React.ReactNode
 }
 
-export function LibraryDataScreen({ title, tagline, children }: LibraryDataScreenProps) {
+export function LibraryDataScreen({ title, tagline, actions, children }: LibraryDataScreenProps) {
   const { state } = useLibraryData()
 
   return (
     <div className={styles.screen}>
-      <header className={styles.heading}>
-        <h1 className={styles.title}>{title}</h1>
-        <p className={styles.tagline}>{tagline}</p>
+      <header className={styles.header}>
+        <div className={styles.heading}>
+          <h1 className={styles.title}>{title}</h1>
+          <p className={styles.tagline}>{tagline}</p>
+        </div>
+        {state.status === 'ok' && actions}
       </header>
 
       {state.status === 'ok' && children}

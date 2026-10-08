@@ -48,6 +48,26 @@ describe('historyReducer', () => {
     expect(history.stack).toHaveLength(3)
   })
 
+  it('trocar a tela atual não cria um passo novo: voltar pula a tela trocada', () => {
+    const wall = { name: 'commonplace' } as const
+    const quotes = { name: 'commonplace', kind: 'quote' } as const
+    let history = historyReducer(initialHistory(library), { type: 'navigate', route: wall })
+    history = historyReducer(history, { type: 'replace', route: quotes })
+    expect(history.stack).toEqual([library, quotes])
+    expect(historyReducer(history, { type: 'replace', route: quotes })).toBe(history)
+    history = historyReducer(history, { type: 'back' })
+    expect(currentRoute(history)).toEqual(library)
+  })
+
+  it('trocar pela tela de baixo só volta para ela (sem duas entradas iguais seguidas)', () => {
+    const wall = { name: 'commonplace', mood: 'mar' } as const
+    const reading = { name: 'commonplace-reading', mood: 'mar' } as const
+    let history = historyReducer(initialHistory(library), { type: 'navigate', route: wall })
+    history = historyReducer(history, { type: 'navigate', route: reading })
+    history = historyReducer(history, { type: 'replace', route: wall })
+    expect(history.stack).toEqual([library, wall])
+  })
+
   it('recomeçar apaga o histórico: não dá para voltar para telas antigas', () => {
     const dragon = { name: 'book', folderName: 'O Último Dragão', view: 'overview' } as const
     let history = historyReducer(initialHistory(library), { type: 'navigate', route: dragon })

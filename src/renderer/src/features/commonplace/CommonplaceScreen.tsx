@@ -1,71 +1,48 @@
-import { useCallback, useEffect, useState } from 'react'
-import { FRAGMENT_KINDS, type Fragment, type FragmentInput } from '../../../../shared/library-data'
+import { FRAGMENT_KINDS, type Fragment, type FragmentInput, type FragmentKind } from '../../../../shared/library-data'
 import { CloseIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useLibraryData } from '../library/LibraryDataProvider'
 import { EmptyNote } from '../library/LibraryDataScreen'
+import { matchesFilters, wallRoute, type CommonplaceFilters } from './filters'
 import { FragmentCapture } from './FragmentCapture'
 import { FragmentCard } from './FragmentCard'
-import { KIND_PLURALS, type KindFilter } from './kinds'
+import { KIND_PLURALS } from './kinds'
+import { useFragments } from './useFragments'
 import styles from './CommonplaceScreen.module.css'
 
 // Mural do Commonplace (design: Commonplace.dc.html): o campo para guardar um
 // fragmento, os filtros por tipo e os papéis em grade, os mais novos primeiro.
 // Fica dentro da LibraryDataScreen, que só mostra o mural quando o banco abriu bem.
 //
-// Dois filtros que se somam: o tipo (os botões em cima do mural, guardados aqui) e
-// o humor (escolhido na seção HUMORES da sidebar, que fica na rota da tela).
+// Dois filtros que se somam: o tipo (os botões em cima do mural) e o humor (seção
+// HUMORES da sidebar). Os dois vêm da rota (ver filters.ts); mudar um filtro troca
+// a rota sem criar um passo no Alt+←.
 
-type ListState =
-  | { status: 'loading' }
-  | { status: 'ok'; fragments: Fragment[] }
-  | { status: 'failed'; message: string }
-
-/** mood: o humor do filtro (vem da rota), ou null para todos. */
-export function CommonplaceScreen({ mood }: { mood: string | null }) {
+export function CommonplaceScreen({ filters }: { filters: CommonplaceFilters }) {
   const { reload } = useLibraryData()
-  const { navigate } = useNavigation()
+  const { replace } = useNavigation()
   const showToast = useToast()
-  const [list, setList] = useState<ListState>({ status: 'loading' })
-  const [filter, setFilter] = useState<KindFilter>('all')
+  const { list, load, change } = useFragments()
 
-  // Lê os fragmentos do banco: ao abrir a tela e depois de um Desfazer.
-  const loadList = useCallback(async () => {
-    const result = await window.inkbound
-      .listFragments()
-      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
-    setList(
-      result.status === 'ok'
-        ? { status: 'ok', fragments: result.fragments }
-        : { status: 'failed', message: result.message }
-    )
-  }, [])
+  function setKind(kind: FragmentKind | null) {
+    replace(wallRoute({ ...filters, kind }))
+  }
 
-  useEffect(() => {
-    void loadList()
-  }, [loadList])
-
-  // Muda a lista que está na tela, sem ler o banco de novo.
-  function changeList(change: (fragments: Fragment[]) => Fragment[]) {
-    setList((previous) =>
-      previous.status === 'ok' ? { status: 'ok', fragments: change(previous.fragments) } : previous
-    )
+  function clearMood() {
+    replace(wallRoute({ ...filters, mood: null }))
   }
 
   // Se um filtro esconderia o fragmento, sai dele: guardar e não ver nada confunde.
   function keepVisible(fragment: Fragment) {
-    if (filter !== 'all' && filter !== fragment.kind) setFilter('all')
-    if (mood && !fragment.moods.includes(mood)) clearMood()
-  }
-
-  function clearMood() {
-    navigate({ name: 'commonplace' })
+    const kind = filters.kind === fragment.kind ? filters.kind : null
+    const mood = filters.mood && fragment.moods.includes(filters.mood) ? filters.mood : null
+    if (kind !== filters.kind || mood !== filters.mood) replace(wallRoute({ kind, mood }))
   }
 
   // O fragmento novo entra no começo do mural.
   function added(fragment: Fragment) {
-    changeList((fragments) => [fragment, ...fragments])
+    change((fragments) => [fragment, ...fragments])
     keepVisible(fragment)
     void reload() // atualiza a contagem da sidebar
   }
@@ -79,7 +56,7 @@ export function CommonplaceScreen({ mood }: { mood: string | null }) {
       return false
     }
     const saved = result.fragment
-    changeList((fragments) => fragments.map((fragment) => (fragment.id === saved.id ? saved : fragment)))
+    change((fragments) => fragments.map((fragment) => (fragment.id === saved.id ? saved : fragment)))
     keepVisible(saved)
     void reload() // os humores podem ter mudado (sugestões e contagens)
     return true
@@ -94,7 +71,7 @@ export function CommonplaceScreen({ mood }: { mood: string | null }) {
       showToast(`Não foi possível excluir. ${result.message}`, { tone: 'error' })
       return
     }
-    changeList((fragments) => fragments.filter((item) => item.id !== fragment.id))
+    change((fragments) => fragments.filter((item) => item.id !== fragment.id))
     void reload()
     showToast('Fragmento na lixeira.', {
       action: { label: 'Desfazer', onClick: () => void restore(fragment.id, result.deletedAt) }
@@ -111,15 +88,13 @@ export function CommonplaceScreen({ mood }: { mood: string | null }) {
       showToast(`Não foi possível desfazer. ${result.message}`, { tone: 'error' })
       return
     }
-    await loadList()
+    await load()
     void reload()
     showToast('O fragmento voltou para o mural.')
   }
 
   const fragments = list.status === 'ok' ? list.fragments : []
-  const shows = (fragment: Fragment) =>
-    (filter === 'all' || fragment.kind === filter) && (mood === null || fragment.moods.includes(mood))
-  const visibleCount = fragments.filter(shows).length
+  const visibleCount = fragments.filter((fragment) => matchesFilters(fragment, filters)).length
 
   return (
     <div className={styles.commonplace}>
@@ -128,18 +103,18 @@ export function CommonplaceScreen({ mood }: { mood: string | null }) {
       {/* Os filtros só aparecem quando há o que filtrar. */}
       {fragments.length > 0 && (
         <div role="group" aria-label="Filtrar por tipo" className={styles.filters}>
-          <FilterButton label="Tudo" active={filter === 'all'} onClick={() => setFilter('all')} />
+          <FilterButton label="Tudo" active={filters.kind === null} onClick={() => setKind(null)} />
           {FRAGMENT_KINDS.map((kind) => (
             <FilterButton
               key={kind}
               label={KIND_PLURALS[kind]}
-              active={filter === kind}
-              onClick={() => setFilter(kind)}
+              active={filters.kind === kind}
+              onClick={() => setKind(kind)}
             />
           ))}
-          {mood && (
+          {filters.mood && (
             <span className={styles.moodFilter}>
-              Humor: {mood}
+              Humor: {filters.mood}
               <button
                 type="button"
                 className={styles.moodClear}
@@ -158,9 +133,7 @@ export function CommonplaceScreen({ mood }: { mood: string | null }) {
           Não foi possível ler o Commonplace. {list.message}
         </p>
       )}
-      {list.status === 'ok' && visibleCount === 0 && (
-        <EmptyNote>{emptyMessage(fragments.length, filter, mood)}</EmptyNote>
-      )}
+      {list.status === 'ok' && visibleCount === 0 && <EmptyNote>{emptyMessage(fragments.length, filters)}</EmptyNote>}
       {/* Os cartões fora do filtro ficam só escondidos: uma edição aberta não se perde. */}
       {fragments.length > 0 && (
         <div className={styles.wall}>
@@ -168,7 +141,7 @@ export function CommonplaceScreen({ mood }: { mood: string | null }) {
             <FragmentCard
               key={fragment.id}
               fragment={fragment}
-              hidden={!shows(fragment)}
+              hidden={!matchesFilters(fragment, filters)}
               onEdit={(input) => edit(fragment.id, input)}
               onTrash={() => void trash(fragment)}
             />
@@ -180,9 +153,9 @@ export function CommonplaceScreen({ mood }: { mood: string | null }) {
 }
 
 // O aviso de mural vazio, de acordo com os filtros.
-function emptyMessage(total: number, filter: KindFilter, mood: string | null): string {
+function emptyMessage(total: number, { kind, mood }: CommonplaceFilters): string {
   if (total === 0) return 'Ainda não há fragmentos. Escreva o primeiro no campo acima.'
-  const kinds = filter === 'all' ? null : KIND_PLURALS[filter].toLowerCase()
+  const kinds = kind ? KIND_PLURALS[kind].toLowerCase() : null
   if (mood) return `Nenhum fragmento com o humor “${mood}”${kinds ? ` entre as ${kinds}` : ''}.`
   return kinds ? `Ainda não há ${kinds}.` : 'Ainda não há fragmentos.'
 }

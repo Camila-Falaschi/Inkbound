@@ -1,3 +1,5 @@
+import type { FragmentKind } from '../../../shared/library-data'
+
 // Todas as telas do app, como um tipo do TypeScript.
 // Cada tela é um objeto com "name"; telas que precisam de dados extras
 // (ex.: qual livro está aberto) ganham outros campos quando existirem.
@@ -7,8 +9,11 @@ export type Route =
   | { name: 'new-book' }
   // Story Seeds e Commonplace: seções da biblioteca, fora de qualquer livro.
   | { name: 'seeds' }
-  // mood: o mural filtrado por um humor (escolhido na seção HUMORES da sidebar).
-  | { name: 'commonplace'; mood?: string }
+  // Commonplace. Os filtros ficam na rota (assim a leitura usa os mesmos do mural):
+  // kind = só um tipo (sem = Tudo); mood = só um humor (seção HUMORES da sidebar).
+  | { name: 'commonplace'; kind?: FragmentKind; mood?: string }
+  // Leitura: um fragmento por vez, com os filtros do mural. fragmentId: por onde começar.
+  | { name: 'commonplace-reading'; kind?: FragmentKind; mood?: string; fragmentId?: string }
   | BookRoute
 
 // Um livro aberto. "view" é a área do livro.

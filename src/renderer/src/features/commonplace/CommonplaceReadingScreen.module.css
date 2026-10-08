@@ -1,0 +1,165 @@
+/* Leitura do Commonplace (design: CommonplaceReading.dc.html). */
+
+.reading {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 28px;
+}
+
+.back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.back:hover {
+  color: var(--color-text);
+}
+
+.position {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+/* Área do meio: o papel centralizado. */
+.stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+}
+
+.paper {
+  margin: 0;
+  width: 100%;
+  max-width: 760px;
+  min-height: min(520px, 62vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 72px 88px 48px;
+  background: var(--color-paper);
+  box-shadow:
+    0 1px 2px rgba(60, 45, 30, 0.06),
+    0 18px 48px rgba(60, 45, 30, 0.1);
+}
+
+.kind {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--color-accent);
+}
+
+/* pre-line mantém as quebras de linha (um diálogo em duas falas, um poema). */
+.text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 36px;
+  line-height: 1.4;
+  text-wrap: pretty;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.text[data-size='medium'] {
+  font-size: 29px;
+}
+
+.text[data-size='small'] {
+  font-size: 23px;
+  line-height: 1.5;
+}
+
+/* Palavra: em itálico, com o significado embaixo, menor. */
+.word {
+  display: block;
+  font-style: italic;
+}
+
+.meaning {
+  display: block;
+  margin-top: 14px;
+  font-family: var(--font-ui);
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.meta {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* Anterior · Outro · Próximo */
+.controls {
+  min-height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.round {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.round:hover {
+  background: var(--color-hover);
+}
+
+.another {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.another:hover {
+  background: color-mix(in srgb, var(--color-accent) 85%, var(--color-text));
+}
+
+/* Com um fragmento só, não há outro para sortear. */
+.another:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.failure {
+  max-width: 640px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  font-size: 13.5px;
+  color: var(--color-error);
+}
