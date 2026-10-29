@@ -12,6 +12,7 @@ import {
   addFragment,
   addSeed,
   editFragment,
+  editSeed,
   getLibraryData,
   latestLibraryCopyAt,
   LibraryDataError,
@@ -19,7 +20,9 @@ import {
   listSeedBoard,
   restoreFragment,
   restoreLibraryData,
-  trashFragment
+  restoreSeed,
+  trashFragment,
+  trashSeed
 } from './library-data-service'
 
 let libraryDir: string
@@ -362,6 +365,69 @@ describe('Story Seeds: o quadro', () => {
     expect(listSeedBoard(libraryDir)).toEqual([expect.objectContaining({ id: 's1', pull: 2, size: null, moods: [] })])
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
     expect(safety.some((name) => name.endsWith('antes-da-versao-3.inkbound'))).toBe(true)
+  })
+})
+
+describe('Story Seeds: editar e excluir', () => {
+  it('editar muda ideia, título, tamanho, pull e humores; a data de criação fica', () => {
+    const created = new Date('2026-10-01T10:00:00Z')
+    const edited = new Date('2026-10-29T18:00:00Z')
+    const seed = addSeed(libraryDir, idea('Um faroleiro.', { moods: ['mar'] }), created)
+    const saved = editSeed(
+      libraryDir,
+      seed.id,
+      { title: ' O Faroleiro ', premise: 'Um faroleiro recebe cartas do mar.', size: null, pull: 3, moods: ['saudade'] },
+      edited
+    )
+    expect(saved).toEqual({
+      ...seed,
+      title: 'O Faroleiro',
+      premise: 'Um faroleiro recebe cartas do mar.',
+      size: null,
+      pull: 3,
+      moods: ['saudade'],
+      updatedAt: edited.toISOString()
+    })
+    expect(getLibraryData(libraryDir).moodSuggestions).toEqual(['saudade']) // "mar" ficou sem uso
+  })
+
+  it('mudar o pull muda o lugar no quadro', () => {
+    const first = addSeed(libraryDir, idea('Primeira.', { pull: 3 }), new Date('2026-10-01T10:00:00Z'))
+    const second = addSeed(libraryDir, idea('Segunda.', { pull: 2 }), new Date('2026-10-02T10:00:00Z'))
+    expect(listSeedBoard(libraryDir).map((seed) => seed.id)).toEqual([first.id, second.id])
+    editSeed(libraryDir, second.id, idea('Segunda.', { pull: 3 }))
+    expect(listSeedBoard(libraryDir).map((seed) => seed.id)).toEqual([second.id, first.id])
+  })
+
+  it('editar recusa ideia vazia e seed que não está no quadro', () => {
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    expect(() => editSeed(libraryDir, seed.id, idea('  '))).toThrow('Escreva a ideia')
+    expect(() => editSeed(libraryDir, 'nao-existe', idea('Outra.'))).toThrow('Seed não encontrada')
+    expect(() => editSeed(libraryDir, '', idea('Outra.'))).toThrow(LibraryDataError)
+    insertRows(`INSERT INTO seed (id, premise, created_at, updated_at, promoted_at) VALUES ('s-livro', 'Virou livro.', 'x', 'x', 'x')`)
+    expect(() => editSeed(libraryDir, 's-livro', idea('Outra.'))).toThrow('Seed não encontrada')
+  })
+
+  it('excluir tira do quadro e da contagem; o Desfazer devolve (com os humores)', () => {
+    const seed = addSeed(libraryDir, idea('Um faroleiro.', { moods: ['mar'] }))
+    const deletedAt = trashSeed(libraryDir, seed.id, new Date('2026-10-29T18:00:00Z'))
+    expect(deletedAt).toBe('2026-10-29T18:00:00.000Z')
+    expect(listSeedBoard(libraryDir)).toEqual([])
+    expect(getLibraryData(libraryDir)).toMatchObject({ seeds: 0, moodSuggestions: [] })
+    expect(() => trashSeed(libraryDir, seed.id)).toThrow(LibraryDataError) // já está na lixeira
+
+    restoreSeed(libraryDir, seed.id, deletedAt)
+    expect(listSeedBoard(libraryDir)).toEqual([expect.objectContaining({ id: seed.id, moods: ['mar'] })])
+    expect(getLibraryData(libraryDir).seeds).toBe(1)
+  })
+
+  it('o Desfazer só vale para aquela exclusão (mesma data)', () => {
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    const deletedAt = trashSeed(libraryDir, seed.id)
+    expect(() => restoreSeed(libraryDir, seed.id, '2020-01-01T00:00:00.000Z')).toThrow('não está mais na lixeira')
+    expect(() => restoreSeed(libraryDir, seed.id, null)).toThrow(LibraryDataError)
+    restoreSeed(libraryDir, seed.id, deletedAt)
+    expect(() => restoreSeed(libraryDir, seed.id, deletedAt)).toThrow('não está mais na lixeira')
   })
 })
 

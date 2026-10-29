@@ -232,3 +232,36 @@ export function setSeedMoods(db: DatabaseSync, seedId: string, moodIds: readonly
   const insert = db.prepare('INSERT INTO seed_mood (seed_id, mood_id, position) VALUES (?, ?, ?)')
   moodIds.forEach((id, position) => insert.run(seedId, id, position))
 }
+
+// As funções abaixo devolvem se acharam a seed no quadro ("changes" = linhas mudadas).
+
+/** Muda uma seed do quadro. A data de criação fica (no mesmo pull, a ordem não muda). */
+export function updateSeed(db: DatabaseSync, seed: SeedFields, now: Date): boolean {
+  const { id, title, premise, size, pull } = seed
+  const result = db
+    .prepare(
+      `UPDATE seed SET title = :title, premise = :premise, size = :size, pull = :pull, updated_at = :now
+       WHERE id = :id AND deleted_at IS NULL AND promoted_at IS NULL`
+    )
+    .run({ id, title, premise, size, pull, now: now.toISOString() })
+  return Number(result.changes) > 0
+}
+
+/** Põe uma seed na lixeira, com a data da exclusão. */
+export function markSeedDeleted(db: DatabaseSync, id: string, deletedAt: string): boolean {
+  const result = db
+    .prepare(
+      `UPDATE seed SET deleted_at = :deletedAt, updated_at = :deletedAt
+       WHERE id = :id AND deleted_at IS NULL AND promoted_at IS NULL`
+    )
+    .run({ id, deletedAt })
+  return Number(result.changes) > 0
+}
+
+/** Tira da lixeira, se a data da exclusão for a mesma (o Desfazer daquela exclusão). */
+export function undeleteSeed(db: DatabaseSync, id: string, deletedAt: string, now: Date): boolean {
+  const result = db
+    .prepare('UPDATE seed SET deleted_at = NULL, updated_at = :now WHERE id = :id AND deleted_at = :deletedAt')
+    .run({ id, deletedAt, now: now.toISOString() })
+  return Number(result.changes) > 0
+}

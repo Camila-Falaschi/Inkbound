@@ -143,3 +143,12 @@ export type SeedListResult = { status: 'ok'; seeds: Seed[] } | { status: 'failed
 
 /** Resposta ao criar uma seed. */
 export type AddSeedResult = { status: 'added'; seed: Seed } | { status: 'failed'; message: string }
+
+/** Resposta ao editar uma seed. */
+export type EditSeedResult = { status: 'saved'; seed: Seed } | { status: 'failed'; message: string }
+
+/** Resposta ao excluir uma seed. deletedAt: a data da exclusão, para o Desfazer. */
+export type TrashSeedResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
+
+/** Resposta ao desfazer a exclusão de uma seed. */
+export type RestoreSeedResult = { status: 'restored' } | { status: 'failed'; message: string }

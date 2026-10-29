@@ -5,14 +5,17 @@ import type {
   AddFragmentResult,
   AddSeedResult,
   EditFragmentResult,
+  EditSeedResult,
   Fragment,
   FragmentListResult,
   FragmentOfTheDayResult,
   LibraryDataResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
+  RestoreSeedResult,
   SeedListResult,
-  TrashFragmentResult
+  TrashFragmentResult,
+  TrashSeedResult
 } from '../shared/library-data'
 import type {
   BookOverviewResult,
@@ -68,6 +71,7 @@ import {
   addFragment,
   addSeed,
   editFragment,
+  editSeed,
   getLibraryData,
   latestLibraryCopyAt,
   LibraryDataError,
@@ -75,7 +79,9 @@ import {
   listSeedBoard,
   restoreFragment,
   restoreLibraryData,
-  trashFragment
+  restoreSeed,
+  trashFragment,
+  trashSeed
 } from './services/library-data-service'
 import { chooseFragmentOfTheDay, localDateKey } from './services/fragment-of-the-day'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
@@ -176,6 +182,21 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('seeds:add', (_event, input: unknown): AddSeedResult =>
     failSafe('pregar a seed', () => ({ status: 'added', seed: addSeed(context.libraryDir, input) }))
+  )
+
+  ipcMain.handle('seeds:update', (_event, id: unknown, input: unknown): EditSeedResult =>
+    failSafe('salvar a seed', () => ({ status: 'saved', seed: editSeed(context.libraryDir, id, input) }))
+  )
+
+  ipcMain.handle('seeds:trash', (_event, id: unknown): TrashSeedResult =>
+    failSafe('excluir a seed', () => ({ status: 'trashed', deletedAt: trashSeed(context.libraryDir, id) }))
+  )
+
+  ipcMain.handle('seeds:restore', (_event, id: unknown, deletedAt: unknown): RestoreSeedResult =>
+    failSafe('restaurar a seed', () => {
+      restoreSeed(context.libraryDir, id, deletedAt)
+      return { status: 'restored' }
+    })
   )
 
   // --- Backup -----------------------------------------------------------------

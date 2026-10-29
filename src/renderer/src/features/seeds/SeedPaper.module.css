@@ -14,6 +14,62 @@
     0 8px 18px rgba(60, 45, 30, 0.08);
 }
 
+/* Selecionado (o foco está no papel ou num botão dele): contorno e alfinete na cor
+   de destaque e uma sombra maior, como o papel em destaque do design. */
+.paper:focus-within,
+.paper:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  box-shadow:
+    0 2px 3px rgba(60, 45, 30, 0.08),
+    0 14px 30px rgba(60, 45, 30, 0.16);
+}
+
+.paper:focus-within .pin {
+  background: var(--color-accent);
+}
+
+/* Em edição: o papel some e fica só o formulário (que tem o próprio papel), reto,
+   ocupando a linha inteira do quadro, até 680 px. */
+.editing {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 680px;
+}
+
+.editing:focus-visible {
+  outline: none;
+}
+
+/* Editar · Excluir: só no papel selecionado. */
+.actions {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.paper:focus-within .actions {
+  display: flex;
+}
+
+.action {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: transparent;
+  font-size: 12.5px;
+}
+
+.action:hover {
+  background: var(--color-hover);
+}
+
 /* O alfinete, no meio da borda de cima. */
 .pin {
   position: absolute;

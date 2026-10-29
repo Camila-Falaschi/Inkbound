@@ -24,13 +24,16 @@ import {
   listFragments,
   listSeedsOnBoard,
   markFragmentDeleted,
+  markSeedDeleted,
   moodCounts,
   moodId,
   moodUses,
   setFragmentMoods,
   setSeedMoods,
   undeleteFragment,
-  updateFragment
+  undeleteSeed,
+  updateFragment,
+  updateSeed
 } from '../repositories/library-data-repo'
 import { transaction } from '../storage/database'
 import { libraryFilePath, openLibraryFile } from '../storage/library-file'
@@ -107,7 +110,7 @@ export function addFragment(libraryDir: string, input: unknown, now = new Date()
 
 /** Muda um fragmento (texto, tipo, fonte, significado, humores) e devolve como ficou gravado. */
 export function editFragment(libraryDir: string, id: unknown, input: unknown, now = new Date()): Fragment {
-  const fragment = { id: asFragmentId(id), ...asFragmentInput(input) }
+  const fragment = { id: asId(id, 'fragmento'), ...asFragmentInput(input) }
   return withLibrary(libraryDir, (db) => {
     transaction(db, () => {
       if (!updateFragment(db, fragment, now)) throw new LibraryDataError(NOT_FOUND)
@@ -119,7 +122,7 @@ export function editFragment(libraryDir: string, id: unknown, input: unknown, no
 
 /** Põe um fragmento na lixeira. Devolve a data da exclusão, que o Desfazer usa. */
 export function trashFragment(libraryDir: string, id: unknown, now = new Date()): string {
-  const fragmentId = asFragmentId(id)
+  const fragmentId = asId(id, 'fragmento')
   const deletedAt = now.toISOString()
   withLibrary(libraryDir, (db) => {
     if (!markFragmentDeleted(db, fragmentId, deletedAt)) throw new LibraryDataError(NOT_FOUND)
@@ -132,7 +135,7 @@ export function trashFragment(libraryDir: string, id: unknown, now = new Date())
  * Ele volta ao mesmo lugar no mural (a ordem é pela data de criação).
  */
 export function restoreFragment(libraryDir: string, id: unknown, deletedAt: unknown, now = new Date()): void {
-  const fragmentId = asFragmentId(id)
+  const fragmentId = asId(id, 'fragmento')
   if (typeof deletedAt !== 'string') throw new LibraryDataError('Pedido inválido: exclusão sem data.')
   withLibrary(libraryDir, (db) => {
     if (!undeleteFragment(db, fragmentId, deletedAt, now)) {
@@ -169,10 +172,10 @@ function readBack(db: DatabaseSync, id: string): Fragment {
   return saved
 }
 
-// Um identificador de fragmento precisa ser um texto não vazio.
-function asFragmentId(value: unknown): string {
+// Um identificador (de fragmento ou de seed) precisa ser um texto não vazio.
+function asId(value: unknown, what: 'fragmento' | 'seed'): string {
   if (typeof value !== 'string' || value === '') {
-    throw new LibraryDataError('Pedido inválido: fragmento sem identificador.')
+    throw new LibraryDataError(`Pedido inválido: ${what} sem identificador.`)
   }
   return value
 }
@@ -229,10 +232,49 @@ export function addSeed(libraryDir: string, input: unknown, now = new Date()): S
       insertSeed(db, seed, now)
       setSeedMoods(db, seed.id, seed.moods.map((name) => moodId(db, name, now)))
     })
-    const saved = getSeed(db, seed.id)
-    if (!saved) throw new Error('A seed foi gravada, mas não pôde ser lida de volta.')
-    return saved
+    return readBackSeed(db, seed.id)
   })
+}
+
+/** Muda uma seed do quadro (ideia, título, tamanho, pull, humores) e devolve como ficou gravada. */
+export function editSeed(libraryDir: string, id: unknown, input: unknown, now = new Date()): Seed {
+  const seed = { id: asId(id, 'seed'), ...asSeedInput(input) }
+  return withLibrary(libraryDir, (db) => {
+    transaction(db, () => {
+      if (!updateSeed(db, seed, now)) throw new LibraryDataError(SEED_NOT_FOUND)
+      setSeedMoods(db, seed.id, seed.moods.map((name) => moodId(db, name, now)))
+    })
+    return readBackSeed(db, seed.id)
+  })
+}
+
+/** Tira uma seed do quadro (lixeira). Devolve a data da exclusão, que o Desfazer usa. */
+export function trashSeed(libraryDir: string, id: unknown, now = new Date()): string {
+  const seedId = asId(id, 'seed')
+  const deletedAt = now.toISOString()
+  withLibrary(libraryDir, (db) => {
+    if (!markSeedDeleted(db, seedId, deletedAt)) throw new LibraryDataError(SEED_NOT_FOUND)
+  })
+  return deletedAt
+}
+
+/** Desfaz uma exclusão: a seed volta ao quadro, se a data for a daquela exclusão. */
+export function restoreSeed(libraryDir: string, id: unknown, deletedAt: unknown, now = new Date()): void {
+  const seedId = asId(id, 'seed')
+  if (typeof deletedAt !== 'string') throw new LibraryDataError('Pedido inválido: exclusão sem data.')
+  withLibrary(libraryDir, (db) => {
+    if (!undeleteSeed(db, seedId, deletedAt, now)) {
+      throw new LibraryDataError('Esta seed não está mais na lixeira.')
+    }
+  })
+}
+
+const SEED_NOT_FOUND = 'Seed não encontrada no quadro (talvez já tenha sido excluída).'
+
+function readBackSeed(db: DatabaseSync, id: string): Seed {
+  const saved = getSeed(db, id)
+  if (!saved) throw new Error('A seed foi gravada, mas não pôde ser lida de volta.')
+  return saved
 }
 
 // Confere o que veio da tela: a ideia é obrigatória (sem os espaços das pontas);

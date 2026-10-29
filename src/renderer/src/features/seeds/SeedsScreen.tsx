@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { SeedInput } from '../../../../shared/library-data'
+import type { Seed, SeedInput } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
@@ -13,7 +13,8 @@ import styles from './SeedsScreen.module.css'
 // Story Seeds (design: StorySeeds.dc.html): um quadro de quests, com os papéis
 // pregados, as que mais puxam primeiro. Não é um kanban: não há colunas nem estados.
 // Pregar uma seed nova: pelo botão "Nova seed" ou pelo papel tracejado no fim do
-// quadro; o formulário aparece ali mesmo, num papel reto.
+// quadro; o formulário aparece ali mesmo, num papel reto. Editar e excluir: pelo
+// papel selecionado (SeedPaper). Excluir não pergunta: o aviso oferece Desfazer.
 export function SeedsScreen() {
   const [creating, setCreating] = useState(false)
 
@@ -66,6 +67,49 @@ function SeedBoard({ creating, onCreatingChange }: SeedBoardProps) {
     return true
   }
 
+  async function edit(id: string, input: SeedInput): Promise<boolean> {
+    const result = await window.inkbound
+      .editSeed(id, input)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status === 'failed') {
+      showToast(`Não foi possível salvar. ${result.message}`, { tone: 'error' })
+      return false
+    }
+    await load() // o pull pode ter mudado: o papel vai para o lugar novo
+    void reload() // os humores podem ter mudado (sugestões)
+    return true
+  }
+
+  async function trash(seed: Seed) {
+    const result = await window.inkbound
+      .trashSeed(seed.id)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status === 'failed') {
+      showToast(`Não foi possível excluir. ${result.message}`, { tone: 'error' })
+      return
+    }
+    await load()
+    void reload()
+    showToast('Seed na lixeira.', {
+      action: { label: 'Desfazer', onClick: () => void restore(seed.id, result.deletedAt) }
+    })
+  }
+
+  // O Desfazer pode ser clicado depois de sair do quadro (o aviso continua na tela).
+  // Lê o quadro de novo: a seed volta ao lugar do pull dela.
+  async function restore(id: string, deletedAt: string) {
+    const result = await window.inkbound
+      .restoreSeed(id, deletedAt)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status === 'failed') {
+      showToast(`Não foi possível desfazer. ${result.message}`, { tone: 'error' })
+      return
+    }
+    await load()
+    void reload()
+    showToast('A seed voltou para o quadro.')
+  }
+
   if (list.status === 'loading') return null
   if (list.status === 'failed') {
     return (
@@ -81,7 +125,12 @@ function SeedBoard({ creating, onCreatingChange }: SeedBoardProps) {
       {seeds.length > 1 && <p className={styles.sortNote}>Ordenadas pelo pull: as que mais puxam vêm primeiro.</p>}
       <div className={styles.board}>
         {seeds.map((seed) => (
-          <SeedPaper key={seed.id} seed={seed} />
+          <SeedPaper
+            key={seed.id}
+            seed={seed}
+            onEdit={(input) => edit(seed.id, input)}
+            onTrash={() => void trash(seed)}
+          />
         ))}
         {creating ? (
           <div className={styles.formSlot}>
