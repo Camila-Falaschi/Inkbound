@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Fragment, Seed, SeedFragment, SeedInput } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
-import { PlusIcon } from '../../components/icons'
+import { PlusIcon, ShuffleIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { fragmentLine } from '../commonplace/fragmentLine'
 import { useLibraryData } from '../library/LibraryDataProvider'
 import { LibraryDataScreen } from '../library/LibraryDataScreen'
+import { drawSeed } from './draw'
 import { EMPTY_SEED, SeedForm } from './SeedForm'
 import { SeedPaper } from './SeedPaper'
-import { useSeeds } from './useSeeds'
+import { useSeeds, type SeedListState } from './useSeeds'
 import styles from './SeedsScreen.module.css'
 
 // Story Seeds (design: StorySeeds.dc.html): um quadro de quests, com os papéis
@@ -21,6 +22,9 @@ import styles from './SeedsScreen.module.css'
 // "Guardar como seed" (no Commonplace) chega aqui com o id do fragmento na rota: o
 // formulário de seed nova abre com a ideia igual ao texto do fragmento, os humores
 // dele e ele anexado.
+//
+// "Sortear uma seed": escolhe um papel (mais chance para quem puxa mais, ver draw.ts);
+// o quadro rola até ele, que fica selecionado e dá uma balançadinha.
 
 /** O formulário de seed nova: os dados iniciais e o texto dos fragmentos já anexados. */
 interface NewSeed {
@@ -36,6 +40,19 @@ export function SeedsScreen({ fromFragment }: { fromFragment: string | null }) {
   const showToast = useToast()
   // null = formulário fechado.
   const [newSeed, setNewSeed] = useState<NewSeed | null>(null)
+  const { list, load } = useSeeds()
+  // A sorteada da vez anterior: sortear de novo não repete. Uma ref (e não um estado)
+  // porque muda na hora, sem esperar a tela ser redesenhada: cliques em sequência
+  // rápida sempre veem a sorteada certa.
+  const lastDrawn = useRef<string | null>(null)
+  const seeds = list.status === 'ok' ? list.seeds : []
+
+  function draw() {
+    const id = drawSeed(seeds, lastDrawn.current)
+    if (!id) return
+    lastDrawn.current = id
+    showDrawn(id)
+  }
 
   // "Guardar como seed": busca o fragmento e abre o formulário a partir dele. Depois
   // tira o pedido da rota, para o formulário não abrir de novo ao voltar ao quadro.
@@ -64,18 +81,42 @@ export function SeedsScreen({ fromFragment }: { fromFragment: string | null }) {
       title="Story Seeds"
       tagline="Pequenas histórias esperando alguém pegar."
       actions={
-        // Desligado enquanto o formulário está aberto: um botão principal por vez.
-        <Button onClick={() => setNewSeed(EMPTY_NEW_SEED)} disabled={newSeed !== null}>
-          <span className={styles.buttonContent}>
-            <PlusIcon size={15} />
-            Nova seed
-          </span>
-        </Button>
+        <div className={styles.headerButtons}>
+          <Button variant="secondary" onClick={draw} disabled={seeds.length === 0}>
+            <span className={styles.buttonContent}>
+              <ShuffleIcon />
+              Sortear uma seed
+            </span>
+          </Button>
+          {/* Desligado enquanto o formulário está aberto: um botão principal por vez. */}
+          <Button onClick={() => setNewSeed(EMPTY_NEW_SEED)} disabled={newSeed !== null}>
+            <span className={styles.buttonContent}>
+              <PlusIcon size={15} />
+              Nova seed
+            </span>
+          </Button>
+        </div>
       }
     >
-      <SeedBoard newSeed={newSeed} onNewSeedChange={setNewSeed} />
+      <SeedBoard list={list} load={load} newSeed={newSeed} onNewSeedChange={setNewSeed} />
     </LibraryDataScreen>
   )
+}
+
+// Mostra o papel sorteado: rola até ele, seleciona (foco) e faz a balançadinha (o CSS
+// anima o papel com o atributo data-drawn, e o atributo sai quando a animação acaba).
+function showDrawn(id: string) {
+  const paper = document.querySelector<HTMLElement>(`[data-seed-id="${id}"]`)
+  if (!paper) return
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  paper.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' })
+  paper.focus({ preventScroll: true })
+  // Tirar e pôr o atributo de novo recomeça a animação (quadro com uma seed só sorteia
+  // sempre a mesma). Ler offsetWidth no meio obriga o navegador a "ver" a troca.
+  paper.removeAttribute('data-drawn')
+  void paper.offsetWidth
+  paper.setAttribute('data-drawn', '')
+  paper.addEventListener('animationend', () => paper.removeAttribute('data-drawn'), { once: true })
 }
 
 // A seed nova a partir de um fragmento: a ideia é o texto dele (a palavra com o
@@ -89,15 +130,18 @@ function newSeedFrom(fragment: Fragment): NewSeed {
 }
 
 interface SeedBoardProps {
+  /** As seeds do quadro (lidas pelo SeedsScreen, que também precisa delas para sortear). */
+  list: SeedListState
+  /** Lê o quadro de novo. */
+  load(): Promise<void>
   /** O formulário de seed nova (null = fechado). */
   newSeed: NewSeed | null
   onNewSeedChange(newSeed: NewSeed | null): void
 }
 
-function SeedBoard({ newSeed, onNewSeedChange }: SeedBoardProps) {
+function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
   const { reload } = useLibraryData()
   const showToast = useToast()
-  const { list, load } = useSeeds()
 
   async function add(input: SeedInput): Promise<boolean> {
     const result = await window.inkbound

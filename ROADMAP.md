@@ -29,6 +29,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | C3 | Leitura do Commonplace: um fragmento por vez, com anterior, "Outro" (sorteado) e próximo, circular, respeitando os filtros do mural (que agora ficam na rota e não criam passos no Alt+←); na estante, a faixa "Do seu Commonplace" com o fragmento do dia (guardado nas configurações; "Outro →" sorteia outro) |
 | S1 | Quadro de Story Seeds: papéis pregados (tamanho, pull em bolinhas, título opcional, humores), as que mais puxam primeiro; pregar uma seed nova no próprio quadro; selecionar um papel para editar ou excluir (com Desfazer) |
 | S2 | Fragmentos nas seeds: "Guardar como seed" no Commonplace (abre a seed nova com o texto, os humores e o fragmento anexado); "N fragmentos" no papel e a lista com o papel selecionado; anexar e desanexar no formulário da seed, com busca sem maiúsculas nem acentos |
+| S3 | Sortear uma seed: escolhe um papel ao acaso, com peso igual ao pull (forte = 3 vezes a chance de leve) e sem repetir o anterior; o papel sorteado fica selecionado e dá uma balançadinha |
 
 O MVP ficou completo em 2026-10-06.
 

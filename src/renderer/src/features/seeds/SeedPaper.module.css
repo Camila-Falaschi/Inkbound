@@ -14,6 +14,34 @@
     0 8px 18px rgba(60, 45, 30, 0.08);
 }
 
+/* Sorteado ("Sortear uma seed"): uma balançadinha rápida, para o olho achar o papel. */
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(var(--tilt, 0deg));
+  }
+  25% {
+    transform: rotate(calc(var(--tilt, 0deg) - 3deg)) translateY(-4px);
+  }
+  50% {
+    transform: rotate(calc(var(--tilt, 0deg) + 3deg)) translateY(-4px);
+  }
+  75% {
+    transform: rotate(calc(var(--tilt, 0deg) - 1.5deg));
+  }
+}
+
+.paper[data-drawn] {
+  animation: wiggle 650ms ease-in-out;
+}
+
+/* Quem pediu ao sistema menos animação: o papel só fica selecionado. */
+@media (prefers-reduced-motion: reduce) {
+  .paper[data-drawn] {
+    animation: none;
+  }
+}
+
 /* Selecionado (o foco está no papel ou num botão dele): contorno e alfinete na cor
    de destaque e uma sombra maior, como o papel em destaque do design. */
 .paper:focus-within,
