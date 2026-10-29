@@ -2,16 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { SEED_SIZES, type SeedFragment, type SeedInput, type SeedSize } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { isSaveKey } from '../../lib/keyboard'
-import { fragmentLine } from '../commonplace/fragmentLine'
 import { MoodField, withPendingMood } from '../library/MoodField'
+import { FragmentPicker } from './FragmentPicker'
 import { SIZE_LABELS } from './labels'
 import { PullPicker } from './Pull'
 import styles from './SeedForm.module.css'
 
 // Formulário de uma seed, num papel reto pregado no próprio quadro (o design não
 // mostra o formulário). Campos: a ideia (obrigatória), o título (opcional), o
-// tamanho (ou "Ainda não sei"), o pull nas bolinhas e os humores. Os fragmentos
-// anexados aparecem embaixo (anexar e desanexar por aqui chega no S2b).
+// tamanho (ou "Ainda não sei"), o pull nas bolinhas, os humores e os fragmentos
+// anexados (com × para desanexar e a busca para anexar).
 // Enter salva (Shift+Enter quebra a linha da ideia); Esc ou Cancelar descarta.
 // Clicar fora não fecha: nada se perde sem querer (como nos fragmentos).
 
@@ -22,7 +22,7 @@ type SeedDraft = SeedInput & { moodText: string }
 
 interface SeedFormProps {
   initial: SeedInput
-  /** Os fragmentos anexados (os mesmos de initial.fragmentIds), para mostrar o texto. */
+  /** Os fragmentos anexados no começo (os mesmos de initial.fragmentIds), com o texto. */
   attached: SeedFragment[]
   /** Texto do botão de salvar: "Pregar" (seed nova) ou "Salvar" (edição). */
   submitLabel: string
@@ -33,6 +33,8 @@ interface SeedFormProps {
 
 export function SeedForm({ initial, attached, submitLabel, onSave, onCancel }: SeedFormProps) {
   const [draft, setDraft] = useState<SeedDraft>({ ...initial, moodText: '' })
+  // Os fragmentos anexados, com o texto (para a lista). Os ids vão para a seed ao salvar.
+  const [fragments, setFragments] = useState<SeedFragment[]>(attached)
   const [saving, setSaving] = useState(false)
   const premiseRef = useRef<HTMLTextAreaElement>(null)
   const empty = draft.premise.trim() === ''
@@ -53,7 +55,11 @@ export function SeedForm({ initial, attached, submitLabel, onSave, onCancel }: S
     if (saving || empty) return
     setSaving(true)
     const { moodText, ...input } = draft
-    const saved = await onSave({ ...input, moods: withPendingMood({ moods: input.moods, moodText }) })
+    const saved = await onSave({
+      ...input,
+      moods: withPendingMood({ moods: input.moods, moodText }),
+      fragmentIds: fragments.map((fragment) => fragment.id)
+    })
     if (!saved) setSaving(false) // deu certo: quem chamou fecha o formulário
   }
 
@@ -94,16 +100,7 @@ export function SeedForm({ initial, attached, submitLabel, onSave, onCancel }: S
       <SizePicker size={draft.size} onChange={(size) => update({ size })} />
       <PullPicker pull={draft.pull} onChange={(pull) => update({ pull })} />
       <MoodField draft={draft} onChange={update} onSave={() => void save()} />
-      {attached.length > 0 && (
-        <div className={styles.attached}>
-          <span className={styles.attachedLabel}>Fragmentos anexados</span>
-          <ul className={styles.attachedList}>
-            {attached.map((fragment) => (
-              <li key={fragment.id}>{fragmentLine(fragment)}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <FragmentPicker attached={fragments} onChange={setFragments} onSave={() => void save()} />
       <div className={styles.actions}>
         <Button variant="secondary" onClick={onCancel}>
           Cancelar
