@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Fragment, FragmentInput } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
-import {
-  draftToInput,
-  ExtraField,
-  isSaveKey,
-  KindPicker,
-  MoodField,
-  PLACEHOLDERS,
-  type FragmentDraft
-} from './FragmentFields'
+import { isSaveKey } from '../../lib/keyboard'
+import { MoodField } from '../library/MoodField'
+import { draftToInput, ExtraField, KindPicker, PLACEHOLDERS, type FragmentDraft } from './FragmentFields'
 import styles from './FragmentCard.module.css'
 
 // Edição de um fragmento dentro do próprio cartão, com os mesmos campos do topo do mural.

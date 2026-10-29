@@ -8,6 +8,11 @@ export interface LibraryCounts {
   seeds: number
   /** Humores em uso (com pelo menos um fragmento fora da lixeira), os mais usados primeiro. */
   moods: MoodCount[]
+  /**
+   * Sugestões do campo de humor: os humores em uso em fragmentos OU em seeds do quadro,
+   * os mais usados primeiro. (A seção HUMORES usa "moods", só dos fragmentos: ela filtra o mural.)
+   */
+  moodSuggestions: string[]
 }
 
 /** Um humor e quantos fragmentos o usam. */
@@ -97,3 +102,44 @@ export type RestoreFragmentResult = { status: 'restored' } | { status: 'failed';
 
 /** Resposta ao pedido do fragmento do dia (null = ainda não há fragmentos). */
 export type FragmentOfTheDayResult = { status: 'ok'; fragment: Fragment | null } | { status: 'failed'; message: string }
+
+// --- Story Seeds -----------------------------------------------------------------------
+
+/** Tamanhos de seed: flash, conto, novela, pode virar livro. */
+export const SEED_SIZES = ['flash', 'short', 'novella', 'book'] as const
+
+export type SeedSize = (typeof SEED_SIZES)[number]
+
+/** O pull vai de 1 (puxa pouco) a 3 (puxa muito): o quanto a ideia puxa você. */
+export const MAX_PULL = 3
+
+/** Uma seed do quadro, como as telas recebem. */
+export interface Seed {
+  id: string
+  /** Opcional: sem título, as primeiras palavras da ideia fazem as vezes. */
+  title: string
+  /** A ideia, em uma ou duas linhas. */
+  premise: string
+  /** null = ainda não sei. */
+  size: SeedSize | null
+  /** De 1 a 3. */
+  pull: number
+  moods: string[]
+  createdAt: string
+  updatedAt: string
+}
+
+/** O que a tela manda para criar ou editar uma seed. */
+export interface SeedInput {
+  title: string
+  premise: string
+  size: SeedSize | null
+  pull: number
+  moods: string[]
+}
+
+/** Resposta ao pedido do quadro (as que mais puxam primeiro). */
+export type SeedListResult = { status: 'ok'; seeds: Seed[] } | { status: 'failed'; message: string }
+
+/** Resposta ao criar uma seed. */
+export type AddSeedResult = { status: 'added'; seed: Seed } | { status: 'failed'; message: string }

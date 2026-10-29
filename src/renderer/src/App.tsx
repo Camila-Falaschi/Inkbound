@@ -12,10 +12,11 @@ import { useLanguageShortcut } from './features/manuscript/LanguageTabs'
 import { ManuscriptScreen } from './features/manuscript/ManuscriptScreen'
 import { StructureProvider, useStructure, type StructureState } from './features/manuscript/StructureProvider'
 import { LibraryDataProvider } from './features/library/LibraryDataProvider'
-import { EmptyNote, LibraryDataScreen } from './features/library/LibraryDataScreen'
+import { LibraryDataScreen } from './features/library/LibraryDataScreen'
 import { LibraryProvider } from './features/library/LibraryProvider'
 import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
+import { SeedsScreen } from './features/seeds/SeedsScreen'
 import { AppShell } from './layout/AppShell'
 import { BookSidebar } from './layout/BookSidebar'
 import { LibrarySidebar } from './layout/LibrarySidebar'
@@ -61,9 +62,7 @@ function CurrentScreen() {
     case 'seeds':
       return (
         <AppShell title="Story Seeds" sidebar={<LibrarySidebar />}>
-          <LibraryDataScreen title="Story Seeds" tagline="Pequenas histórias esperando alguém pegar.">
-            <EmptyNote>Ainda não há seeds no quadro.</EmptyNote>
-          </LibraryDataScreen>
+          <SeedsScreen />
         </AppShell>
       )
     case 'commonplace': {

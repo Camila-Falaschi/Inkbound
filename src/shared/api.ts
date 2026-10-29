@@ -5,6 +5,7 @@
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from './backup'
 import type {
   AddFragmentResult,
+  AddSeedResult,
   EditFragmentResult,
   FragmentInput,
   FragmentListResult,
@@ -12,6 +13,8 @@ import type {
   LibraryDataResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
+  SeedInput,
+  SeedListResult,
   TrashFragmentResult
 } from './library-data'
 import type {
@@ -75,6 +78,10 @@ export interface InkboundApi {
   getFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
   /** "Outro →": sorteia outro fragmento, que passa a ser o do dia. */
   drawAnotherFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
+  /** As seeds do quadro: as que mais puxam primeiro. */
+  listSeeds(): Promise<SeedListResult>
+  /** Prega uma seed nova no quadro. Os dados são conferidos no processo principal. */
+  addSeed(input: SeedInput): Promise<AddSeedResult>
   /** Abre a Visão geral de um livro, pelo nome da pasta dele na biblioteca. */
   getBookOverview(folderName: string): Promise<BookOverviewResult>
   /** Cria um livro novo na biblioteca. Os dados são validados no processo principal. */

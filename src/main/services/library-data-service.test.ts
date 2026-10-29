@@ -10,11 +10,13 @@ import { removeTempDir } from '../test-helpers'
 import { createBook, listBooks } from './library-service'
 import {
   addFragment,
+  addSeed,
   editFragment,
   getLibraryData,
   latestLibraryCopyAt,
   LibraryDataError,
   listCommonplace,
+  listSeedBoard,
   restoreFragment,
   restoreLibraryData,
   trashFragment
@@ -43,7 +45,7 @@ function insertRows(sql: string): void {
 describe('banco da biblioteca', () => {
   it('nasce vazio na primeira vez, numa pasta que a estante ignora', () => {
     createBook(libraryDir, { title: 'O Último Dragão', author: '', genre: '', languages: ['pt-BR'], coverColor: 'green' })
-    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0, moods: [] })
+    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0, moods: [], moodSuggestions: [] })
     expect(existsSync(libraryFilePath(libraryDir))).toBe(true)
     expect(listBooks(libraryDir).map((entry) => entry.folderName)).toEqual(['O Último Dragão'])
   })
@@ -56,7 +58,7 @@ describe('banco da biblioteca', () => {
       INSERT INTO seed (id, premise, created_at, updated_at) VALUES ('s1', 'Um faroleiro recebe cartas para o mar.', 'x', 'x');
       INSERT INTO seed (id, premise, created_at, updated_at, promoted_at) VALUES ('s2', 'A última encadernadora.', 'x', 'x', 'x');
     `)
-    expect(getLibraryData(libraryDir)).toEqual({ fragments: 1, seeds: 1, moods: [] })
+    expect(getLibraryData(libraryDir)).toEqual({ fragments: 1, seeds: 1, moods: [], moodSuggestions: [] })
   })
 
   it('o banco recusa dados inválidos (tipo de fragmento, pull fora de 1–3)', () => {
@@ -89,7 +91,7 @@ describe('banco da biblioteca', () => {
 
     expect(() => getLibraryData(libraryDir)).toThrow(StorageError)
     restoreLibraryData(libraryDir)
-    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0, moods: [] })
+    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0, moods: [], moodSuggestions: [] })
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
     expect(safety.some((name) => name.endsWith('biblioteca.inkbound.danificado'))).toBe(true)
   })
@@ -229,7 +231,7 @@ describe('Commonplace: humores', () => {
 
     expect(listCommonplace(libraryDir)).toEqual([expect.objectContaining({ id: 'f1', text: 'Antigo.', moods: [] })])
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
-    expect(safety.some((name) => name.endsWith('antes-da-versao-2.inkbound'))).toBe(true)
+    expect(safety.some((name) => name.endsWith(`antes-da-versao-${LIBRARY_MIGRATIONS.length}.inkbound`))).toBe(true)
     expect(editFragment(libraryDir, 'f1', { ...phrase('Antigo.'), moods: ['mar'] }).moods).toEqual(['mar'])
   })
 
@@ -286,6 +288,87 @@ describe('Commonplace: humores', () => {
     expect(addFragment(libraryDir, { ...phrase('Três.'), moods: [42, 'mar'] }).moods).toEqual(['mar'])
   })
 })
+
+describe('Story Seeds: o quadro', () => {
+  it('prega uma seed e devolve como ficou gravada', () => {
+    const now = new Date('2026-10-29T15:00:00.000Z')
+    const seed = addSeed(
+      libraryDir,
+      { title: '  O Faroleiro ', premise: ' Um faroleiro recebe cartas endereçadas ao mar. ', size: 'short', pull: 3, moods: ['Mar'] },
+      now
+    )
+    expect(seed).toEqual({
+      id: expect.any(String),
+      title: 'O Faroleiro',
+      premise: 'Um faroleiro recebe cartas endereçadas ao mar.',
+      size: 'short',
+      pull: 3,
+      moods: ['mar'],
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString()
+    })
+    expect(listSeedBoard(libraryDir)).toEqual([seed])
+    expect(getLibraryData(libraryDir).seeds).toBe(1)
+  })
+
+  it('título é opcional e o tamanho pode ficar para depois ("ainda não sei")', () => {
+    const seed = addSeed(libraryDir, idea('A última encadernadora.', { size: null }))
+    expect([seed.title, seed.size]).toEqual(['', null])
+  })
+
+  it('recusa ideia vazia, tamanho desconhecido e pull fora de 1 a 3', () => {
+    expect(() => addSeed(libraryDir, idea('   '))).toThrow('Escreva a ideia')
+    expect(() => addSeed(libraryDir, idea('Uma ideia.', { size: 'epic' }))).toThrow(LibraryDataError)
+    expect(() => addSeed(libraryDir, idea('Uma ideia.', { pull: 0 }))).toThrow('o pull vai de 1 a 3')
+    expect(() => addSeed(libraryDir, idea('Uma ideia.', { pull: 4 }))).toThrow(LibraryDataError)
+    expect(() => addSeed(libraryDir, idea('Uma ideia.', { pull: 2.5 }))).toThrow(LibraryDataError)
+    expect(() => addSeed(libraryDir, null)).toThrow(LibraryDataError)
+    expect(listSeedBoard(libraryDir)).toEqual([])
+  })
+
+  it('ordem: as que mais puxam primeiro; no mesmo pull, as mais novas; sem lixeira nem promovidas', () => {
+    const light = addSeed(libraryDir, idea('Leve.', { pull: 1 }), new Date('2026-10-01T10:00:00Z'))
+    const oldStrong = addSeed(libraryDir, idea('Forte antiga.', { pull: 3 }), new Date('2026-10-02T10:00:00Z'))
+    const newStrong = addSeed(libraryDir, idea('Forte nova.', { pull: 3 }), new Date('2026-10-03T10:00:00Z'))
+    const medium = addSeed(libraryDir, idea('Média.', { pull: 2 }), new Date('2026-10-04T10:00:00Z'))
+    insertRows(`
+      INSERT INTO seed (id, premise, pull, created_at, updated_at, deleted_at) VALUES ('s-lixo', 'Na lixeira.', 3, 'x', 'x', 'x');
+      INSERT INTO seed (id, premise, pull, created_at, updated_at, promoted_at) VALUES ('s-livro', 'Virou livro.', 3, 'x', 'x', 'x');
+    `)
+    expect(listSeedBoard(libraryDir).map((seed) => seed.id)).toEqual([newStrong.id, oldStrong.id, medium.id, light.id])
+  })
+
+  it('humores das seeds entram nas sugestões, mas não na seção HUMORES (que filtra o mural)', () => {
+    addFragment(libraryDir, { ...phrase('O sal nas janelas.'), moods: ['mar'] })
+    addSeed(libraryDir, idea('Um faroleiro.', { moods: ['mar', 'saudade'] }))
+    addSeed(libraryDir, idea('Uma encadernadora.', { moods: ['saudade'] }))
+    const data = getLibraryData(libraryDir)
+    expect(data.moods).toEqual([{ name: 'mar', count: 1 }])
+    expect(data.moodSuggestions).toEqual(['mar', 'saudade'])
+    // O humor é o mesmo para fragmentos e seeds: nada duplicado.
+    const db = openLibraryFile(libraryDir)
+    try {
+      expect(db.prepare('SELECT count(*) AS total FROM mood').get()).toEqual({ total: 2 })
+    } finally {
+      db.close()
+    }
+  })
+
+  it('banco da versão 2 (com seeds) ganha os humores das seeds, com cópia de segurança antes', () => {
+    const old = openLibraryFile(libraryDir, LIBRARY_MIGRATIONS.slice(0, 2))
+    old.exec(`INSERT INTO seed (id, premise, created_at, updated_at) VALUES ('s1', 'Antiga.', 'x', 'x')`)
+    old.close()
+
+    expect(listSeedBoard(libraryDir)).toEqual([expect.objectContaining({ id: 's1', pull: 2, size: null, moods: [] })])
+    const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
+    expect(safety.some((name) => name.endsWith('antes-da-versao-3.inkbound'))).toBe(true)
+  })
+})
+
+// Um pedido de seed, como a tela manda (pull 2 e tamanho "conto", se não disser outra coisa).
+function idea(premise: string, changes: Record<string, unknown> = {}) {
+  return { title: '', premise, size: 'short', pull: 2, moods: [], ...changes }
+}
 
 // Um pedido de frase, como a tela manda.
 function phrase(text: string) {

@@ -3,6 +3,7 @@ import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
   AddFragmentResult,
+  AddSeedResult,
   EditFragmentResult,
   Fragment,
   FragmentListResult,
@@ -10,6 +11,7 @@ import type {
   LibraryDataResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
+  SeedListResult,
   TrashFragmentResult
 } from '../shared/library-data'
 import type {
@@ -64,11 +66,13 @@ import {
 } from './services/structure-service'
 import {
   addFragment,
+  addSeed,
   editFragment,
   getLibraryData,
   latestLibraryCopyAt,
   LibraryDataError,
   listCommonplace,
+  listSeedBoard,
   restoreFragment,
   restoreLibraryData,
   trashFragment
@@ -162,6 +166,16 @@ export function registerIpcHandlers(context: IpcContext): void {
       restoreFragment(context.libraryDir, id, deletedAt)
       return { status: 'restored' }
     })
+  )
+
+  // --- Story Seeds (o quadro de quests) ------------------------------------------------
+
+  ipcMain.handle('seeds:list', (): SeedListResult =>
+    failSafe('ler o quadro de seeds', () => ({ status: 'ok', seeds: listSeedBoard(context.libraryDir) }))
+  )
+
+  ipcMain.handle('seeds:add', (_event, input: unknown): AddSeedResult =>
+    failSafe('pregar a seed', () => ({ status: 'added', seed: addSeed(context.libraryDir, input) }))
   )
 
   // --- Backup -----------------------------------------------------------------

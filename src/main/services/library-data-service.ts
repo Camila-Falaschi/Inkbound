@@ -5,21 +5,30 @@ import {
   cleanMoodList,
   FRAGMENT_KINDS,
   MAX_MOOD_LENGTH,
+  MAX_PULL,
+  SEED_SIZES,
   type Fragment,
   type FragmentInput,
   type LibraryCounts,
-  type MoodCount
+  type MoodCount,
+  type Seed,
+  type SeedInput
 } from '../../shared/library-data'
 import {
   countFragments,
   countSeedsOnBoard,
   getFragment,
+  getSeed,
   insertFragment,
+  insertSeed,
   listFragments,
+  listSeedsOnBoard,
   markFragmentDeleted,
   moodCounts,
   moodId,
+  moodUses,
   setFragmentMoods,
+  setSeedMoods,
   undeleteFragment,
   updateFragment
 } from '../repositories/library-data-repo'
@@ -50,7 +59,12 @@ export function getLibraryData(libraryDir: string, options: { safetyCopy?: boole
   const db = openLibraryFile(libraryDir)
   try {
     if (options.safetyCopy && existed && needsSafetyCopy(filePath)) createSafetyCopy(db, filePath, 'abertura')
-    return { fragments: countFragments(db), seeds: countSeedsOnBoard(db), moods: moodsInUse(db) }
+    return {
+      fragments: countFragments(db),
+      seeds: countSeedsOnBoard(db),
+      moods: moodsInUse(db),
+      moodSuggestions: moodSuggestions(db)
+    }
   } finally {
     db.close()
   }
@@ -134,6 +148,14 @@ function saveMoods(db: DatabaseSync, fragmentId: string, moods: readonly string[
   setFragmentMoods(db, fragmentId, moods.map((name) => moodId(db, name, now)))
 }
 
+// Sugestões do campo de humor: os humores de fragmentos e de seeds do quadro, os mais
+// usados primeiro (empate em ordem alfabética do português).
+function moodSuggestions(db: DatabaseSync): string[] {
+  return moodUses(db)
+    .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name, 'pt-BR'))
+    .map((mood) => mood.name)
+}
+
 // Humores em uso, os mais usados primeiro; empate em ordem alfabética do português
 // (o ORDER BY do SQLite poria "ânimo" depois de "zelo").
 function moodsInUse(db: DatabaseSync): MoodCount[] {
@@ -187,6 +209,52 @@ function asMoodList(value: unknown): string[] {
 
 function asTrimmedString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
+}
+
+// ---------------------------------------------------------------------------
+// Story Seeds: o quadro de quests
+// ---------------------------------------------------------------------------
+
+/** As seeds do quadro: as que mais puxam primeiro; no mesmo pull, as mais novas primeiro. */
+export function listSeedBoard(libraryDir: string): Seed[] {
+  return withLibrary(libraryDir, (db) => listSeedsOnBoard(db))
+}
+
+/** Prega uma seed nova no quadro e devolve como ficou gravada. Os dados vêm da tela: são conferidos aqui. */
+export function addSeed(libraryDir: string, input: unknown, now = new Date()): Seed {
+  const seed = { id: randomUUID(), ...asSeedInput(input) }
+  return withLibrary(libraryDir, (db) => {
+    // Transação: a seed e os humores dela são gravados juntos, ou nada é.
+    transaction(db, () => {
+      insertSeed(db, seed, now)
+      setSeedMoods(db, seed.id, seed.moods.map((name) => moodId(db, name, now)))
+    })
+    const saved = getSeed(db, seed.id)
+    if (!saved) throw new Error('A seed foi gravada, mas não pôde ser lida de volta.')
+    return saved
+  })
+}
+
+// Confere o que veio da tela: a ideia é obrigatória (sem os espaços das pontas);
+// o título é opcional; o tamanho é um dos quatro ou vazio ("ainda não sei");
+// o pull vai de 1 a 3; os humores passam pela mesma arrumação dos fragmentos.
+function asSeedInput(input: unknown): SeedInput {
+  const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
+  const premise = asTrimmedString(raw['premise'])
+  if (premise === '') throw new LibraryDataError('Escreva a ideia da seed antes de pregar no quadro.')
+
+  let size: SeedInput['size'] = null
+  if (raw['size'] !== null && raw['size'] !== undefined) {
+    size = SEED_SIZES.find((candidate) => candidate === raw['size']) ?? null
+    if (!size) throw new LibraryDataError('Pedido inválido: tamanho de seed desconhecido.')
+  }
+
+  const pull = raw['pull']
+  if (typeof pull !== 'number' || !Number.isInteger(pull) || pull < 1 || pull > MAX_PULL) {
+    throw new LibraryDataError(`Pedido inválido: o pull vai de 1 a ${MAX_PULL}.`)
+  }
+
+  return { title: asTrimmedString(raw['title']), premise, size, pull, moods: asMoodList(raw['moods']) }
 }
 
 // Abre o banco da biblioteca, faz o trabalho e fecha, mesmo se der erro.

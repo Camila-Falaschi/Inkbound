@@ -3,16 +3,9 @@ import type { AddFragmentResult, Fragment, FragmentKind } from '../../../../shar
 import { Button } from '../../components/Button'
 import { PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
-import {
-  draftToInput,
-  EMPTY_DRAFT,
-  ExtraField,
-  isSaveKey,
-  KindPicker,
-  MoodField,
-  PLACEHOLDERS,
-  type FragmentDraft
-} from './FragmentFields'
+import { isSaveKey } from '../../lib/keyboard'
+import { MoodField } from '../library/MoodField'
+import { draftToInput, EMPTY_DRAFT, ExtraField, KindPicker, PLACEHOLDERS, type FragmentDraft } from './FragmentFields'
 import styles from './FragmentCapture.module.css'
 
 // Campo do topo do mural, para escrever um fragmento e guardar (design: Commonplace.dc.html).

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { Fragment, FragmentInput, MoodCount } from '../../shared/library-data'
+import type { Fragment, FragmentInput, MoodCount, Seed, SeedInput } from '../../shared/library-data'
 
 // SQL do banco da biblioteca (Story Seeds e Commonplace). Sem regras: quem
 // decide o que pode é o library-data-service.
@@ -140,4 +140,95 @@ export function moodCounts(db: DatabaseSync): MoodCount[] {
        GROUP BY m.id`
     )
     .all() as unknown as MoodCount[]
+}
+
+/**
+ * Humores em uso em fragmentos fora da lixeira OU em seeds do quadro, com quantas vezes
+ * cada um aparece (para as sugestões do campo de humor).
+ */
+export function moodUses(db: DatabaseSync): { name: string; uses: number }[] {
+  return db
+    .prepare(
+      `SELECT m.name, count(*) AS uses
+       FROM mood m
+       JOIN (
+         SELECT fm.mood_id FROM fragment_mood fm
+         JOIN fragment f ON f.id = fm.fragment_id
+         WHERE f.deleted_at IS NULL
+         UNION ALL
+         SELECT sm.mood_id FROM seed_mood sm
+         JOIN seed s ON s.id = sm.seed_id
+         WHERE s.deleted_at IS NULL AND s.promoted_at IS NULL
+       ) used ON used.mood_id = m.id
+       GROUP BY m.id`
+    )
+    .all() as { name: string; uses: number }[]
+}
+
+// --- Story Seeds ------------------------------------------------------------------------
+
+// Colunas do banco (snake_case) com os nomes que as telas usam (camelCase).
+const SEED_COLUMNS = `id, title, premise, size, pull, created_at AS createdAt, updated_at AS updatedAt`
+
+/** Uma linha da tabela seed (os humores ficam em outra tabela). */
+type SeedRow = Omit<Seed, 'moods'>
+
+/** O que vai para a tabela seed ao criar ou mudar (os humores vão à parte). */
+export type SeedFields = Omit<SeedInput, 'moods'> & { id: string }
+
+/**
+ * As seeds do quadro (fora da lixeira e não promovidas a livro), cada uma com os seus
+ * humores. Ordem: as que mais puxam primeiro; no mesmo pull, as mais novas primeiro.
+ */
+export function listSeedsOnBoard(db: DatabaseSync): Seed[] {
+  const rows = db
+    .prepare(
+      `SELECT ${SEED_COLUMNS} FROM seed
+       WHERE deleted_at IS NULL AND promoted_at IS NULL
+       ORDER BY pull DESC, created_at DESC, rowid DESC`
+    )
+    .all() as unknown as SeedRow[]
+
+  // Os humores de todas as seeds numa consulta só, agrupados por seed.
+  const links = db
+    .prepare(
+      `SELECT sm.seed_id AS seedId, m.name
+       FROM seed_mood sm
+       JOIN mood m ON m.id = sm.mood_id
+       JOIN seed s ON s.id = sm.seed_id
+       WHERE s.deleted_at IS NULL AND s.promoted_at IS NULL
+       ORDER BY sm.seed_id, sm.position`
+    )
+    .all() as { seedId: string; name: string }[]
+  const moods = new Map<string, string[]>()
+  for (const link of links) moods.set(link.seedId, [...(moods.get(link.seedId) ?? []), link.name])
+
+  return rows.map((row) => ({ ...row, moods: moods.get(row.id) ?? [] }))
+}
+
+export function getSeed(db: DatabaseSync, id: string): Seed | null {
+  const row = db.prepare(`SELECT ${SEED_COLUMNS} FROM seed WHERE id = ?`).get(id) as SeedRow | undefined
+  if (!row) return null
+  const moods = db
+    .prepare(
+      `SELECT m.name FROM seed_mood sm JOIN mood m ON m.id = sm.mood_id
+       WHERE sm.seed_id = ? ORDER BY sm.position`
+    )
+    .all(id) as { name: string }[]
+  return { ...row, moods: moods.map((mood) => mood.name) }
+}
+
+export function insertSeed(db: DatabaseSync, seed: SeedFields, now: Date): void {
+  const { id, title, premise, size, pull } = seed
+  db.prepare(
+    `INSERT INTO seed (id, title, premise, size, pull, created_at, updated_at)
+     VALUES (:id, :title, :premise, :size, :pull, :now, :now)`
+  ).run({ id, title, premise, size, pull, now: now.toISOString() })
+}
+
+/** Troca os humores de uma seed pela lista dada, guardando a ordem dela. */
+export function setSeedMoods(db: DatabaseSync, seedId: string, moodIds: readonly number[]): void {
+  db.prepare('DELETE FROM seed_mood WHERE seed_id = ?').run(seedId)
+  const insert = db.prepare('INSERT INTO seed_mood (seed_id, mood_id, position) VALUES (?, ?, ?)')
+  moodIds.forEach((id, position) => insert.run(seedId, id, position))
 }

@@ -57,6 +57,10 @@
 
   /* Fundo escurecido atrás de uma caixa de diálogo */
   --color-backdrop: rgba(50, 38, 25, 0.35);
+
+  /* Quadro das Story Seeds: a cortiça e o alfinete dos papéis (StorySeeds.dc.html) */
+  --color-board: #e9e2d5;
+  --color-pin: #9c8a6e;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -94,5 +98,8 @@
 
     --color-danger: #c0503d; /* derivado: o design não mostra este botão no escuro */
     --color-backdrop: rgba(0, 0, 0, 0.5);
+
+    --color-board: #171512; /* derivado: mais escuro que o fundo, para os papéis se destacarem */
+    --color-pin: #7d6f5a; /* derivado */
   }
 }
