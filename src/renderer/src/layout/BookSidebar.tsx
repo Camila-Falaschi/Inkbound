@@ -1,5 +1,5 @@
 import { COVER_PALETTES } from '../components/BookCover'
-import { LockIcon, ManuscriptIcon, OverviewIcon, SwitchIcon, TrashIcon } from '../components/icons'
+import { BrainstormIcon, LockIcon, ManuscriptIcon, OverviewIcon, SwitchIcon, TrashIcon } from '../components/icons'
 import { useOpenBook } from '../features/book/OpenBookProvider'
 import { useStructure } from '../features/manuscript/StructureProvider'
 import { StructureTree } from '../features/manuscript/StructureTree'
@@ -71,6 +71,16 @@ export function BookSidebar() {
         >
           <OverviewIcon />
           Visão geral
+        </button>
+        {/* Na ordem em que a história acontece: primeiro as ideias, depois o livro. */}
+        <button
+          type="button"
+          className={styles.item}
+          aria-current={route.name === 'book' && route.view === 'brainstorm' ? 'page' : undefined}
+          onClick={() => navigate({ name: 'book', folderName, view: 'brainstorm' })}
+        >
+          <BrainstormIcon />
+          Brainstorm
         </button>
         <button
           type="button"

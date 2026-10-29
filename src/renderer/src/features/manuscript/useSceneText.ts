@@ -3,7 +3,6 @@ import { useEditor, useEditorState, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { useEffect, useRef, useState } from 'react'
 import type { Language } from '../../../../shared/book'
-import type { SaveSceneTextResult } from '../../../../shared/manuscript'
 import { docWordCount, type RichTextDoc } from '../../../../shared/rich-text'
 import { useToast } from '../../components/Toast'
 import { useOpenBook } from '../book/OpenBookProvider'
@@ -12,7 +11,9 @@ import { useStructure } from './StructureProvider'
 
 // O texto de uma cena num idioma: carregar (useStoredText) e editar e salvar
 // (useTextEditor). A folha única (SceneEditor) usa um editor; o modo lado a lado
-// (SplitView), um por idioma.
+// (SplitView), um por idioma. O editor com salvamento automático em si
+// (useAutosaveEditor) não sabe onde o texto mora: a cena e o Brainstorm do livro
+// usam o mesmo, cada um com a sua forma de gravar.
 //
 // Quando o texto é salvo:
 //   - sozinho, 2 s depois da última tecla;
@@ -88,6 +89,9 @@ export function useStoredText(language: Language, sceneId: string): StoredText {
 
 export type SaveStatus = 'saved' | 'unsaved' | 'saving' | 'failed'
 
+/** O resultado de gravar um texto (uma cena, o Brainstorm...). */
+export type SaveTextResult = { status: 'saved' } | { status: 'failed'; message: string }
+
 interface TextEditorOptions {
   sceneId: string
   language: Language
@@ -104,15 +108,51 @@ interface TextEditorOptions {
  * Quem usa deve recriar o componente (com "key") ao mudar de cena ou de idioma:
  * ao sair, o componente salva o que estiver pendente.
  */
-export function useTextEditor({ sceneId, language, initialDoc, label, className }: TextEditorOptions): {
+export function useTextEditor({ sceneId, language, initialDoc, label, className }: TextEditorOptions) {
+  const { folderName } = useOpenBook()
+  const structure = useStructure()
+  return useAutosaveEditor({
+    initialDoc,
+    saveDoc: (doc) => window.inkbound.saveSceneText(folderName, language, sceneId, doc),
+    onSaved: () => void structure.refresh(), // palavras na árvore e na Visão geral
+    lang: language,
+    label,
+    className
+  })
+}
+
+interface AutosaveEditorOptions {
+  /** Texto gravado; null = ainda vazio. */
+  initialDoc: RichTextDoc | null
+  /** Grava o texto onde ele mora (a cena num idioma, o Brainstorm do livro...). */
+  saveDoc(doc: RichTextDoc): Promise<SaveTextResult>
+  /** Chamado depois de cada salvamento que deu certo. */
+  onSaved?(): void
+  /** Idioma do texto (atributo lang do HTML). */
+  lang: string
+  /** Nome do campo de texto para leitores de tela. */
+  label: string
+  /** Classe CSS do elemento editável. */
+  className: string
+}
+
+/**
+ * Um editor TipTap com salvamento automático (ver as regras no começo do arquivo).
+ * Quem usa deve recriar o componente (com "key") ao mudar de texto: ao sair, o
+ * componente salva o que estiver pendente.
+ */
+export function useAutosaveEditor({ initialDoc, saveDoc, onSaved, lang, label, className }: AutosaveEditorOptions): {
   editor: Editor
   status: SaveStatus
   words: number
   isEmpty: boolean
 } {
-  const { folderName } = useOpenBook()
-  const structure = useStructure()
   const showToast = useToast()
+  // Sempre as versões mais novas de saveDoc e onSaved (elas mudam a cada render).
+  const saveDocRef = useRef(saveDoc)
+  saveDocRef.current = saveDoc
+  const onSavedRef = useRef(onSaved)
+  onSavedRef.current = onSaved
 
   // Versão do texto que ainda não foi salva (null = nada pendente).
   // É um documento do ProseMirror, que nunca muda depois de criado:
@@ -133,7 +173,7 @@ export function useTextEditor({ sceneId, language, initialDoc, label, className 
     // nada muda sozinho enquanto se escreve.
     enableInputRules: false,
     enablePasteRules: false,
-    editorProps: { attributes: { class: className, lang: language, 'aria-label': label } },
+    editorProps: { attributes: { class: className, lang, 'aria-label': label } },
     onUpdate: ({ editor: current }) => {
       pending.current = current.state.doc
       setStatus('unsaved')
@@ -180,9 +220,9 @@ export function useTextEditor({ sceneId, language, initialDoc, label, className 
     pending.current = null
     setStatus('saving')
 
-    let result: SaveSceneTextResult
+    let result: SaveTextResult
     try {
-      result = await window.inkbound.saveSceneText(folderName, language, sceneId, doc.toJSON() as RichTextDoc)
+      result = await saveDocRef.current(doc.toJSON() as RichTextDoc)
     } catch (error) {
       result = { status: 'failed', message: String(error) }
     }
@@ -200,7 +240,7 @@ export function useTextEditor({ sceneId, language, initialDoc, label, className 
     }
     lastSaveFailed.current = false
     setStatus(pending.current ? 'unsaved' : 'saved')
-    void structure.refresh() // palavras na árvore e na Visão geral
+    onSavedRef.current?.()
     return true
   }
 

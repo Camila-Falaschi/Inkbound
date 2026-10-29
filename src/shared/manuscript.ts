@@ -102,5 +102,13 @@ export type SceneVersionResult = { status: 'ok'; doc: RichTextDoc } | { status: 
 /** Resposta de gravar o texto de uma cena, com as palavras contadas no processo principal. */
 export type SaveSceneTextResult = { status: 'saved'; wordCount: number } | { status: 'failed'; message: string }
 
+/** Resposta ao pedido do Brainstorm do livro. doc null = ainda vazio. */
+export type BrainstormResult =
+  | { status: 'ok'; doc: RichTextDoc | null; wordCount: number }
+  | { status: 'failed'; message: string }
+
+/** Resposta ao salvar o Brainstorm. */
+export type SaveBrainstormResult = { status: 'saved'; wordCount: number } | { status: 'failed'; message: string }
+
 /** Resposta de renomear, mover e restaurar um item. */
 export type StructureChangeResult = { status: 'done' } | { status: 'failed'; message: string }

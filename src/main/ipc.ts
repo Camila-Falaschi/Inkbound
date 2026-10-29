@@ -29,6 +29,8 @@ import type {
 } from '../shared/book'
 import type {
   AddItemResult,
+  BrainstormResult,
+  SaveBrainstormResult,
   SaveSceneTextResult,
   SceneHistoryResult,
   SceneTextResult,
@@ -48,6 +50,7 @@ import {
   updateBookInfo
 } from './services/library-service'
 import { checkBackupDir, createBackup } from './services/backup-service'
+import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-service'
 import { StructureError } from './services/manuscript-service'
 import {
   addBookChapter,
@@ -383,6 +386,19 @@ export function registerIpcHandlers(context: IpcContext): void {
         restoreBookItem(libraryDir, folderName, itemId, deletedAt)
         return { status: 'done' }
       })
+  )
+
+  // --- Brainstorm do livro (uma página só, sem idioma) ------------------------------
+
+  ipcMain.handle('brainstorm:get', (_event, folderName: unknown): BrainstormResult =>
+    failSafe('ler o Brainstorm', () => ({ status: 'ok', ...getBookBrainstorm(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('brainstorm:save', (_event, folderName: unknown, doc: unknown): SaveBrainstormResult =>
+    failSafe('salvar o Brainstorm', () => ({
+      status: 'saved',
+      wordCount: saveBookBrainstorm(libraryDir, folderName, doc)
+    }))
   )
 
   // --- Texto das cenas -------------------------------------------------------------

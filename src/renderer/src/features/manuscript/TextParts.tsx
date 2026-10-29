@@ -9,7 +9,8 @@ import { LanguageTabs } from './LanguageTabs'
 import type { SaveStatus } from './useSceneText'
 import styles from './TextParts.module.css'
 
-// Peças do Manuscrito usadas pela folha única (SceneEditor) e pelo modo lado a lado (SplitView).
+// Peças do Manuscrito usadas pela folha única (SceneEditor), pelo modo lado a lado
+// (SplitView) e pela página de Brainstorm.
 
 /**
  * Barra de cima: onde a pessoa está à esquerda, abas de idioma no centro e,
@@ -29,6 +30,18 @@ export function TopBar({ path, right }: { path: StructureNode[]; right?: React.R
         ))}
       </nav>
       <LanguageTabs />
+      {right && <div className={styles.meta}>{right}</div>}
+    </div>
+  )
+}
+
+/** A mesma barra de cima, só com um título à esquerda (ex.: "Brainstorm"), sem abas de idioma. */
+export function SimpleTopBar({ title, right }: { title: string; right?: React.ReactNode }) {
+  return (
+    <div className={styles.topBar}>
+      <span className={styles.breadcrumb}>
+        <span className={styles.here}>{title}</span>
+      </span>
       {right && <div className={styles.meta}>{right}</div>}
     </div>
   )
@@ -61,13 +74,21 @@ export function PaperHeading({ path, language }: { path: StructureNode[]; langua
   )
 }
 
-/** O texto: ocupa o resto da folha, com a dica "Comece a escrever aqui." na página vazia. */
-export function TextBody({ editor, isEmpty }: { editor: Editor; isEmpty: boolean }) {
+/** O texto: ocupa o resto da folha, com uma dica na página vazia ("Comece a escrever aqui."). */
+export function TextBody({
+  editor,
+  isEmpty,
+  hint = 'Comece a escrever aqui.'
+}: {
+  editor: Editor
+  isEmpty: boolean
+  hint?: string
+}) {
   return (
     <div className={styles.body}>
       {isEmpty && (
         <p className={styles.emptyHint} aria-hidden="true">
-          Comece a escrever aqui.
+          {hint}
         </p>
       )}
       <EditorContent editor={editor} className={styles.content} />

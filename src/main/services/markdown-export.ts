@@ -3,6 +3,7 @@ import type { Book, Language } from '../../shared/book'
 import { paperLabel } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
 import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
+import { getBrainstorm } from './brainstorm-service'
 import { getSceneText, getStructure } from './manuscript-service'
 
 // Cópia em Markdown de um livro, para o backup: um arquivo por idioma, que abre
@@ -17,6 +18,7 @@ import { getSceneText, getStructure } from './manuscript-service'
 // Os rótulos seguem o idioma do texto ("Capítulo 1" / "Chapter 1"), como na folha.
 // Cenas só aparecem quando o capítulo tem mais de uma (como na árvore).
 // Partes, capítulos e cenas na lixeira ficam de fora.
+// O Brainstorm (sem idioma) vira um arquivo à parte: "# O Último Dragão — Brainstorm".
 
 /** Texto de uma cena: o documento, null (ainda sem texto) ou "unreadable" (não deu para ler). */
 export type SceneTextForExport = RichTextDoc | null | 'unreadable'
@@ -172,4 +174,21 @@ export function exportBookMarkdown(db: DatabaseSync, book: Book): { language: La
       }
     })
   }))
+}
+
+/**
+ * O Brainstorm do livro em Markdown, para o backup. null quando ainda está vazio: aí
+ * não vira arquivo. Se o texto não puder ser lido, o arquivo sai com o aviso.
+ */
+export function exportBrainstormMarkdown(db: DatabaseSync, book: Book): string | null {
+  const title = `# ${escapeHeading(book.title)} — Brainstorm`
+  let doc: RichTextDoc | null
+  try {
+    doc = getBrainstorm(db).doc
+  } catch {
+    return `${title}\n\n${UNREADABLE}\n`
+  }
+  const blocks = doc ? docToBlocks(doc) : []
+  if (blocks.length === 0) return null
+  return [title, ...blocks].join('\n\n') + '\n'
 }

@@ -2,6 +2,7 @@ import { ToastProvider } from './components/Toast'
 import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
+import { BrainstormScreen } from './features/brainstorm/BrainstormScreen'
 import { CommonplaceReadingScreen } from './features/commonplace/CommonplaceReadingScreen'
 import { CommonplaceScreen } from './features/commonplace/CommonplaceScreen'
 import { CommonplaceTabs } from './features/commonplace/CommonplaceTabs'
@@ -130,6 +131,8 @@ function bookView(route: BookRoute, structure: StructureState): { viewTitle: str
       return { viewTitle: 'Editar informações', screen: <EditBookScreen /> }
     case 'trash':
       return { viewTitle: 'Lixeira', screen: <TrashScreen /> }
+    case 'brainstorm':
+      return { viewTitle: 'Brainstorm', screen: <BrainstormScreen /> }
     case 'manuscript': {
       // Como no design: "O Último Dragão — Capítulo 1".
       const path = structure.status === 'ok' && route.sceneId ? findPath(structure.nodes, route.sceneId) : null

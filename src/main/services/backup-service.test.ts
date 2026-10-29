@@ -10,6 +10,7 @@ import { StorageError } from '../storage/errors'
 import { removeTempDir } from '../test-helpers'
 import { checkBackupDir, createBackup } from './backup-service'
 import { getLibraryData } from './library-data-service'
+import { saveBookBrainstorm } from './brainstorm-service'
 import { createBook, getBookOverview, withBook } from './library-service'
 import { addChapter, saveSceneText } from './manuscript-service'
 import { moveBookToTrash } from './trash-service'
@@ -97,6 +98,26 @@ describe('createBackup', () => {
     expect(readFileSync(join(backupDir, report.folderName, 'LEIA-ME.txt'), 'utf8')).toContain('Markdown')
     const manifest = JSON.parse(readFileSync(join(backupDir, report.folderName, 'backup.json'), 'utf8'))
     expect(manifest.books[0].markdown).toEqual(['O Último Dragão (Português).md', 'O Último Dragão (English).md'])
+  })
+
+  it('cópia em Markdown: o Brainstorm vira um arquivo à parte (só quando tem texto)', () => {
+    const { folderName } = created(createBook(libraryDir, info))
+    saveBookBrainstorm(libraryDir, folderName, {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'No começo, ela era maga.' }] }]
+    })
+
+    const report = createBackup(libraryDir, backupDir, now)
+
+    const markdownDir = join(backupDir, report.folderName, 'Markdown')
+    expect(readdirSync(markdownDir).sort()).toEqual([
+      'O Último Dragão (Brainstorm).md',
+      'O Último Dragão (English).md',
+      'O Último Dragão (Português).md'
+    ])
+    expect(readFileSync(join(markdownDir, 'O Último Dragão (Brainstorm).md'), 'utf8')).toBe(
+      '# O Último Dragão — Brainstorm\n\nNo começo, ela era maga.\n'
+    )
   })
 
   it('não mexe na biblioteca original', () => {

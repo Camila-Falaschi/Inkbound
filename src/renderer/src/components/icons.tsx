@@ -145,6 +145,17 @@ export function SeedIcon({ size }: IconProps) {
   )
 }
 
+/** Brainstorm (lâmpada): as ideias da história. O design não tem um ícone para ele. */
+export function BrainstormIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M9 18h6" />
+      <path d="M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-3.8 10.6c.7.6 1 1.4 1 2.4h5.6c0-1 .3-1.8 1-2.4A6 6 0 0 0 12 3z" />
+    </Svg>
+  )
+}
+
 /** Commonplace (aspas), como no design. */
 export function CommonplaceIcon({ size }: IconProps) {
   return (

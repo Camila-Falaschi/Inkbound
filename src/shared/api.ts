@@ -34,6 +34,8 @@ import type {
 } from './book'
 import type {
   AddItemResult,
+  BrainstormResult,
+  SaveBrainstormResult,
   SaveSceneTextResult,
   SceneHistoryResult,
   SceneTextResult,
@@ -139,6 +141,10 @@ export interface InkboundApi {
 
   // Texto das cenas, num idioma.
 
+  /** O Brainstorm do livro (uma página só, sem idioma). */
+  getBrainstorm(folderName: string): Promise<BrainstormResult>
+  /** Salva o Brainstorm do livro. As palavras são contadas no processo principal. */
+  saveBrainstorm(folderName: string, doc: RichTextDoc): Promise<SaveBrainstormResult>
   /** O texto de uma cena, no formato do editor. */
   getSceneText(folderName: string, language: Language, sceneId: string): Promise<SceneTextResult>
   /** Grava o texto de uma cena. As palavras são contadas no processo principal. */

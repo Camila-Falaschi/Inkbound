@@ -2,13 +2,12 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, renameSync, r
 import { basename, join, parse, resolve, sep } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import type { BackupReport } from '../../shared/backup'
-import type { Language } from '../../shared/book'
 import { LANGUAGE_NAMES } from '../../shared/labels'
 import { getBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, openBookFile } from '../storage/book-file'
 import { StorageError } from '../storage/errors'
 import { LIBRARY_DIR_NAME, LIBRARY_FILE_NAME, openLibraryFile } from '../storage/library-file'
-import { exportBookMarkdown } from './markdown-export'
+import { exportBookMarkdown, exportBrainstormMarkdown } from './markdown-export'
 
 // Backup manual da biblioteca inteira para uma pasta escolhida (o HD externo).
 // Cada backup é uma pasta nova, com data:
@@ -135,7 +134,8 @@ function backupBook(sourceDir: string, destDir: string, markdownDir: string, fol
   }
 
   let title: string | null
-  let markdown: { files: { language: Language; content: string }[] } | { error: string }
+  // Cada arquivo: o que vai entre parênteses no nome ("Português", "Brainstorm") e o conteúdo.
+  let markdown: { files: { label: string; content: string }[] } | { error: string }
   try {
     db.prepare('VACUUM INTO ?').run(destFile)
     const book = getBook(db)
@@ -143,7 +143,13 @@ function backupBook(sourceDir: string, destDir: string, markdownDir: string, fol
     // O Markdown sai do mesmo livro aberto, no mesmo momento da cópia.
     try {
       if (!book) throw new Error('o arquivo não tem as informações do livro')
-      markdown = { files: exportBookMarkdown(db, book).map(({ language, markdown: content }) => ({ language, content })) }
+      const files = exportBookMarkdown(db, book).map(({ language, markdown: content }) => ({
+        label: LANGUAGE_NAMES[language],
+        content
+      }))
+      const brainstorm = exportBrainstormMarkdown(db, book)
+      if (brainstorm) files.push({ label: 'Brainstorm', content: brainstorm })
+      markdown = { files }
     } catch (error) {
       markdown = { error: String(error) }
     }
@@ -156,15 +162,15 @@ function backupBook(sourceDir: string, destDir: string, markdownDir: string, fol
     throw new Error(`A cópia de "${folderName}" não passou na conferência.`)
   }
 
-  // 4. Grava os arquivos .md: "O Último Dragão (Português).md".
+  // 4. Grava os arquivos .md: "O Último Dragão (Português).md", "O Último Dragão (Brainstorm).md".
   if ('error' in markdown) {
     console.error(`[inkbound] Markdown de "${folderName}" não foi gerado:`, markdown.error)
     return { folderName, title, status: 'ok', markdown: [], markdownError: markdown.error }
   }
   const written: string[] = []
   try {
-    for (const { language, content } of markdown.files) {
-      const fileName = `${folderName} (${LANGUAGE_NAMES[language]}).md`
+    for (const { label, content } of markdown.files) {
+      const fileName = `${folderName} (${label}).md`
       writeFileSync(join(markdownDir, fileName), content, 'utf8')
       written.push(fileName)
     }
