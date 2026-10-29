@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { Fragment, FragmentInput } from '../../../../shared/library-data'
-import { MusicIcon, TrashIcon } from '../../components/icons'
+import { MusicIcon, SeedIcon, TrashIcon } from '../../components/icons'
 import { formatDayMonth } from '../../lib/format'
 import { FragmentEditor } from './FragmentEditor'
 import { KIND_LABELS } from './kinds'
@@ -12,7 +12,8 @@ import styles from './FragmentCard.module.css'
 // Embaixo de todos: o tipo, os humores ("Frase · melancolia · mar") e a data.
 //
 // Selecionar = o cartão ter o foco. Clicar nele (ou chegar com Tab) seleciona e
-// mostra Editar · Excluir; clicar fora, Tab para longe ou Esc tira a seleção.
+// mostra Guardar como seed · Editar · Excluir; clicar fora, Tab para longe ou Esc
+// tira a seleção.
 // Como só um elemento tem o foco por vez, só um cartão fica selecionado.
 // A aparência vem do CSS (:focus-within), sem estado no React.
 
@@ -23,9 +24,11 @@ interface FragmentCardProps {
   /** Salva a edição e devolve se deu certo. */
   onEdit(input: FragmentInput): Promise<boolean>
   onTrash(): void
+  /** "Guardar como seed": abre o quadro com uma seed nova a partir deste fragmento. */
+  onPinAsSeed(): void
 }
 
-export function FragmentCard({ fragment, hidden, onEdit, onTrash }: FragmentCardProps) {
+export function FragmentCard({ fragment, hidden, onEdit, onTrash, onPinAsSeed }: FragmentCardProps) {
   const [editing, setEditing] = useState(false)
   const cardRef = useRef<HTMLElement>(null)
 
@@ -61,6 +64,10 @@ export function FragmentCard({ fragment, hidden, onEdit, onTrash }: FragmentCard
             <time dateTime={fragment.createdAt}>{formatDayMonth(fragment.createdAt)}</time>
           </footer>
           <div className={styles.actions}>
+            <button type="button" className={styles.pinAsSeed} onClick={onPinAsSeed}>
+              <SeedIcon size={13} />
+              Guardar como seed
+            </button>
             <button type="button" className={styles.action} onClick={() => setEditing(true)}>
               Editar
             </button>

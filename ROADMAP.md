@@ -28,6 +28,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | C2 | Humores nos fragmentos: etiquetas livres (sempre em minúsculas), com sugestões dos humores em uso; seção HUMORES na sidebar do Commonplace (mais usados primeiro) e filtro do mural por humor, somado ao filtro de tipo |
 | C3 | Leitura do Commonplace: um fragmento por vez, com anterior, "Outro" (sorteado) e próximo, circular, respeitando os filtros do mural (que agora ficam na rota e não criam passos no Alt+←); na estante, a faixa "Do seu Commonplace" com o fragmento do dia (guardado nas configurações; "Outro →" sorteia outro) |
 | S1 | Quadro de Story Seeds: papéis pregados (tamanho, pull em bolinhas, título opcional, humores), as que mais puxam primeiro; pregar uma seed nova no próprio quadro; selecionar um papel para editar ou excluir (com Desfazer) |
+| S2a | Fragmentos nas seeds: "Guardar como seed" no Commonplace (abre a seed nova com o texto, os humores e o fragmento anexado); "N fragmentos" no papel e a lista com o papel selecionado |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -222,7 +223,6 @@ Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 ### Dúvidas que ainda faltam
 
 **Story Seeds**
-- S-1. "Guardar como seed": a ideia nasce com o texto do fragmento, e o fragmento fica anexado?
 - S-2. O conto tem um idioma só (escolhido ao pegar a quest)?
 - S-3. Promover a livro: abre o formulário de Novo livro já preenchido (título, gênero, capa)?
 
@@ -237,3 +237,7 @@ Commonplace só com texto.
 
 Respondida em 2026-10-08 (C-1): humores criados livremente, digitando, sempre em minúsculas;
 a mesma lista vale para fragmentos e seeds; a seção HUMORES fica só na tela do Commonplace.
+
+Respondida em 2026-10-29 (S-1): "Guardar como seed" abre o formulário de seed nova com a ideia
+igual ao texto do fragmento, os humores dele e ele anexado; você ajusta e prega. Anexar é só
+uma ligação: o fragmento continua no Commonplace.

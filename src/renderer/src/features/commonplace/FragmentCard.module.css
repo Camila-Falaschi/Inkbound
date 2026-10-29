@@ -57,6 +57,25 @@
   background: var(--color-hover);
 }
 
+/* "Guardar como seed": na cor de destaque, como no design ("Pin as seed"). */
+.pinAsSeed {
+  height: 30px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pinAsSeed:hover {
+  background: color-mix(in srgb, var(--color-accent) 85%, var(--color-text));
+}
+
 /* Edição dentro do cartão */
 .editor {
   display: flex;

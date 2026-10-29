@@ -113,6 +113,15 @@ export type SeedSize = (typeof SEED_SIZES)[number]
 /** O pull vai de 1 (puxa pouco) a 3 (puxa muito): o quanto a ideia puxa você. */
 export const MAX_PULL = 3
 
+/** Um fragmento anexado a uma seed: o suficiente para mostrar o texto dele. */
+export interface SeedFragment {
+  id: string
+  kind: FragmentKind
+  text: string
+  source: string
+  meaning: string
+}
+
 /** Uma seed do quadro, como as telas recebem. */
 export interface Seed {
   id: string
@@ -125,6 +134,8 @@ export interface Seed {
   /** De 1 a 3. */
   pull: number
   moods: string[]
+  /** Fragmentos anexados (fora da lixeira), na ordem em que foram anexados. */
+  fragments: SeedFragment[]
   createdAt: string
   updatedAt: string
 }
@@ -136,6 +147,8 @@ export interface SeedInput {
   size: SeedSize | null
   pull: number
   moods: string[]
+  /** Os fragmentos anexados, na ordem. */
+  fragmentIds: string[]
 }
 
 /** Resposta ao pedido do quadro (as que mais puxam primeiro). */

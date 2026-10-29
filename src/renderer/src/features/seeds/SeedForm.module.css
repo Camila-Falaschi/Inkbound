@@ -95,6 +95,38 @@
   font-weight: 600;
 }
 
+/* Fragmentos anexados: cada um numa linha, com um traço à esquerda (como uma citação). */
+.attached {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.attachedLabel {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.attachedList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachedList li {
+  padding-left: 10px;
+  border-left: 2px solid var(--color-border-strong);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+  white-space: pre-line;
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;

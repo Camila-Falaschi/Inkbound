@@ -8,7 +8,8 @@ export type Route =
   | { name: 'library' }
   | { name: 'new-book' }
   // Story Seeds e Commonplace: seções da biblioteca, fora de qualquer livro.
-  | { name: 'seeds' }
+  // fromFragment: "Guardar como seed" — abre o formulário de seed nova a partir desse fragmento.
+  | { name: 'seeds'; fromFragment?: string }
   // Commonplace. Os filtros ficam na rota (assim a leitura usa os mesmos do mural):
   // kind = só um tipo (sem = Tudo); mood = só um humor (seção HUMORES da sidebar).
   | { name: 'commonplace'; kind?: FragmentKind; mood?: string }

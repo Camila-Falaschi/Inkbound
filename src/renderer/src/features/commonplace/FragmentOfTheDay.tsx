@@ -4,6 +4,7 @@ import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useLibraryData } from '../library/LibraryDataProvider'
 import { readingRoute } from './filters'
+import { fragmentLine } from './fragmentLine'
 import styles from './FragmentOfTheDay.module.css'
 
 // Faixa "Do seu Commonplace" na estante (design: Library.dc.html): o fragmento do dia.
@@ -54,7 +55,7 @@ export function FragmentOfTheDay() {
         title="Abrir na leitura"
         onClick={() => navigate(readingRoute({ kind: null, mood: null }, fragment.id))}
       >
-        {preview(fragment)}
+        {fragmentLine(fragment)}
       </button>
       {/* Com um fragmento só, não há outro para sortear. */}
       {total > 1 && (
@@ -64,10 +65,4 @@ export function FragmentOfTheDay() {
       )}
     </section>
   )
-}
-
-// O texto da faixa, numa linha só: a palavra com o significado, a citação com a fonte.
-function preview(fragment: Fragment): string {
-  const extra = fragment.kind === 'word' ? fragment.meaning : fragment.kind === 'quote' ? fragment.source : ''
-  return extra ? `${fragment.text} — ${extra}` : fragment.text
 }

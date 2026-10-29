@@ -307,6 +307,7 @@ describe('Story Seeds: o quadro', () => {
       size: 'short',
       pull: 3,
       moods: ['mar'],
+      fragments: [],
       createdAt: now.toISOString(),
       updatedAt: now.toISOString()
     })
@@ -364,7 +365,7 @@ describe('Story Seeds: o quadro', () => {
 
     expect(listSeedBoard(libraryDir)).toEqual([expect.objectContaining({ id: 's1', pull: 2, size: null, moods: [] })])
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
-    expect(safety.some((name) => name.endsWith('antes-da-versao-3.inkbound'))).toBe(true)
+    expect(safety.some((name) => name.endsWith(`antes-da-versao-${LIBRARY_MIGRATIONS.length}.inkbound`))).toBe(true)
   })
 })
 
@@ -431,9 +432,54 @@ describe('Story Seeds: editar e excluir', () => {
   })
 })
 
+describe('Story Seeds: fragmentos anexados', () => {
+  it('a seed nasce com fragmentos anexados, na ordem, sem repetir', () => {
+    const word = addFragment(libraryDir, { kind: 'word', text: 'petricor', source: '', meaning: 'cheiro de chuva', moods: [] })
+    const quote = addFragment(libraryDir, { kind: 'quote', text: 'Mapas mentem.', source: 'Anônimo', meaning: '', moods: [] })
+    const seed = addSeed(libraryDir, idea('Duas irmãs e um mapa.', { fragmentIds: [quote.id, word.id, quote.id] }))
+    expect(seed.fragments).toEqual([
+      { id: quote.id, kind: 'quote', text: 'Mapas mentem.', source: 'Anônimo', meaning: '' },
+      { id: word.id, kind: 'word', text: 'petricor', source: '', meaning: 'cheiro de chuva' }
+    ])
+    expect(listSeedBoard(libraryDir)[0]?.fragments.map((fragment) => fragment.id)).toEqual([quote.id, word.id])
+    // O fragmento continua no Commonplace (anexar é só uma ligação).
+    expect(listCommonplace(libraryDir)).toHaveLength(2)
+  })
+
+  it('recusa fragmento que não existe, sem gravar nada pela metade', () => {
+    expect(() => addSeed(libraryDir, idea('Uma ideia.', { fragmentIds: ['nao-existe'] }))).toThrow(
+      'não está mais no Commonplace'
+    )
+    expect(listSeedBoard(libraryDir)).toEqual([])
+  })
+
+  it('fragmento na lixeira some da seed; o Desfazer devolve (mesmo se a seed foi editada nesse meio-tempo)', () => {
+    const one = addFragment(libraryDir, phrase('Um.'))
+    const two = addFragment(libraryDir, phrase('Dois.'))
+    const seed = addSeed(libraryDir, idea('Uma ideia.', { fragmentIds: [one.id, two.id] }))
+    const deletedAt = trashFragment(libraryDir, one.id)
+    expect(listSeedBoard(libraryDir)[0]?.fragments.map((fragment) => fragment.id)).toEqual([two.id])
+
+    // A tela só conhece os fragmentos visíveis: editar manda só o "dois".
+    editSeed(libraryDir, seed.id, idea('Uma ideia, editada.', { fragmentIds: [two.id] }))
+    restoreFragment(libraryDir, one.id, deletedAt)
+    expect(listSeedBoard(libraryDir)[0]?.fragments.map((fragment) => fragment.id).sort()).toEqual([one.id, two.id].sort())
+  })
+
+  it('editar troca os fragmentos anexados', () => {
+    const one = addFragment(libraryDir, phrase('Um.'))
+    const two = addFragment(libraryDir, phrase('Dois.'))
+    const seed = addSeed(libraryDir, idea('Uma ideia.', { fragmentIds: [one.id] }))
+    expect(editSeed(libraryDir, seed.id, idea('Uma ideia.', { fragmentIds: [two.id] })).fragments.map((f) => f.id)).toEqual([
+      two.id
+    ])
+    expect(editSeed(libraryDir, seed.id, idea('Uma ideia.')).fragments).toEqual([])
+  })
+})
+
 // Um pedido de seed, como a tela manda (pull 2 e tamanho "conto", se não disser outra coisa).
 function idea(premise: string, changes: Record<string, unknown> = {}) {
-  return { title: '', premise, size: 'short', pull: 2, moods: [], ...changes }
+  return { title: '', premise, size: 'short', pull: 2, moods: [], fragmentIds: [], ...changes }
 }
 
 // Um pedido de frase, como a tela manda.

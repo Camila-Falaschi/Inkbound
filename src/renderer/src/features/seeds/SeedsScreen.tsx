@@ -1,8 +1,10 @@
-import { useState } from 'react'
-import type { Seed, SeedInput } from '../../../../shared/library-data'
+import { useEffect, useState } from 'react'
+import type { Fragment, Seed, SeedFragment, SeedInput } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
+import { useNavigation } from '../../navigation/NavigationProvider'
+import { fragmentLine } from '../commonplace/fragmentLine'
 import { useLibraryData } from '../library/LibraryDataProvider'
 import { LibraryDataScreen } from '../library/LibraryDataScreen'
 import { EMPTY_SEED, SeedForm } from './SeedForm'
@@ -15,8 +17,47 @@ import styles from './SeedsScreen.module.css'
 // Pregar uma seed nova: pelo botão "Nova seed" ou pelo papel tracejado no fim do
 // quadro; o formulário aparece ali mesmo, num papel reto. Editar e excluir: pelo
 // papel selecionado (SeedPaper). Excluir não pergunta: o aviso oferece Desfazer.
-export function SeedsScreen() {
-  const [creating, setCreating] = useState(false)
+//
+// "Guardar como seed" (no Commonplace) chega aqui com o id do fragmento na rota: o
+// formulário de seed nova abre com a ideia igual ao texto do fragmento, os humores
+// dele e ele anexado.
+
+/** O formulário de seed nova: os dados iniciais e o texto dos fragmentos já anexados. */
+interface NewSeed {
+  input: SeedInput
+  attached: SeedFragment[]
+}
+
+const EMPTY_NEW_SEED: NewSeed = { input: EMPTY_SEED, attached: [] }
+
+/** fromFragment: o fragmento do "Guardar como seed" (ou null). */
+export function SeedsScreen({ fromFragment }: { fromFragment: string | null }) {
+  const { replace } = useNavigation()
+  const showToast = useToast()
+  // null = formulário fechado.
+  const [newSeed, setNewSeed] = useState<NewSeed | null>(null)
+
+  // "Guardar como seed": busca o fragmento e abre o formulário a partir dele. Depois
+  // tira o pedido da rota, para o formulário não abrir de novo ao voltar ao quadro.
+  useEffect(() => {
+    if (!fromFragment) return
+    let current = true
+    void window.inkbound
+      .listFragments()
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+      .then((result) => {
+        if (!current) return
+        const fragment = result.status === 'ok' ? result.fragments.find((item) => item.id === fromFragment) : undefined
+        if (fragment) setNewSeed(newSeedFrom(fragment))
+        else showToast('Esse fragmento não está mais no Commonplace.', { tone: 'error' })
+        replace({ name: 'seeds' })
+      })
+    return () => {
+      current = false
+    }
+    // Só fromFragment: "replace" muda a cada passo do histórico, e o efeito não pode
+    // recomeçar (e ignorar a busca) por causa disso.
+  }, [fromFragment])
 
   return (
     <LibraryDataScreen
@@ -24,7 +65,7 @@ export function SeedsScreen() {
       tagline="Pequenas histórias esperando alguém pegar."
       actions={
         // Desligado enquanto o formulário está aberto: um botão principal por vez.
-        <Button onClick={() => setCreating(true)} disabled={creating}>
+        <Button onClick={() => setNewSeed(EMPTY_NEW_SEED)} disabled={newSeed !== null}>
           <span className={styles.buttonContent}>
             <PlusIcon size={15} />
             Nova seed
@@ -32,18 +73,28 @@ export function SeedsScreen() {
         </Button>
       }
     >
-      <SeedBoard creating={creating} onCreatingChange={setCreating} />
+      <SeedBoard newSeed={newSeed} onNewSeedChange={setNewSeed} />
     </LibraryDataScreen>
   )
 }
 
-interface SeedBoardProps {
-  /** O formulário de seed nova está aberto. */
-  creating: boolean
-  onCreatingChange(creating: boolean): void
+// A seed nova a partir de um fragmento: a ideia é o texto dele (a palavra com o
+// significado, a citação com a fonte), com os humores dele e ele anexado.
+function newSeedFrom(fragment: Fragment): NewSeed {
+  const { id, kind, text, source, meaning } = fragment
+  return {
+    input: { ...EMPTY_SEED, premise: fragmentLine(fragment), moods: fragment.moods, fragmentIds: [id] },
+    attached: [{ id, kind, text, source, meaning }]
+  }
 }
 
-function SeedBoard({ creating, onCreatingChange }: SeedBoardProps) {
+interface SeedBoardProps {
+  /** O formulário de seed nova (null = fechado). */
+  newSeed: NewSeed | null
+  onNewSeedChange(newSeed: NewSeed | null): void
+}
+
+function SeedBoard({ newSeed, onNewSeedChange }: SeedBoardProps) {
   const { reload } = useLibraryData()
   const showToast = useToast()
   const { list, load } = useSeeds()
@@ -59,7 +110,7 @@ function SeedBoard({ creating, onCreatingChange }: SeedBoardProps) {
     // Lê o quadro de novo: a seed nova entra no lugar do pull dela.
     await load()
     void reload() // atualiza a contagem da sidebar e as sugestões de humor
-    onCreatingChange(false)
+    onNewSeedChange(null)
     // Mostra onde o papel novo ficou (depois que o React desenhar o quadro).
     requestAnimationFrame(() =>
       document.querySelector(`[data-seed-id="${result.seed.id}"]`)?.scrollIntoView({ block: 'nearest' })
@@ -132,12 +183,18 @@ function SeedBoard({ creating, onCreatingChange }: SeedBoardProps) {
             onTrash={() => void trash(seed)}
           />
         ))}
-        {creating ? (
+        {newSeed ? (
           <div className={styles.formSlot}>
-            <SeedForm initial={EMPTY_SEED} submitLabel="Pregar" onSave={add} onCancel={() => onCreatingChange(false)} />
+            <SeedForm
+              initial={newSeed.input}
+              attached={newSeed.attached}
+              submitLabel="Pregar"
+              onSave={add}
+              onCancel={() => onNewSeedChange(null)}
+            />
           </div>
         ) : (
-          <button type="button" className={styles.slip} onClick={() => onCreatingChange(true)}>
+          <button type="button" className={styles.slip} onClick={() => onNewSeedChange(EMPTY_NEW_SEED)}>
             <PlusIcon size={18} />
             {seeds.length === 0 ? 'Pregar a primeira seed' : 'Pregar uma seed nova'}
           </button>

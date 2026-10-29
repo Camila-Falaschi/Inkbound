@@ -3,13 +3,15 @@ import type { Migration } from '../migrate'
 import library from './001_library.sql?raw'
 import moods from './002_moods.sql?raw'
 import seedMoods from './003_seed_moods.sql?raw'
+import seedFragments from './004_seed_fragments.sql?raw'
 
 // Migrações do banco da biblioteca (Story Seeds e Commonplace), em ordem.
 // São separadas das do livro: cada arquivo tem a própria versão.
-// Para mudar o banco: criar 004_....sql e acrescentar uma linha aqui.
+// Para mudar o banco: criar 005_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.
 export const LIBRARY_MIGRATIONS: readonly Migration[] = [
   { version: 1, name: '001_library', sql: library },
   { version: 2, name: '002_moods', sql: moods },
-  { version: 3, name: '003_seed_moods', sql: seedMoods }
+  { version: 3, name: '003_seed_moods', sql: seedMoods },
+  { version: 4, name: '004_seed_fragments', sql: seedFragments }
 ]

@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { Fragment, FragmentInput, MoodCount, Seed, SeedInput } from '../../shared/library-data'
+import type { Fragment, FragmentInput, MoodCount, Seed, SeedFragment, SeedInput } from '../../shared/library-data'
 
 // SQL do banco da biblioteca (Story Seeds e Commonplace). Sem regras: quem
 // decide o que pode é o library-data-service.
@@ -171,10 +171,10 @@ export function moodUses(db: DatabaseSync): { name: string; uses: number }[] {
 const SEED_COLUMNS = `id, title, premise, size, pull, created_at AS createdAt, updated_at AS updatedAt`
 
 /** Uma linha da tabela seed (os humores ficam em outra tabela). */
-type SeedRow = Omit<Seed, 'moods'>
+type SeedRow = Omit<Seed, 'moods' | 'fragments'>
 
 /** O que vai para a tabela seed ao criar ou mudar (os humores vão à parte). */
-export type SeedFields = Omit<SeedInput, 'moods'> & { id: string }
+export type SeedFields = Omit<SeedInput, 'moods' | 'fragmentIds'> & { id: string }
 
 /**
  * As seeds do quadro (fora da lixeira e não promovidas a livro), cada uma com os seus
@@ -203,7 +203,23 @@ export function listSeedsOnBoard(db: DatabaseSync): Seed[] {
   const moods = new Map<string, string[]>()
   for (const link of links) moods.set(link.seedId, [...(moods.get(link.seedId) ?? []), link.name])
 
-  return rows.map((row) => ({ ...row, moods: moods.get(row.id) ?? [] }))
+  // Os fragmentos anexados (fora da lixeira), também numa consulta só.
+  const attached = db
+    .prepare(
+      `SELECT sf.seed_id AS seedId, f.id, f.kind, f.text, f.source, f.meaning
+       FROM seed_fragment sf
+       JOIN fragment f ON f.id = sf.fragment_id
+       JOIN seed s ON s.id = sf.seed_id
+       WHERE s.deleted_at IS NULL AND s.promoted_at IS NULL AND f.deleted_at IS NULL
+       ORDER BY sf.seed_id, sf.position`
+    )
+    .all() as unknown as (SeedFragment & { seedId: string })[]
+  const fragments = new Map<string, SeedFragment[]>()
+  for (const { seedId, ...fragment } of attached) {
+    fragments.set(seedId, [...(fragments.get(seedId) ?? []), fragment])
+  }
+
+  return rows.map((row) => ({ ...row, moods: moods.get(row.id) ?? [], fragments: fragments.get(row.id) ?? [] }))
 }
 
 export function getSeed(db: DatabaseSync, id: string): Seed | null {
@@ -215,7 +231,15 @@ export function getSeed(db: DatabaseSync, id: string): Seed | null {
        WHERE sm.seed_id = ? ORDER BY sm.position`
     )
     .all(id) as { name: string }[]
-  return { ...row, moods: moods.map((mood) => mood.name) }
+  const fragments = db
+    .prepare(
+      `SELECT f.id, f.kind, f.text, f.source, f.meaning
+       FROM seed_fragment sf JOIN fragment f ON f.id = sf.fragment_id
+       WHERE sf.seed_id = ? AND f.deleted_at IS NULL
+       ORDER BY sf.position`
+    )
+    .all(id) as unknown as SeedFragment[]
+  return { ...row, moods: moods.map((mood) => mood.name), fragments }
 }
 
 export function insertSeed(db: DatabaseSync, seed: SeedFields, now: Date): void {
@@ -231,6 +255,30 @@ export function setSeedMoods(db: DatabaseSync, seedId: string, moodIds: readonly
   db.prepare('DELETE FROM seed_mood WHERE seed_id = ?').run(seedId)
   const insert = db.prepare('INSERT INTO seed_mood (seed_id, mood_id, position) VALUES (?, ?, ?)')
   moodIds.forEach((id, position) => insert.run(seedId, id, position))
+}
+
+/** Dos ids dados, os de fragmentos que existem e estão fora da lixeira. */
+export function activeFragmentIds(db: DatabaseSync, ids: readonly string[]): Set<string> {
+  const found = new Set<string>()
+  const query = db.prepare('SELECT id FROM fragment WHERE id = ? AND deleted_at IS NULL')
+  for (const id of ids) if (query.get(id)) found.add(id)
+  return found
+}
+
+/**
+ * Troca os fragmentos anexados a uma seed pela lista dada, guardando a ordem dela.
+ * As ligações com fragmentos que estão na lixeira ficam: a tela não os mostra, e
+ * o Desfazer da exclusão do fragmento precisa encontrá-las.
+ */
+export function setSeedFragments(db: DatabaseSync, seedId: string, fragmentIds: readonly string[]): void {
+  db.prepare(
+    `DELETE FROM seed_fragment
+     WHERE seed_id = ? AND fragment_id IN (SELECT id FROM fragment WHERE deleted_at IS NULL)`
+  ).run(seedId)
+  const insert = db.prepare(
+    'INSERT INTO seed_fragment (seed_id, fragment_id, position) VALUES (?, ?, ?) ON CONFLICT DO NOTHING'
+  )
+  fragmentIds.forEach((id, position) => insert.run(seedId, id, position))
 }
 
 // As funções abaixo devolvem se acharam a seed no quadro ("changes" = linhas mudadas).

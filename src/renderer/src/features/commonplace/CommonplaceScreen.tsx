@@ -21,7 +21,7 @@ import styles from './CommonplaceScreen.module.css'
 
 export function CommonplaceScreen({ filters }: { filters: CommonplaceFilters }) {
   const { reload } = useLibraryData()
-  const { replace } = useNavigation()
+  const { navigate, replace } = useNavigation()
   const showToast = useToast()
   const { list, load, change } = useFragments()
 
@@ -144,6 +144,7 @@ export function CommonplaceScreen({ filters }: { filters: CommonplaceFilters }) 
               hidden={!matchesFilters(fragment, filters)}
               onEdit={(input) => edit(fragment.id, input)}
               onTrash={() => void trash(fragment)}
+              onPinAsSeed={() => navigate({ name: 'seeds', fromFragment: fragment.id })}
             />
           ))}
         </div>

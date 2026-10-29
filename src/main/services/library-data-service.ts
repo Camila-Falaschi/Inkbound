@@ -15,6 +15,7 @@ import {
   type SeedInput
 } from '../../shared/library-data'
 import {
+  activeFragmentIds,
   countFragments,
   countSeedsOnBoard,
   getFragment,
@@ -29,6 +30,7 @@ import {
   moodId,
   moodUses,
   setFragmentMoods,
+  setSeedFragments,
   setSeedMoods,
   undeleteFragment,
   undeleteSeed,
@@ -227,22 +229,22 @@ export function listSeedBoard(libraryDir: string): Seed[] {
 export function addSeed(libraryDir: string, input: unknown, now = new Date()): Seed {
   const seed = { id: randomUUID(), ...asSeedInput(input) }
   return withLibrary(libraryDir, (db) => {
-    // Transação: a seed e os humores dela são gravados juntos, ou nada é.
+    // Transação: a seed, os humores e os fragmentos anexados são gravados juntos, ou nada é.
     transaction(db, () => {
       insertSeed(db, seed, now)
-      setSeedMoods(db, seed.id, seed.moods.map((name) => moodId(db, name, now)))
+      saveSeedLinks(db, seed, now)
     })
     return readBackSeed(db, seed.id)
   })
 }
 
-/** Muda uma seed do quadro (ideia, título, tamanho, pull, humores) e devolve como ficou gravada. */
+/** Muda uma seed do quadro (ideia, título, tamanho, pull, humores, fragmentos) e devolve como ficou gravada. */
 export function editSeed(libraryDir: string, id: unknown, input: unknown, now = new Date()): Seed {
   const seed = { id: asId(id, 'seed'), ...asSeedInput(input) }
   return withLibrary(libraryDir, (db) => {
     transaction(db, () => {
       if (!updateSeed(db, seed, now)) throw new LibraryDataError(SEED_NOT_FOUND)
-      setSeedMoods(db, seed.id, seed.moods.map((name) => moodId(db, name, now)))
+      saveSeedLinks(db, seed, now)
     })
     return readBackSeed(db, seed.id)
   })
@@ -271,6 +273,17 @@ export function restoreSeed(libraryDir: string, id: unknown, deletedAt: unknown,
 
 const SEED_NOT_FOUND = 'Seed não encontrada no quadro (talvez já tenha sido excluída).'
 
+// Liga a seed aos humores (criando os novos) e aos fragmentos anexados. Um fragmento
+// que não existe mais (ou foi para a lixeira enquanto o formulário estava aberto) é recusado.
+function saveSeedLinks(db: DatabaseSync, seed: SeedInput & { id: string }, now: Date): void {
+  setSeedMoods(db, seed.id, seed.moods.map((name) => moodId(db, name, now)))
+  const found = activeFragmentIds(db, seed.fragmentIds)
+  if (found.size !== seed.fragmentIds.length) {
+    throw new LibraryDataError('Um dos fragmentos anexados não está mais no Commonplace.')
+  }
+  setSeedFragments(db, seed.id, seed.fragmentIds)
+}
+
 function readBackSeed(db: DatabaseSync, id: string): Seed {
   const saved = getSeed(db, id)
   if (!saved) throw new Error('A seed foi gravada, mas não pôde ser lida de volta.')
@@ -296,7 +309,12 @@ function asSeedInput(input: unknown): SeedInput {
     throw new LibraryDataError(`Pedido inválido: o pull vai de 1 a ${MAX_PULL}.`)
   }
 
-  return { title: asTrimmedString(raw['title']), premise, size, pull, moods: asMoodList(raw['moods']) }
+  // Fragmentos anexados: só ids (textos), sem repetir; se vier outra coisa, nenhum.
+  const fragmentIds = Array.isArray(raw['fragmentIds'])
+    ? [...new Set(raw['fragmentIds'].filter((id): id is string => typeof id === 'string' && id !== ''))]
+    : []
+
+  return { title: asTrimmedString(raw['title']), premise, size, pull, moods: asMoodList(raw['moods']), fragmentIds }
 }
 
 // Abre o banco da biblioteca, faz o trabalho e fecha, mesmo se der erro.

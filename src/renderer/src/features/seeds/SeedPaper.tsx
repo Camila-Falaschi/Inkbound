@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import type { Seed, SeedInput } from '../../../../shared/library-data'
 import { TrashIcon } from '../../components/icons'
+import { plural } from '../../lib/format'
+import { fragmentLine } from '../commonplace/fragmentLine'
 import { SIZE_LABELS } from './labels'
 import { PullDots } from './Pull'
 import { SeedForm } from './SeedForm'
@@ -9,7 +11,8 @@ import styles from './SeedPaper.module.css'
 // Um papel pregado no quadro (design: StorySeeds.dc.html): o alfinete em cima, o
 // tamanho em maiúsculas e o pull em bolinhas; a ideia em Literata (com título, o
 // título em negrito e a ideia embaixo, menor); os humores em etiquetas.
-// Cada papel fica um pouco torto, sempre do mesmo jeito (ver tiltFor).
+// Cada papel fica um pouco torto, sempre do mesmo jeito (ver tiltFor). Com fragmentos
+// anexados, a etiqueta "2 fragmentos"; a lista deles aparece com o papel selecionado.
 //
 // Selecionar = o papel ter o foco (como os cartões do Commonplace): clicar nele ou
 // chegar com Tab mostra Editar · Excluir; clicar fora, Tab para longe ou Esc tira a
@@ -57,7 +60,15 @@ export function SeedPaper({ seed, onEdit, onTrash }: SeedPaperProps) {
     >
       {editing ? (
         <SeedForm
-          initial={{ title: seed.title, premise: seed.premise, size: seed.size, pull: seed.pull, moods: seed.moods }}
+          initial={{
+            title: seed.title,
+            premise: seed.premise,
+            size: seed.size,
+            pull: seed.pull,
+            moods: seed.moods,
+            fragmentIds: seed.fragments.map((fragment) => fragment.id)
+          }}
+          attached={seed.fragments}
           submitLabel="Salvar"
           onSave={save}
           onCancel={finishEditing}
@@ -77,14 +88,26 @@ export function SeedPaper({ seed, onEdit, onTrash }: SeedPaperProps) {
           ) : (
             <p className={styles.premise}>{seed.premise}</p>
           )}
-          {seed.moods.length > 0 && (
+          {(seed.moods.length > 0 || seed.fragments.length > 0) && (
             <div className={styles.moods}>
               {seed.moods.map((mood) => (
                 <span key={mood} className={styles.mood}>
                   {mood}
                 </span>
               ))}
+              {seed.fragments.length > 0 && (
+                <span className={styles.fragmentCount}>
+                  {seed.fragments.length} {plural(seed.fragments.length, 'fragmento', 'fragmentos')}
+                </span>
+              )}
             </div>
+          )}
+          {seed.fragments.length > 0 && (
+            <ul className={styles.fragments} aria-label="Fragmentos anexados">
+              {seed.fragments.map((fragment) => (
+                <li key={fragment.id}>{fragmentLine(fragment)}</li>
+              ))}
+            </ul>
           )}
           <div className={styles.actions}>
             <button type="button" className={styles.action} onClick={() => setEditing(true)}>

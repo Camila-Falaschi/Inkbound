@@ -62,7 +62,7 @@ function CurrentScreen() {
     case 'seeds':
       return (
         <AppShell title="Story Seeds" sidebar={<LibrarySidebar />}>
-          <SeedsScreen />
+          <SeedsScreen fromFragment={route.fromFragment ?? null} />
         </AppShell>
       )
     case 'commonplace': {
