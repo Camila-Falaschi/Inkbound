@@ -1,4 +1,4 @@
-import { EditorContent, useEditor, type Editor } from '@tiptap/react'
+import { EditorContent, useEditor, type AnyExtension, type Editor } from '@tiptap/react'
 import { Fragment } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { StructureNode } from '../../../../shared/manuscript'
@@ -7,7 +7,8 @@ import { AlertIcon, CheckIcon } from '../../components/icons'
 import { formatNumber, plural } from '../../lib/format'
 import { defaultLabel, paperLabel, visiblePath } from '../../lib/structure'
 import { LanguageTabs } from './LanguageTabs'
-import { EXTENSIONS, type SaveStatus } from './useSceneText'
+import { EXTENSIONS } from './extensions'
+import type { SaveStatus } from './useSceneText'
 import styles from './TextParts.module.css'
 
 // Peças do Manuscrito usadas pela folha única (SceneEditor), pelo modo lado a lado
@@ -120,15 +121,24 @@ interface ReadOnlyTextProps {
   className?: string
 }
 
+interface ReadOnlyEditorOptions extends Omit<ReadOnlyTextProps, 'className'> {
+  /**
+   * O que o editor sabe mostrar (padrão: o do manuscrito). Fica o mesmo durante a
+   * vida do editor. O texto já deve ter sido conferido com ele (fitsSchema).
+   */
+  extensions?: AnyExtension[]
+}
+
 /**
  * Um editor TipTap que só mostra o texto, com a mesma formatação do editor normal
  * (para quem precisa do editor em si, como o painel do Brainstorm).
+ * O texto não muda pela pessoa, mas pode mudar pelo programa (ex.: marcar um trecho).
  */
-export function useReadOnlyEditor({ doc, label, lang }: Omit<ReadOnlyTextProps, 'className'>): Editor {
+export function useReadOnlyEditor({ doc, label, lang, extensions = EXTENSIONS }: ReadOnlyEditorOptions): Editor {
   const attributes: Record<string, string> = { class: proseClass, 'aria-label': label }
   if (lang) attributes['lang'] = lang
   return useEditor({
-    extensions: EXTENSIONS,
+    extensions,
     content: doc,
     editable: false,
     editorProps: { attributes }

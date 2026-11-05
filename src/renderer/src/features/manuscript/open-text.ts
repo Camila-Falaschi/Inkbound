@@ -71,8 +71,14 @@ export async function afterPendingSaves(): Promise<void> {
 // então não enxerga o editor dela. A folha registra aqui como pôr um trecho no texto.
 // Só existe uma folha assim por vez (o painel não aparece no lado a lado).
 
-/** Põe um trecho no texto aberto do manuscrito. */
-type Inserter = (slice: SliceJSON) => void
+/**
+ * Põe um trecho no texto aberto do manuscrito. Devolve a função que desfaz (tira
+ * o trecho); ela devolve false se não deu para desfazer (o texto mudou depois).
+ */
+type Inserter = (slice: SliceJSON) => UndoInsert
+
+/** Desfaz um "Trazer para o manuscrito". false = não deu (o texto mudou depois, ou a página fechou). */
+export type UndoInsert = () => boolean
 
 let manuscriptInserter: { insert: Inserter } | null = null
 
@@ -86,9 +92,11 @@ export function registerManuscriptInserter(insert: Inserter): () => void {
   }
 }
 
-/** Põe o trecho no manuscrito aberto. Devolve false se nenhum texto do manuscrito estiver aberto. */
-export function insertIntoManuscript(slice: SliceJSON): boolean {
-  if (!manuscriptInserter) return false
-  manuscriptInserter.insert(slice)
-  return true
+/**
+ * Põe o trecho no manuscrito aberto e devolve a função que desfaz. null se
+ * nenhum texto do manuscrito estiver aberto.
+ */
+export function insertIntoManuscript(slice: SliceJSON): UndoInsert | null {
+  if (!manuscriptInserter) return null
+  return manuscriptInserter.insert(slice)
 }

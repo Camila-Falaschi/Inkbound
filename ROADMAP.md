@@ -32,7 +32,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | S3 | Sortear uma seed: escolhe um papel ao acaso, com peso igual ao pull (forte = 3 vezes a chance de leve) e sem repetir o anterior; o papel sorteado fica selecionado e dá uma balançadinha |
 | BR1 | Brainstorm do livro: item na sidebar e uma página contínua, sem idioma, com o editor e o salvamento automático do manuscrito; todo livro (inclusive os antigos) ganha o seu; entra na cópia em Markdown do backup |
 | BR2 | Brainstorm ao lado do manuscrito: botão "Brainstorm" na barra mostra o texto só para consulta ao lado da folha, cada um com a sua rolagem; continua aberto ao trocar de capítulo ou idioma; "Abrir para editar" leva à página do Brainstorm; é um ou outro com o lado a lado dos idiomas |
-| BR3a | Ações na seleção do Brainstorm ao lado: "Trazer para o manuscrito" (no cursor, como colar; sem cursor escolhido, parágrafo novo no fim), "Copiar" (com a formatação) e "Guardar no Commonplace" (vira Frase, com Desfazer) |
+| BR3 | Ações na seleção do Brainstorm ao lado: "Trazer para o manuscrito" (no cursor, como colar; sem cursor escolhido, parágrafo novo no fim; Desfazer tira o trecho e a marca), "Copiar" (com a formatação) e "Guardar no Commonplace" (vira Frase, com Desfazer); marca "usado no Cap. N" dentro do texto do Brainstorm, com o número calculado na hora ("capítulo na lixeira" quando for o caso; vale a última vez; clicar na etiqueta tira a marca); texto que não cabe no editor mostra erro em vez de página vazia |
 
 O MVP ficou completo em 2026-10-06.
 

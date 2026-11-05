@@ -5,14 +5,16 @@ import { ArrowLeftIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { defaultLabel, findPath } from '../../lib/structure'
 import { useLibraryData } from '../library/LibraryDataProvider'
-import { insertIntoManuscript } from '../manuscript/open-text'
+import { insertIntoManuscript, type UndoInsert } from '../manuscript/open-text'
 import { useStructure } from '../manuscript/StructureProvider'
+import { markReused, unmarkReused } from './reused-mark'
 import { fragmentTextFrom, type SliceJSON } from './selection'
 import styles from './SelectionActions.module.css'
 
 // A barra escura embaixo de um trecho selecionado no painel do Brainstorm (design:
 // EarlierVersion.dc.html): "Trazer para o manuscrito", "Copiar" e "Guardar no
 // Commonplace". Some ao clicar fora, com Esc ou depois de usar um dos botões.
+// "Trazer" também marca o trecho como "usado no Cap. N" (ver reused-mark.ts).
 
 /** Trecho selecionado, em posições do documento do ProseMirror. */
 interface Range {
@@ -75,16 +77,33 @@ export function SelectionActions({ editor, area }: SelectionActionsProps) {
   }
 
   function bring(range: Range) {
+    const { state, currentSceneId: sceneId } = structure
     const piece = editor.state.doc.slice(range.from, range.to).toJSON() as SliceJSON
     // O editor do manuscrito recebe o cursor, e a seleção daqui some sozinha.
-    if (!insertIntoManuscript(piece)) {
+    const undoText = insertIntoManuscript(piece)
+    if (!undoText) {
       showToast('Abra um capítulo do manuscrito para trazer o trecho.', { tone: 'error' })
       return
     }
-    const { state, currentSceneId } = structure
-    const path = state.status === 'ok' && currentSceneId ? findPath(state.nodes, currentSceneId) : null
+    // A marca "usado no Cap. N" no trecho (o painel grava o Brainstorm sozinho).
+    if (sceneId) markReused(editor, range.from, range.to, sceneId)
+    const path = state.status === 'ok' && sceneId ? findPath(state.nodes, sceneId) : null
     const chapter = path?.find((node) => node.kind === 'chapter')
-    showToast(chapter ? `Trazido para o ${defaultLabel(chapter)}.` : 'Trazido para o manuscrito.')
+    showToast(chapter ? `Trazido para o ${defaultLabel(chapter)}.` : 'Trazido para o manuscrito.', {
+      action: { label: 'Desfazer', onClick: () => undoBring(range, sceneId, undoText) }
+    })
+  }
+
+  // Desfazer o "Trazer": tira o trecho do manuscrito (se ele não mudou depois) e a marca do Brainstorm.
+  // As posições do trecho continuam valendo: no painel, o texto em si nunca muda.
+  function undoBring(range: Range, sceneId: string | null, undoText: UndoInsert) {
+    const textUndone = undoText()
+    const panelOpen = !editor.isDestroyed
+    if (panelOpen && sceneId) unmarkReused(editor, range.from, range.to, sceneId)
+    if (textUndone && panelOpen) showToast('Desfeito: o trecho saiu do manuscrito.')
+    else if (panelOpen) showToast('A marca saiu do Brainstorm. O texto ficou no manuscrito, porque ele mudou depois.')
+    else if (textUndone) showToast('O trecho saiu do manuscrito. Para tirar a marca, clique nela no Brainstorm.')
+    else showToast('Nada foi desfeito: o manuscrito mudou e o Brainstorm ao lado foi fechado.', { tone: 'error' })
   }
 
   function copy() {

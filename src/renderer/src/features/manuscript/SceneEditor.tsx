@@ -1,3 +1,4 @@
+import { closeHistory } from '@tiptap/pm/history'
 import { Slice } from '@tiptap/pm/model'
 import { Selection } from '@tiptap/pm/state'
 import type { Editor } from '@tiptap/react'
@@ -93,16 +94,20 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
  * "Trazer para o manuscrito" (no painel do Brainstorm): o trecho entra no cursor,
  * como ao colar, se a pessoa já clicou no texto desta página; senão, no fim do
  * texto, como parágrafo novo (e não grudado no último parágrafo).
- * Depois o cursor fica logo depois do trecho, e Ctrl+Z desfaz como qualquer edição.
+ * Depois o cursor fica logo depois do trecho, e Ctrl+Z desfaz como qualquer edição
+ * (só o texto: a marca "usado no Cap. N" no Brainstorm sai pelo Desfazer do aviso).
  */
 function useBringInFromBrainstorm(editor: Editor) {
-  // Se o texto desta página já recebeu o cursor (clique ou Tab). Antes disso, o
-  // cursor do editor fica parado no começo do texto, sem a pessoa ter escolhido.
+  // Se a pessoa já pôs o cursor no texto desta página (clique ou Tab). Antes disso,
+  // o cursor do editor fica parado no começo do texto, sem ela ter escolhido.
   const cursorChosen = useRef(false)
+  // O foco que o próprio "Trazer" dá ao editor não conta como escolha: senão, depois
+  // de um Desfazer (que devolve o cursor ao começo), o próximo trecho entraria lá.
+  const focusingOurselves = useRef(false)
 
   useEffect(() => {
     const onFocus = () => {
-      cursorChosen.current = true
+      if (!focusingOurselves.current) cursorChosen.current = true
     }
     editor.on('focus', onFocus)
     return () => {
@@ -126,8 +131,22 @@ function useBringInFromBrainstorm(editor: Editor) {
           tr.replace(editor.isEmpty ? 0 : end, end, paragraphs) // página vazia: no lugar da linha vazia
           tr.setSelection(Selection.atEnd(tr.doc))
         }
-        editor.view.dispatch(tr.scrollIntoView())
-        editor.commands.focus() // o cursor fica onde o trecho terminou
+        // Um passo só do Ctrl+Z, separado do que foi digitado antes (closeHistory).
+        editor.view.dispatch(closeHistory(tr).scrollIntoView())
+        // O cursor fica onde o trecho terminou. view.focus() avisa do foco na hora
+        // (o focus() do TipTap espera o próximo quadro), então a marcação abaixo vale.
+        focusingOurselves.current = true
+        editor.view.focus()
+        focusingOurselves.current = false
+
+        // O Desfazer do aviso "Trazido para…": só se o texto não mudou desde então,
+        // senão desfaria outra coisa (o que a pessoa escreveu depois).
+        const after = editor.state.doc
+        return () => {
+          if (editor.isDestroyed || !editor.state.doc.eq(after)) return false
+          editor.commands.undo()
+          return true
+        }
       }),
     [editor]
   )

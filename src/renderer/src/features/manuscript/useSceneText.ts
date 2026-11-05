@@ -1,11 +1,11 @@
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import { useEditor, useEditorState, type Editor } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
+import { useEditor, useEditorState, type AnyExtension, type Editor } from '@tiptap/react'
 import { useEffect, useRef, useState } from 'react'
 import type { Language } from '../../../../shared/book'
 import { docWordCount, type RichTextDoc } from '../../../../shared/rich-text'
 import { useToast } from '../../components/Toast'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { DOES_NOT_FIT_MESSAGE, EXTENSIONS, fitsSchema, MANUSCRIPT_SCHEMA } from './extensions'
 import { afterPendingSaves, registerOpenText, trackSave } from './open-text'
 import { useStructure } from './StructureProvider'
 
@@ -25,27 +25,7 @@ import { useStructure } from './StructureProvider'
 const IDLE_SAVE_MS = 2_000
 const MAX_WAIT_MS = 10_000
 
-// O que o editor sabe fazer. O StarterKit traz um pacote pronto de extensões;
-// aqui ficam só parágrafos, negrito, itálico, sublinhado, quebra de linha
-// (Shift+Enter) e desfazer/refazer. O resto fica desligado: um texto colado
-// do Word ou do Google Docs mantém só o que está ligado aqui.
-// (O histórico de versões usa as mesmas extensões para mostrar uma versão.)
-export const EXTENSIONS = [
-  StarterKit.configure({
-    blockquote: false,
-    bulletList: false,
-    code: false,
-    codeBlock: false,
-    heading: false,
-    horizontalRule: false,
-    link: false,
-    listItem: false,
-    listKeymap: false,
-    orderedList: false,
-    strike: false,
-    trailingNode: false
-  })
-]
+// O que o editor sabe fazer fica em extensions.ts.
 
 // ---------------------------------------------------------------------------
 // Carregar
@@ -57,9 +37,10 @@ export type StoredText =
   | { status: 'failed'; message: string }
 
 /**
- * Lê o texto gravado de uma cena num idioma. Se o texto não puder ser lido, quem
- * usa mostra o erro em vez de um editor vazio (que, salvo, apagaria o texto).
- * Antes, espera os salvamentos em andamento (ex.: o do editor que acabou de sair).
+ * Lê o texto gravado de uma cena num idioma. Se o texto não puder ser lido (ou não
+ * couber no editor), quem usa mostra o erro em vez de um editor vazio (que, salvo,
+ * apagaria o texto). Antes, espera os salvamentos em andamento (ex.: o do editor
+ * que acabou de sair).
  */
 export function useStoredText(language: Language, sceneId: string): StoredText {
   const { folderName } = useOpenBook()
@@ -72,9 +53,9 @@ export function useStoredText(language: Language, sceneId: string): StoredText {
       .then(
         (result) => {
           if (!current) return
-          setText(
-            result.status === 'ok' ? { status: 'ok', doc: result.doc } : { status: 'failed', message: result.message }
-          )
+          if (result.status === 'failed') setText({ status: 'failed', message: result.message })
+          else if (!fitsSchema(result.doc, MANUSCRIPT_SCHEMA)) setText({ status: 'failed', message: DOES_NOT_FIT_MESSAGE })
+          else setText({ status: 'ok', doc: result.doc })
         },
         (error: unknown) => current && setText({ status: 'failed', message: String(error) })
       )
@@ -137,6 +118,11 @@ interface AutosaveEditorOptions {
   label: string
   /** Classe CSS do elemento editável. */
   className: string
+  /**
+   * O que o editor sabe fazer (padrão: o do manuscrito). Fica o mesmo durante a
+   * vida do editor. O texto gravado já deve ter sido conferido com ele (fitsSchema).
+   */
+  extensions?: AnyExtension[]
 }
 
 /**
@@ -144,7 +130,15 @@ interface AutosaveEditorOptions {
  * Quem usa deve recriar o componente (com "key") ao mudar de texto: ao sair, o
  * componente salva o que estiver pendente.
  */
-export function useAutosaveEditor({ initialDoc, saveDoc, onSaved, lang, label, className }: AutosaveEditorOptions): {
+export function useAutosaveEditor({
+  initialDoc,
+  saveDoc,
+  onSaved,
+  lang,
+  label,
+  className,
+  extensions = EXTENSIONS
+}: AutosaveEditorOptions): {
   editor: Editor
   status: SaveStatus
   words: number
@@ -170,7 +164,7 @@ export function useAutosaveEditor({ initialDoc, saveDoc, onSaved, lang, label, c
   const lastSaveFailed = useRef(false)
 
   const editor = useEditor({
-    extensions: EXTENSIONS,
+    extensions,
     content: initialDoc ?? '',
     // Sem atalhos automáticos (ex.: "# " virar título, "*palavra*" virar itálico):
     // nada muda sozinho enquanto se escreve.

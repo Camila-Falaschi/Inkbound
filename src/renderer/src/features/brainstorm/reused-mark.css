@@ -1,0 +1,30 @@
+/* A marca "usado no Cap. N" do Brainstorm (design: EarlierVersion.dc.html).
+   CSS comum (não é módulo) porque as classes são criadas pelo editor, em
+   reused-mark.ts, e não pelo React. */
+
+/* O trecho trazido para o manuscrito. */
+.ink-reused {
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  border-bottom: 1.5px dotted var(--color-accent);
+}
+
+/* A etiqueta no fim do trecho. Clicar nela abre "Tirar a marca". */
+.ink-reused-badge {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--color-accent);
+  vertical-align: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ink-reused-badge:hover {
+  background: color-mix(in srgb, var(--color-accent) 24%, transparent);
+}

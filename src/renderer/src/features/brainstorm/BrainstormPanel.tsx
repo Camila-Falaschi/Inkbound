@@ -1,11 +1,14 @@
-import { EditorContent } from '@tiptap/react'
-import { useRef } from 'react'
+import { EditorContent, type Editor } from '@tiptap/react'
+import { useEffect, useRef } from 'react'
 import { docWordCount, type RichTextDoc } from '../../../../shared/rich-text'
 import { BrainstormIcon, CloseIcon, LockIcon } from '../../components/icons'
+import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { trackSave } from '../manuscript/open-text'
 import { useStructure } from '../manuscript/StructureProvider'
 import { useReadOnlyEditor } from '../manuscript/TextParts'
+import { ReusedBadgeMenu, useBadgesFollowStructure, useBrainstormExtensions } from './ReusedMarks'
 import { SelectionActions } from './SelectionActions'
 import { useBrainstormText } from './useBrainstormText'
 import styles from './BrainstormPanel.module.css'
@@ -98,13 +101,56 @@ export function BrainstormPanel({ className }: { className?: string }) {
   )
 }
 
-/** O texto do Brainstorm, só leitura, com a barra de ações na seleção. */
+/**
+ * O texto do Brainstorm, só leitura, com a barra de ações na seleção e as marcas
+ * "usado no Cap. N" (clicar numa etiqueta abre "Tirar a marca").
+ */
 function PanelText(props: { doc: RichTextDoc; lang?: string; area: React.RefObject<HTMLDivElement | null> }) {
-  const editor = useReadOnlyEditor({ doc: props.doc, label: 'Texto do Brainstorm (só leitura)', lang: props.lang })
+  const extensions = useBrainstormExtensions()
+  const editor = useReadOnlyEditor({
+    doc: props.doc,
+    label: 'Texto do Brainstorm (só leitura)',
+    lang: props.lang,
+    extensions
+  })
+  useBadgesFollowStructure(editor)
+  useSaveMarks(editor)
   return (
     <>
       <EditorContent editor={editor} className={styles.text} />
       <SelectionActions editor={editor} area={props.area} />
+      <ReusedBadgeMenu editor={editor} />
     </>
   )
+}
+
+/**
+ * Grava o Brainstorm quando o texto do painel muda. Aqui a pessoa não escreve: só
+ * as marcas mudam ("Trazer para o manuscrito", "Tirar a marca", Desfazer). A página
+ * do Brainstorm nunca está aberta ao mesmo tempo, então não há outro texto para
+ * atropelar. Um salvamento de cada vez, na ordem.
+ */
+function useSaveMarks(editor: Editor) {
+  const { folderName } = useOpenBook()
+  const showToast = useToast()
+  const queue = useRef<Promise<void>>(Promise.resolve())
+
+  useEffect(() => {
+    function onUpdate() {
+      const doc = editor.getJSON() as RichTextDoc
+      queue.current = queue.current.then(async () => {
+        const result = await window.inkbound
+          .saveBrainstorm(folderName, doc)
+          .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+        if (result.status === 'failed') {
+          showToast(`Não foi possível gravar a marca no Brainstorm. ${result.message}`, { tone: 'error' })
+        }
+      })
+      trackSave(queue.current) // quem for ler o Brainstorm espera esta gravação (ver open-text.ts)
+    }
+    editor.on('update', onUpdate)
+    return () => {
+      editor.off('update', onUpdate)
+    }
+  }, [editor, folderName, showToast])
 }

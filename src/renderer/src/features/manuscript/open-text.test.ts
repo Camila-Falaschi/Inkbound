@@ -104,24 +104,34 @@ describe('trazer um trecho para o manuscrito', () => {
   const slice: SliceJSON = { content: [{ type: 'text', text: 'janela aberta' }] }
 
   it('sem manuscrito aberto, não há onde pôr o trecho', () => {
-    expect(insertIntoManuscript(slice)).toBe(false)
+    expect(insertIntoManuscript(slice)).toBeNull()
   })
 
-  it('entrega o trecho para a folha registrada', () => {
+  it('entrega o trecho para a folha registrada e devolve o desfazer dela', () => {
     const received: SliceJSON[] = []
-    const unregister = registerManuscriptInserter((piece) => received.push(piece))
-    expect(insertIntoManuscript(slice)).toBe(true)
+    const unregister = registerManuscriptInserter((piece) => {
+      received.push(piece)
+      return () => true
+    })
+    const undo = insertIntoManuscript(slice)
     expect(received).toEqual([slice])
+    expect(undo?.()).toBe(true)
     unregister()
-    expect(insertIntoManuscript(slice)).toBe(false)
+    expect(insertIntoManuscript(slice)).toBeNull()
   })
 
   it('a folha antiga, ao sair, não apaga o registro da folha nova', () => {
     const received: string[] = []
-    const unregisterOld = registerManuscriptInserter(() => received.push('antiga'))
-    const unregisterNew = registerManuscriptInserter(() => received.push('nova'))
+    const unregisterOld = registerManuscriptInserter(() => {
+      received.push('antiga')
+      return () => false
+    })
+    const unregisterNew = registerManuscriptInserter(() => {
+      received.push('nova')
+      return () => false
+    })
     unregisterOld()
-    expect(insertIntoManuscript(slice)).toBe(true)
+    expect(insertIntoManuscript(slice)).not.toBeNull()
     expect(received).toEqual(['nova'])
     unregisterNew()
   })

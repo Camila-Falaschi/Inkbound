@@ -5,6 +5,7 @@ import { BookUnavailable } from '../book/OverviewScreen'
 import { EditorToolbar } from '../manuscript/EditorToolbar'
 import { paperClass, proseClass, SaveStatusLabel, SimpleTopBar, TextBody, WordCount } from '../manuscript/TextParts'
 import { useAutosaveEditor } from '../manuscript/useSceneText'
+import { ReusedBadgeMenu, useBadgesFollowStructure, useBrainstormExtensions } from './ReusedMarks'
 import { useBrainstormText } from './useBrainstormText'
 import styles from './BrainstormScreen.module.css'
 
@@ -38,13 +39,16 @@ export function BrainstormScreen() {
 
 function BrainstormEditor({ initialDoc, lang }: { initialDoc: RichTextDoc | null; lang: Language }) {
   const { folderName } = useOpenBook()
+  const extensions = useBrainstormExtensions() // com a marca "usado no Cap. N"
   const { editor, status, words, isEmpty } = useAutosaveEditor({
     initialDoc,
     saveDoc: (doc) => window.inkbound.saveBrainstorm(folderName, doc),
     lang,
     label: 'Texto do Brainstorm',
-    className: proseClass
+    className: proseClass,
+    extensions
   })
+  useBadgesFollowStructure(editor)
 
   return (
     <div className={styles.screen}>
@@ -76,6 +80,7 @@ function BrainstormEditor({ initialDoc, lang }: { initialDoc: RichTextDoc | null
           />
         </article>
       </div>
+      <ReusedBadgeMenu editor={editor} />
     </div>
   )
 }
