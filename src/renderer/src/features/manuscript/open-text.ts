@@ -3,6 +3,9 @@
 // - antes de fechar a janela.
 // Normalmente há um editor aberto; no modo lado a lado, dois (um por idioma).
 // Cada editor se registra aqui ao aparecer e sai ao fechar.
+//
+// Aqui também ficam os salvamentos em andamento, para quem vai ler um texto do
+// disco esperar por eles antes (ver afterPendingSaves).
 
 /** Salva o texto, se houver mudanças. Devolve false se não foi possível salvar. */
 type Saver = () => Promise<boolean>
@@ -24,4 +27,35 @@ export function registerOpenText(save: Saver): () => void {
 export async function saveOpenText(): Promise<boolean> {
   const results = await Promise.all([...savers].map((save) => save()))
   return results.every(Boolean)
+}
+
+// ---------------------------------------------------------------------------
+// Salvamentos em andamento
+// ---------------------------------------------------------------------------
+//
+// Ao sair de um texto com mudanças (trocar de tela, ligar o lado a lado...), o
+// editor que sai começa a salvar, mas a tela nova pede o texto ao disco antes de
+// esse salvamento chegar lá. Sem esperar, ela mostraria o texto de antes; e, se a
+// pessoa escrevesse por cima, o salvamento seguinte apagaria o que faltou.
+// Por isso, toda leitura de texto espera os salvamentos que já começaram.
+
+const savesInFlight = new Set<Promise<unknown>>()
+
+/** Guarda um salvamento em andamento, até ele terminar (dando certo ou não). */
+export function trackSave(saving: Promise<unknown>): void {
+  savesInFlight.add(saving)
+  const done = () => {
+    savesInFlight.delete(saving)
+  }
+  saving.then(done, done)
+}
+
+/**
+ * Espera terminarem os salvamentos que já começaram. Nunca falha: um salvamento
+ * que não deu certo já avisou a pessoa, e a leitura segue com o que está no disco.
+ * Os que começarem depois não contam (a leitura não fica esperando para sempre
+ * enquanto a pessoa escreve em outra coluna).
+ */
+export async function afterPendingSaves(): Promise<void> {
+  await Promise.allSettled([...savesInFlight])
 }

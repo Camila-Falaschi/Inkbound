@@ -10,6 +10,7 @@ import { defaultLabel, findPath, visiblePath } from '../../lib/structure'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { afterPendingSaves } from './open-text'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, ReadOnlyText } from './TextParts'
 import { DiffLegend, VersionDiff, type DiffLayout } from './VersionDiff'
@@ -44,18 +45,23 @@ export function HistoryScreen({ sceneId }: { sceneId: string }) {
   const [busy, setBusy] = useState(false)
 
   // A lista de versões (de novo ao trocar de idioma e depois de guardar uma versão).
+  // Espera antes o salvamento do editor que acabou de sair: ele pode criar uma versão.
   useEffect(() => {
     if (!language) return
     let current = true
-    window.inkbound.getSceneHistory(folderName, language, sceneId).then(
-      (result) => {
-        if (!current) return
-        setHistory(
-          result.status === 'ok' ? { status: 'ok', value: result.history } : { status: 'failed', message: result.message }
-        )
-      },
-      (error: unknown) => current && setHistory({ status: 'failed', message: String(error) })
-    )
+    void afterPendingSaves()
+      .then(() => window.inkbound.getSceneHistory(folderName, language, sceneId))
+      .then(
+        (result) => {
+          if (!current) return
+          setHistory(
+            result.status === 'ok'
+              ? { status: 'ok', value: result.history }
+              : { status: 'failed', message: result.message }
+          )
+        },
+        (error: unknown) => current && setHistory({ status: 'failed', message: String(error) })
+      )
     return () => {
       current = false
     }
@@ -348,11 +354,14 @@ function useVersionText(
     if (!language || selection === null) return
     let current = true
     setText({ status: 'loading' })
-    const request =
-      selection === 'current'
+    // O texto atual pode ter acabado de ser salvo pelo editor que saiu: espera antes.
+    async function read(language: Language, selection: Selection) {
+      await afterPendingSaves()
+      return selection === 'current'
         ? window.inkbound.getSceneText(folderName, language, sceneId)
         : window.inkbound.getSceneVersion(folderName, language, sceneId, selection)
-    request.then(
+    }
+    void read(language, selection).then(
       (result) => {
         if (!current) return
         setText(result.status === 'ok' ? { status: 'ok', value: result.doc } : { status: 'failed', message: result.message })

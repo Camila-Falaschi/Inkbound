@@ -6,7 +6,7 @@ import type { Language } from '../../../../shared/book'
 import { docWordCount, type RichTextDoc } from '../../../../shared/rich-text'
 import { useToast } from '../../components/Toast'
 import { useOpenBook } from '../book/OpenBookProvider'
-import { registerOpenText } from './open-text'
+import { afterPendingSaves, registerOpenText, trackSave } from './open-text'
 import { useStructure } from './StructureProvider'
 
 // O texto de uma cena num idioma: carregar (useStoredText) e editar e salvar
@@ -59,6 +59,7 @@ export type StoredText =
 /**
  * Lê o texto gravado de uma cena num idioma. Se o texto não puder ser lido, quem
  * usa mostra o erro em vez de um editor vazio (que, salvo, apagaria o texto).
+ * Antes, espera os salvamentos em andamento (ex.: o do editor que acabou de sair).
  */
 export function useStoredText(language: Language, sceneId: string): StoredText {
   const { folderName } = useOpenBook()
@@ -66,15 +67,17 @@ export function useStoredText(language: Language, sceneId: string): StoredText {
 
   useEffect(() => {
     let current = true // ignora a resposta se a pessoa já saiu desta cena
-    window.inkbound.getSceneText(folderName, language, sceneId).then(
-      (result) => {
-        if (!current) return
-        setText(
-          result.status === 'ok' ? { status: 'ok', doc: result.doc } : { status: 'failed', message: result.message }
-        )
-      },
-      (error: unknown) => current && setText({ status: 'failed', message: String(error) })
-    )
+    void afterPendingSaves()
+      .then(() => window.inkbound.getSceneText(folderName, language, sceneId))
+      .then(
+        (result) => {
+          if (!current) return
+          setText(
+            result.status === 'ok' ? { status: 'ok', doc: result.doc } : { status: 'failed', message: result.message }
+          )
+        },
+        (error: unknown) => current && setText({ status: 'failed', message: String(error) })
+      )
     return () => {
       current = false
     }
@@ -211,6 +214,9 @@ export function useAutosaveEditor({ initialDoc, saveDoc, onSaved, lang, label, c
   function save(): Promise<boolean> {
     stopTimers() // este salvamento já leva tudo o que foi digitado até agora
     queue.current = queue.current.then(saveNow)
+    // Quem for ler um texto do disco espera este salvamento terminar (ver open-text.ts).
+    // Ao sair do texto, isto acontece antes de a tela nova pedir o texto dela.
+    trackSave(queue.current)
     return queue.current
   }
 
