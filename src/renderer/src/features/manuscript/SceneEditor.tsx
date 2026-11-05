@@ -5,7 +5,9 @@ import { HistoryIcon } from '../../components/icons'
 import { visiblePath } from '../../lib/structure'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { BrainstormToggle } from '../brainstorm/BrainstormPanel'
 import { EditorToolbar } from './EditorToolbar'
+import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
 import { useTextEditor } from './useSceneText'
 import styles from './SceneEditor.module.css'
@@ -13,6 +15,8 @@ import styles from './SceneEditor.module.css'
 // A folha do Manuscrito com o editor de texto, para uma cena num idioma.
 // Quando o capítulo tem uma cena só, ela fica escondida e a página é "do capítulo".
 // Carregar, salvar e contar palavras ficam em useSceneText.ts.
+// Com o Brainstorm ao lado, as partes desta tela entram na grade do ManuscriptScreen
+// (ver SceneEditor.module.css); o painel em si fica lá, fora desta tela.
 
 interface SceneEditorProps {
   /** Caminho da raiz até a cena: [parte, capítulo, cena] ou [capítulo, cena]. */
@@ -26,6 +30,7 @@ interface SceneEditorProps {
 export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   const { folderName } = useOpenBook()
   const { navigate } = useNavigation()
+  const { brainstormOpen } = useStructure()
   const scene = path[path.length - 1]!
   const sceneHidden = visiblePath(path).length < path.length
   const { editor, status, words, isEmpty } = useTextEditor({
@@ -37,9 +42,11 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   })
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-brainstorm={brainstormOpen || undefined}>
       <TopBar
+        className={styles.bar}
         path={path}
+        tools={<BrainstormToggle />}
         right={
           <>
             <WordCount words={words} />
@@ -58,15 +65,18 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
         }
       />
 
-      <div className={styles.toolbarRow}>
-        <EditorToolbar editor={editor} />
-      </div>
+      {/* A barra de formatação e a folha. Com o Brainstorm ao lado, esta parte rola sozinha. */}
+      <div className={styles.textArea}>
+        <div className={styles.toolbarRow}>
+          <EditorToolbar editor={editor} />
+        </div>
 
-      <div className={styles.paperArea}>
-        <article className={`${paperClass} ${styles.page}`}>
-          <PaperHeading path={path} language={language} />
-          <TextBody editor={editor} isEmpty={isEmpty} />
-        </article>
+        <div className={styles.paperArea}>
+          <article className={`${paperClass} ${styles.page}`}>
+            <PaperHeading path={path} language={language} />
+            <TextBody editor={editor} isEmpty={isEmpty} />
+          </article>
+        </div>
       </div>
     </div>
   )

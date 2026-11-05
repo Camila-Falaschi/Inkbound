@@ -4,6 +4,7 @@ import { Button } from '../../components/Button'
 import { findPath } from '../../lib/structure'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { BrainstormPanel } from '../brainstorm/BrainstormPanel'
 import { SceneEditor } from './SceneEditor'
 import { SplitView } from './SplitView'
 import { useStructure } from './StructureProvider'
@@ -11,7 +12,8 @@ import { useStoredText } from './useSceneText'
 import styles from './ManuscriptScreen.module.css'
 
 // Manuscrito (design: Main.dc.html): decide o que mostrar — avisos, a folha de
-// um idioma ou os dois idiomas lado a lado (Bilingual.dc.html).
+// um idioma, os dois idiomas lado a lado (Bilingual.dc.html) ou a folha com o
+// Brainstorm ao lado (EarlierVersion.dc.html). É um ou outro (ver StructureProvider).
 // O texto mora sempre numa cena; quando o capítulo tem uma cena só, ela fica
 // escondida e a tela mostra só o capítulo.
 export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
@@ -53,7 +55,17 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
   if (structure.sideBySide) return <SplitView key={openId} path={path} />
   const language = structure.language
   if (!language) return null
-  return <ScenePage key={`${openId}:${language}`} path={path} language={language} />
+
+  // O Brainstorm ao lado fica fora da página da cena (que é recriada a cada cena e
+  // idioma): assim, trocar de capítulo não recarrega o painel nem perde a rolagem dele.
+  // A caixa em volta existe sempre (só a classe muda), para que abrir ou fechar o
+  // painel não recrie o editor, que perderia o cursor e o desfazer.
+  return (
+    <div className={structure.brainstormOpen ? styles.withBrainstorm : styles.single}>
+      <ScenePage key={`${openId}:${language}`} path={path} language={language} />
+      {structure.brainstormOpen && <BrainstormPanel className={styles.brainstorm} />}
+    </div>
+  )
 }
 
 // Carrega o texto da cena e só então mostra o editor. Se o texto não puder

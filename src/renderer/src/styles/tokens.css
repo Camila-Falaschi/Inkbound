@@ -19,6 +19,7 @@
   --color-surface: #ede7dc; /* sidebar */
   --color-titlebar: #ede7dc; /* barra de título */
   --color-paper: #fbf9f4; /* página do manuscrito, cartões */
+  --color-paper-reference: #f1ece2; /* folha só para consultar: o Brainstorm ao lado do manuscrito */
   --color-panel: #f8f5ef; /* painel contextual */
   --color-card: #e6dfd2; /* cartão discreto dentro da sidebar */
   --color-input: #fffdf8; /* campos de formulário */
@@ -71,6 +72,7 @@
     --color-surface: #1a1815;
     --color-titlebar: #171512;
     --color-paper: #27241f;
+    --color-paper-reference: #23201c; /* derivado: entre o fundo e a folha */
     --color-panel: #211f1b;
     --color-card: #221f1b;
     --color-input: #221f1b; /* derivado: o design não mostra campos no escuro */

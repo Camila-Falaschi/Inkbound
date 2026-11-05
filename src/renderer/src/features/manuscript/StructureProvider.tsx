@@ -35,6 +35,9 @@ interface Structure {
   /** Manuscrito com os dois idiomas lado a lado (só em livros com dois idiomas). */
   sideBySide: boolean
   setSideBySide(on: boolean): void
+  /** Manuscrito com o Brainstorm ao lado, só para consultar. Ligar um desliga o outro. */
+  brainstormOpen: boolean
+  setBrainstormOpen(on: boolean): void
 
   /** Cena aberta agora no Manuscrito (vem da rota), ou null. */
   currentSceneId: string | null
@@ -76,9 +79,21 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   const languages = bookState.status === 'ok' ? bookState.overview.book.languages : []
   const [chosenLanguage, setChosenLanguage] = useState<Language | null>(null)
   const language = chosenLanguage && languages.includes(chosenLanguage) ? chosenLanguage : (languages[0] ?? null)
+  // O que fica ao lado do texto no Manuscrito: nada, o outro idioma (lado a lado)
+  // ou o Brainstorm (só leitura). É um ou outro: com três colunas, nenhuma daria
+  // para ler direito. Vale enquanto o livro está aberto.
+  const [beside, setBeside] = useState<'nothing' | 'otherLanguage' | 'brainstorm'>('nothing')
   // Lado a lado: só vale enquanto o livro tiver os dois idiomas.
-  const [sideBySideChosen, setSideBySide] = useState(false)
-  const sideBySide = sideBySideChosen && languages.length > 1
+  const sideBySide = beside === 'otherLanguage' && languages.length > 1
+  const brainstormOpen = beside === 'brainstorm'
+  // Ligar um desliga o outro. Desligar só mexe no que estava ligado: escolher a
+  // aba de um idioma (que desliga o lado a lado) não fecha o Brainstorm.
+  function setSideBySide(on: boolean) {
+    setBeside((current) => (on ? 'otherLanguage' : current === 'otherLanguage' ? 'nothing' : current))
+  }
+  function setBrainstormOpen(on: boolean) {
+    setBeside((current) => (on ? 'brainstorm' : current === 'brainstorm' ? 'nothing' : current))
+  }
   const { route, navigate } = useNavigation()
   const showToast = useToast()
 
@@ -261,6 +276,8 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     setLanguage: setChosenLanguage,
     sideBySide,
     setSideBySide,
+    brainstormOpen,
+    setBrainstormOpen,
     currentSceneId,
     lastSceneId,
     expanded,

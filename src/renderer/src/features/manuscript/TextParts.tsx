@@ -1,25 +1,36 @@
-import { EditorContent, type Editor } from '@tiptap/react'
+import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import { Fragment } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { StructureNode } from '../../../../shared/manuscript'
+import type { RichTextDoc } from '../../../../shared/rich-text'
 import { AlertIcon, CheckIcon } from '../../components/icons'
 import { formatNumber, plural } from '../../lib/format'
 import { defaultLabel, paperLabel, visiblePath } from '../../lib/structure'
 import { LanguageTabs } from './LanguageTabs'
-import type { SaveStatus } from './useSceneText'
+import { EXTENSIONS, type SaveStatus } from './useSceneText'
 import styles from './TextParts.module.css'
 
 // Peças do Manuscrito usadas pela folha única (SceneEditor), pelo modo lado a lado
-// (SplitView) e pela página de Brainstorm.
+// (SplitView), pelo histórico de versões e pelo Brainstorm.
+
+interface TopBarProps {
+  path: StructureNode[]
+  /** Botões ao lado das abas de idioma, no centro (ex.: "Brainstorm"). */
+  tools?: React.ReactNode
+  /** Palavras e salvamento, à direita. */
+  right?: React.ReactNode
+  /** Classe a mais para a barra (ex.: o lugar dela numa grade). */
+  className?: string
+}
 
 /**
- * Barra de cima: onde a pessoa está à esquerda, abas de idioma no centro e,
- * à direita, o que for passado em "right" (palavras e salvamento).
+ * Barra de cima: onde a pessoa está à esquerda, abas de idioma (e o que vier em
+ * "tools") no centro e, à direita, o que for passado em "right".
  */
-export function TopBar({ path, right }: { path: StructureNode[]; right?: React.ReactNode }) {
+export function TopBar({ path, tools, right, className }: TopBarProps) {
   const shown = visiblePath(path)
   return (
-    <div className={styles.topBar}>
+    <div className={className ? `${styles.topBar} ${className}` : styles.topBar}>
       {/* Como no design: "Parte I / Capítulo 1 / Cena 1" (sem a cena escondida). Interface em português. */}
       <nav aria-label="Você está em" className={styles.breadcrumb}>
         {shown.map((node, index) => (
@@ -29,7 +40,10 @@ export function TopBar({ path, right }: { path: StructureNode[]; right?: React.R
           </Fragment>
         ))}
       </nav>
-      <LanguageTabs />
+      <div className={styles.center}>
+        <LanguageTabs />
+        {tools}
+      </div>
       {right && <div className={styles.meta}>{right}</div>}
     </div>
   )
@@ -94,6 +108,33 @@ export function TextBody({
       <EditorContent editor={editor} className={styles.content} />
     </div>
   )
+}
+
+interface ReadOnlyTextProps {
+  doc: RichTextDoc
+  /** Nome do texto para leitores de tela (ex.: "Texto da versão (só leitura)"). */
+  label: string
+  /** Idioma do texto (atributo lang do HTML), se for conhecido. */
+  lang?: string
+  /** Classe CSS em volta do texto. */
+  className?: string
+}
+
+/**
+ * Um texto com a mesma formatação do editor, mas sem poder editar (histórico de
+ * versões, Brainstorm ao lado do manuscrito). Dá para selecionar e copiar.
+ * Quem usa recria o componente (com "key") para mostrar outro texto.
+ */
+export function ReadOnlyText({ doc, label, lang, className }: ReadOnlyTextProps) {
+  const attributes: Record<string, string> = { class: proseClass, 'aria-label': label }
+  if (lang) attributes['lang'] = lang
+  const editor = useEditor({
+    extensions: EXTENSIONS,
+    content: doc,
+    editable: false,
+    editorProps: { attributes }
+  })
+  return <EditorContent editor={editor} className={className} />
 }
 
 /** "1.234 palavras" */

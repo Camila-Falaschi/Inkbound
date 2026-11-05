@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { RichTextDoc } from '../../../../shared/rich-text'
 import { useOpenBook } from '../book/OpenBookProvider'
@@ -6,6 +5,7 @@ import { BookUnavailable } from '../book/OverviewScreen'
 import { EditorToolbar } from '../manuscript/EditorToolbar'
 import { paperClass, proseClass, SaveStatusLabel, SimpleTopBar, TextBody, WordCount } from '../manuscript/TextParts'
 import { useAutosaveEditor } from '../manuscript/useSceneText'
+import { useBrainstormText } from './useBrainstormText'
 import styles from './BrainstormScreen.module.css'
 
 // Brainstorm do livro: as ideias e cenas originais da história, de antes de escrever
@@ -13,31 +13,11 @@ import styles from './BrainstormScreen.module.css'
 // página: ela segue a folha do Manuscrito, com o mesmo papel, fonte e barra de
 // formatação, mas é UMA página só, contínua, sem capítulos e sem idioma.
 // O salvamento automático é o mesmo do Manuscrito (useAutosaveEditor).
-
-type LoadedText =
-  | { status: 'loading' }
-  | { status: 'ok'; doc: RichTextDoc | null }
-  | { status: 'failed'; message: string }
+// Ao lado do manuscrito, o Brainstorm aparece só para consulta (BrainstormPanel.tsx).
 
 export function BrainstormScreen() {
   const { folderName, state: bookState } = useOpenBook()
-  const [text, setText] = useState<LoadedText>({ status: 'loading' })
-
-  useEffect(() => {
-    let current = true // ignora a resposta se a pessoa já saiu deste livro
-    void window.inkbound
-      .getBrainstorm(folderName)
-      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
-      .then((result) => {
-        if (!current) return
-        setText(
-          result.status === 'ok' ? { status: 'ok', doc: result.doc } : { status: 'failed', message: result.message }
-        )
-      })
-    return () => {
-      current = false
-    }
-  }, [folderName])
+  const text = useBrainstormText(folderName)
 
   if (bookState.status === 'failed') return <BookUnavailable message={bookState.message} />
   if (text.status === 'failed') {

@@ -6,6 +6,7 @@ import type { RichTextDoc } from '../../../../shared/rich-text'
 import { LANGUAGE_NAMES } from '../../lib/format'
 import { findPath, visiblePath } from '../../lib/structure'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { BrainstormToggle } from '../brainstorm/BrainstormPanel'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
 import { useStoredText, useTextEditor } from './useSceneText'
@@ -43,7 +44,8 @@ export function SplitView({ path }: { path: StructureNode[] }) {
 
   return (
     <div className={styles.screen}>
-      <TopBar path={path} />
+      {/* "Brainstorm" aqui troca o lado a lado pela folha do idioma atual com o Brainstorm ao lado. */}
+      <TopBar path={path} tools={<BrainstormToggle />} />
       <p className={styles.notice}>Duas versões independentes: editar uma nunca muda a outra. Nada é traduzido.</p>
       <div className={styles.columns}>
         {languages.map((language) => (

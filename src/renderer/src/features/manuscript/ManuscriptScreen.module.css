@@ -1,6 +1,37 @@
 /* Avisos do Manuscrito (livro sem capítulos, nenhum capítulo aberto, texto ilegível).
    A folha com o editor fica em SceneEditor.module.css. */
 
+/* Sem o Brainstorm ao lado, a caixa em volta da folha não conta para o layout:
+   a folha fica exatamente como sempre. */
+.single {
+  display: contents;
+}
+
+/* Com o Brainstorm ao lado: uma grade do tamanho da área principal (que então não
+   rola). Em cima, a barra do manuscrito em toda a largura (48 px, fixa, para nada
+   pular enquanto uma cena carrega); embaixo, o manuscrito (um pouco mais largo,
+   como no design) e o Brainstorm, cada um com a sua rolagem. As partes da folha
+   se encaixam aqui sozinhas (ver SceneEditor.module.css). */
+.withBrainstorm {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: 48px minmax(0, 1fr);
+}
+
+.brainstorm {
+  grid-column: 2;
+  grid-row: 2;
+  margin-right: 24px;
+}
+
+/* Um texto que não pôde ser lido: o aviso fica à esquerda, no lugar da folha. */
+.withBrainstorm > .noticeScreen {
+  grid-column: 1;
+  grid-row: 2;
+  overflow-y: auto;
+}
+
 .noticeScreen {
   padding: 44px 64px 32px;
 }

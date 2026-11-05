@@ -1,4 +1,3 @@
-import { useEditor, EditorContent } from '@tiptap/react'
 import { useEffect, useMemo, useState } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { SceneHistory, StructureNode, VersionInfo } from '../../../../shared/manuscript'
@@ -12,8 +11,7 @@ import { useNavigation } from '../../navigation/NavigationProvider'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { useStructure } from './StructureProvider'
-import { PaperHeading, paperClass, proseClass } from './TextParts'
-import { EXTENSIONS } from './useSceneText'
+import { PaperHeading, paperClass, ReadOnlyText } from './TextParts'
 import { DiffLegend, VersionDiff, type DiffLayout } from './VersionDiff'
 import styles from './HistoryScreen.module.css'
 
@@ -274,7 +272,7 @@ export function HistoryScreen({ sceneId }: { sceneId: string }) {
             ) : (
               <>
                 {preview?.status === 'failed' && <p className={styles.error}>{preview.message}</p>}
-                {preview?.status === 'ok' && <ReadOnlyText key={String(selection)} doc={preview.value} />}
+                {preview?.status === 'ok' && <VersionText key={String(selection)} doc={preview.value} />}
               </>
             )}
           </article>
@@ -294,15 +292,9 @@ function VersionButton(props: { selected: boolean; title: string; detail: string
 }
 
 // O texto de uma versão, com a mesma formatação do editor, mas sem poder editar.
-function ReadOnlyText({ doc }: { doc: RichTextDoc | null }) {
-  const editor = useEditor({
-    extensions: EXTENSIONS,
-    content: doc ?? '',
-    editable: false,
-    editorProps: { attributes: { class: proseClass, 'aria-label': 'Texto da versão (só leitura)' } }
-  })
+function VersionText({ doc }: { doc: RichTextDoc | null }) {
   if (!doc) return <p className={styles.note}>Este texto ainda está vazio.</p>
-  return <EditorContent editor={editor} className={styles.readOnly} />
+  return <ReadOnlyText doc={doc} label="Texto da versão (só leitura)" className={styles.readOnly} />
 }
 
 // "Capítulo 2 · O Começo", ou "Capítulo 2 · Cena 3" quando as cenas aparecem.

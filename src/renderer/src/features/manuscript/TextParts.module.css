@@ -29,6 +29,14 @@
   font-weight: 500;
 }
 
+/* Abas de idioma e o botão "Brainstorm", como no design (EarlierVersion.dc.html). */
+.center {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 /* Palavras e situação do salvamento. */
 .meta {
   grid-column: 3;
