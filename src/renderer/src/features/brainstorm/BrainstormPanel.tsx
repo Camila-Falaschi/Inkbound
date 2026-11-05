@@ -1,16 +1,21 @@
-import { docWordCount } from '../../../../shared/rich-text'
+import { EditorContent } from '@tiptap/react'
+import { useRef } from 'react'
+import { docWordCount, type RichTextDoc } from '../../../../shared/rich-text'
 import { BrainstormIcon, CloseIcon, LockIcon } from '../../components/icons'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { useStructure } from '../manuscript/StructureProvider'
-import { ReadOnlyText } from '../manuscript/TextParts'
+import { useReadOnlyEditor } from '../manuscript/TextParts'
+import { SelectionActions } from './SelectionActions'
 import { useBrainstormText } from './useBrainstormText'
 import styles from './BrainstormPanel.module.css'
 
 // O Brainstorm ao lado do manuscrito (design: EarlierVersion.dc.html, onde ele se
 // chamava "versão anterior"). Serve para consultar e reaproveitar enquanto se
-// escreve, então aqui o texto é só leitura (dá para selecionar e copiar). Para
-// escrever nele, "Abrir para editar" leva à página do Brainstorm (BrainstormScreen).
+// escreve, então aqui o texto é só leitura. Ao selecionar um trecho, aparece a
+// barra com "Trazer para o manuscrito", "Copiar" e "Guardar no Commonplace"
+// (SelectionActions). Para escrever no Brainstorm, "Abrir para editar" leva à
+// página dele (BrainstormScreen).
 // O seletor de capítulo do design não se aplica: o Brainstorm é uma página só.
 
 /** Botão "Brainstorm" na barra do manuscrito: mostra ou esconde o painel. */
@@ -40,6 +45,7 @@ export function BrainstormPanel({ className }: { className?: string }) {
   const { languages, setBrainstormOpen } = useStructure()
   const { navigate } = useNavigation()
   const text = useBrainstormText(folderName)
+  const scrollArea = useRef<HTMLDivElement>(null)
 
   let content: React.ReactNode = null // carregando: é rápido
   if (text.status === 'failed') {
@@ -54,12 +60,7 @@ export function BrainstormPanel({ className }: { className?: string }) {
         <p className={styles.note}>O Brainstorm deste livro ainda está vazio. Para escrever nele, use “Abrir para editar”.</p>
       ) : (
         // O Brainstorm não tem idioma; para o navegador (lang), vale o primeiro idioma do livro.
-        <ReadOnlyText
-          doc={text.doc}
-          label="Texto do Brainstorm (só leitura)"
-          lang={languages[0]}
-          className={styles.text}
-        />
+        <PanelText doc={text.doc} lang={languages[0]} area={scrollArea} />
       )
   }
 
@@ -90,7 +91,20 @@ export function BrainstormPanel({ className }: { className?: string }) {
           </button>
         </span>
       </header>
-      <div className={styles.scroll}>{content}</div>
+      <div ref={scrollArea} className={styles.scroll}>
+        {content}
+      </div>
     </section>
+  )
+}
+
+/** O texto do Brainstorm, só leitura, com a barra de ações na seleção. */
+function PanelText(props: { doc: RichTextDoc; lang?: string; area: React.RefObject<HTMLDivElement | null> }) {
+  const editor = useReadOnlyEditor({ doc: props.doc, label: 'Texto do Brainstorm (só leitura)', lang: props.lang })
+  return (
+    <>
+      <EditorContent editor={editor} className={styles.text} />
+      <SelectionActions editor={editor} area={props.area} />
+    </>
   )
 }

@@ -108,8 +108,11 @@
   color: var(--color-text);
 }
 
-/* O texto, com rolagem própria: rolar aqui não mexe no manuscrito. */
+/* O texto, com rolagem própria: rolar aqui não mexe no manuscrito.
+   position: relative para a barra de ações na seleção (SelectionActions) ficar
+   presa ao texto e rolar junto com ele. */
 .scroll {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

@@ -1,0 +1,38 @@
+/* Barra embaixo do trecho selecionado no Brainstorm (design: EarlierVersion.dc.html).
+   Escura nos dois temas, como o aviso flutuante (toast). */
+
+.toolbar {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--color-toast-bg);
+  box-shadow: 0 6px 20px rgba(40, 30, 20, 0.22);
+  font-family: var(--font-ui);
+  white-space: nowrap;
+}
+
+.button {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-toast-text);
+}
+
+.button:hover {
+  background: var(--color-toast-action);
+}
+
+/* "Trazer para o manuscrito", a ação principal, já vem destacada. */
+.primary {
+  background: var(--color-toast-action);
+}

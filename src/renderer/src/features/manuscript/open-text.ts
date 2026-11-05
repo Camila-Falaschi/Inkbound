@@ -5,7 +5,10 @@
 // Cada editor se registra aqui ao aparecer e sai ao fechar.
 //
 // Aqui também ficam os salvamentos em andamento, para quem vai ler um texto do
-// disco esperar por eles antes (ver afterPendingSaves).
+// disco esperar por eles antes (ver afterPendingSaves), e o texto do manuscrito
+// aberto, para o Brainstorm ao lado trazer trechos para ele (ver insertIntoManuscript).
+
+import type { SliceJSON } from '../brainstorm/selection'
 
 /** Salva o texto, se houver mudanças. Devolve false se não foi possível salvar. */
 type Saver = () => Promise<boolean>
@@ -58,4 +61,34 @@ export function trackSave(saving: Promise<unknown>): void {
  */
 export async function afterPendingSaves(): Promise<void> {
   await Promise.allSettled([...savesInFlight])
+}
+
+// ---------------------------------------------------------------------------
+// O manuscrito aberto, para "Trazer para o manuscrito"
+// ---------------------------------------------------------------------------
+//
+// O painel do Brainstorm fica fora da folha do manuscrito (ver ManuscriptScreen),
+// então não enxerga o editor dela. A folha registra aqui como pôr um trecho no texto.
+// Só existe uma folha assim por vez (o painel não aparece no lado a lado).
+
+/** Põe um trecho no texto aberto do manuscrito. */
+type Inserter = (slice: SliceJSON) => void
+
+let manuscriptInserter: { insert: Inserter } | null = null
+
+/** A folha do manuscrito registra como pôr um trecho no texto dela. Devolve a função que desfaz o registro. */
+export function registerManuscriptInserter(insert: Inserter): () => void {
+  const entry = { insert }
+  manuscriptInserter = entry
+  return () => {
+    // A folha que sai não apaga o registro da folha que acabou de entrar.
+    if (manuscriptInserter === entry) manuscriptInserter = null
+  }
+}
+
+/** Põe o trecho no manuscrito aberto. Devolve false se nenhum texto do manuscrito estiver aberto. */
+export function insertIntoManuscript(slice: SliceJSON): boolean {
+  if (!manuscriptInserter) return false
+  manuscriptInserter.insert(slice)
+  return true
 }

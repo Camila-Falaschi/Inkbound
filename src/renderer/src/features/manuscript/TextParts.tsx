@@ -121,19 +121,27 @@ interface ReadOnlyTextProps {
 }
 
 /**
- * Um texto com a mesma formatação do editor, mas sem poder editar (histórico de
- * versões, Brainstorm ao lado do manuscrito). Dá para selecionar e copiar.
- * Quem usa recria o componente (com "key") para mostrar outro texto.
+ * Um editor TipTap que só mostra o texto, com a mesma formatação do editor normal
+ * (para quem precisa do editor em si, como o painel do Brainstorm).
  */
-export function ReadOnlyText({ doc, label, lang, className }: ReadOnlyTextProps) {
+export function useReadOnlyEditor({ doc, label, lang }: Omit<ReadOnlyTextProps, 'className'>): Editor {
   const attributes: Record<string, string> = { class: proseClass, 'aria-label': label }
   if (lang) attributes['lang'] = lang
-  const editor = useEditor({
+  return useEditor({
     extensions: EXTENSIONS,
     content: doc,
     editable: false,
     editorProps: { attributes }
   })
+}
+
+/**
+ * Um texto com a mesma formatação do editor, mas sem poder editar (histórico de
+ * versões). Dá para selecionar e copiar.
+ * Quem usa recria o componente (com "key") para mostrar outro texto.
+ */
+export function ReadOnlyText({ doc, label, lang, className }: ReadOnlyTextProps) {
+  const editor = useReadOnlyEditor({ doc, label, lang })
   return <EditorContent editor={editor} className={className} />
 }
 

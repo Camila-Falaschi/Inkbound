@@ -175,6 +175,15 @@ export function ChevronLeftIcon({ size = 16 }: IconProps) {
   )
 }
 
+/** Seta para a esquerda, como no "Trazer para o manuscrito" do design (EarlierVersion.dc.html). */
+export function ArrowLeftIcon({ size = 13 }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={1.9}>
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </Svg>
+  )
+}
+
 /** Sortear (setas cruzadas), como no botão "Outro" da leitura do Commonplace. */
 export function ShuffleIcon({ size = 15 }: IconProps) {
   return (
