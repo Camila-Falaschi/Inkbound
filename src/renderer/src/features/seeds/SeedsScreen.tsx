@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Fragment, Seed, SeedFragment, SeedInput } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { PlusIcon, ShuffleIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
+import { formatNumber, plural } from '../../lib/format'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { fragmentLine } from '../commonplace/fragmentLine'
 import { useLibraryData } from '../library/LibraryDataProvider'
 import { LibraryDataScreen } from '../library/LibraryDataScreen'
 import { drawSeed } from './draw'
+import { seedName } from './labels'
 import { EMPTY_SEED, SeedForm } from './SeedForm'
 import { SeedPaper } from './SeedPaper'
 import { useSeeds, type SeedListState } from './useSeeds'
@@ -16,8 +19,9 @@ import styles from './SeedsScreen.module.css'
 // Story Seeds (design: StorySeeds.dc.html): um quadro de quests, com os papéis
 // pregados, as que mais puxam primeiro. Não é um kanban: não há colunas nem estados.
 // Pregar uma seed nova: pelo botão "Nova seed" ou pelo papel tracejado no fim do
-// quadro; o formulário aparece ali mesmo, num papel reto. Editar e excluir: pelo
-// papel selecionado (SeedPaper). Excluir não pergunta: o aviso oferece Desfazer.
+// quadro; o formulário aparece ali mesmo, num papel reto. Pegar a quest (o conto),
+// editar e excluir: pelo papel selecionado (SeedPaper). Excluir não pergunta (o
+// aviso oferece Desfazer), a não ser que a seed tenha um conto com texto.
 //
 // "Guardar como seed" (no Commonplace) chega aqui com o id do fragmento na rota: o
 // formulário de seed nova abre com a ideia igual ao texto do fragmento, os humores
@@ -141,7 +145,11 @@ interface SeedBoardProps {
 
 function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
   const { reload } = useLibraryData()
+  const { navigate } = useNavigation()
   const showToast = useToast()
+  // Seed com conto esperando a confirmação para ir à lixeira (e se ela está indo agora).
+  const [confirming, setConfirming] = useState<Seed | null>(null)
+  const [trashing, setTrashing] = useState(false)
 
   async function add(input: SeedInput): Promise<boolean> {
     const result = await window.inkbound
@@ -173,6 +181,21 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
     await load() // o pull pode ter mudado: o papel vai para o lugar novo
     void reload() // os humores podem ter mudado (sugestões)
     return true
+  }
+
+  // Como no manuscrito: excluir algo com texto pede confirmação; sem texto, sai na
+  // hora, com Desfazer. (O conto vai junto para a lixeira e volta com o Desfazer.)
+  function askToTrash(seed: Seed) {
+    if (seed.story && seed.story.wordCount > 0) setConfirming(seed)
+    else void trash(seed)
+  }
+
+  async function confirmTrash() {
+    if (!confirming) return
+    setTrashing(true)
+    await trash(confirming)
+    setTrashing(false)
+    setConfirming(null)
   }
 
   async function trash(seed: Seed) {
@@ -223,8 +246,9 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
           <SeedPaper
             key={seed.id}
             seed={seed}
+            onTakeQuest={() => navigate({ name: 'seed-story', seedId: seed.id })}
             onEdit={(input) => edit(seed.id, input)}
-            onTrash={() => void trash(seed)}
+            onTrash={() => askToTrash(seed)}
           />
         ))}
         {newSeed ? (
@@ -244,6 +268,23 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
           </button>
         )}
       </div>
+      {confirming?.story && (
+        <ConfirmDialog
+          open
+          title={`Excluir a seed “${seedName(confirming)}”?`}
+          secondaryLabel="Manter seed"
+          onSecondary={() => setConfirming(null)}
+          confirmLabel="Mover para a lixeira"
+          busyLabel="Movendo…"
+          busy={trashing}
+          onConfirm={() => void confirmTrash()}
+          onClose={() => setConfirming(null)}
+        >
+          Ela tem um conto com {formatNumber(confirming.story.wordCount)}{' '}
+          {plural(confirming.story.wordCount, 'palavra', 'palavras')}. Nada é apagado: a seed e o conto vão para a
+          lixeira, e logo depois aparece a opção Desfazer.
+        </ConfirmDialog>
+      )}
     </div>
   )
 }

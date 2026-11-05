@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
+import { LANGUAGES } from '../../shared/book'
 import {
   cleanMoodList,
   FRAGMENT_KINDS,
@@ -12,8 +13,10 @@ import {
   type LibraryCounts,
   type MoodCount,
   type Seed,
-  type SeedInput
+  type SeedInput,
+  type SeedStory
 } from '../../shared/library-data'
+import { docWordCount, isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
 import {
   activeFragmentIds,
   countFragments,
@@ -29,6 +32,7 @@ import {
   moodCounts,
   moodId,
   moodUses,
+  seedOnBoard,
   setFragmentMoods,
   setSeedFragments,
   setSeedMoods,
@@ -37,6 +41,13 @@ import {
   updateFragment,
   updateSeed
 } from '../repositories/library-data-repo'
+import {
+  getSeedStoryRow,
+  insertSeedStory,
+  updateSeedStoryDetails,
+  updateSeedStoryText,
+  type SeedStoryRow
+} from '../repositories/seed-story-repo'
 import { transaction } from '../storage/database'
 import { libraryFilePath, openLibraryFile } from '../storage/library-file'
 import { createSafetyCopy, listSafetyCopies, needsSafetyCopy, restoreLatestSafetyCopy } from '../storage/safety-copy'
@@ -315,6 +326,78 @@ function asSeedInput(input: unknown): SeedInput {
     : []
 
   return { title: asTrimmedString(raw['title']), premise, size, pull, moods: asMoodList(raw['moods']), fragmentIds }
+}
+
+// ---------------------------------------------------------------------------
+// O conto de uma seed ("Pegue essa quest")
+// ---------------------------------------------------------------------------
+
+/**
+ * Abre o conto de uma seed do quadro. Na primeira vez, aceita a quest: cria o conto
+ * vazio, com a data de agora. Devolve a seed (para o painel ao lado) e o conto.
+ */
+export function openSeedStory(libraryDir: string, id: unknown, now = new Date()): { seed: Seed; story: SeedStory } {
+  const seedId = asId(id, 'seed')
+  return withLibrary(libraryDir, (db) => {
+    if (!seedOnBoard(db, seedId)) throw new LibraryDataError(SEED_NOT_FOUND)
+    insertSeedStory(db, seedId, now) // se o conto já existe, nada muda
+    const row = getSeedStoryRow(db, seedId)
+    if (!row) throw new Error('O conto foi criado, mas não pôde ser lido de volta.')
+    return { seed: readBackSeed(db, seedId), story: toSeedStory(row) }
+  })
+}
+
+/** Grava o texto do conto. As palavras são contadas aqui. Devolve as palavras. */
+export function saveSeedStoryText(libraryDir: string, id: unknown, doc: unknown, now = new Date()): number {
+  const seedId = asId(id, 'seed')
+  if (!isRichTextDoc(doc)) throw new LibraryDataError('Pedido inválido: o texto não está no formato do editor.')
+  const wordCount = docWordCount(doc)
+  withLibrary(libraryDir, (db) => {
+    if (!updateSeedStoryText(db, seedId, JSON.stringify(doc), wordCount, now)) {
+      throw new LibraryDataError(STORY_NOT_FOUND)
+    }
+  })
+  return wordCount
+}
+
+/** Grava o título (sem os espaços das pontas; pode ficar vazio) e o idioma do conto. */
+export function saveSeedStoryDetails(libraryDir: string, id: unknown, details: unknown, now = new Date()): void {
+  const seedId = asId(id, 'seed')
+  const raw = (typeof details === 'object' && details !== null ? details : {}) as Record<string, unknown>
+  const language = LANGUAGES.find((candidate) => candidate === raw['language'])
+  if (!language) throw new LibraryDataError('Pedido inválido: idioma desconhecido.')
+  const title = asTrimmedString(raw['title'])
+  withLibrary(libraryDir, (db) => {
+    if (!updateSeedStoryDetails(db, seedId, title, language, now)) throw new LibraryDataError(STORY_NOT_FOUND)
+  })
+}
+
+const STORY_NOT_FOUND = 'O conto desta seed não foi encontrado.'
+
+// Como nas cenas e no Brainstorm: um texto que não dá para ler NUNCA vira página em
+// branco (salvar por cima apagaria o que estava lá). A tela mostra o erro.
+function toSeedStory(row: SeedStoryRow): SeedStory {
+  let doc: RichTextDoc | null = null
+  if (row.body !== null) {
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(row.body)
+    } catch {
+      parsed = undefined
+    }
+    if (!isRichTextDoc(parsed)) throw new LibraryDataError('O conto desta seed está danificado e não pôde ser lido.')
+    doc = parsed
+  }
+  const language = LANGUAGES.find((candidate) => candidate === row.language) ?? 'pt-BR'
+  return {
+    seedId: row.seed_id,
+    language,
+    title: row.title,
+    doc,
+    wordCount: row.word_count,
+    takenAt: row.created_at,
+    updatedAt: row.updated_at
+  }
 }
 
 // Abre o banco da biblioteca, faz o trabalho e fecha, mesmo se der erro.

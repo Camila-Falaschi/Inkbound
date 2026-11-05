@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { Seed, SeedInput } from '../../../../shared/library-data'
 import { TrashIcon } from '../../components/icons'
-import { plural } from '../../lib/format'
+import { formatNumber, plural } from '../../lib/format'
 import { fragmentLine } from '../commonplace/fragmentLine'
 import { SIZE_LABELS } from './labels'
 import { PullDots } from './Pull'
@@ -15,17 +15,21 @@ import styles from './SeedPaper.module.css'
 // anexados, a etiqueta "2 fragmentos"; a lista deles aparece com o papel selecionado.
 //
 // Selecionar = o papel ter o foco (como os cartões do Commonplace): clicar nele ou
-// chegar com Tab mostra Editar · Excluir; clicar fora, Tab para longe ou Esc tira a
-// seleção. Editar transforma o papel no formulário, reto, ocupando a linha inteira.
+// chegar com Tab mostra Pegue essa quest · Editar · Excluir; clicar fora, Tab para
+// longe ou Esc tira a seleção. Editar transforma o papel no formulário, reto,
+// ocupando a linha inteira. Com a quest aceita, o papel ganha um sinal discreto
+// ("642 palavras") e o botão vira "Continuar o conto".
 
 interface SeedPaperProps {
   seed: Seed
+  /** "Pegue essa quest" / "Continuar o conto": abre o conto. */
+  onTakeQuest(): void
   /** Salva a edição e devolve se deu certo. */
   onEdit(input: SeedInput): Promise<boolean>
   onTrash(): void
 }
 
-export function SeedPaper({ seed, onEdit, onTrash }: SeedPaperProps) {
+export function SeedPaper({ seed, onTakeQuest, onEdit, onTrash }: SeedPaperProps) {
   const [editing, setEditing] = useState(false)
   const paperRef = useRef<HTMLElement>(null)
 
@@ -88,7 +92,7 @@ export function SeedPaper({ seed, onEdit, onTrash }: SeedPaperProps) {
           ) : (
             <p className={styles.premise}>{seed.premise}</p>
           )}
-          {(seed.moods.length > 0 || seed.fragments.length > 0) && (
+          {(seed.moods.length > 0 || seed.fragments.length > 0 || seed.story) && (
             <div className={styles.moods}>
               {seed.moods.map((mood) => (
                 <span key={mood} className={styles.mood}>
@@ -98,6 +102,13 @@ export function SeedPaper({ seed, onEdit, onTrash }: SeedPaperProps) {
               {seed.fragments.length > 0 && (
                 <span className={styles.fragmentCount}>
                   {seed.fragments.length} {plural(seed.fragments.length, 'fragmento', 'fragmentos')}
+                </span>
+              )}
+              {seed.story && (
+                <span className={styles.storySign}>
+                  {seed.story.wordCount > 0
+                    ? `${formatNumber(seed.story.wordCount)} ${plural(seed.story.wordCount, 'palavra', 'palavras')}`
+                    : 'Quest aceita'}
                 </span>
               )}
             </div>
@@ -110,6 +121,9 @@ export function SeedPaper({ seed, onEdit, onTrash }: SeedPaperProps) {
             </ul>
           )}
           <div className={styles.actions}>
+            <button type="button" className={`${styles.action} ${styles.quest}`} onClick={onTakeQuest}>
+              {seed.story ? 'Continuar o conto' : 'Pegue essa quest'}
+            </button>
             <button type="button" className={styles.action} onClick={() => setEditing(true)}>
               Editar
             </button>

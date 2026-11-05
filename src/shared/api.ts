@@ -12,11 +12,15 @@ import type {
   FragmentListResult,
   FragmentOfTheDayResult,
   LibraryDataResult,
+  OpenSeedStoryResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
   RestoreSeedResult,
+  SaveSeedStoryDetailsResult,
+  SaveSeedStoryTextResult,
   SeedInput,
   SeedListResult,
+  SeedStoryDetails,
   TrashFragmentResult,
   TrashSeedResult
 } from './library-data'
@@ -93,6 +97,12 @@ export interface InkboundApi {
   trashSeed(id: string): Promise<TrashSeedResult>
   /** Desfaz a exclusão de uma seed (a data é a que trashSeed devolveu). */
   restoreSeed(id: string, deletedAt: string): Promise<RestoreSeedResult>
+  /** Abre o conto de uma seed do quadro; na primeira vez, aceita a quest (cria o conto vazio). */
+  openSeedStory(seedId: string): Promise<OpenSeedStoryResult>
+  /** Salva o texto do conto. As palavras são contadas no processo principal. */
+  saveSeedStoryText(seedId: string, doc: RichTextDoc): Promise<SaveSeedStoryTextResult>
+  /** Salva o título e o idioma do conto. */
+  saveSeedStoryDetails(seedId: string, details: SeedStoryDetails): Promise<SaveSeedStoryDetailsResult>
   /** Abre a Visão geral de um livro, pelo nome da pasta dele na biblioteca. */
   getBookOverview(folderName: string): Promise<BookOverviewResult>
   /** Cria um livro novo na biblioteca. Os dados são validados no processo principal. */

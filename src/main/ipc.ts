@@ -10,9 +10,12 @@ import type {
   FragmentListResult,
   FragmentOfTheDayResult,
   LibraryDataResult,
+  OpenSeedStoryResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
   RestoreSeedResult,
+  SaveSeedStoryDetailsResult,
+  SaveSeedStoryTextResult,
   SeedListResult,
   TrashFragmentResult,
   TrashSeedResult
@@ -80,9 +83,12 @@ import {
   LibraryDataError,
   listCommonplace,
   listSeedBoard,
+  openSeedStory,
   restoreFragment,
   restoreLibraryData,
   restoreSeed,
+  saveSeedStoryDetails,
+  saveSeedStoryText,
   trashFragment,
   trashSeed
 } from './services/library-data-service'
@@ -199,6 +205,23 @@ export function registerIpcHandlers(context: IpcContext): void {
     failSafe('restaurar a seed', () => {
       restoreSeed(context.libraryDir, id, deletedAt)
       return { status: 'restored' }
+    })
+  )
+
+  // --- O conto de uma seed ("Pegue essa quest") ------------------------------------
+
+  ipcMain.handle('seed-story:open', (_event, seedId: unknown): OpenSeedStoryResult =>
+    failSafe('abrir o conto', () => ({ status: 'ok', ...openSeedStory(context.libraryDir, seedId) }))
+  )
+
+  ipcMain.handle('seed-story:save-text', (_event, seedId: unknown, doc: unknown): SaveSeedStoryTextResult =>
+    failSafe('salvar o conto', () => ({ status: 'saved', wordCount: saveSeedStoryText(context.libraryDir, seedId, doc) }))
+  )
+
+  ipcMain.handle('seed-story:save-details', (_event, seedId: unknown, details: unknown): SaveSeedStoryDetailsResult =>
+    failSafe('salvar o título do conto', () => {
+      saveSeedStoryDetails(context.libraryDir, seedId, details)
+      return { status: 'saved' }
     })
   )
 

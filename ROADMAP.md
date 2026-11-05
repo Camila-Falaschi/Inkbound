@@ -33,6 +33,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | BR1 | Brainstorm do livro: item na sidebar e uma página contínua, sem idioma, com o editor e o salvamento automático do manuscrito; todo livro (inclusive os antigos) ganha o seu; entra na cópia em Markdown do backup |
 | BR2 | Brainstorm ao lado do manuscrito: botão "Brainstorm" na barra mostra o texto só para consulta ao lado da folha, cada um com a sua rolagem; continua aberto ao trocar de capítulo ou idioma; "Abrir para editar" leva à página do Brainstorm; é um ou outro com o lado a lado dos idiomas |
 | BR3 | Ações na seleção do Brainstorm ao lado: "Trazer para o manuscrito" (no cursor, como colar; sem cursor escolhido, parágrafo novo no fim; Desfazer tira o trecho e a marca), "Copiar" (com a formatação) e "Guardar no Commonplace" (vira Frase, com Desfazer); marca "usado no Cap. N" dentro do texto do Brainstorm, com o número calculado na hora ("capítulo na lixeira" quando for o caso; vale a última vez; clicar na etiqueta tira a marca); texto que não cabe no editor mostra erro em vez de página vazia |
+| S4a | Pegue essa quest: o conto de uma seed num editor leve, sem capítulos, na janela toda (editor e salvamento automático do manuscrito); título opcional; um idioma só, trocado no rodapé (S-2); o papel continua no quadro com o sinal "642 palavras" e o botão vira "Continuar o conto"; excluir uma seed com conto pede confirmação |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -227,7 +228,6 @@ Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 ### Dúvidas que ainda faltam
 
 **Story Seeds**
-- S-2. O conto tem um idioma só (escolhido ao pegar a quest)?
 - S-3. Promover a livro: abre o formulário de Novo livro já preenchido (título, gênero, capa)?
 
 **Commonplace**
@@ -245,3 +245,7 @@ a mesma lista vale para fragmentos e seeds; a seção HUMORES fica só na tela d
 Respondida em 2026-10-29 (S-1): "Guardar como seed" abre o formulário de seed nova com a ideia
 igual ao texto do fragmento, os humores dele e ele anexado; você ajusta e prega. Anexar é só
 uma ligação: o fragmento continua no Commonplace.
+
+Respondida em 2026-11-05 (S-2): o conto tem um idioma só. Começa em Português e troca-se no
+rodapé do editor quando quiser (é só uma etiqueta: o texto não muda). Ele vale para o corretor
+do Windows e para o livro que nascer ao promover.

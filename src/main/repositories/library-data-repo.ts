@@ -167,11 +167,22 @@ export function moodUses(db: DatabaseSync): { name: string; uses: number }[] {
 
 // --- Story Seeds ------------------------------------------------------------------------
 
-// Colunas do banco (snake_case) com os nomes que as telas usam (camelCase).
-const SEED_COLUMNS = `id, title, premise, size, pull, created_at AS createdAt, updated_at AS updatedAt`
+// Colunas do banco (snake_case) com os nomes que as telas usam (camelCase). A seed
+// vem junto com o resumo do conto, se a quest já foi aceita (LEFT JOIN: sem conto, NULL).
+const SEED_COLUMNS = `s.id, s.title, s.premise, s.size, s.pull, s.created_at AS createdAt, s.updated_at AS updatedAt,
+  st.word_count AS storyWords, st.created_at AS storyTakenAt`
+const SEED_FROM = 'seed s LEFT JOIN seed_story st ON st.seed_id = s.id'
 
-/** Uma linha da tabela seed (os humores ficam em outra tabela). */
-type SeedRow = Omit<Seed, 'moods' | 'fragments'>
+/** Uma linha da consulta da seed (os humores e os fragmentos ficam em outras tabelas). */
+type SeedRow = Omit<Seed, 'moods' | 'fragments' | 'story'> & {
+  storyWords: number | null
+  storyTakenAt: string | null
+}
+
+function toSeed({ storyWords, storyTakenAt, ...row }: SeedRow, moods: string[], fragments: SeedFragment[]): Seed {
+  const story = storyTakenAt === null ? null : { wordCount: storyWords ?? 0, takenAt: storyTakenAt }
+  return { ...row, moods, fragments, story }
+}
 
 /** O que vai para a tabela seed ao criar ou mudar (os humores vão à parte). */
 export type SeedFields = Omit<SeedInput, 'moods' | 'fragmentIds'> & { id: string }
@@ -183,9 +194,9 @@ export type SeedFields = Omit<SeedInput, 'moods' | 'fragmentIds'> & { id: string
 export function listSeedsOnBoard(db: DatabaseSync): Seed[] {
   const rows = db
     .prepare(
-      `SELECT ${SEED_COLUMNS} FROM seed
-       WHERE deleted_at IS NULL AND promoted_at IS NULL
-       ORDER BY pull DESC, created_at DESC, rowid DESC`
+      `SELECT ${SEED_COLUMNS} FROM ${SEED_FROM}
+       WHERE s.deleted_at IS NULL AND s.promoted_at IS NULL
+       ORDER BY s.pull DESC, s.created_at DESC, s.rowid DESC`
     )
     .all() as unknown as SeedRow[]
 
@@ -219,11 +230,11 @@ export function listSeedsOnBoard(db: DatabaseSync): Seed[] {
     fragments.set(seedId, [...(fragments.get(seedId) ?? []), fragment])
   }
 
-  return rows.map((row) => ({ ...row, moods: moods.get(row.id) ?? [], fragments: fragments.get(row.id) ?? [] }))
+  return rows.map((row) => toSeed(row, moods.get(row.id) ?? [], fragments.get(row.id) ?? []))
 }
 
 export function getSeed(db: DatabaseSync, id: string): Seed | null {
-  const row = db.prepare(`SELECT ${SEED_COLUMNS} FROM seed WHERE id = ?`).get(id) as SeedRow | undefined
+  const row = db.prepare(`SELECT ${SEED_COLUMNS} FROM ${SEED_FROM} WHERE s.id = ?`).get(id) as SeedRow | undefined
   if (!row) return null
   const moods = db
     .prepare(
@@ -239,7 +250,14 @@ export function getSeed(db: DatabaseSync, id: string): Seed | null {
        ORDER BY sf.position`
     )
     .all(id) as unknown as SeedFragment[]
-  return { ...row, moods: moods.map((mood) => mood.name), fragments }
+  return toSeed(row, moods.map((mood) => mood.name), fragments)
+}
+
+/** Se a seed está no quadro (existe, fora da lixeira e não promovida a livro). */
+export function seedOnBoard(db: DatabaseSync, id: string): boolean {
+  return Boolean(
+    db.prepare('SELECT 1 FROM seed WHERE id = ? AND deleted_at IS NULL AND promoted_at IS NULL').get(id)
+  )
 }
 
 export function insertSeed(db: DatabaseSync, seed: SeedFields, now: Date): void {

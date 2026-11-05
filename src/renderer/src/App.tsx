@@ -18,6 +18,7 @@ import { LibraryProvider } from './features/library/LibraryProvider'
 import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
 import { SeedsScreen } from './features/seeds/SeedsScreen'
+import { StoryScreen } from './features/seeds/StoryScreen'
 import { AppShell } from './layout/AppShell'
 import { BookSidebar } from './layout/BookSidebar'
 import { LibrarySidebar } from './layout/LibrarySidebar'
@@ -64,6 +65,14 @@ function CurrentScreen() {
       return (
         <AppShell title="Story Seeds" sidebar={<LibrarySidebar />}>
           <SeedsScreen fromFragment={route.fromFragment ?? null} />
+        </AppShell>
+      )
+    case 'seed-story':
+      // Como no design (SeedTaken.dc.html), o conto ocupa a janela toda, sem sidebar.
+      // "key": cada seed ganha uma tela nova (texto carregado do zero, desfazer próprio).
+      return (
+        <AppShell title="Story Seeds — conto" sidebar={null}>
+          <StoryScreen key={route.seedId} seedId={route.seedId} />
         </AppShell>
       )
     case 'commonplace': {

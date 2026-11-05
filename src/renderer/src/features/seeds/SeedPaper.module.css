@@ -98,6 +98,21 @@
   background: var(--color-hover);
 }
 
+/* "Pegue essa quest": a ação principal do papel, numa linha só dela
+   (Editar · Excluir ficam embaixo). */
+.quest {
+  flex-basis: 100%;
+  justify-content: center;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  font-weight: 600;
+  color: var(--color-on-accent);
+}
+
+.quest:hover {
+  background: color-mix(in srgb, var(--color-accent) 88%, black);
+}
+
 /* O alfinete, no meio da borda de cima. */
 .pin {
   position: absolute;
@@ -164,6 +179,16 @@
   border-radius: 10px;
   font-size: 11.5px;
   color: var(--color-text-muted);
+}
+
+/* O sinal discreto do conto em andamento ("642 palavras"), na cor de destaque. */
+.storySign {
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--color-accent);
 }
 
 /* A lista dos fragmentos anexados: só no papel selecionado. Até duas linhas cada. */

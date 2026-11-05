@@ -18,9 +18,12 @@ import {
   LibraryDataError,
   listCommonplace,
   listSeedBoard,
+  openSeedStory,
   restoreFragment,
   restoreLibraryData,
   restoreSeed,
+  saveSeedStoryDetails,
+  saveSeedStoryText,
   trashFragment,
   trashSeed
 } from './library-data-service'
@@ -308,6 +311,7 @@ describe('Story Seeds: o quadro', () => {
       pull: 3,
       moods: ['mar'],
       fragments: [],
+      story: null,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString()
     })
@@ -478,6 +482,90 @@ describe('Story Seeds: fragmentos anexados', () => {
 })
 
 // Um pedido de seed, como a tela manda (pull 2 e tamanho "conto", se não disser outra coisa).
+describe('Story Seeds: o conto ("Pegue essa quest")', () => {
+  const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+
+  it('a primeira vez aceita a quest: conto vazio, em português, com a data de agora', () => {
+    const seed = addSeed(libraryDir, idea('Um faroleiro recebe cartas endereçadas ao mar.'))
+    const taken = new Date('2026-11-05T10:00:00.000Z')
+    const { seed: opened, story } = openSeedStory(libraryDir, seed.id, taken)
+    expect(story).toEqual({
+      seedId: seed.id,
+      language: 'pt-BR',
+      title: '',
+      doc: null,
+      wordCount: 0,
+      takenAt: taken.toISOString(),
+      updatedAt: taken.toISOString()
+    })
+    expect(opened.story).toEqual({ wordCount: 0, takenAt: taken.toISOString() })
+    // O papel continua no quadro, agora com o resumo do conto.
+    expect(listSeedBoard(libraryDir).map((item) => item.story)).toEqual([{ wordCount: 0, takenAt: taken.toISOString() }])
+  })
+
+  it('abrir de novo não cria outro conto nem muda a data da quest', () => {
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    const first = openSeedStory(libraryDir, seed.id, new Date('2026-11-01T10:00:00.000Z')).story
+    const again = openSeedStory(libraryDir, seed.id, new Date('2026-11-05T10:00:00.000Z')).story
+    expect(again.takenAt).toBe(first.takenAt)
+  })
+
+  it('salva o texto e conta as palavras; o papel mostra as palavras', () => {
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    openSeedStory(libraryDir, seed.id)
+    expect(saveSeedStoryText(libraryDir, seed.id, doc('A primeira carta chegou numa terça.'))).toBe(6)
+    const { story } = openSeedStory(libraryDir, seed.id)
+    expect(story.doc).toEqual(doc('A primeira carta chegou numa terça.'))
+    expect(story.wordCount).toBe(6)
+    expect(listSeedBoard(libraryDir)[0]!.story?.wordCount).toBe(6)
+  })
+
+  it('salva título (sem espaços nas pontas) e idioma; recusa idioma desconhecido', () => {
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    openSeedStory(libraryDir, seed.id)
+    saveSeedStoryDetails(libraryDir, seed.id, { title: '  O Faroleiro ', language: 'en-US' })
+    const { story } = openSeedStory(libraryDir, seed.id)
+    expect([story.title, story.language]).toEqual(['O Faroleiro', 'en-US'])
+    expect(() => saveSeedStoryDetails(libraryDir, seed.id, { title: '', language: 'fr-FR' })).toThrow(LibraryDataError)
+  })
+
+  it('recusa texto fora do formato do editor e conto que não existe', () => {
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    expect(() => saveSeedStoryText(libraryDir, seed.id, doc('sem quest ainda'))).toThrow(LibraryDataError)
+    openSeedStory(libraryDir, seed.id)
+    expect(() => saveSeedStoryText(libraryDir, seed.id, { type: 'paragraph' })).toThrow(LibraryDataError)
+  })
+
+  it('seed fora do quadro (na lixeira) não abre conto; o Desfazer traz a seed com o conto', () => {
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    openSeedStory(libraryDir, seed.id)
+    saveSeedStoryText(libraryDir, seed.id, doc('Texto que não pode sumir.'))
+    const deletedAt = trashSeed(libraryDir, seed.id)
+    expect(() => openSeedStory(libraryDir, seed.id)).toThrow(LibraryDataError)
+    restoreSeed(libraryDir, seed.id, deletedAt)
+    expect(openSeedStory(libraryDir, seed.id).story.doc).toEqual(doc('Texto que não pode sumir.'))
+  })
+
+  it('conto danificado vira erro, nunca página vazia', () => {
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    openSeedStory(libraryDir, seed.id)
+    insertRows(`UPDATE seed_story SET body = '{isto não é json' WHERE seed_id = '${seed.id}'`)
+    expect(() => openSeedStory(libraryDir, seed.id)).toThrow(/danificado/)
+  })
+
+  it('banco da versão 4 (com seeds) ganha a tabela dos contos, com cópia de segurança antes', () => {
+    const old = openLibraryFile(libraryDir, LIBRARY_MIGRATIONS.slice(0, 4))
+    old.exec(
+      `INSERT INTO seed (id, premise, created_at, updated_at) VALUES ('s1', 'Uma seed antiga.', 'x', 'x')`
+    )
+    old.close()
+    expect(listSeedBoard(libraryDir).map((item) => [item.premise, item.story])).toEqual([['Uma seed antiga.', null]])
+    expect(openSeedStory(libraryDir, 's1').story.doc).toBeNull()
+    const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
+    expect(safety.some((name) => name.endsWith(`antes-da-versao-${LIBRARY_MIGRATIONS.length}.inkbound`))).toBe(true)
+  })
+})
+
 function idea(premise: string, changes: Record<string, unknown> = {}) {
   return { title: '', premise, size: 'short', pull: 2, moods: [], fragmentIds: [], ...changes }
 }

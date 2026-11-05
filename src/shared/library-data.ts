@@ -1,5 +1,8 @@
 // Tipos do banco da biblioteca (Story Seeds e Commonplace), usados pelos dois lados.
 
+import type { Language } from './book'
+import type { RichTextDoc } from './rich-text'
+
 /** Quantos itens há em cada seção (para a sidebar). */
 export interface LibraryCounts {
   /** Fragmentos do Commonplace (fora da lixeira). */
@@ -136,8 +139,17 @@ export interface Seed {
   moods: string[]
   /** Fragmentos anexados (fora da lixeira), na ordem em que foram anexados. */
   fragments: SeedFragment[]
+  /** O conto, se a quest já foi aceita ("Pegue essa quest"); null = ainda não. */
+  story: SeedStorySummary | null
   createdAt: string
   updatedAt: string
+}
+
+/** O que o papel do quadro mostra do conto: o sinal discreto ("642 palavras"). */
+export interface SeedStorySummary {
+  wordCount: number
+  /** Quando a quest foi aceita. */
+  takenAt: string
 }
 
 /** O que a tela manda para criar ou editar uma seed. */
@@ -165,3 +177,37 @@ export type TrashSeedResult = { status: 'trashed'; deletedAt: string } | { statu
 
 /** Resposta ao desfazer a exclusão de uma seed. */
 export type RestoreSeedResult = { status: 'restored' } | { status: 'failed'; message: string }
+
+// --- O conto de uma seed ("Pegue essa quest") -------------------------------------------
+
+/** O conto de uma seed: um texto só, sem capítulos, num idioma. */
+export interface SeedStory {
+  seedId: string
+  /** O idioma do texto (o corretor do Windows e, ao promover, o idioma do livro). */
+  language: Language
+  /** Opcional. */
+  title: string
+  /** O texto no formato do editor; null = ainda vazio. */
+  doc: RichTextDoc | null
+  wordCount: number
+  /** Quando a quest foi aceita. */
+  takenAt: string
+  updatedAt: string
+}
+
+/** O que a tela muda no conto além do texto. */
+export interface SeedStoryDetails {
+  title: string
+  language: Language
+}
+
+/** Resposta ao abrir o conto (a primeira vez aceita a quest): a seed e o conto. */
+export type OpenSeedStoryResult =
+  | { status: 'ok'; seed: Seed; story: SeedStory }
+  | { status: 'failed'; message: string }
+
+/** Resposta ao salvar o texto do conto. As palavras são contadas no processo principal. */
+export type SaveSeedStoryTextResult = { status: 'saved'; wordCount: number } | { status: 'failed'; message: string }
+
+/** Resposta ao salvar o título e o idioma do conto. */
+export type SaveSeedStoryDetailsResult = { status: 'saved' } | { status: 'failed'; message: string }
