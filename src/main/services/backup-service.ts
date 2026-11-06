@@ -7,7 +7,13 @@ import { getBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, openBookFile } from '../storage/book-file'
 import { StorageError } from '../storage/errors'
 import { LIBRARY_DIR_NAME, LIBRARY_FILE_NAME, openLibraryFile } from '../storage/library-file'
-import { exportBookMarkdown, exportBrainstormMarkdown } from './markdown-export'
+import { bookFolderName } from './library-service'
+import {
+  exportBookMarkdown,
+  exportBrainstormMarkdown,
+  exportSeedStoriesMarkdown,
+  type StoryMarkdown
+} from './markdown-export'
 
 // Backup manual da biblioteca inteira para uma pasta escolhida (o HD externo).
 // Cada backup é uma pasta nova, com data:
@@ -24,6 +30,8 @@ import { exportBookMarkdown, exportBrainstormMarkdown } from './markdown-export'
 //       Markdown\             ← para ler em qualquer programa, sem o Inkbound
 //         O Último Dragão (Português).md
 //         O Último Dragão (English).md
+//         Contos\             ← os contos das Story Seeds (só os que têm texto)
+//           O Faroleiro.md
 //
 // Cuidados:
 // - O backup é montado em "... (incompleto)" e só ganha o nome final no fim.
@@ -80,9 +88,28 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
       ? backupLibraryData(libraryDir, booksDir)
       : 'none'
 
+    // Os contos das Story Seeds em Markdown, lidos da cópia que acabou de ser
+    // conferida (como os livros: o Markdown é do mesmo momento da cópia).
+    const stories =
+      library === 'ok'
+        ? writeStoriesMarkdown(join(booksDir, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME), markdownDir)
+        : { files: [] }
+
     writeFileSync(
       join(partialPath, 'backup.json'),
-      JSON.stringify({ app: 'Inkbound', createdAt: now.toISOString(), library: libraryDir, books, libraryData: library }, null, 2),
+      JSON.stringify(
+        {
+          app: 'Inkbound',
+          createdAt: now.toISOString(),
+          library: libraryDir,
+          books,
+          libraryData: library,
+          stories: stories.files,
+          ...(stories.error ? { storiesError: stories.error } : {})
+        },
+        null,
+        2
+      ),
       'utf8'
     )
     writeFileSync(join(partialPath, 'LEIA-ME.txt'), readme(libraryDir), 'utf8')
@@ -98,7 +125,10 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
         ...books.filter((book) => book.status === 'copied-as-is').map((book) => book.folderName),
         ...(library === 'copied-as-is' ? [LIBRARY_DATA_NAME] : [])
       ],
-      markdownFailed: books.filter((book) => book.markdownError).map((book) => book.folderName),
+      markdownFailed: [
+        ...books.filter((book) => book.markdownError).map((book) => book.folderName),
+        ...(stories.error ? [STORIES_NAME] : [])
+      ],
       bytes: folderSize(finalPath),
       createdAt: now.toISOString()
     }
@@ -237,6 +267,46 @@ function backupLibraryData(libraryDir: string, destLibraryDir: string): 'ok' | '
   return 'ok'
 }
 
+/** Nome dos contos nos avisos (ex.: "Markdown não gerado para: Contos das Story Seeds"). */
+const STORIES_NAME = 'Contos das Story Seeds'
+
+/**
+ * Grava os contos com texto em Markdown\Contos\, um arquivo por conto, a partir da
+ * cópia do banco da biblioteca. Nomes repetidos ganham "(2)", "(3)"... (no Windows,
+ * "O Mar" e "o mar" são o mesmo arquivo). Sem contos com texto, nem cria a pasta.
+ * Como o resto do Markdown, é um extra: se falhar, o backup segue e o relatório avisa.
+ */
+function writeStoriesMarkdown(libraryCopy: string, markdownDir: string): { files: string[]; error?: string } {
+  const files: string[] = []
+  try {
+    // As cópias feitas com VACUUM INTO não usam WAL: abrir só para leitura não deixa arquivos extras.
+    const db = new DatabaseSync(libraryCopy, { readOnly: true })
+    let stories: StoryMarkdown[]
+    try {
+      stories = exportSeedStoriesMarkdown(db)
+    } finally {
+      db.close()
+    }
+    if (stories.length === 0) return { files }
+
+    const storiesDir = join(markdownDir, 'Contos')
+    mkdirSync(storiesDir)
+    const used = new Set<string>()
+    for (const { name, content } of stories) {
+      const base = bookFolderName(name)
+      let fileName = `${base}.md`
+      for (let attempt = 2; used.has(fileName.toLowerCase()); attempt++) fileName = `${base} (${attempt}).md`
+      used.add(fileName.toLowerCase())
+      writeFileSync(join(storiesDir, fileName), content, 'utf8')
+      files.push(fileName)
+    }
+    return { files }
+  } catch (error) {
+    console.error('[inkbound] Markdown dos contos não foi gerado:', error)
+    return { files, error: String(error) }
+  }
+}
+
 // "Inkbound 2026-10-03 16h45"; se já existir (dois backups no mesmo minuto), "(2)", "(3)"...
 function pickBackupFolder(backupDir: string, baseName: string): { folderName: string; finalPath: string } {
   for (let attempt = 1; ; attempt++) {
@@ -280,6 +350,9 @@ function readme(libraryDir: string): string {
     '',
     'A pasta "Livros\\.biblioteca" guarda as Story Seeds e o Commonplace. Para',
     'restaurar, feche o Inkbound e copie a pasta .biblioteca para a biblioteca.',
+    '',
+    'Em "Markdown\\Contos" está cada conto das Story Seeds que já tem texto, um',
+    'arquivo por conto, também só para ler.',
     ''
   ].join('\r\n')
 }

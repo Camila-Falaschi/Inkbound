@@ -2,7 +2,15 @@
    Barra de cima, barra de formatação, a folha (que rola) e o rodapé fixo.
    As peças do texto (folha, palavras, salvamento) vêm do manuscrito (TextParts). */
 
+/* A seed à esquerda (SeedPanel) e o texto à direita, cada um com a sua rolagem. */
+.screenWithSeed {
+  height: 100%;
+  display: flex;
+}
+
 .screen {
+  flex: 1;
+  min-width: 0;
   height: 100%;
   display: flex;
   flex-direction: column;

@@ -33,7 +33,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | BR1 | Brainstorm do livro: item na sidebar e uma página contínua, sem idioma, com o editor e o salvamento automático do manuscrito; todo livro (inclusive os antigos) ganha o seu; entra na cópia em Markdown do backup |
 | BR2 | Brainstorm ao lado do manuscrito: botão "Brainstorm" na barra mostra o texto só para consulta ao lado da folha, cada um com a sua rolagem; continua aberto ao trocar de capítulo ou idioma; "Abrir para editar" leva à página do Brainstorm; é um ou outro com o lado a lado dos idiomas |
 | BR3 | Ações na seleção do Brainstorm ao lado: "Trazer para o manuscrito" (no cursor, como colar; sem cursor escolhido, parágrafo novo no fim; Desfazer tira o trecho e a marca), "Copiar" (com a formatação) e "Guardar no Commonplace" (vira Frase, com Desfazer); marca "usado no Cap. N" dentro do texto do Brainstorm, com o número calculado na hora ("capítulo na lixeira" quando for o caso; vale a última vez; clicar na etiqueta tira a marca); texto que não cabe no editor mostra erro em vez de página vazia |
-| S4a | Pegue essa quest: o conto de uma seed num editor leve, sem capítulos, na janela toda (editor e salvamento automático do manuscrito); título opcional; um idioma só, trocado no rodapé (S-2); o papel continua no quadro com o sinal "642 palavras" e o botão vira "Continuar o conto"; excluir uma seed com conto pede confirmação |
+| S4 | Pegue essa quest: o conto de uma seed num editor leve, sem capítulos, na janela toda (editor e salvamento automático do manuscrito); título opcional; um idioma só, trocado no rodapé (S-2); a seed ao lado (quest aceita há quanto tempo, ideia, tamanho, pull e fragmentos); o papel continua no quadro com o sinal "642 palavras" e o botão vira "Continuar o conto"; excluir uma seed com conto pede confirmação; cada conto com texto entra no backup em Markdown, na pasta Contos |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -150,7 +150,12 @@ abas nem estados para administrar. Também não há prazos nem sequências de di
 
 **S5. Promover a livro**
 - Toda história pronta vira livro, mesmo curta: é assim que ela sai do quadro.
-- Cria um livro de verdade na biblioteca com o texto do conto (Capítulo 1, Cena 1).
+- Cria um livro de verdade na biblioteca, na hora, sem formulário: as informações do livro não
+  são obrigatórias (dá para preencher depois, em Editar livro).
+- Título: o do conto; sem ele, o da seed; sem nenhum dos dois, "Sem título".
+- Todo o conteúdo vai para o **Brainstorm** do livro novo (a ideia da seed, o texto do conto e os
+  fragmentos anexados), e o livro abre nele, pronto para continuar escrevendo. O Manuscrito
+  começa vazio, como em todo livro.
 - O papel **sai do quadro**: a história agora é um livro e vive em Meus livros.
 
 ### BR — Brainstorm (por livro)
@@ -227,9 +232,6 @@ Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 
 ### Dúvidas que ainda faltam
 
-**Story Seeds**
-- S-3. Promover a livro: abre o formulário de Novo livro já preenchido (título, gênero, capa)?
-
 **Commonplace**
 - C-2. Gaveta nos editores (C4): continua no plano?
 
@@ -249,3 +251,8 @@ uma ligação: o fragmento continua no Commonplace.
 Respondida em 2026-11-05 (S-2): o conto tem um idioma só. Começa em Português e troca-se no
 rodapé do editor quando quiser (é só uma etiqueta: o texto não muda). Ele vale para o corretor
 do Windows e para o livro que nascer ao promover.
+
+Respondida em 2026-11-05 (S-3): "Promover a livro" não abre o formulário de Novo livro. O livro
+nasce na hora e abre no Brainstorm, que recebe todo o conteúdo (ideia, conto e fragmentos), para
+sair escrevendo. O título vem do que já existir (título do conto ou da seed); sem nada, fica
+"Sem título". As outras informações não são obrigatórias.

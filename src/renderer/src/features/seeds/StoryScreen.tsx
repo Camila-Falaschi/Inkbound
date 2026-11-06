@@ -1,3 +1,4 @@
+import type { Editor } from '@tiptap/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LANGUAGES, type Language } from '../../../../shared/book'
 import type { OpenSeedStoryResult, Seed, SeedStory, SeedStoryDetails } from '../../../../shared/library-data'
@@ -10,11 +11,13 @@ import { afterPendingSaves, registerOpenText, trackSave } from '../manuscript/op
 import { paperClass, proseClass, SaveStatusLabel, TextBody, WordCount } from '../manuscript/TextParts'
 import { useAutosaveEditor } from '../manuscript/useSceneText'
 import { seedName, SIZE_LABELS } from './labels'
+import { SeedPanel } from './SeedPanel'
 import styles from './StoryScreen.module.css'
 
 // "Pegue essa quest" (design: SeedTaken.dc.html): o conto de uma seed, num editor
-// leve, sem capítulos. Ocupa a janela toda. Abrir a primeira vez aceita a quest
-// (o conto nasce vazio); o papel continua no quadro, com as palavras do conto.
+// leve, sem capítulos. Ocupa a janela toda, com a seed à esquerda (SeedPanel).
+// Abrir a primeira vez aceita a quest (o conto nasce vazio); o papel continua no
+// quadro, com as palavras do conto.
 // O texto usa o editor e o salvamento automático do manuscrito (useAutosaveEditor);
 // o título e o idioma são salvos à parte (useStoryDetails).
 
@@ -72,19 +75,39 @@ function StoryEditor({ seed, story }: { seed: Seed; story: SeedStory }) {
   })
 
   return (
-    <div className={styles.screen}>
-      <div className={styles.top}>
-        <nav aria-label="Você está em" className={styles.path}>
-          <BackToBoard />
-          <span aria-hidden="true">/</span>
-          <span className={styles.here}>{seedName(seed)}</span>
-        </nav>
-        <div className={styles.meta}>
-          <WordCount words={words} />
-          <SaveStatusLabel status={status} />
+    <div className={styles.screenWithSeed}>
+      <SeedPanel seed={seed} story={story} />
+      <div className={styles.screen}>
+        <div className={styles.top}>
+          {/* Como no design: o caminho aqui; o "← Story Seeds" fica no painel da seed. */}
+          <nav aria-label="Você está em" className={styles.path}>
+            <span>Story Seeds</span>
+            <span aria-hidden="true">/</span>
+            <span className={styles.here}>{seedName(seed)}</span>
+          </nav>
+          <div className={styles.meta}>
+            <WordCount words={words} />
+            <SaveStatusLabel status={status} />
+          </div>
         </div>
-      </div>
 
+        <StoryWriting seed={seed} details={details} editor={editor} isEmpty={isEmpty} />
+      </div>
+    </div>
+  )
+}
+
+interface StoryWritingProps {
+  seed: Seed
+  details: ReturnType<typeof useStoryDetails>
+  editor: Editor
+  isEmpty: boolean
+}
+
+// A barra de formatação, a folha (título e texto) e o rodapé com o idioma.
+function StoryWriting({ seed, details, editor, isEmpty }: StoryWritingProps) {
+  return (
+    <>
       <div className={styles.toolbarRow}>
         <EditorToolbar editor={editor} />
       </div>
@@ -135,7 +158,7 @@ function StoryEditor({ seed, story }: { seed: Seed; story: SeedStory }) {
           </select>
         </label>
       </footer>
-    </div>
+    </>
   )
 }
 

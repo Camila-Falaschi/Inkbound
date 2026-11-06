@@ -7,6 +7,7 @@ import {
   formatDayMonth,
   formatEditedAt,
   formatLanguageNames,
+  formatSince,
   formatLanguages,
   formatNumber,
   plural
@@ -15,6 +16,19 @@ import {
 // Datas criadas no fuso do computador (new Date(ano, mês-1, dia, hora)),
 // para os testes darem o mesmo resultado em qualquer fuso.
 const now = new Date(2026, 9, 3, 10, 0) // 3 de outubro de 2026, 10h
+
+describe('formatSince', () => {
+  it('hoje, ontem e poucos dias, para completar uma frase', () => {
+    expect(formatSince(new Date(2026, 9, 3, 8, 0).toISOString(), now)).toBe('hoje')
+    expect(formatSince(new Date(2026, 9, 2, 23, 30).toISOString(), now)).toBe('ontem')
+    expect(formatSince(new Date(2026, 9, 1, 12, 0).toISOString(), now)).toBe('há 2 dias')
+  })
+
+  it('mais de uma semana: a data; de outro ano, com o ano', () => {
+    expect(formatSince(new Date(2026, 8, 12, 12, 0).toISOString(), now)).toBe('em 12 de set.')
+    expect(formatSince(new Date(2025, 11, 24, 12, 0).toISOString(), now)).toBe('em 24 de dez. de 2025')
+  })
+})
 
 describe('formatEditedAt', () => {
   it('hoje', () => {

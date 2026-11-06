@@ -9,7 +9,15 @@ import { getBook } from '../repositories/book-repo'
 import { createBookFile } from '../storage/book-file'
 import { removeTempDir } from '../test-helpers'
 import { addChapter, addPart, addScene, renameItem, saveSceneText, trashItem } from './manuscript-service'
-import { bookToMarkdown, docToMarkdown, exportBookMarkdown, type SceneTextForExport } from './markdown-export'
+import { openLibraryFile } from '../storage/library-file'
+import { addSeed, openSeedStory, saveSeedStoryDetails, saveSeedStoryText } from './library-data-service'
+import {
+  bookToMarkdown,
+  docToMarkdown,
+  exportBookMarkdown,
+  exportSeedStoriesMarkdown,
+  type SceneTextForExport
+} from './markdown-export'
 
 // Ajudantes para montar textos do editor.
 const text = (value: string, ...marks: string[]): RichTextNode => ({
@@ -149,5 +157,64 @@ describe('exportBookMarkdown', () => {
     })
     expect(en?.markdown).toContain('### Chapter 1 · The Beginning\n\nThe room was silent.')
     expect(pt?.markdown).not.toContain('excluído')
+  })
+})
+
+describe('exportSeedStoriesMarkdown', () => {
+  let dir: string
+
+  beforeEach(() => {
+    dir = join(mkdtempSync(join(tmpdir(), 'inkbound-teste-')), 'Livros')
+  })
+
+  afterEach(async () => {
+    await removeTempDir(join(dir, '..'))
+  })
+
+  const seedIdea = (premise: string, title = '') => ({ title, premise, size: 'short', pull: 2, moods: [], fragmentIds: [] })
+
+  function storiesNow() {
+    const db = openLibraryFile(dir)
+    try {
+      return exportSeedStoriesMarkdown(db)
+    } finally {
+      db.close()
+    }
+  }
+
+  it('nome: título do conto; sem ele, o da seed; sem nenhum, as primeiras palavras da ideia', () => {
+    const one = addSeed(dir, seedIdea('Ideia um.', 'Seed Um'))
+    openSeedStory(dir, one.id)
+    saveSeedStoryText(dir, one.id, simple('Texto um.'))
+    saveSeedStoryDetails(dir, one.id, { title: 'Conto Um', language: 'pt-BR' })
+
+    const two = addSeed(dir, seedIdea('Ideia dois.', 'Seed Dois'))
+    openSeedStory(dir, two.id)
+    saveSeedStoryText(dir, two.id, simple('Texto dois.'))
+
+    const three = addSeed(dir, seedIdea('Pescadores que só saem à noite, e o que voltou ao meio-dia.'))
+    openSeedStory(dir, three.id)
+    saveSeedStoryText(dir, three.id, simple('Texto três.'))
+
+    expect(storiesNow().map((story) => story.name).sort()).toEqual([
+      'Conto Um',
+      'Pescadores que só saem à noite, e o que voltou…',
+      'Seed Dois'
+    ])
+  })
+
+  it('título, a ideia em itálico e o texto, com a formatação; contos vazios ficam de fora', () => {
+    const seed = addSeed(dir, seedIdea('Um *faroleiro* e o mar.'))
+    openSeedStory(dir, seed.id)
+    saveSeedStoryText(dir, seed.id, doc(paragraph(text('A primeira '), text('carta', 'bold'), text(' chegou.'))))
+    saveSeedStoryDetails(dir, seed.id, { title: 'O Faroleiro', language: 'pt-BR' })
+    openSeedStory(dir, addSeed(dir, seedIdea('Sem texto ainda.')).id)
+
+    expect(storiesNow()).toEqual([
+      {
+        name: 'O Faroleiro',
+        content: '# O Faroleiro\n\n*Ideia: Um \\*faroleiro\\* e o mar.*\n\nA primeira **carta** chegou.\n'
+      }
+    ])
   })
 })

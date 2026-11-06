@@ -50,3 +50,20 @@ export function paperLabel(node: StructureNode, language: Language): string {
   const number = node.kind === 'part' ? toRoman(node.number) : String(node.number)
   return `${PAPER_WORDS[language][node.kind]} ${number}`
 }
+
+/** Quantas letras da ideia fazem as vezes de nome, quando a seed não tem título. */
+const SEED_NAME_LENGTH = 48
+
+/**
+ * O nome de uma seed numa linha (ex.: no caminho da tela do conto, no nome do
+ * arquivo do conto no backup): o título, ou as primeiras palavras da ideia
+ * ("Um faroleiro recebe cartas endereçadas…").
+ */
+export function seedName(seed: { title: string; premise: string }): string {
+  if (seed.title) return seed.title
+  const premise = seed.premise.replace(/\s+/g, ' ').trim()
+  if (premise.length <= SEED_NAME_LENGTH) return premise
+  const cut = premise.slice(0, SEED_NAME_LENGTH)
+  const lastSpace = cut.lastIndexOf(' ')
+  return `${(lastSpace > SEED_NAME_LENGTH / 2 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:—-]+$/, '')}…`
+}

@@ -1,8 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Book, Language } from '../../shared/book'
-import { paperLabel } from '../../shared/labels'
+import { paperLabel, seedName } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
-import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
+import { isRichTextDoc, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
+import { listSeedsOnBoard } from '../repositories/library-data-repo'
+import { getSeedStoryRow } from '../repositories/seed-story-repo'
 import { getBrainstorm } from './brainstorm-service'
 import { getSceneText, getStructure } from './manuscript-service'
 
@@ -19,6 +21,7 @@ import { getSceneText, getStructure } from './manuscript-service'
 // Cenas só aparecem quando o capítulo tem mais de uma (como na árvore).
 // Partes, capítulos e cenas na lixeira ficam de fora.
 // O Brainstorm (sem idioma) vira um arquivo à parte: "# O Último Dragão — Brainstorm".
+// Os contos das Story Seeds também (ver exportSeedStoriesMarkdown, no fim).
 
 /** Texto de uma cena: o documento, null (ainda sem texto) ou "unreadable" (não deu para ler). */
 export type SceneTextForExport = RichTextDoc | null | 'unreadable'
@@ -191,4 +194,51 @@ export function exportBrainstormMarkdown(db: DatabaseSync, book: Book): string |
   const blocks = doc ? docToBlocks(doc) : []
   if (blocks.length === 0) return null
   return [title, ...blocks].join('\n\n') + '\n'
+}
+
+// ---------------------------------------------------------------------------
+// Contos das Story Seeds ("Pegue essa quest")
+// ---------------------------------------------------------------------------
+
+/** Um conto para o backup: o nome (vira o nome do arquivo, sem ".md") e o Markdown. */
+export interface StoryMarkdown {
+  name: string
+  content: string
+}
+
+/**
+ * Os contos das seeds do quadro em Markdown, um por conto com texto (os vazios
+ * ficam de fora). O nome é o título do conto; sem ele, o da seed; sem nenhum dos
+ * dois, as primeiras palavras da ideia. Lê o banco da biblioteca já aberto.
+ *
+ *   # O Faroleiro
+ *   *Ideia: Um faroleiro recebe cartas endereçadas ao mar.*
+ *   O texto, parágrafo por parágrafo.
+ */
+export function exportSeedStoriesMarkdown(db: DatabaseSync): StoryMarkdown[] {
+  const stories: StoryMarkdown[] = []
+  for (const seed of listSeedsOnBoard(db)) {
+    if (!seed.story || seed.story.wordCount === 0) continue
+    const row = getSeedStoryRow(db, seed.id)
+    if (!row) continue
+    const name = row.title || seed.title || seedName(seed)
+    stories.push({ name, content: storyToMarkdown(name, seed.premise, row.body) })
+  }
+  return stories
+}
+
+function storyToMarkdown(name: string, premise: string, body: string | null): string {
+  const blocks = [`# ${escapeHeading(name)}`, `*Ideia: ${escapeInline(premise.replace(/\s+/g, ' ').trim())}*`]
+  // Como nos livros: um texto que não pode ser lido vira um aviso, e o resto segue.
+  let doc: unknown = null
+  if (body !== null) {
+    try {
+      doc = JSON.parse(body)
+    } catch {
+      doc = undefined
+    }
+  }
+  if (doc !== null && !isRichTextDoc(doc)) blocks.push(UNREADABLE)
+  else if (doc) blocks.push(...docToBlocks(doc))
+  return blocks.join('\n\n') + '\n'
 }

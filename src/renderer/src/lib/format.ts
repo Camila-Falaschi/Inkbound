@@ -9,12 +9,21 @@ export { LANGUAGE_NAMES }
 
 /** "Editado hoje", "Editado ontem", "Editado há 3 dias", "Editado em 12 de set." */
 export function formatEditedAt(isoDate: string, now: Date = new Date()): string {
+  return `Editado ${formatSince(isoDate, now)}`
+}
+
+/**
+ * Há quanto tempo, para completar uma frase: "hoje", "ontem", "há 3 dias" (até uma
+ * semana) e, depois disso, "em 12 de set." (com o ano, se for de outro ano).
+ * Ex.: "Editado há 3 dias", "Quest aceita ontem".
+ */
+export function formatSince(isoDate: string, now: Date = new Date()): string {
   const date = new Date(isoDate)
   const days = calendarDaysBetween(date, now)
 
-  if (days <= 0) return 'Editado hoje'
-  if (days === 1) return 'Editado ontem'
-  if (days < 7) return `Editado há ${days} dias`
+  if (days <= 0) return 'hoje'
+  if (days === 1) return 'ontem'
+  if (days < 7) return `há ${days} dias`
 
   const sameYear = date.getFullYear() === now.getFullYear()
   const formatted = new Intl.DateTimeFormat('pt-BR', {
@@ -22,7 +31,7 @@ export function formatEditedAt(isoDate: string, now: Date = new Date()): string 
     month: 'short',
     year: sameYear ? undefined : 'numeric'
   }).format(date)
-  return `Editado em ${formatted}`
+  return `em ${formatted}`
 }
 
 // Conta dias de calendário (no fuso do computador), não blocos de 24 h:

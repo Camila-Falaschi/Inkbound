@@ -9,7 +9,13 @@ import { libraryFilePath, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME } from '../storage
 import { StorageError } from '../storage/errors'
 import { removeTempDir } from '../test-helpers'
 import { checkBackupDir, createBackup } from './backup-service'
-import { getLibraryData } from './library-data-service'
+import {
+  addSeed,
+  getLibraryData,
+  openSeedStory,
+  saveSeedStoryDetails,
+  saveSeedStoryText
+} from './library-data-service'
 import { saveBookBrainstorm } from './brainstorm-service'
 import { createBook, getBookOverview, withBook } from './library-service'
 import { addChapter, saveSceneText } from './manuscript-service'
@@ -118,6 +124,39 @@ describe('createBackup', () => {
     expect(readFileSync(join(markdownDir, 'O Último Dragão (Brainstorm).md'), 'utf8')).toBe(
       '# O Último Dragão — Brainstorm\n\nNo começo, ela era maga.\n'
     )
+  })
+
+  it('cópia em Markdown: cada conto com texto vira um arquivo em Contos (nomes repetidos ganham "(2)")', () => {
+    const story = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+    const seedIdea = (premise: string, title = '', pull = 2) => ({ title, premise, size: 'short', pull, moods: [], fragmentIds: [] })
+
+    // Pull 3: vem primeiro no quadro (e no backup), então fica com o nome sem "(2)".
+    const titled = addSeed(libraryDir, seedIdea('Um faroleiro recebe cartas endereçadas ao mar.', '', 3))
+    openSeedStory(libraryDir, titled.id)
+    saveSeedStoryText(libraryDir, titled.id, story('A primeira carta chegou numa terça.'))
+    saveSeedStoryDetails(libraryDir, titled.id, { title: 'O Faroleiro', language: 'pt-BR' })
+
+    // Outro conto com o mesmo nome (o da seed), e um conto ainda vazio, que fica de fora.
+    const sameName = addSeed(libraryDir, seedIdea('Outra ideia.', 'o faroleiro'))
+    openSeedStory(libraryDir, sameName.id)
+    saveSeedStoryText(libraryDir, sameName.id, story('Outro começo.'))
+    openSeedStory(libraryDir, addSeed(libraryDir, seedIdea('Uma ideia sem texto ainda.')).id)
+
+    const report = createBackup(libraryDir, backupDir, now)
+
+    const storiesDir = join(backupDir, report.folderName, 'Markdown', 'Contos')
+    expect(readdirSync(storiesDir).sort()).toEqual(['O Faroleiro.md', 'o faroleiro (2).md'])
+    expect(readFileSync(join(storiesDir, 'O Faroleiro.md'), 'utf8')).toBe(
+      '# O Faroleiro\n\n*Ideia: Um faroleiro recebe cartas endereçadas ao mar.*\n\nA primeira carta chegou numa terça.\n'
+    )
+    expect(report.markdownFailed).toEqual([])
+    expect(readFileSync(join(backupDir, report.folderName, 'LEIA-ME.txt'), 'utf8')).toContain('Contos')
+  })
+
+  it('sem contos com texto, não há pasta Contos', () => {
+    getLibraryData(libraryDir)
+    const report = createBackup(libraryDir, backupDir, now)
+    expect(existsSync(join(backupDir, report.folderName, 'Markdown', 'Contos'))).toBe(false)
   })
 
   it('não mexe na biblioteca original', () => {
