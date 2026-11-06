@@ -4,6 +4,7 @@
 
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from './backup'
 import type {
+  BookCommentsResult,
   CommentEditInput,
   CommentListResult,
   NewCommentInput,
@@ -166,6 +167,8 @@ export interface InkboundApi {
   getBrainstorm(folderName: string): Promise<BrainstormResult>
   /** Salva o Brainstorm do livro. As palavras são contadas no processo principal. */
   saveBrainstorm(folderName: string, doc: RichTextDoc): Promise<SaveBrainstormResult>
+  /** Os comentários do livro num idioma (abertos e resolvidos), com o lugar de cada trecho no texto. */
+  listBookComments(folderName: string, language: Language): Promise<BookCommentsResult>
   /** Os comentários de uma cena num idioma (fora da lixeira). */
   listComments(folderName: string, language: Language, sceneId: string): Promise<CommentListResult>
   /** Cria um comentário num trecho da cena. A marca no texto é posta pela tela. */

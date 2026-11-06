@@ -7,9 +7,12 @@ import styles from './LanguageTabs.module.css'
 // Abas Português | English | Lado a lado no topo do Manuscrito (design: Main.dc.html
 // e Bilingual.dc.html). Só aparecem em livros com os dois idiomas. As versões são
 // independentes: trocar de aba mostra o outro texto, nada é traduzido.
-export function LanguageTabs() {
+// Fora do Manuscrito (na tela de Comentários), withSideBySide={false}: só os idiomas,
+// e trocar não mexe no lado a lado do Manuscrito.
+export function LanguageTabs({ withSideBySide = true }: { withSideBySide?: boolean }) {
   const { language, languages, setLanguage, sideBySide, setSideBySide } = useStructure()
   if (languages.length < 2) return null
+  const splitPressed = withSideBySide && sideBySide
 
   return (
     <div role="group" aria-label="Idioma do texto" className={styles.tabs}>
@@ -18,25 +21,27 @@ export function LanguageTabs() {
           key={option}
           type="button"
           className={styles.tab}
-          aria-pressed={!sideBySide && option === language}
+          aria-pressed={!splitPressed && option === language}
           title="Ctrl+Shift+L troca o idioma"
           onClick={() => {
             setLanguage(option)
-            setSideBySide(false)
+            if (withSideBySide) setSideBySide(false)
           }}
         >
           {LANGUAGE_NAMES[option]}
         </button>
       ))}
-      <button
-        type="button"
-        className={styles.tab}
-        aria-pressed={sideBySide}
-        title="As duas versões, uma ao lado da outra"
-        onClick={() => setSideBySide(true)}
-      >
-        Lado a lado
-      </button>
+      {withSideBySide && (
+        <button
+          type="button"
+          className={styles.tab}
+          aria-pressed={sideBySide}
+          title="As duas versões, uma ao lado da outra"
+          onClick={() => setSideBySide(true)}
+        >
+          Lado a lado
+        </button>
+      )}
     </div>
   )
 }

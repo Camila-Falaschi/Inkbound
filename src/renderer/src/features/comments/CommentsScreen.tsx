@@ -1,0 +1,325 @@
+import { useCallback, useEffect, useState } from 'react'
+import { COMMENT_KINDS, type BookCommentEntry, type CommentKind } from '../../../../shared/comments'
+import type { StructureNode } from '../../../../shared/manuscript'
+import { CloseIcon, SearchIcon } from '../../components/icons'
+import { formatSince } from '../../lib/format'
+import { itemLabel } from '../../lib/structure'
+import { useNavigation } from '../../navigation/NavigationProvider'
+import type { BookRoute } from '../../navigation/routes'
+import { BookUnavailable } from '../book/OverviewScreen'
+import { useOpenBook } from '../book/OpenBookProvider'
+import { LanguageTabs } from '../manuscript/LanguageTabs'
+import { afterPendingSaves } from '../manuscript/open-text'
+import { useStructure } from '../manuscript/StructureProvider'
+import { commentKindColor, COMMENT_KIND_LABELS } from './kinds'
+import { chapterHeading, commentWhere, filterComments, groupByChapter, type CommentItem } from './list'
+import { useCommentActions } from './useCommentActions'
+import styles from './CommentsScreen.module.css'
+
+// Tela "Comentários" do livro (design: CommentsList.dc.html, sem as Referências, que
+// vêm num passo próprio). Os comentários do idioma escolhido, em duas abas (Abertos e
+// Resolvidos), com filtro por tipo e busca, agrupados por capítulo. Clicar num abre o
+// painel à direita: "Ir ao trecho", Resolver (ou Reabrir) e Excluir.
+// Tudo o que está na tela fica na rota (com replace, sem criar passos no Alt+←): ao
+// voltar do manuscrito, a lista aparece como estava.
+
+type CommentsRoute = Extract<BookRoute, { view: 'comments' }>
+
+type ListState =
+  | { status: 'loading' }
+  | { status: 'ok'; comments: BookCommentEntry[] }
+  | { status: 'failed'; message: string }
+
+export function CommentsScreen({ route }: { route: CommentsRoute }) {
+  const { folderName, state: bookState } = useOpenBook()
+  const structure = useStructure()
+  const { language } = structure
+  const { navigate, replace } = useNavigation()
+  const [list, setList] = useState<ListState>({ status: 'loading' })
+
+  // Lê ao abrir e ao trocar de idioma. Antes, espera algum salvamento do texto que ainda
+  // esteja a caminho (ao sair do manuscrito), para a marca de um comentário novo já
+  // estar no disco e o lugar dele sair certo.
+  useEffect(() => {
+    if (!language) return
+    let current = true // ignora uma resposta antiga, se outra leitura já começou
+    void afterPendingSaves()
+      .then(() => window.inkbound.listBookComments(folderName, language))
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+      .then((result) => {
+        if (!current) return
+        setList(
+          result.status === 'ok'
+            ? { status: 'ok', comments: result.comments }
+            : { status: 'failed', message: result.message }
+        )
+      })
+    return () => {
+      current = false
+    }
+  }, [folderName, language])
+
+  // A lista muda aqui mesmo depois de resolver, reabrir, excluir e desfazer.
+  const put = useCallback((comment: BookCommentEntry) => {
+    setList((previous) => {
+      if (previous.status !== 'ok') return previous
+      const exists = previous.comments.some((item) => item.id === comment.id)
+      return {
+        status: 'ok',
+        comments: exists
+          ? previous.comments.map((item) => (item.id === comment.id ? comment : item))
+          : [...previous.comments, comment]
+      }
+    })
+  }, [])
+  const remove = useCallback((id: string) => {
+    setList((previous) =>
+      previous.status === 'ok' ? { status: 'ok', comments: previous.comments.filter((item) => item.id !== id) } : previous
+    )
+  }, [])
+  const actions = useCommentActions(folderName, put, remove)
+
+  if (bookState.status === 'failed') return <BookUnavailable message={bookState.message} />
+
+  const nodes = structure.state.status === 'ok' ? structure.state.nodes : []
+  const comments = list.status === 'ok' ? list.comments : []
+  const resolvedTab = route.tab === 'resolved'
+  const kind = route.kind ?? null
+  const search = route.search ?? ''
+  const shown = filterComments(comments, { resolved: resolvedTab, kind, search })
+  const groups = groupByChapter(shown, nodes)
+  const openCount = comments.filter((comment) => comment.resolvedAt === null).length
+  const selected = comments.find((comment) => comment.id === route.commentId) ?? null
+
+  // Muda o que está na tela sem criar um passo no Alt+←.
+  function update(changes: Partial<CommentsRoute>) {
+    replace({ ...route, ...changes })
+  }
+  const close = () => update({ commentId: undefined })
+
+  return (
+    <div
+      className={styles.screen}
+      data-panel={selected ? 'open' : undefined}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && selected) {
+          event.preventDefault()
+          close()
+        }
+      }}
+    >
+      <div className={styles.main}>
+        <header className={styles.header}>
+          <div className={styles.heading}>
+            <h1 className={styles.title}>Comentários</h1>
+            <p className={styles.intro}>As anotações que você deixou nas margens do texto.</p>
+          </div>
+          <div className={styles.tools}>
+            <LanguageTabs withSideBySide={false} />
+            <label className={styles.search}>
+              <SearchIcon size={15} />
+              <input
+                type="search"
+                value={search}
+                placeholder="Buscar nos comentários"
+                aria-label="Buscar nos comentários"
+                onChange={(event) => update({ search: event.target.value || undefined })}
+              />
+            </label>
+          </div>
+        </header>
+
+        <div role="tablist" aria-label="Comentários" className={styles.tabs}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!resolvedTab}
+            className={styles.tab}
+            onClick={() => update({ tab: undefined })}
+          >
+            Abertos <span className={styles.count}>{openCount}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={resolvedTab}
+            className={styles.tab}
+            onClick={() => update({ tab: 'resolved' })}
+          >
+            Resolvidos <span className={styles.count}>{comments.length - openCount}</span>
+          </button>
+        </div>
+
+        <div role="group" aria-label="Tipo" className={styles.kinds}>
+          <button
+            type="button"
+            className={styles.kind}
+            aria-pressed={kind === null}
+            onClick={() => update({ kind: undefined })}
+          >
+            Todos os tipos
+          </button>
+          {COMMENT_KINDS.map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={styles.kind}
+              aria-pressed={kind === option}
+              style={{ '--kind-color': commentKindColor(option) } as React.CSSProperties}
+              // Clicar no tipo escolhido volta para todos.
+              onClick={() => update({ kind: kind === option ? undefined : option })}
+            >
+              <span className={styles.dot} aria-hidden="true" />
+              {COMMENT_KIND_LABELS[option]}
+            </button>
+          ))}
+        </div>
+
+        {list.status === 'failed' && (
+          <p className={styles.error}>Não foi possível ler os comentários. {list.message}</p>
+        )}
+        {list.status === 'ok' && shown.length === 0 && (
+          <p className={styles.empty}>{emptyMessage(resolvedTab, kind, search)}</p>
+        )}
+        {groups.map((group) => (
+          <section key={group.chapter?.id ?? 'sem-capitulo'} className={styles.group}>
+            <h2 className={styles.groupTitle}>{chapterHeading(group.chapter)}</h2>
+            {group.items.map((item) => (
+              <CommentRow
+                key={item.comment.id}
+                item={item}
+                resolvedTab={resolvedTab}
+                selected={item.comment.id === selected?.id}
+                onSelect={() => update({ commentId: item.comment.id })}
+              />
+            ))}
+          </section>
+        ))}
+      </div>
+
+      {selected && (
+        <CommentPanel
+          comment={selected}
+          nodes={nodes}
+          onClose={close}
+          onGo={() => navigate({ name: 'book', folderName, view: 'manuscript', sceneId: selected.sceneId })}
+          onResolve={() => {
+            close()
+            void (selected.resolvedAt === null ? actions.resolve(selected) : actions.reopen(selected))
+          }}
+          onTrash={() => {
+            close()
+            void actions.trash(selected)
+          }}
+        />
+      )}
+    </div>
+  )
+}
+
+interface RowProps {
+  item: CommentItem<BookCommentEntry>
+  resolvedTab: boolean
+  selected: boolean
+  onSelect(): void
+}
+
+/** Um comentário na lista: o trecho, o comentário e "Melhorar depois · Cena 2 · hoje". */
+function CommentRow({ item, resolvedTab, selected, onSelect }: RowProps) {
+  const { comment, scene, showScene } = item
+  const when =
+    resolvedTab && comment.resolvedAt ? `resolvido ${formatSince(comment.resolvedAt)}` : formatSince(comment.createdAt)
+  const meta = [
+    COMMENT_KIND_LABELS[comment.kind],
+    showScene && scene ? itemLabel(scene) : null,
+    when,
+    comment.place ? null : 'o trecho não está mais no texto'
+  ].filter(Boolean)
+
+  return (
+    <button
+      type="button"
+      className={styles.row}
+      aria-pressed={selected}
+      style={{ '--kind-color': commentKindColor(comment.kind) } as React.CSSProperties}
+      onClick={onSelect}
+    >
+      <span className={styles.dot} aria-hidden="true" />
+      <span className={styles.rowText}>
+        {comment.quote && <span className={styles.quote}>“{comment.quote}”</span>}
+        <span className={styles.body}>{comment.body}</span>
+        <span className={styles.meta}>{meta.join(' · ')}</span>
+      </span>
+    </button>
+  )
+}
+
+interface PanelProps {
+  comment: BookCommentEntry
+  nodes: StructureNode[]
+  onClose(): void
+  onGo(): void
+  onResolve(): void
+  onTrash(): void
+}
+
+/** O painel à direita: o comentário escolhido, onde ele está e as ações. */
+function CommentPanel({ comment, nodes, onClose, onGo, onResolve, onTrash }: PanelProps) {
+  return (
+    <aside
+      aria-label="Comentário escolhido"
+      className={styles.panel}
+      style={{ '--kind-color': commentKindColor(comment.kind) } as React.CSSProperties}
+    >
+      <div className={styles.panelHead}>
+        <span className={styles.panelLabel}>{comment.resolvedAt ? 'COMENTÁRIO RESOLVIDO' : 'COMENTÁRIO'}</span>
+        <button type="button" className={styles.close} aria-label="Fechar o painel" onClick={onClose}>
+          <CloseIcon size={14} />
+        </button>
+      </div>
+
+      <blockquote className={styles.panelBody}>{comment.body}</blockquote>
+
+      <dl className={styles.details}>
+        <div>
+          <dt>Tipo</dt>
+          <dd className={styles.kindValue}>
+            <span className={styles.dot} aria-hidden="true" />
+            {COMMENT_KIND_LABELS[comment.kind]}
+          </dd>
+        </div>
+        {comment.quote && (
+          <div>
+            <dt>No trecho</dt>
+            <dd className={styles.quote}>“{comment.quote}”</dd>
+          </div>
+        )}
+        <div>
+          <dt>Onde</dt>
+          <dd>{commentWhere(comment, nodes)}</dd>
+        </div>
+      </dl>
+
+      <div className={styles.actions}>
+        <button type="button" className={styles.primary} onClick={onGo}>
+          Ir ao trecho
+        </button>
+        <button type="button" className={styles.secondary} onClick={onResolve}>
+          {comment.resolvedAt ? 'Reabrir' : 'Resolver'}
+        </button>
+        <button type="button" className={styles.secondary} onClick={onTrash}>
+          Excluir
+        </button>
+      </div>
+    </aside>
+  )
+}
+
+function emptyMessage(resolvedTab: boolean, kind: CommentKind | null, search: string): string {
+  if (search.trim() !== '') return `Nenhum comentário com “${search.trim()}”.`
+  const state = resolvedTab ? 'resolvido' : 'aberto'
+  if (kind) return `Nenhum comentário ${state} do tipo ${COMMENT_KIND_LABELS[kind]}.`
+  return resolvedTab
+    ? 'Nenhum comentário resolvido.'
+    : 'Nenhum comentário aberto. Selecione um trecho no manuscrito e aperte Ctrl+M.'
+}

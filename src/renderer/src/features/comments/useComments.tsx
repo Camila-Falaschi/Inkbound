@@ -7,6 +7,7 @@ import { useOpenBook } from '../book/OpenBookProvider'
 import { extensionsWithComments } from '../manuscript/extensions'
 import { commentRangesIn, markComment, refreshCommentHighlights } from './comment-mark'
 import { CommentCard, CommentComposer } from './CommentPopover'
+import { useCommentActions } from './useCommentActions'
 
 // Os comentários de um texto do manuscrito (uma cena num idioma) na tela:
 // - useTextComments: a lista (lida do banco) e as extensões do editor, que desenham
@@ -188,51 +189,16 @@ export function useCommenting(editor: Editor, comments: TextComments, paper: Rea
     return true
   }
 
-  // Resolver: o destaque some, o comentário fica guardado. O aviso oferece Desfazer.
-  async function resolve(comment: BookComment) {
+  // Resolver (o destaque some, o comentário fica guardado) e excluir: o quadrinho
+  // fecha e o aviso oferece Desfazer (ver useCommentActions).
+  const actions = useCommentActions(folderName, put, remove)
+  function resolve(comment: BookComment) {
     setOpen(null)
-    const result = await window.inkbound
-      .resolveComment(folderName, comment.id, true)
-      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
-    if (result.status === 'failed') {
-      showToast(`Não foi possível resolver o comentário. ${result.message}`, { tone: 'error' })
-      return
-    }
-    put(result.comment)
-    showToast('Comentário resolvido.', {
-      action: {
-        label: 'Desfazer',
-        onClick: () =>
-          void window.inkbound.resolveComment(folderName, comment.id, false).then((undone) => {
-            if (undone.status === 'saved') put(undone.comment)
-            else showToast(`Não foi possível desfazer. ${undone.message}`, { tone: 'error' })
-          })
-      }
-    })
+    void actions.resolve(comment)
   }
-
-  // Excluir: vai para a lixeira, com Desfazer. A marca fica no texto (sem destaque),
-  // para o Desfazer devolver o comentário no mesmo trecho.
-  async function trash(comment: BookComment) {
+  function trash(comment: BookComment) {
     setOpen(null)
-    const result = await window.inkbound
-      .trashComment(folderName, comment.id)
-      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
-    if (result.status === 'failed') {
-      showToast(`Não foi possível excluir o comentário. ${result.message}`, { tone: 'error' })
-      return
-    }
-    remove(comment.id)
-    showToast('Comentário excluído.', {
-      action: {
-        label: 'Desfazer',
-        onClick: () =>
-          void window.inkbound.restoreComment(folderName, comment.id, result.deletedAt).then((undone) => {
-            if (undone.status === 'restored') put(comment)
-            else showToast(`Não foi possível desfazer. ${undone.message}`, { tone: 'error' })
-          })
-      }
-    })
+    void actions.trash(comment)
   }
 
   let content: React.ReactNode = null
@@ -254,8 +220,8 @@ export function useCommenting(editor: Editor, comments: TextComments, paper: Rea
         <CommentCard
           comment={comment}
           onEdit={() => setOpen({ mode: 'edit', id: comment.id })}
-          onResolve={() => void resolve(comment)}
-          onTrash={() => void trash(comment)}
+          onResolve={() => resolve(comment)}
+          onTrash={() => trash(comment)}
           onClose={close}
         />
       )

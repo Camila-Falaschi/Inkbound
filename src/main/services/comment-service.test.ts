@@ -7,15 +7,18 @@ import type { BookInfo } from '../../shared/book'
 import { createBookFile } from '../storage/book-file'
 import { MIGRATIONS } from '../storage/migrations'
 import { removeTempDir } from '../test-helpers'
+import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
 import {
   addComment,
+  commentPlaces,
   editComment,
+  listLanguageComments,
   listSceneComments,
   resolveComment,
   restoreComment,
   trashComment
 } from './comment-service'
-import { addChapter, StructureError } from './manuscript-service'
+import { addChapter, restoreItem, saveSceneText, StructureError, trashItem } from './manuscript-service'
 
 const info: BookInfo = {
   title: 'O Último Dragão',
@@ -116,5 +119,69 @@ describe('comentários', () => {
     expect(() => restoreComment(db, comment.id, 'outra-data')).toThrow(StructureError)
     restoreComment(db, comment.id, deletedAt)
     expect(listSceneComments(db, sceneId, 'pt-BR').map((c) => c.id)).toEqual([comment.id])
+  })
+})
+
+// Um trecho de texto com a marca de um comentário, como o editor grava.
+function marked(text: string, commentId: string): RichTextNode {
+  return { type: 'text', text, marks: [{ type: 'bold' }, { type: 'comment', attrs: { commentId } }] }
+}
+
+function paragraph(...content: RichTextNode[]): RichTextNode {
+  return content.length > 0 ? { type: 'paragraph', content } : { type: 'paragraph' }
+}
+
+describe('lugar dos comentários no texto', () => {
+  it('o parágrafo (contando os vazios, como o lado a lado) e as letras antes', () => {
+    const doc: RichTextDoc = {
+      type: 'doc',
+      content: [
+        paragraph({ type: 'text', text: 'Abc' }),
+        paragraph(),
+        paragraph({ type: 'text', text: 'De' }, { type: 'hardBreak' }, marked('fg', 'c1')),
+        paragraph(marked('h', 'c2'), marked('i', 'c1'))
+      ]
+    }
+    expect(commentPlaces(doc)).toEqual(
+      new Map([
+        // "Abc" + passagem (4) · vazio + passagem (1) · "De" + quebra (3)
+        ['c1', { paragraph: 3, offset: 8 }],
+        // ... + "fg" + passagem (3)
+        ['c2', { paragraph: 4, offset: 11 }]
+      ])
+    )
+  })
+
+  it('sem texto, ninguém tem lugar', () => {
+    expect(commentPlaces(null).size).toBe(0)
+  })
+})
+
+describe('comentários do livro', () => {
+  it('lista os de um idioma, com o lugar do trecho; sem a marca no texto, o lugar é null', () => {
+    const kept = addComment(db, sceneId, 'pt-BR', { kind: 'later', body: 'Fica.', quote: 'Abc' }, now)
+    const gone = addComment(db, sceneId, 'pt-BR', { kind: 'music', body: 'Saiu.', quote: 'Xyz' }, now)
+    addComment(db, sceneId, 'en-US', { kind: 'general', body: 'In English.', quote: '' }, now)
+    saveSceneText(db, sceneId, 'pt-BR', { type: 'doc', content: [paragraph({ type: 'text', text: 'Um. ' }, marked('Abc', kept.id))] })
+
+    expect(listLanguageComments(db, 'pt-BR')).toEqual([
+      { ...kept, place: { paragraph: 1, offset: 4 } },
+      { ...gone, place: null }
+    ])
+    expect(listLanguageComments(db, 'en-US').map((c) => c.body)).toEqual(['In English.'])
+  })
+
+  it('os resolvidos vêm junto; os excluídos e os de cenas na lixeira, não', () => {
+    const resolved = addComment(db, sceneId, 'pt-BR', { kind: 'general', body: 'Resolvido.', quote: '' }, now)
+    resolveComment(db, resolved.id, true, now)
+    const trashed = addComment(db, sceneId, 'pt-BR', { kind: 'general', body: 'Excluído.', quote: '' }, now)
+    trashComment(db, trashed.id, now)
+    const other = addChapter(db, null)
+    addComment(db, other.sceneId, 'pt-BR', { kind: 'general', body: 'No capítulo excluído.', quote: '' }, now)
+    const deletedAt = trashItem(db, other.chapterId, now)
+
+    expect(listLanguageComments(db, 'pt-BR').map((c) => c.body)).toEqual(['Resolvido.'])
+    restoreItem(db, other.chapterId, deletedAt)
+    expect(listLanguageComments(db, 'pt-BR').map((c) => c.body)).toEqual(['Resolvido.', 'No capítulo excluído.'])
   })
 })

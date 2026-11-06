@@ -1,3 +1,4 @@
+import type { CommentKind } from '../../../shared/comments'
 import type { FragmentKind } from '../../../shared/library-data'
 
 // Todas as telas do app, como um tipo do TypeScript.
@@ -29,6 +30,18 @@ export type BookRoute =
   | { name: 'book'; folderName: string; view: 'manuscript'; sceneId: string | null }
   // Histórico de versões do texto de uma cena (no idioma escolhido no Manuscrito).
   | { name: 'book'; folderName: string; view: 'history'; sceneId: string }
+  // Comentários do livro, no idioma escolhido. O que está na tela fica na rota, para o
+  // Alt+← voltar à lista como estava: a aba (sem = abertos), o tipo (sem = todos), a
+  // busca e o comentário escolhido (o do painel).
+  | {
+      name: 'book'
+      folderName: string
+      view: 'comments'
+      tab?: 'resolved'
+      kind?: CommentKind
+      search?: string
+      commentId?: string
+    }
 
 // Duas rotas são a mesma tela quando todos os campos são iguais
 // (campo a campo, sem depender da ordem em que foram escritos).

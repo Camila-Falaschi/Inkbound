@@ -5,8 +5,11 @@ import type { BookComment, CommentKind } from '../../shared/comments'
 // o comment-service.
 
 // Colunas do banco (snake_case) com os nomes que as telas usam (camelCase).
-const COLUMNS = `id, item_id AS sceneId, language, kind, body, quote,
-  created_at AS createdAt, updated_at AS updatedAt, resolved_at AS resolvedAt`
+// Com "comment." na frente: a lista do livro junta a tabela das cenas, que tem colunas
+// com os mesmos nomes (id, created_at...).
+const COLUMNS = `comment.id, comment.item_id AS sceneId, comment.language, comment.kind, comment.body,
+  comment.quote, comment.created_at AS createdAt, comment.updated_at AS updatedAt,
+  comment.resolved_at AS resolvedAt`
 
 /** Os comentários de uma cena num idioma (fora da lixeira), na ordem em que foram feitos. */
 export function listCommentsOf(db: DatabaseSync, sceneId: string, language: string): BookComment[] {
@@ -17,6 +20,21 @@ export function listCommentsOf(db: DatabaseSync, sceneId: string, language: stri
        ORDER BY created_at, rowid`
     )
     .all(sceneId, language) as unknown as BookComment[]
+}
+
+/**
+ * Os comentários do livro num idioma, fora da lixeira. Os de cenas na lixeira ficam de
+ * fora (voltam quando a cena volta: a exclusão marca a cena e tudo o que está dentro).
+ */
+export function listCommentsIn(db: DatabaseSync, language: string): BookComment[] {
+  return db
+    .prepare(
+      `SELECT ${COLUMNS} FROM comment
+       JOIN manuscript_item item ON item.id = comment.item_id
+       WHERE comment.language = ? AND comment.deleted_at IS NULL AND item.deleted_at IS NULL
+       ORDER BY comment.created_at, comment.rowid`
+    )
+    .all(language) as unknown as BookComment[]
 }
 
 /** Um comentário fora da lixeira, ou null. */

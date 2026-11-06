@@ -1,17 +1,26 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Language } from '../../shared/book'
-import { COMMENT_KINDS, type BookComment, type CommentEditInput, type CommentKind } from '../../shared/comments'
+import {
+  COMMENT_KINDS,
+  type BookComment,
+  type BookCommentEntry,
+  type CommentEditInput,
+  type CommentKind,
+  type CommentPlace
+} from '../../shared/comments'
+import { isRichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import {
   getComment,
   insertComment,
+  listCommentsIn,
   listCommentsOf,
   markCommentDeleted,
   setCommentResolved,
   undeleteComment,
   updateComment
 } from '../repositories/comment-repo'
-import { getItem } from '../repositories/manuscript-repo'
+import { getItem, getText } from '../repositories/manuscript-repo'
 import { withBook } from './library-service'
 import { StructureError } from './manuscript-service'
 import { asId, bookLanguage } from './structure-service'
@@ -28,6 +37,63 @@ const NOT_FOUND = 'Comentário não encontrado (talvez já tenha sido excluído)
 
 export function listSceneComments(db: DatabaseSync, sceneId: string, language: Language): BookComment[] {
   return listCommentsOf(db, sceneId, language)
+}
+
+/**
+ * Os comentários do livro num idioma (tela "Comentários"), cada um com o lugar onde o
+ * trecho está no texto salvo. O texto de cada cena é lido uma vez só.
+ */
+export function listLanguageComments(db: DatabaseSync, language: Language): BookCommentEntry[] {
+  const placesByScene = new Map<string, Map<string, CommentPlace>>()
+  return listCommentsIn(db, language).map((comment) => {
+    let places = placesByScene.get(comment.sceneId)
+    if (!places) {
+      places = commentPlaces(readDoc(getText(db, comment.sceneId, language)?.body ?? null))
+      placesByScene.set(comment.sceneId, places)
+    }
+    return { ...comment, place: places.get(comment.id) ?? null }
+  })
+}
+
+/**
+ * Onde começa cada trecho comentado de um texto: o parágrafo e quantas letras vêm antes.
+ * A marca do comentário fica nos pedaços de texto (ver comment-mark.ts, na tela); vale
+ * o primeiro pedaço em que ela aparece.
+ */
+export function commentPlaces(doc: RichTextNode | null): Map<string, CommentPlace> {
+  const places = new Map<string, CommentPlace>()
+  let offset = 0
+
+  function visit(node: RichTextNode, paragraph: number) {
+    if (typeof node.text === 'string') {
+      for (const mark of node.marks ?? []) {
+        const id = mark.attrs?.['commentId']
+        if (mark.type === 'comment' && typeof id === 'string' && !places.has(id)) places.set(id, { paragraph, offset })
+      }
+      offset += node.text.length
+      return
+    }
+    if (node.type === 'hardBreak') offset += 1
+    for (const child of node.content ?? []) visit(child, paragraph)
+  }
+
+  ;(doc?.content ?? []).forEach((block, index) => {
+    visit(block, index + 1)
+    offset += 1 // a passagem para o parágrafo seguinte
+  })
+  return places
+}
+
+// O texto gravado de uma cena, ou null se ainda não há texto ou se ele não pôde ser lido
+// (aí os comentários aparecem como "fora do texto", sem impedir a lista).
+function readDoc(body: string | null): RichTextNode | null {
+  if (!body) return null
+  try {
+    const doc: unknown = JSON.parse(body)
+    return isRichTextDoc(doc) ? doc : null
+  } catch {
+    return null
+  }
 }
 
 /** Cria um comentário num trecho de uma cena e devolve como ficou gravado. */
@@ -75,6 +141,10 @@ export function restoreComment(db: DatabaseSync, id: string, deletedAt: unknown,
 }
 
 // --- Pedidos da tela (pelo IPC): abrem o livro pela pasta, conferem e fecham ----------
+
+export function listBookComments(libraryDir: string, folderName: unknown, language: unknown): BookCommentEntry[] {
+  return withBook(libraryDir, folderName, (db, book) => listLanguageComments(db, bookLanguage(book, language)))
+}
 
 export function listBookSceneComments(
   libraryDir: string,

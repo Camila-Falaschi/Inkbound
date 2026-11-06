@@ -44,6 +44,22 @@ export interface CommentEditInput {
 
 export type CommentListResult = { status: 'ok'; comments: BookComment[] } | { status: 'failed'; message: string }
 
+/** Onde um trecho comentado começa no texto salvo da cena. */
+export interface CommentPlace {
+  /** O parágrafo: 1 = o primeiro (a mesma conta dos números do lado a lado). */
+  paragraph: number
+  /** Quantas letras do texto vêm antes do trecho (para ordenar os comentários de uma cena). */
+  offset: number
+}
+
+/** Um comentário na tela "Comentários" do livro: com o lugar dele no texto. */
+export interface BookCommentEntry extends BookComment {
+  /** null = o trecho não está mais no texto (foi apagado depois do comentário). */
+  place: CommentPlace | null
+}
+
+export type BookCommentsResult = { status: 'ok'; comments: BookCommentEntry[] } | { status: 'failed'; message: string }
+
 export type SaveCommentResult = { status: 'saved'; comment: BookComment } | { status: 'failed'; message: string }
 
 /** Resposta ao excluir um comentário. deletedAt: a data da exclusão, para o Desfazer. */

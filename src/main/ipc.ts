@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
+  BookCommentsResult,
   CommentListResult,
   RestoreCommentResult,
   SaveCommentResult,
@@ -64,6 +65,7 @@ import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-ser
 import {
   addBookComment,
   editBookComment,
+  listBookComments,
   listBookSceneComments,
   resolveBookComment,
   restoreBookComment,
@@ -445,6 +447,15 @@ export function registerIpcHandlers(context: IpcContext): void {
   )
 
   // --- Comentários no texto -----------------------------------------------------------
+
+  ipcMain.handle(
+    'comments:list-book',
+    (_event, folderName: unknown, language: unknown): BookCommentsResult =>
+      failSafe('ler os comentários do livro', () => ({
+        status: 'ok',
+        comments: listBookComments(libraryDir, folderName, language)
+      }))
+  )
 
   ipcMain.handle(
     'comments:list',

@@ -3,6 +3,7 @@ import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
 import { OverviewScreen } from './features/book/OverviewScreen'
 import { BrainstormScreen } from './features/brainstorm/BrainstormScreen'
+import { CommentsScreen } from './features/comments/CommentsScreen'
 import { CommonplaceReadingScreen } from './features/commonplace/CommonplaceReadingScreen'
 import { CommonplaceScreen } from './features/commonplace/CommonplaceScreen'
 import { CommonplaceTabs } from './features/commonplace/CommonplaceTabs'
@@ -140,6 +141,8 @@ function bookView(route: BookRoute, structure: StructureState): { viewTitle: str
       return { viewTitle: 'Editar informações', screen: <EditBookScreen /> }
     case 'trash':
       return { viewTitle: 'Lixeira', screen: <TrashScreen /> }
+    case 'comments':
+      return { viewTitle: 'Comentários', screen: <CommentsScreen route={route} /> }
     case 'brainstorm':
       return { viewTitle: 'Brainstorm', screen: <BrainstormScreen writeAtEnd={route.writeAtEnd ?? false} /> }
     case 'manuscript': {
