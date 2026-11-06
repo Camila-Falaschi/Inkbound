@@ -63,8 +63,10 @@
   color: var(--color-error);
 }
 
-/* A folha: papel com sombra suave. Tamanho e margens ficam com cada tela. */
+/* A folha: papel com sombra suave. Tamanho e margens ficam com cada tela.
+   position: relative para os quadrinhos dos comentários ficarem presos ao texto. */
 .paper {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: 3px 3px 0 0;

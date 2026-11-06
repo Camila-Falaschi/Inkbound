@@ -62,6 +62,13 @@
   /* Quadro das Story Seeds: a cortiça e o alfinete dos papéis (StorySeeds.dc.html) */
   --color-board: #e9e2d5;
   --color-pin: #9c8a6e;
+
+  /* Tipos de comentário (HANDOFF.md, "Comment types") */
+  --color-comment-general: #9c9182;
+  --color-comment-later: #c08a2e;
+  --color-comment-music: #8a5a84;
+  --color-comment-quote: #6b6359;
+  --color-comment-research: #4f6e99;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -103,5 +110,12 @@
 
     --color-board: #171512; /* derivado: mais escuro que o fundo, para os papéis se destacarem */
     --color-pin: #7d6f5a; /* derivado */
+
+    /* derivados: as mesmas cores, mais claras, para aparecer no fundo escuro */
+    --color-comment-general: #b3a999;
+    --color-comment-later: #d9a55a;
+    --color-comment-music: #b48aae;
+    --color-comment-quote: #aba294;
+    --color-comment-research: #8aa6cc;
   }
 }

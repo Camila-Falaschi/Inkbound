@@ -8,6 +8,7 @@ import { findPath, visiblePath } from '../../lib/structure'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { BrainstormToggle } from '../brainstorm/BrainstormPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
+import { useCommenting, useTextComments } from '../comments/useComments'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
 import { useStoredText, useTextEditor } from './useSceneText'
@@ -96,13 +97,19 @@ function SplitColumn({ path, language, onEditor }: ColumnProps) {
 
 function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { initialDoc: RichTextDoc | null }) {
   const sceneHidden = visiblePath(path).length < path.length
+  // Cada coluna tem os comentários do idioma dela (os textos são independentes).
+  const comments = useTextComments(language, path[path.length - 1]!.id)
   const { editor, status, words, isEmpty } = useTextEditor({
     sceneId: path[path.length - 1]!.id,
     language,
     initialDoc,
     label: `${sceneHidden ? 'Texto do capítulo' : 'Texto da cena'} em ${LANGUAGE_NAMES[language]}`,
-    className: proseClass
+    className: proseClass,
+    extensions: comments.extensions
   })
+  // Sem barra de formatação no lado a lado: comenta-se com Ctrl+M, na coluna do cursor.
+  const paper = useRef<HTMLElement>(null)
+  const commenting = useCommenting(editor, comments, paper)
 
   useEffect(() => {
     onEditor(language, editor)
@@ -115,9 +122,10 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
         <WordCount words={words} />
         <SaveStatusLabel status={status} />
       </ColumnHeader>
-      <article className={`${paperClass} ${styles.columnPaper} ${styles.numbered}`}>
+      <article ref={paper} className={`${paperClass} ${styles.columnPaper} ${styles.numbered}`}>
         <PaperHeading path={path} language={language} />
         <TextBody editor={editor} isEmpty={isEmpty} />
+        {commenting.layer}
       </article>
     </section>
   )

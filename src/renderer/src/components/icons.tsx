@@ -175,6 +175,15 @@ export function ChevronLeftIcon({ size = 16 }: IconProps) {
   )
 }
 
+/** Balão de fala (comentário), como no "Comment" do design (CommentAdd.dc.html). */
+export function CommentIcon({ size = 15 }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={1.8}>
+      <path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4 19.5l1.4-4.6A7.5 7.5 0 1 1 20 11.5z" />
+    </Svg>
+  )
+}
+
 /** Lupa (busca), como na gaveta do Commonplace do design (SeedTaken.dc.html). */
 export function SearchIcon({ size = 13 }: IconProps) {
   return (

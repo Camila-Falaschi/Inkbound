@@ -2,6 +2,7 @@ import type { Schema } from '@tiptap/pm/model'
 import { getSchema, type AnyExtension } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import type { RichTextDoc } from '../../../../shared/rich-text'
+import { CommentMark, type CommentLookup } from '../comments/comment-mark'
 
 // O que os editores de texto sabem fazer, e a conferência de que um texto gravado
 // cabe neles antes de abrir o editor.
@@ -9,24 +10,33 @@ import type { RichTextDoc } from '../../../../shared/rich-text'
 // O StarterKit traz um pacote pronto de extensões; aqui ficam só parágrafos,
 // negrito, itálico, sublinhado, quebra de linha (Shift+Enter) e desfazer/refazer.
 // O resto fica desligado: um texto colado do Word ou do Google Docs mantém só o
-// que está ligado aqui. Vale para o manuscrito e para o histórico de versões;
-// o Brainstorm usa estas mais a marca "usado no Cap. N" (ver brainstorm/reused-mark.ts).
-export const EXTENSIONS: AnyExtension[] = [
-  StarterKit.configure({
-    blockquote: false,
-    bulletList: false,
-    code: false,
-    codeBlock: false,
-    heading: false,
-    horizontalRule: false,
-    link: false,
-    listItem: false,
-    listKeymap: false,
-    orderedList: false,
-    strike: false,
-    trailingNode: false
-  })
-]
+// que está ligado aqui.
+const STARTER_KIT = StarterKit.configure({
+  blockquote: false,
+  bulletList: false,
+  code: false,
+  codeBlock: false,
+  heading: false,
+  horizontalRule: false,
+  link: false,
+  listItem: false,
+  listKeymap: false,
+  orderedList: false,
+  strike: false,
+  trailingNode: false
+})
+
+// Mais a marca dos comentários (ver comments/comment-mark.ts): todo editor precisa
+// conhecê-la, senão um texto comentado não abriria (ver fitsSchema). Sem a lista de
+// comentários do texto, ela não desenha destaque nenhum.
+// Vale para o manuscrito, o conto e o histórico de versões; o Brainstorm usa estas
+// mais a marca "usado no Cap. N" (ver brainstorm/reused-mark.ts).
+export const EXTENSIONS: AnyExtension[] = [STARTER_KIT, CommentMark]
+
+/** As extensões do manuscrito com os comentários do texto aberto (destaque na cor do tipo). */
+export function extensionsWithComments(lookup: CommentLookup): AnyExtension[] {
+  return [STARTER_KIT, CommentMark.configure({ lookup })]
+}
 
 /** As regras do texto do manuscrito (o que pode aparecer nele), tiradas das extensões. */
 export const MANUSCRIPT_SCHEMA: Schema = getSchema(EXTENSIONS)

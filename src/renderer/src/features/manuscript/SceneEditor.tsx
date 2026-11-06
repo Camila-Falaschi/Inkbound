@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { StructureNode } from '../../../../shared/manuscript'
 import type { RichTextDoc } from '../../../../shared/rich-text'
@@ -7,6 +8,7 @@ import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { BrainstormToggle } from '../brainstorm/BrainstormPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
+import { useCommenting, useTextComments } from '../comments/useComments'
 import { EditorToolbar } from './EditorToolbar'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
@@ -35,14 +37,19 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   const { brainstormOpen, commonplaceOpen } = useStructure()
   const scene = path[path.length - 1]!
   const sceneHidden = visiblePath(path).length < path.length
+  const comments = useTextComments(language, scene.id)
   const { editor, status, words, isEmpty } = useTextEditor({
     sceneId: scene.id,
     language,
     initialDoc,
     label: sceneHidden ? 'Texto do capítulo' : 'Texto da cena',
-    className: proseClass
+    className: proseClass,
+    extensions: comments.extensions // com o destaque dos comentários deste texto
   })
   useInsertTarget(editor) // recebe trechos do Brainstorm ao lado e da gaveta do Commonplace
+  // Comentar (Ctrl+M ou o botão da barra) e abrir um comentário (clicando no trecho).
+  const paper = useRef<HTMLElement>(null)
+  const commenting = useCommenting(editor, comments, paper)
 
   return (
     <div className={styles.screen} data-beside={brainstormOpen || commonplaceOpen || undefined}>
@@ -76,13 +83,14 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
       {/* A barra de formatação e a folha. Com o Brainstorm ao lado, esta parte rola sozinha. */}
       <div className={styles.textArea}>
         <div className={styles.toolbarRow}>
-          <EditorToolbar editor={editor} />
+          <EditorToolbar editor={editor} onComment={commenting.start} />
         </div>
 
         <div className={styles.paperArea}>
-          <article className={`${paperClass} ${styles.page}`}>
+          <article ref={paper} className={`${paperClass} ${styles.page}`}>
             <PaperHeading path={path} language={language} />
             <TextBody editor={editor} isEmpty={isEmpty} />
+            {commenting.layer}
           </article>
         </div>
       </div>

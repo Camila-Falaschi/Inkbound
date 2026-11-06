@@ -195,14 +195,14 @@ function asVersionId(value: unknown): number {
 
 // O idioma pedido pela tela, se for um dos idiomas do livro. Um idioma que saiu
 // do livro não recebe texto novo (o texto antigo dele continua guardado).
-function bookLanguage(book: Book, language: unknown): Language {
+export function bookLanguage(book: Book, language: unknown): Language {
   const found = book.languages.find((candidate) => candidate === language)
   if (!found) throw new StructureError('Este livro não tem o idioma pedido.')
   return found
 }
 
 // Um identificador de item precisa ser um texto não vazio.
-function asId(value: unknown): string {
+export function asId(value: unknown): string {
   if (typeof value !== 'string' || value === '') {
     throw new StructureError('Pedido inválido: item da estrutura sem identificador.')
   }

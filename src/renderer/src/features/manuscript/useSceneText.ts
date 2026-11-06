@@ -85,6 +85,8 @@ interface TextEditorOptions {
   label: string
   /** Classe CSS do elemento editável. */
   className: string
+  /** O que o editor sabe fazer (ex.: com os comentários deste texto, ver useTextComments). */
+  extensions?: AnyExtension[]
 }
 
 /**
@@ -92,7 +94,7 @@ interface TextEditorOptions {
  * Quem usa deve recriar o componente (com "key") ao mudar de cena ou de idioma:
  * ao sair, o componente salva o que estiver pendente.
  */
-export function useTextEditor({ sceneId, language, initialDoc, label, className }: TextEditorOptions) {
+export function useTextEditor({ sceneId, language, initialDoc, label, className, extensions }: TextEditorOptions) {
   const { folderName } = useOpenBook()
   const structure = useStructure()
   return useAutosaveEditor({
@@ -101,7 +103,8 @@ export function useTextEditor({ sceneId, language, initialDoc, label, className 
     onSaved: () => void structure.refresh(), // palavras na árvore e na Visão geral
     lang: language,
     label,
-    className
+    className,
+    extensions
   })
 }
 

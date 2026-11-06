@@ -36,6 +36,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | S4 | Pegue essa quest: o conto de uma seed num editor leve, sem capítulos, na janela toda (editor e salvamento automático do manuscrito); título opcional; um idioma só, trocado no rodapé (S-2); a seed ao lado (quest aceita há quanto tempo, ideia, tamanho, pull e fragmentos); o papel continua no quadro com o sinal "642 palavras" e o botão vira "Continuar o conto"; excluir uma seed com conto pede confirmação; cada conto com texto entra no backup em Markdown, na pasta Contos |
 | S5 | Promover a livro: no painel da seed, com confirmação; o livro nasce na hora (título do conto, da seed ou "Sem título"; idioma do conto), com todo o conteúdo no Brainstorm (ideia e fragmentos em itálico, depois o conto) e abre nele com o cursor no fim; a seed sai do quadro (fica guardada como promovida, com o livro de destino) |
 | C4 | Gaveta do Commonplace no conto e no manuscrito: botão "Commonplace" na barra (no manuscrito, um de cada vez com o Brainstorm ao lado e o lado a lado); busca sem maiúsculas nem acentos; arrastar um fragmento solta onde cair; "Inserir" põe no cursor (ou no fim, sem cursor escolhido); entra só o texto do fragmento |
+| CM1 | Comentários no manuscrito: selecionar um trecho e apertar Ctrl+M (ou o botão "Comentar" na barra) abre o quadrinho com cinco tipos (Geral, Melhorar depois, Música, Citação, Pesquisa), cada um com a sua cor; o trecho fica destacado; clicar nele mostra o comentário para editar, resolver ou excluir (com Desfazer); cada idioma tem os seus; colar um trecho comentado não duplica o comentário |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -44,8 +45,8 @@ O MVP ficou completo em 2026-10-06.
 1. ~~Cópia em Markdown junto do backup~~ (concluído)
 2. ~~Lixeira do livro: tela para ver e restaurar partes, capítulos e cenas excluídos~~ (concluído)
 3. ~~Histórico de versões~~ (concluído, com a comparação entre versões)
-4. **Bloco novo: Commonplace, Story Seeds e Brainstorm** (detalhado abaixo)
-5. Comentários
+4. ~~Bloco novo: Commonplace, Story Seeds e Brainstorm~~ (concluído; detalhado abaixo)
+5. **Comentários**: CM1 no manuscrito (concluído) e CM2, a tela "Comentários" do livro
 6. Personagens, lugares, notas e linha do tempo
 7. Referências
 8. O resto do design

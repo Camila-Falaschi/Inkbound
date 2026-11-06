@@ -4,6 +4,14 @@
 
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from './backup'
 import type {
+  CommentEditInput,
+  CommentListResult,
+  NewCommentInput,
+  RestoreCommentResult,
+  SaveCommentResult,
+  TrashCommentResult
+} from './comments'
+import type {
   AddFragmentResult,
   AddSeedResult,
   EditFragmentResult,
@@ -158,6 +166,18 @@ export interface InkboundApi {
   getBrainstorm(folderName: string): Promise<BrainstormResult>
   /** Salva o Brainstorm do livro. As palavras são contadas no processo principal. */
   saveBrainstorm(folderName: string, doc: RichTextDoc): Promise<SaveBrainstormResult>
+  /** Os comentários de uma cena num idioma (fora da lixeira). */
+  listComments(folderName: string, language: Language, sceneId: string): Promise<CommentListResult>
+  /** Cria um comentário num trecho da cena. A marca no texto é posta pela tela. */
+  addComment(folderName: string, language: Language, sceneId: string, input: NewCommentInput): Promise<SaveCommentResult>
+  /** Muda o tipo e o texto de um comentário. */
+  editComment(folderName: string, id: string, input: CommentEditInput): Promise<SaveCommentResult>
+  /** Resolve (true) ou reabre (false) um comentário. */
+  resolveComment(folderName: string, id: string, resolved: boolean): Promise<SaveCommentResult>
+  /** Põe um comentário na lixeira. Devolve a data da exclusão, para o Desfazer. */
+  trashComment(folderName: string, id: string): Promise<TrashCommentResult>
+  /** Desfaz a exclusão de um comentário. */
+  restoreComment(folderName: string, id: string, deletedAt: string): Promise<RestoreCommentResult>
   /** O texto de uma cena, no formato do editor. */
   getSceneText(folderName: string, language: Language, sceneId: string): Promise<SceneTextResult>
   /** Grava o texto de uma cena. As palavras são contadas no processo principal. */

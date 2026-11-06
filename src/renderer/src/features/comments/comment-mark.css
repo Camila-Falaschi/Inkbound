@@ -1,0 +1,28 @@
+/* O destaque dos trechos comentados (design: CommentAdd.dc.html), na cor do tipo.
+   CSS comum (não é módulo) porque as classes são criadas pelo editor, em comment-mark.ts. */
+
+.ink-comment {
+  background: color-mix(in srgb, var(--comment-color) 16%, transparent);
+  border-bottom: 2px solid color-mix(in srgb, var(--comment-color) 60%, transparent);
+  cursor: pointer;
+}
+
+.ink-comment-general {
+  --comment-color: var(--color-comment-general);
+}
+
+.ink-comment-later {
+  --comment-color: var(--color-comment-later);
+}
+
+.ink-comment-music {
+  --comment-color: var(--color-comment-music);
+}
+
+.ink-comment-quote {
+  --comment-color: var(--color-comment-quote);
+}
+
+.ink-comment-research {
+  --comment-color: var(--color-comment-research);
+}

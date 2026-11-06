@@ -1,5 +1,5 @@
 import { useEditorState, type Editor } from '@tiptap/react'
-import { RedoIcon, UndoIcon } from '../../components/icons'
+import { CommentIcon, RedoIcon, UndoIcon } from '../../components/icons'
 import styles from './EditorToolbar.module.css'
 
 // Barra discreta de formatação, acima da folha (design: Main.dc.html).
@@ -7,7 +7,8 @@ import styles from './EditorToolbar.module.css'
 //
 // "onMouseDown + preventDefault" impede o botão de roubar o foco do texto:
 // a seleção continua visível e dá para seguir digitando depois do clique.
-export function EditorToolbar({ editor }: { editor: Editor }) {
+// Com onComment, a barra ganha "Comentar" (Ctrl+M), ligado com um trecho selecionado.
+export function EditorToolbar({ editor, onComment }: { editor: Editor; onComment?: () => void }) {
   // Lido de novo a cada mudança no editor (texto ou cursor). A barra só
   // redesenha quando algum destes valores muda.
   const state = useEditorState({
@@ -17,7 +18,8 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
       italic: snapshot.editor.isActive('italic'),
       underline: snapshot.editor.isActive('underline'),
       canUndo: snapshot.editor.can().undo(),
-      canRedo: snapshot.editor.can().redo()
+      canRedo: snapshot.editor.can().redo(),
+      hasSelection: !snapshot.editor.state.selection.empty
     })
   })
 
@@ -56,6 +58,15 @@ export function EditorToolbar({ editor }: { editor: Editor }) {
       <ToolButton label="Refazer (Ctrl+Y)" disabled={!state.canRedo} onClick={() => editor.chain().focus().redo().run()}>
         <RedoIcon />
       </ToolButton>
+
+      {onComment && (
+        <>
+          <span className={styles.divider} />
+          <ToolButton label="Comentar o trecho selecionado (Ctrl+M)" disabled={!state.hasSelection} onClick={onComment}>
+            <CommentIcon />
+          </ToolButton>
+        </>
+      )}
     </div>
   )
 }

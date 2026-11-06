@@ -57,6 +57,13 @@ const api: InkboundApi = {
     ipcRenderer.invoke('structure:restore', folderName, itemId, deletedAt),
   getBrainstorm: (folderName) => ipcRenderer.invoke('brainstorm:get', folderName),
   saveBrainstorm: (folderName, doc) => ipcRenderer.invoke('brainstorm:save', folderName, doc),
+  listComments: (folderName, language, sceneId) => ipcRenderer.invoke('comments:list', folderName, language, sceneId),
+  addComment: (folderName, language, sceneId, input) =>
+    ipcRenderer.invoke('comments:add', folderName, language, sceneId, input),
+  editComment: (folderName, id, input) => ipcRenderer.invoke('comments:update', folderName, id, input),
+  resolveComment: (folderName, id, resolved) => ipcRenderer.invoke('comments:resolve', folderName, id, resolved),
+  trashComment: (folderName, id) => ipcRenderer.invoke('comments:trash', folderName, id),
+  restoreComment: (folderName, id, deletedAt) => ipcRenderer.invoke('comments:restore', folderName, id, deletedAt),
   getSceneText: (folderName, language, sceneId) => ipcRenderer.invoke('text:get', folderName, language, sceneId),
   saveSceneText: (folderName, language, sceneId, doc) =>
     ipcRenderer.invoke('text:save', folderName, language, sceneId, doc),

@@ -2,6 +2,12 @@ import { existsSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
+  CommentListResult,
+  RestoreCommentResult,
+  SaveCommentResult,
+  TrashCommentResult
+} from '../shared/comments'
+import type {
   AddFragmentResult,
   AddSeedResult,
   EditFragmentResult,
@@ -55,6 +61,14 @@ import {
 } from './services/library-service'
 import { checkBackupDir, createBackup } from './services/backup-service'
 import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-service'
+import {
+  addBookComment,
+  editBookComment,
+  listBookSceneComments,
+  resolveBookComment,
+  restoreBookComment,
+  trashBookComment
+} from './services/comment-service'
 import { StructureError } from './services/manuscript-service'
 import {
   addBookChapter,
@@ -428,6 +442,48 @@ export function registerIpcHandlers(context: IpcContext): void {
       status: 'saved',
       wordCount: saveBookBrainstorm(libraryDir, folderName, doc)
     }))
+  )
+
+  // --- Comentários no texto -----------------------------------------------------------
+
+  ipcMain.handle(
+    'comments:list',
+    (_event, folderName: unknown, language: unknown, sceneId: unknown): CommentListResult =>
+      failSafe('ler os comentários', () => ({
+        status: 'ok',
+        comments: listBookSceneComments(libraryDir, folderName, language, sceneId)
+      }))
+  )
+
+  ipcMain.handle(
+    'comments:add',
+    (_event, folderName: unknown, language: unknown, sceneId: unknown, input: unknown): SaveCommentResult =>
+      failSafe('guardar o comentário', () => ({
+        status: 'saved',
+        comment: addBookComment(libraryDir, folderName, language, sceneId, input)
+      }))
+  )
+
+  ipcMain.handle('comments:update', (_event, folderName: unknown, id: unknown, input: unknown): SaveCommentResult =>
+    failSafe('salvar o comentário', () => ({ status: 'saved', comment: editBookComment(libraryDir, folderName, id, input) }))
+  )
+
+  ipcMain.handle('comments:resolve', (_event, folderName: unknown, id: unknown, resolved: unknown): SaveCommentResult =>
+    failSafe('resolver o comentário', () => ({
+      status: 'saved',
+      comment: resolveBookComment(libraryDir, folderName, id, resolved)
+    }))
+  )
+
+  ipcMain.handle('comments:trash', (_event, folderName: unknown, id: unknown): TrashCommentResult =>
+    failSafe('excluir o comentário', () => ({ status: 'trashed', deletedAt: trashBookComment(libraryDir, folderName, id) }))
+  )
+
+  ipcMain.handle('comments:restore', (_event, folderName: unknown, id: unknown, deletedAt: unknown): RestoreCommentResult =>
+    failSafe('restaurar o comentário', () => {
+      restoreBookComment(libraryDir, folderName, id, deletedAt)
+      return { status: 'restored' }
+    })
   )
 
   // --- Texto das cenas -------------------------------------------------------------
