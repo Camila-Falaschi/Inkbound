@@ -1,4 +1,5 @@
 import type { Language } from './book'
+import type { Fragment } from './library-data'
 import type { ItemKind, StructureNode } from './manuscript'
 
 // Nomes e rótulos usados pelos dois lados: nas telas e nos arquivos que o
@@ -49,6 +50,29 @@ const PAPER_WORDS: Record<Language, Record<ItemKind, string>> = {
 export function paperLabel(node: StructureNode, language: Language): string {
   const number = node.kind === 'part' ? toRoman(node.number) : String(node.number)
   return `${PAPER_WORDS[language][node.kind]} ${number}`
+}
+
+/**
+ * Um fragmento numa linha de texto: a palavra com o significado, a citação com a fonte
+ * ("petricor — cheiro de chuva", "A esperança… — Emily Dickinson"); os outros, só o texto.
+ * Usado na faixa da estante, nos fragmentos anexados às seeds, no "Guardar como seed"
+ * e no Brainstorm de uma seed promovida a livro.
+ */
+export function fragmentLine(fragment: Pick<Fragment, 'kind' | 'text' | 'source' | 'meaning'>): string {
+  const extra = fragment.kind === 'word' ? fragment.meaning : fragment.kind === 'quote' ? fragment.source : ''
+  return extra ? `${fragment.text} — ${extra}` : fragment.text
+}
+
+/** Título de um livro sem nome nenhum ainda (ele pode ser mudado em Editar livro). */
+export const UNTITLED_BOOK = 'Sem título'
+
+/**
+ * O título do livro que nasce ao promover uma seed: o do conto; sem ele, o da seed;
+ * sem nenhum dos dois, "Sem título". (A tela usa para a confirmação; o processo
+ * principal, para criar o livro.)
+ */
+export function promotedBookTitle(seed: { title: string }, story: { title: string } | null): string {
+  return story?.title.trim() || seed.title.trim() || UNTITLED_BOOK
 }
 
 /** Quantas letras da ideia fazem as vezes de nome, quando a seed não tem título. */

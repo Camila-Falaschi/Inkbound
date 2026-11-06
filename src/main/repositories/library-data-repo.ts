@@ -324,6 +324,17 @@ export function markSeedDeleted(db: DatabaseSync, id: string, deletedAt: string)
   return Number(result.changes) > 0
 }
 
+/** "Promover a livro": a seed sai do quadro (não é apagada: fica marcada como promovida). */
+export function markSeedPromoted(db: DatabaseSync, id: string, now: Date): boolean {
+  const result = db
+    .prepare(
+      `UPDATE seed SET promoted_at = :now, updated_at = :now
+       WHERE id = :id AND deleted_at IS NULL AND promoted_at IS NULL`
+    )
+    .run({ id, now: now.toISOString() })
+  return Number(result.changes) > 0
+}
+
 /** Tira da lixeira, se a data da exclusão for a mesma (o Desfazer daquela exclusão). */
 export function undeleteSeed(db: DatabaseSync, id: string, deletedAt: string, now: Date): boolean {
   const result = db

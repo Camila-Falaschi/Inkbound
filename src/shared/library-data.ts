@@ -211,3 +211,8 @@ export type SaveSeedStoryTextResult = { status: 'saved'; wordCount: number } | {
 
 /** Resposta ao salvar o título e o idioma do conto. */
 export type SaveSeedStoryDetailsResult = { status: 'saved' } | { status: 'failed'; message: string }
+
+/** Resposta ao promover uma seed a livro: a pasta e o título do livro novo. */
+export type PromoteSeedResult =
+  | { status: 'promoted'; folderName: string; title: string }
+  | { status: 'failed'; message: string }

@@ -4,6 +4,9 @@
 export const COVER_COLORS = ['clay', 'green', 'night', 'ochre', 'paper'] as const
 export type CoverColor = (typeof COVER_COLORS)[number]
 
+/** A cor de capa de um livro novo (no formulário e ao promover uma seed a livro). */
+export const DEFAULT_COVER_COLOR: CoverColor = 'clay'
+
 /** Idiomas em que um livro pode ser escrito. */
 export const LANGUAGES = ['pt-BR', 'en-US'] as const
 export type Language = (typeof LANGUAGES)[number]

@@ -7,7 +7,8 @@ import { libraryFilePath, LIBRARY_DIR_NAME, openLibraryFile } from '../storage/l
 import { LIBRARY_MIGRATIONS } from '../storage/library-migrations'
 import { SAFETY_DIR_NAME } from '../storage/safety-copy'
 import { removeTempDir } from '../test-helpers'
-import { createBook, listBooks } from './library-service'
+import { getBookBrainstorm } from './brainstorm-service'
+import { createBook, getBookOverview, listBooks, withBook } from './library-service'
 import {
   addFragment,
   addSeed,
@@ -19,6 +20,7 @@ import {
   listCommonplace,
   listSeedBoard,
   openSeedStory,
+  promoteSeedToBook,
   restoreFragment,
   restoreLibraryData,
   restoreSeed,
@@ -563,6 +565,85 @@ describe('Story Seeds: o conto ("Pegue essa quest")', () => {
     expect(openSeedStory(libraryDir, 's1').story.doc).toBeNull()
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
     expect(safety.some((name) => name.endsWith(`antes-da-versao-${LIBRARY_MIGRATIONS.length}.inkbound`))).toBe(true)
+  })
+})
+
+describe('Story Seeds: promover a livro', () => {
+  const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+  const italic = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text, marks: [{ type: 'italic' }] }] })
+
+  function bookInfo(folderName: string) {
+    return withBook(libraryDir, folderName, (_db, book) => book)
+  }
+
+  it('cria o livro com o título e o idioma do conto e todo o conteúdo no Brainstorm; a seed sai do quadro', () => {
+    const quote = addFragment(libraryDir, { kind: 'quote', text: 'Você não abre a correspondência do mar.', source: 'Oren', meaning: '' })
+    const seed = addSeed(libraryDir, idea('Um faroleiro recebe cartas endereçadas ao mar.', { fragmentIds: [quote.id] }))
+    openSeedStory(libraryDir, seed.id)
+    saveSeedStoryText(libraryDir, seed.id, doc('A primeira carta chegou numa terça.'))
+    saveSeedStoryDetails(libraryDir, seed.id, { title: 'O Faroleiro', language: 'en-US' })
+
+    const promoted = promoteSeedToBook(libraryDir, seed.id)
+
+    expect(promoted).toEqual({ folderName: 'O Faroleiro', title: 'O Faroleiro' })
+    const book = bookInfo(promoted.folderName)
+    expect([book.title, book.author, book.genre, book.languages, book.coverColor]).toEqual([
+      'O Faroleiro',
+      '',
+      '',
+      ['en-US'],
+      'clay'
+    ])
+    expect(getBookBrainstorm(libraryDir, promoted.folderName).doc).toEqual({
+      type: 'doc',
+      content: [
+        italic('Ideia: Um faroleiro recebe cartas endereçadas ao mar.'),
+        italic('Fragmento: Você não abre a correspondência do mar. — Oren'),
+        doc('A primeira carta chegou numa terça.').content[0]
+      ]
+    })
+    // O Manuscrito começa vazio, como em todo livro.
+    expect(getBookOverview(libraryDir, promoted.folderName).stats.chapters).toBe(0)
+    // A seed sai do quadro (e da contagem); o fragmento continua no Commonplace.
+    expect(listSeedBoard(libraryDir)).toEqual([])
+    expect(getLibraryData(libraryDir).seeds).toBe(0)
+    expect(listCommonplace(libraryDir).map((fragment) => fragment.id)).toEqual([quote.id])
+  })
+
+  it('sem título no conto, usa o da seed; sem nenhum, "Sem título" (e nomes repetidos ganham "(2)")', () => {
+    const titled = addSeed(libraryDir, idea('Duas irmãs e um mapa.', { title: 'O Mapa Mentiroso' }))
+    openSeedStory(libraryDir, titled.id)
+    expect(promoteSeedToBook(libraryDir, titled.id).title).toBe('O Mapa Mentiroso')
+
+    const first = addSeed(libraryDir, idea('Uma ideia.'))
+    const second = addSeed(libraryDir, idea('Outra ideia.'))
+    openSeedStory(libraryDir, first.id)
+    openSeedStory(libraryDir, second.id)
+    expect(promoteSeedToBook(libraryDir, first.id)).toEqual({ folderName: 'Sem título', title: 'Sem título' })
+    expect(promoteSeedToBook(libraryDir, second.id)).toEqual({ folderName: 'Sem título (2)', title: 'Sem título' })
+  })
+
+  it('seed fora do quadro ou conto danificado: recusa sem criar livro nenhum', () => {
+    const trashed = addSeed(libraryDir, idea('Uma ideia.'))
+    openSeedStory(libraryDir, trashed.id)
+    trashSeed(libraryDir, trashed.id)
+    expect(() => promoteSeedToBook(libraryDir, trashed.id)).toThrow(LibraryDataError)
+
+    const damaged = addSeed(libraryDir, idea('Outra ideia.'))
+    openSeedStory(libraryDir, damaged.id)
+    insertRows(`UPDATE seed_story SET body = '{isto não é json' WHERE seed_id = '${damaged.id}'`)
+    expect(() => promoteSeedToBook(libraryDir, damaged.id)).toThrow(/danificado/)
+
+    expect(listBooks(libraryDir)).toEqual([])
+    expect(listSeedBoard(libraryDir).map((seed) => seed.id)).toEqual([damaged.id])
+  })
+
+  it('não dá para promover a mesma seed duas vezes', () => {
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    openSeedStory(libraryDir, seed.id)
+    promoteSeedToBook(libraryDir, seed.id)
+    expect(() => promoteSeedToBook(libraryDir, seed.id)).toThrow(LibraryDataError)
+    expect(listBooks(libraryDir)).toHaveLength(1)
   })
 })
 

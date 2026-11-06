@@ -32,6 +32,7 @@ const api: InkboundApi = {
   openSeedStory: (seedId) => ipcRenderer.invoke('seed-story:open', seedId),
   saveSeedStoryText: (seedId, doc) => ipcRenderer.invoke('seed-story:save-text', seedId, doc),
   saveSeedStoryDetails: (seedId, details) => ipcRenderer.invoke('seed-story:save-details', seedId, details),
+  promoteSeed: (seedId) => ipcRenderer.invoke('seed-story:promote', seedId),
   getBookOverview: (folderName) => ipcRenderer.invoke('books:overview', folderName),
   createBook: (info) => ipcRenderer.invoke('books:create', info),
   updateBook: (folderName, info) => ipcRenderer.invoke('books:update', folderName, info),

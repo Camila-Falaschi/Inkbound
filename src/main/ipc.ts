@@ -11,6 +11,7 @@ import type {
   FragmentOfTheDayResult,
   LibraryDataResult,
   OpenSeedStoryResult,
+  PromoteSeedResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
   RestoreSeedResult,
@@ -84,6 +85,7 @@ import {
   listCommonplace,
   listSeedBoard,
   openSeedStory,
+  promoteSeedToBook,
   restoreFragment,
   restoreLibraryData,
   restoreSeed,
@@ -223,6 +225,10 @@ export function registerIpcHandlers(context: IpcContext): void {
       saveSeedStoryDetails(context.libraryDir, seedId, details)
       return { status: 'saved' }
     })
+  )
+
+  ipcMain.handle('seed-story:promote', (_event, seedId: unknown): PromoteSeedResult =>
+    failSafe('promover a seed a livro', () => ({ status: 'promoted', ...promoteSeedToBook(context.libraryDir, seedId) }))
   )
 
   // --- Backup -----------------------------------------------------------------

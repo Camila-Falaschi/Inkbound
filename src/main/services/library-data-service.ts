@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
-import { LANGUAGES } from '../../shared/book'
+import { DEFAULT_COVER_COLOR, LANGUAGES } from '../../shared/book'
 import {
   cleanMoodList,
   FRAGMENT_KINDS,
@@ -29,6 +29,7 @@ import {
   listSeedsOnBoard,
   markFragmentDeleted,
   markSeedDeleted,
+  markSeedPromoted,
   moodCounts,
   moodId,
   moodUses,
@@ -44,6 +45,7 @@ import {
 import {
   getSeedStoryRow,
   insertSeedStory,
+  setSeedStoryBook,
   updateSeedStoryDetails,
   updateSeedStoryText,
   type SeedStoryRow
@@ -51,6 +53,9 @@ import {
 import { transaction } from '../storage/database'
 import { libraryFilePath, openLibraryFile } from '../storage/library-file'
 import { createSafetyCopy, listSafetyCopies, needsSafetyCopy, restoreLatestSafetyCopy } from '../storage/safety-copy'
+import { saveBrainstorm } from './brainstorm-service'
+import { createBook, withBook } from './library-service'
+import { brainstormFromSeed, promotedBookTitle } from './seed-promotion'
 
 // Regras do banco da biblioteca (Story Seeds e Commonplace): o que não pertence
 // a nenhum livro. Cada função abre o banco, faz o que precisa e fecha.
@@ -373,6 +378,63 @@ export function saveSeedStoryDetails(libraryDir: string, id: unknown, details: u
 }
 
 const STORY_NOT_FOUND = 'O conto desta seed não foi encontrado.'
+
+/**
+ * "Promover a livro" (S5): cria um livro com todo o conteúdo da seed no Brainstorm
+ * (a ideia, os fragmentos e o texto do conto, ver seed-promotion.ts) e tira a seed
+ * do quadro. Sem formulário: o título é o do conto, o da seed ou "Sem título"; o
+ * idioma é o do conto; autor e gênero ficam vazios (tudo muda depois, em Editar livro).
+ * Devolve a pasta e o título do livro novo.
+ *
+ * O livro e a biblioteca são arquivos diferentes (não dá para gravar os dois de uma
+ * vez só), então a ordem foi pensada para nada se perder: primeiro tudo é lido e
+ * conferido, sem mudar nada; depois o livro nasce com o Brainstorm; só no fim a seed
+ * sai do quadro. Se um passo do meio falhar, o conto continua inteiro na seed.
+ */
+export function promoteSeedToBook(libraryDir: string, id: unknown, now = new Date()): { folderName: string; title: string } {
+  const seedId = asId(id, 'seed')
+
+  // 1. Lê e confere. Um conto danificado é recusado aqui (toSeedStory), antes de criar o livro.
+  const { seed, story } = withLibrary(libraryDir, (db) => {
+    if (!seedOnBoard(db, seedId)) throw new LibraryDataError(SEED_NOT_FOUND)
+    const row = getSeedStoryRow(db, seedId)
+    return { seed: readBackSeed(db, seedId), story: row ? toSeedStory(row) : null }
+  })
+  const title = promotedBookTitle(seed, story)
+
+  // 2. O livro nasce e recebe o Brainstorm.
+  const created = createBook(
+    libraryDir,
+    { title, author: '', genre: '', languages: [story?.language ?? 'pt-BR'], coverColor: DEFAULT_COVER_COLOR },
+    now
+  )
+  if (created.status !== 'created') {
+    throw new LibraryDataError(created.status === 'failed' ? created.message : 'Não foi possível criar o livro.')
+  }
+  const { folderName } = created
+  try {
+    withBook(libraryDir, folderName, (db) => saveBrainstorm(db, brainstormFromSeed(seed, story), now))
+  } catch (error) {
+    throw new LibraryDataError(
+      `O livro “${title}” foi criado, mas o conto não pôde ser gravado no Brainstorm dele. A seed continua no quadro, com o conto. (${String(error)})`
+    )
+  }
+
+  // 3. A seed sai do quadro (e o conto guarda em que livro foi parar).
+  try {
+    withLibrary(libraryDir, (db) =>
+      transaction(db, () => {
+        if (!markSeedPromoted(db, seedId, now)) throw new Error(SEED_NOT_FOUND)
+        setSeedStoryBook(db, seedId, folderName, now)
+      })
+    )
+  } catch (error) {
+    throw new LibraryDataError(
+      `O livro “${title}” foi criado com o conto, mas a seed não pôde sair do quadro. (${String(error)})`
+    )
+  }
+  return { folderName, title }
+}
 
 // Como nas cenas e no Brainstorm: um texto que não dá para ler NUNCA vira página em
 // branco (salvar por cima apagaria o que estava lá). A tela mostra o erro.

@@ -13,6 +13,7 @@ import type {
   FragmentOfTheDayResult,
   LibraryDataResult,
   OpenSeedStoryResult,
+  PromoteSeedResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
   RestoreSeedResult,
@@ -103,6 +104,8 @@ export interface InkboundApi {
   saveSeedStoryText(seedId: string, doc: RichTextDoc): Promise<SaveSeedStoryTextResult>
   /** Salva o título e o idioma do conto. */
   saveSeedStoryDetails(seedId: string, details: SeedStoryDetails): Promise<SaveSeedStoryDetailsResult>
+  /** "Promover a livro": cria o livro com todo o conteúdo no Brainstorm e tira a seed do quadro. */
+  promoteSeed(seedId: string): Promise<PromoteSeedResult>
   /** Abre a Visão geral de um livro, pelo nome da pasta dele na biblioteca. */
   getBookOverview(folderName: string): Promise<BookOverviewResult>
   /** Cria um livro novo na biblioteca. Os dados são validados no processo principal. */

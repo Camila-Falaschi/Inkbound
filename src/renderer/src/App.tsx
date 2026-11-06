@@ -141,7 +141,7 @@ function bookView(route: BookRoute, structure: StructureState): { viewTitle: str
     case 'trash':
       return { viewTitle: 'Lixeira', screen: <TrashScreen /> }
     case 'brainstorm':
-      return { viewTitle: 'Brainstorm', screen: <BrainstormScreen /> }
+      return { viewTitle: 'Brainstorm', screen: <BrainstormScreen writeAtEnd={route.writeAtEnd ?? false} /> }
     case 'manuscript': {
       // Como no design: "O Último Dragão — Capítulo 1".
       const path = structure.status === 'ok' && route.sceneId ? findPath(structure.nodes, route.sceneId) : null

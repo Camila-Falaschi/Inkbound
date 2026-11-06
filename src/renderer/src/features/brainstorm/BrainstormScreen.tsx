@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { RichTextDoc } from '../../../../shared/rich-text'
+import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { EditorToolbar } from '../manuscript/EditorToolbar'
@@ -16,7 +18,8 @@ import styles from './BrainstormScreen.module.css'
 // O salvamento automático é o mesmo do Manuscrito (useAutosaveEditor).
 // Ao lado do manuscrito, o Brainstorm aparece só para consulta (BrainstormPanel.tsx).
 
-export function BrainstormScreen() {
+/** writeAtEnd: abre com o cursor no fim do texto (ao promover uma seed a livro). */
+export function BrainstormScreen({ writeAtEnd }: { writeAtEnd: boolean }) {
   const { folderName, state: bookState } = useOpenBook()
   const text = useBrainstormText(folderName)
 
@@ -34,11 +37,18 @@ export function BrainstormScreen() {
 
   // O Brainstorm não tem idioma; para o navegador (lang), vale o primeiro idioma do livro.
   const lang = bookState.overview.book.languages[0] ?? 'pt-BR'
-  return <BrainstormEditor key={folderName} initialDoc={text.doc} lang={lang} />
+  return <BrainstormEditor key={folderName} initialDoc={text.doc} lang={lang} writeAtEnd={writeAtEnd} />
 }
 
-function BrainstormEditor({ initialDoc, lang }: { initialDoc: RichTextDoc | null; lang: Language }) {
+interface BrainstormEditorProps {
+  initialDoc: RichTextDoc | null
+  lang: Language
+  writeAtEnd: boolean
+}
+
+function BrainstormEditor({ initialDoc, lang, writeAtEnd }: BrainstormEditorProps) {
   const { folderName } = useOpenBook()
+  const { replace } = useNavigation()
   const extensions = useBrainstormExtensions() // com a marca "usado no Cap. N"
   const { editor, status, words, isEmpty } = useAutosaveEditor({
     initialDoc,
@@ -49,6 +59,16 @@ function BrainstormEditor({ initialDoc, lang }: { initialDoc: RichTextDoc | null
     extensions
   })
   useBadgesFollowStructure(editor)
+
+  // Livro que acabou de nascer de uma seed: o cursor vai para o fim do texto, pronto
+  // para continuar escrevendo. Depois o pedido sai da rota (voltar a esta tela pelo
+  // histórico não mexe no cursor de novo).
+  useEffect(() => {
+    if (!writeAtEnd) return
+    editor.commands.focus('end')
+    replace({ name: 'book', folderName, view: 'brainstorm' })
+    // Só ao abrir: "replace" muda a cada passo do histórico.
+  }, [writeAtEnd, editor])
 
   return (
     <div className={styles.screen}>

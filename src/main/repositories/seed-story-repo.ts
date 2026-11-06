@@ -59,3 +59,11 @@ export function updateSeedStoryDetails(
     .run({ seedId, title, language, now: now.toISOString() })
   return Number(result.changes) > 0
 }
+
+/** "Promover a livro": guarda em que livro (pasta) o conto foi parar. */
+export function setSeedStoryBook(db: DatabaseSync, seedId: string, folderName: string, now: Date): boolean {
+  const result = db
+    .prepare('UPDATE seed_story SET book_folder = :folderName, updated_at = :now WHERE seed_id = :seedId')
+    .run({ seedId, folderName, now: now.toISOString() })
+  return Number(result.changes) > 0
+}

@@ -1,13 +1,23 @@
 import type { Editor } from '@tiptap/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LANGUAGES, type Language } from '../../../../shared/book'
-import type { OpenSeedStoryResult, Seed, SeedStory, SeedStoryDetails } from '../../../../shared/library-data'
+import { promotedBookTitle } from '../../../../shared/labels'
+import type {
+  OpenSeedStoryResult,
+  PromoteSeedResult,
+  Seed,
+  SeedStory,
+  SeedStoryDetails
+} from '../../../../shared/library-data'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useToast } from '../../components/Toast'
 import { LANGUAGE_NAMES } from '../../lib/format'
 import { useNavigation } from '../../navigation/NavigationProvider'
+import { useLibrary } from '../library/LibraryProvider'
+import { useLibraryData } from '../library/LibraryDataProvider'
 import { EditorToolbar } from '../manuscript/EditorToolbar'
 import { DOES_NOT_FIT_MESSAGE, fitsSchema, MANUSCRIPT_SCHEMA } from '../manuscript/extensions'
-import { afterPendingSaves, registerOpenText, trackSave } from '../manuscript/open-text'
+import { afterPendingSaves, registerOpenText, saveOpenText, trackSave } from '../manuscript/open-text'
 import { paperClass, proseClass, SaveStatusLabel, TextBody, WordCount } from '../manuscript/TextParts'
 import { useAutosaveEditor } from '../manuscript/useSceneText'
 import { seedName, SIZE_LABELS } from './labels'
@@ -73,10 +83,12 @@ function StoryEditor({ seed, story }: { seed: Seed; story: SeedStory }) {
     label: 'Texto do conto',
     className: proseClass
   })
+  const promotion = usePromotion(seed, details.title)
 
   return (
     <div className={styles.screenWithSeed}>
-      <SeedPanel seed={seed} story={story} />
+      <SeedPanel seed={seed} story={story} onPromote={promotion.ask} promoting={promotion.busy} />
+      {promotion.dialog}
       <div className={styles.screen}>
         <div className={styles.top}>
           {/* Como no design: o caminho aqui; o "← Story Seeds" fica no painel da seed. */}
@@ -160,6 +172,67 @@ function StoryWriting({ seed, details, editor, isEmpty }: StoryWritingProps) {
       </footer>
     </>
   )
+}
+
+/**
+ * "Promover a livro": pergunta antes (promover não tem Desfazer) e, confirmado, salva
+ * o que estiver pendente, cria o livro (todo o conteúdo vai para o Brainstorm dele,
+ * ver promoteSeedToBook no processo principal) e abre o Brainstorm do livro novo,
+ * com o cursor no fim do texto. A seed sai do quadro.
+ */
+function usePromotion(seed: Seed, typedTitle: string) {
+  const { replace } = useNavigation()
+  const showToast = useToast()
+  const libraryData = useLibraryData()
+  const library = useLibrary()
+  const [asking, setAsking] = useState(false)
+  const [busy, setBusy] = useState(false)
+  // O mesmo título que o livro vai ganhar (com o que está escrito no campo agora).
+  const title = promotedBookTitle(seed, { title: typedTitle })
+
+  async function promote() {
+    setBusy(true)
+    // O livro nasce com tudo: antes, grava o texto e o título que ainda estiverem pendentes.
+    const saved = await saveOpenText()
+    await afterPendingSaves()
+    const result: PromoteSeedResult = saved
+      ? await window.inkbound
+          .promoteSeed(seed.id)
+          .catch((error: unknown) => ({ status: 'failed', message: String(error) }))
+      : { status: 'failed', message: 'O conto não pôde ser salvo antes; nada foi promovido.' }
+    setBusy(false)
+    setAsking(false)
+    if (result.status === 'failed') {
+      showToast(`Não foi possível promover a livro. ${result.message}`, { tone: 'error' })
+      return
+    }
+    void libraryData.reload() // a contagem de Story Seeds na sidebar
+    await library.reload() // o livro novo na estante
+    // replace: a tela do conto sai do histórico (a seed não está mais no quadro), e o
+    // "voltar" leva ao quadro de Story Seeds.
+    replace({ name: 'book', folderName: result.folderName, view: 'brainstorm', writeAtEnd: true })
+    showToast(`“${result.title}” virou livro. O conto está no Brainstorm.`)
+  }
+
+  const dialog = asking && (
+    <ConfirmDialog
+      open
+      title={`Promover “${title}” a livro?`}
+      secondaryLabel="Agora não"
+      onSecondary={() => setAsking(false)}
+      confirmLabel="Promover a livro"
+      busyLabel="Promovendo…"
+      busy={busy}
+      confirmVariant="primary"
+      onConfirm={() => void promote()}
+      onClose={() => !busy && setAsking(false)}
+    >
+      O conto vai para o Brainstorm do livro novo, junto com a ideia e os fragmentos, e a seed sai do quadro.
+      Nome, autor e capa ficam para depois, em Editar livro.
+    </ConfirmDialog>
+  )
+
+  return { ask: () => setAsking(true), busy, dialog }
 }
 
 /** "← Story Seeds": volta ao quadro. Ao sair, o texto e o título pendentes são salvos. */

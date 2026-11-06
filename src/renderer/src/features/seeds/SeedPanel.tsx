@@ -10,9 +10,18 @@ import styles from './SeedPanel.module.css'
 // A seed ao lado do conto (design: SeedTaken.dc.html, coluna da esquerda): quando a
 // quest foi aceita, a ideia num papelzinho (com a mesma inclinação do papel no
 // quadro), o tamanho, o pull e os fragmentos anexados. Só para consultar: para mudar
-// a seed, "Editar" no quadro. O espaço de baixo fica para o "Promover a livro" (S5).
+// a seed, "Editar" no quadro. Embaixo, "Promover a livro" (quem cuida é o StoryScreen).
 
-export function SeedPanel({ seed, story }: { seed: Seed; story: SeedStory }) {
+interface SeedPanelProps {
+  seed: Seed
+  story: SeedStory
+  /** "Promover a livro": pede a confirmação. */
+  onPromote(): void
+  /** Desliga o botão enquanto a promoção acontece. */
+  promoting: boolean
+}
+
+export function SeedPanel({ seed, story, onPromote, promoting }: SeedPanelProps) {
   const { navigate } = useNavigation()
 
   return (
@@ -57,6 +66,12 @@ export function SeedPanel({ seed, story }: { seed: Seed; story: SeedStory }) {
           </ul>
         </section>
       )}
+
+      {/* Como no design: o botão fica no pé do painel. */}
+      <div className={styles.spacer} />
+      <button type="button" className={styles.promote} onClick={onPromote} disabled={promoting}>
+        Promover a livro
+      </button>
     </aside>
   )
 }

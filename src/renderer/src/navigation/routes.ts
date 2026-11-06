@@ -21,8 +21,10 @@ export type Route =
 
 // Um livro aberto. "view" é a área do livro.
 export type BookRoute =
-  // brainstorm: a página de Brainstorm do livro (uma só, sem idioma).
-  | { name: 'book'; folderName: string; view: 'overview' | 'edit' | 'trash' | 'brainstorm' }
+  | { name: 'book'; folderName: string; view: 'overview' | 'edit' | 'trash' }
+  // A página de Brainstorm do livro (uma só, sem idioma). writeAtEnd: abre com o cursor
+  // no fim do texto, pronto para continuar escrevendo (ao promover uma seed a livro).
+  | { name: 'book'; folderName: string; view: 'brainstorm'; writeAtEnd?: boolean }
   // Manuscrito: a cena aberta (null = nenhuma, ex.: livro ainda sem capítulos).
   | { name: 'book'; folderName: string; view: 'manuscript'; sceneId: string | null }
   // Histórico de versões do texto de uma cena (no idioma escolhido no Manuscrito).

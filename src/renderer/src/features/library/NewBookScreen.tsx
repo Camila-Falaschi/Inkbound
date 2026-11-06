@@ -1,4 +1,4 @@
-import type { BookInfo } from '../../../../shared/book'
+import { DEFAULT_COVER_COLOR, type BookInfo } from '../../../../shared/book'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { BookForm, GENRES, type FormOutcome } from '../book/BookForm'
@@ -14,7 +14,7 @@ const NEW_BOOK: BookInfo = {
   author: '',
   genre: GENRES[0] ?? '',
   languages: ['pt-BR', 'en-US'],
-  coverColor: 'clay'
+  coverColor: DEFAULT_COVER_COLOR
 }
 
 export function NewBookScreen() {
