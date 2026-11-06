@@ -25,8 +25,23 @@
   margin-right: 24px;
 }
 
+/* Com a gaveta do Commonplace ao lado: a mesma grade (barra em cima em toda a
+   largura), com a gaveta de 290 px à direita, como no design. */
+.withDrawer {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-rows: 48px minmax(0, 1fr);
+}
+
+.drawer {
+  grid-column: 2;
+  grid-row: 2;
+}
+
 /* Um texto que não pôde ser lido: o aviso fica à esquerda, no lugar da folha. */
-.withBrainstorm > .noticeScreen {
+.withBrainstorm > .noticeScreen,
+.withDrawer > .noticeScreen {
   grid-column: 1;
   grid-row: 2;
   overflow-y: auto;

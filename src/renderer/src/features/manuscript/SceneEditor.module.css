@@ -52,20 +52,20 @@
   color: var(--color-text);
 }
 
-/* Com o Brainstorm ao lado, esta tela entra na grade montada pelo ManuscriptScreen
-   (ManuscriptScreen.module.css): a barra de cima em toda a largura e, embaixo à
-   esquerda, a folha com rolagem própria. "display: contents" tira a .screen do
-   layout, e as partes dela viram itens daquela grade. */
-.screen[data-brainstorm] {
+/* Com um painel ao lado (o Brainstorm ou a gaveta do Commonplace), esta tela entra
+   na grade montada pelo ManuscriptScreen (ManuscriptScreen.module.css): a barra de
+   cima em toda a largura e, embaixo à esquerda, a folha com rolagem própria.
+   "display: contents" tira a .screen do layout, e as partes dela viram itens daquela grade. */
+.screen[data-beside] {
   display: contents;
 }
 
-.screen[data-brainstorm] .bar {
+.screen[data-beside] .bar {
   grid-column: 1 / -1;
   grid-row: 1;
 }
 
-.screen[data-brainstorm] .textArea {
+.screen[data-beside] .textArea {
   grid-column: 1;
   grid-row: 2;
   min-height: 0;
@@ -73,6 +73,6 @@
 }
 
 /* Margens menores, para a folha caber na coluna (como no design). */
-.screen[data-brainstorm] .page {
+.screen[data-beside] .page {
   padding: 44px 64px 40px;
 }

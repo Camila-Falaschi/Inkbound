@@ -38,6 +38,9 @@ interface Structure {
   /** Manuscrito com o Brainstorm ao lado, só para consultar. Ligar um desliga o outro. */
   brainstormOpen: boolean
   setBrainstormOpen(on: boolean): void
+  /** Manuscrito com a gaveta do Commonplace ao lado. Ligar um desliga o outro. */
+  commonplaceOpen: boolean
+  setCommonplaceOpen(on: boolean): void
 
   /** Cena aberta agora no Manuscrito (vem da rota), ou null. */
   currentSceneId: string | null
@@ -66,6 +69,9 @@ interface Structure {
   restore(id: string, deletedAt: string, label: string): Promise<boolean>
 }
 
+/** O que fica ao lado do texto no Manuscrito (um de cada vez). */
+type Beside = 'nothing' | 'otherLanguage' | 'brainstorm' | 'commonplace'
+
 // Botão "não excluir" da confirmação.
 const KEEP_LABELS: Record<ItemKind, string> = { part: 'Manter parte', chapter: 'Manter capítulo', scene: 'Manter cena' }
 
@@ -79,20 +85,18 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   const languages = bookState.status === 'ok' ? bookState.overview.book.languages : []
   const [chosenLanguage, setChosenLanguage] = useState<Language | null>(null)
   const language = chosenLanguage && languages.includes(chosenLanguage) ? chosenLanguage : (languages[0] ?? null)
-  // O que fica ao lado do texto no Manuscrito: nada, o outro idioma (lado a lado)
-  // ou o Brainstorm (só leitura). É um ou outro: com três colunas, nenhuma daria
-  // para ler direito. Vale enquanto o livro está aberto.
-  const [beside, setBeside] = useState<'nothing' | 'otherLanguage' | 'brainstorm'>('nothing')
+  // O que fica ao lado do texto no Manuscrito: nada, o outro idioma (lado a lado),
+  // o Brainstorm (só leitura) ou a gaveta do Commonplace. É um de cada vez: com
+  // três colunas, nenhuma daria para ler direito. Vale enquanto o livro está aberto.
+  const [beside, setBeside] = useState<Beside>('nothing')
   // Lado a lado: só vale enquanto o livro tiver os dois idiomas.
   const sideBySide = beside === 'otherLanguage' && languages.length > 1
   const brainstormOpen = beside === 'brainstorm'
+  const commonplaceOpen = beside === 'commonplace'
   // Ligar um desliga o outro. Desligar só mexe no que estava ligado: escolher a
   // aba de um idioma (que desliga o lado a lado) não fecha o Brainstorm.
-  function setSideBySide(on: boolean) {
-    setBeside((current) => (on ? 'otherLanguage' : current === 'otherLanguage' ? 'nothing' : current))
-  }
-  function setBrainstormOpen(on: boolean) {
-    setBeside((current) => (on ? 'brainstorm' : current === 'brainstorm' ? 'nothing' : current))
+  function toggleBeside(which: Exclude<Beside, 'nothing'>, on: boolean) {
+    setBeside((current) => (on ? which : current === which ? 'nothing' : current))
   }
   const { route, navigate } = useNavigation()
   const showToast = useToast()
@@ -275,9 +279,11 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     languages,
     setLanguage: setChosenLanguage,
     sideBySide,
-    setSideBySide,
+    setSideBySide: (on) => toggleBeside('otherLanguage', on),
     brainstormOpen,
-    setBrainstormOpen,
+    setBrainstormOpen: (on) => toggleBeside('brainstorm', on),
+    commonplaceOpen,
+    setCommonplaceOpen: (on) => toggleBeside('commonplace', on),
     currentSceneId,
     lastSceneId,
     expanded,

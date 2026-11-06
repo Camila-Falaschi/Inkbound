@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import type { Fragment } from '../../../../shared/library-data'
-import { CloseIcon, GripIcon, SearchIcon } from '../../components/icons'
+import { CloseIcon, CommonplaceIcon, GripIcon, SearchIcon } from '../../components/icons'
+import { PanelToggle } from '../../components/PanelToggle'
 import { useToast } from '../../components/Toast'
 import { insertIntoOpenText } from '../manuscript/open-text'
+import { useStructure } from '../manuscript/StructureProvider'
 import { filterFragments, fragmentDragHtml, fragmentSlice } from './drawer'
 import { useFragments } from './useFragments'
 import styles from './CommonplaceDrawer.module.css'
@@ -12,8 +14,30 @@ import styles from './CommonplaceDrawer.module.css'
 // o texto solta o fragmento onde ele cair; "Inserir" põe no cursor (ou no fim, se
 // a pessoa ainda não clicou no texto). Entra só o texto do fragmento (ver drawer.ts).
 // O texto recebe o fragmento pelo editor aberto (ver useInsertTarget).
+// Aparece no conto de uma seed (StoryScreen) e no manuscrito (ManuscriptScreen; lá,
+// é um de cada vez com o Brainstorm ao lado e com o lado a lado dos idiomas).
 
-export function CommonplaceDrawer({ onClose }: { onClose(): void }) {
+/** Botão "Commonplace" na barra do manuscrito: mostra ou esconde a gaveta ao lado do texto. */
+export function CommonplaceToggle() {
+  const { commonplaceOpen, setCommonplaceOpen } = useStructure()
+  return (
+    <PanelToggle
+      icon={<CommonplaceIcon size={14} />}
+      label="Commonplace"
+      pressed={commonplaceOpen}
+      titles={{ on: 'Fechar o Commonplace', off: 'Ver os fragmentos do Commonplace, para pôr no texto' }}
+      onToggle={() => setCommonplaceOpen(!commonplaceOpen)}
+    />
+  )
+}
+
+interface CommonplaceDrawerProps {
+  onClose(): void
+  /** Classe a mais (ex.: o lugar da gaveta numa grade). */
+  className?: string
+}
+
+export function CommonplaceDrawer({ onClose, className }: CommonplaceDrawerProps) {
   const { list } = useFragments()
   const [query, setQuery] = useState('')
   const showToast = useToast()
@@ -49,7 +73,7 @@ export function CommonplaceDrawer({ onClose }: { onClose(): void }) {
   }
 
   return (
-    <aside className={styles.drawer} aria-label="Commonplace">
+    <aside className={className ? `${styles.drawer} ${className}` : styles.drawer} aria-label="Commonplace">
       <div className={styles.header}>
         <span className={styles.title}>Commonplace</span>
         <button

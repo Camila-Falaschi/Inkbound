@@ -5,6 +5,7 @@ import { findPath } from '../../lib/structure'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { BrainstormPanel } from '../brainstorm/BrainstormPanel'
+import { CommonplaceDrawer } from '../commonplace/CommonplaceDrawer'
 import { SceneEditor } from './SceneEditor'
 import { SplitView } from './SplitView'
 import { useStructure } from './StructureProvider'
@@ -56,14 +57,23 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
   const language = structure.language
   if (!language) return null
 
-  // O Brainstorm ao lado fica fora da página da cena (que é recriada a cada cena e
-  // idioma): assim, trocar de capítulo não recarrega o painel nem perde a rolagem dele.
-  // A caixa em volta existe sempre (só a classe muda), para que abrir ou fechar o
-  // painel não recrie o editor, que perderia o cursor e o desfazer.
+  // O painel ao lado (o Brainstorm ou a gaveta do Commonplace) fica fora da página da
+  // cena (que é recriada a cada cena e idioma): assim, trocar de capítulo não
+  // recarrega o painel nem perde a rolagem dele. A caixa em volta existe sempre (só a
+  // classe muda), para que abrir ou fechar o painel não recrie o editor, que perderia
+  // o cursor e o desfazer.
+  const layout = structure.brainstormOpen
+    ? styles.withBrainstorm
+    : structure.commonplaceOpen
+      ? styles.withDrawer
+      : styles.single
   return (
-    <div className={structure.brainstormOpen ? styles.withBrainstorm : styles.single}>
+    <div className={layout}>
       <ScenePage key={`${openId}:${language}`} path={path} language={language} />
       {structure.brainstormOpen && <BrainstormPanel className={styles.brainstorm} />}
+      {structure.commonplaceOpen && (
+        <CommonplaceDrawer className={styles.drawer} onClose={() => structure.setCommonplaceOpen(false)} />
+      )}
     </div>
   )
 }
