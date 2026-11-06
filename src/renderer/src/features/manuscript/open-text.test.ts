@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { SliceJSON } from '../brainstorm/selection'
 import {
   afterPendingSaves,
-  insertIntoManuscript,
-  registerManuscriptInserter,
+  insertIntoOpenText,
+  registerTextInserter,
   registerOpenText,
   saveOpenText,
   trackSave
@@ -104,34 +104,34 @@ describe('trazer um trecho para o manuscrito', () => {
   const slice: SliceJSON = { content: [{ type: 'text', text: 'janela aberta' }] }
 
   it('sem manuscrito aberto, não há onde pôr o trecho', () => {
-    expect(insertIntoManuscript(slice)).toBeNull()
+    expect(insertIntoOpenText(slice)).toBeNull()
   })
 
   it('entrega o trecho para a folha registrada e devolve o desfazer dela', () => {
     const received: SliceJSON[] = []
-    const unregister = registerManuscriptInserter((piece) => {
+    const unregister = registerTextInserter((piece) => {
       received.push(piece)
       return () => true
     })
-    const undo = insertIntoManuscript(slice)
+    const undo = insertIntoOpenText(slice)
     expect(received).toEqual([slice])
     expect(undo?.()).toBe(true)
     unregister()
-    expect(insertIntoManuscript(slice)).toBeNull()
+    expect(insertIntoOpenText(slice)).toBeNull()
   })
 
   it('a folha antiga, ao sair, não apaga o registro da folha nova', () => {
     const received: string[] = []
-    const unregisterOld = registerManuscriptInserter(() => {
+    const unregisterOld = registerTextInserter(() => {
       received.push('antiga')
       return () => false
     })
-    const unregisterNew = registerManuscriptInserter(() => {
+    const unregisterNew = registerTextInserter(() => {
       received.push('nova')
       return () => false
     })
     unregisterOld()
-    expect(insertIntoManuscript(slice)).not.toBeNull()
+    expect(insertIntoOpenText(slice)).not.toBeNull()
     expect(received).toEqual(['nova'])
     unregisterNew()
   })

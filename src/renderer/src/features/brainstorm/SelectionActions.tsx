@@ -5,7 +5,7 @@ import { ArrowLeftIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { defaultLabel, findPath } from '../../lib/structure'
 import { useLibraryData } from '../library/LibraryDataProvider'
-import { insertIntoManuscript, type UndoInsert } from '../manuscript/open-text'
+import { insertIntoOpenText, type UndoInsert } from '../manuscript/open-text'
 import { useStructure } from '../manuscript/StructureProvider'
 import { markReused, unmarkReused } from './reused-mark'
 import { fragmentTextFrom, type SliceJSON } from './selection'
@@ -80,7 +80,7 @@ export function SelectionActions({ editor, area }: SelectionActionsProps) {
     const { state, currentSceneId: sceneId } = structure
     const piece = editor.state.doc.slice(range.from, range.to).toJSON() as SliceJSON
     // O editor do manuscrito recebe o cursor, e a seleção daqui some sozinha.
-    const undoText = insertIntoManuscript(piece)
+    const undoText = insertIntoOpenText(piece)
     if (!undoText) {
       showToast('Abra um capítulo do manuscrito para trazer o trecho.', { tone: 'error' })
       return

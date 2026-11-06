@@ -175,6 +175,30 @@ export function ChevronLeftIcon({ size = 16 }: IconProps) {
   )
 }
 
+/** Lupa (busca), como na gaveta do Commonplace do design (SeedTaken.dc.html). */
+export function SearchIcon({ size = 13 }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={1.8}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M20 20l-4-4" />
+    </Svg>
+  )
+}
+
+/** Alcinha de arrastar (seis pontinhos), como nos cartões da gaveta do Commonplace. */
+export function GripIcon({ size = 12 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <circle cx="9" cy="6" r="1.5" />
+      <circle cx="15" cy="6" r="1.5" />
+      <circle cx="9" cy="12" r="1.5" />
+      <circle cx="15" cy="12" r="1.5" />
+      <circle cx="9" cy="18" r="1.5" />
+      <circle cx="15" cy="18" r="1.5" />
+    </svg>
+  )
+}
+
 /** Seta para a esquerda, como no "Trazer para o manuscrito" do design (EarlierVersion.dc.html). */
 export function ArrowLeftIcon({ size = 13 }: IconProps) {
   return (

@@ -163,3 +163,8 @@
   font-size: 13.5px;
   color: var(--color-error);
 }
+
+/* Com a gaveta do Commonplace aberta, a folha estreita as margens para caber. */
+.screenWithSeed[data-drawer] .page {
+  padding: 48px 56px 40px;
+}

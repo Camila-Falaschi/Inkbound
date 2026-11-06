@@ -35,6 +35,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | BR3 | Ações na seleção do Brainstorm ao lado: "Trazer para o manuscrito" (no cursor, como colar; sem cursor escolhido, parágrafo novo no fim; Desfazer tira o trecho e a marca), "Copiar" (com a formatação) e "Guardar no Commonplace" (vira Frase, com Desfazer); marca "usado no Cap. N" dentro do texto do Brainstorm, com o número calculado na hora ("capítulo na lixeira" quando for o caso; vale a última vez; clicar na etiqueta tira a marca); texto que não cabe no editor mostra erro em vez de página vazia |
 | S4 | Pegue essa quest: o conto de uma seed num editor leve, sem capítulos, na janela toda (editor e salvamento automático do manuscrito); título opcional; um idioma só, trocado no rodapé (S-2); a seed ao lado (quest aceita há quanto tempo, ideia, tamanho, pull e fragmentos); o papel continua no quadro com o sinal "642 palavras" e o botão vira "Continuar o conto"; excluir uma seed com conto pede confirmação; cada conto com texto entra no backup em Markdown, na pasta Contos |
 | S5 | Promover a livro: no painel da seed, com confirmação; o livro nasce na hora (título do conto, da seed ou "Sem título"; idioma do conto), com todo o conteúdo no Brainstorm (ideia e fragmentos em itálico, depois o conto) e abre nele com o cursor no fim; a seed sai do quadro (fica guardada como promovida, com o livro de destino) |
+| C4a | Gaveta do Commonplace no conto: botão "Commonplace" na barra; busca sem maiúsculas nem acentos; arrastar um fragmento solta onde cair; "Inserir" põe no cursor (ou no fim, sem cursor escolhido); entra só o texto do fragmento |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -233,8 +234,7 @@ Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 
 ### Dúvidas que ainda faltam
 
-**Commonplace**
-- C-2. Gaveta nos editores (C4): continua no plano?
+Nenhuma, por enquanto: as do bloco novo já foram respondidas (abaixo).
 
 Respondidas em 2026-10-04: seeds sem estados (quadro de quests); conto pronto vira livro por
 "Promover a livro", mesmo curto; Brainstorm em vez de versões (só duas áreas), continua editável,
@@ -257,3 +257,5 @@ Respondida em 2026-11-05 (S-3): "Promover a livro" não abre o formulário de No
 nasce na hora e abre no Brainstorm, que recebe todo o conteúdo (ideia, conto e fragmentos), para
 sair escrevendo. O título vem do que já existir (título do conto ou da seed); sem nada, fica
 "Sem título". As outras informações não são obrigatórias.
+
+Respondida em 2026-11-05 (C-2): a gaveta do Commonplace nos editores (C4) continua no plano.

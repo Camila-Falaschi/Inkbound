@@ -10,22 +10,27 @@ import type {
   SeedStoryDetails
 } from '../../../../shared/library-data'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { CommonplaceIcon } from '../../components/icons'
+import { PanelToggle } from '../../components/PanelToggle'
 import { useToast } from '../../components/Toast'
 import { LANGUAGE_NAMES } from '../../lib/format'
 import { useNavigation } from '../../navigation/NavigationProvider'
+import { CommonplaceDrawer } from '../commonplace/CommonplaceDrawer'
 import { useLibrary } from '../library/LibraryProvider'
 import { useLibraryData } from '../library/LibraryDataProvider'
 import { EditorToolbar } from '../manuscript/EditorToolbar'
 import { DOES_NOT_FIT_MESSAGE, fitsSchema, MANUSCRIPT_SCHEMA } from '../manuscript/extensions'
 import { afterPendingSaves, registerOpenText, saveOpenText, trackSave } from '../manuscript/open-text'
 import { paperClass, proseClass, SaveStatusLabel, TextBody, WordCount } from '../manuscript/TextParts'
+import { useInsertTarget } from '../manuscript/useInsertTarget'
 import { useAutosaveEditor } from '../manuscript/useSceneText'
 import { seedName, SIZE_LABELS } from './labels'
 import { SeedPanel } from './SeedPanel'
 import styles from './StoryScreen.module.css'
 
 // "Pegue essa quest" (design: SeedTaken.dc.html): o conto de uma seed, num editor
-// leve, sem capítulos. Ocupa a janela toda, com a seed à esquerda (SeedPanel).
+// leve, sem capítulos. Ocupa a janela toda, com a seed à esquerda (SeedPanel) e,
+// quando aberta, a gaveta do Commonplace à direita (CommonplaceDrawer).
 // Abrir a primeira vez aceita a quest (o conto nasce vazio); o papel continua no
 // quadro, com as palavras do conto.
 // O texto usa o editor e o salvamento automático do manuscrito (useAutosaveEditor);
@@ -84,9 +89,12 @@ function StoryEditor({ seed, story }: { seed: Seed; story: SeedStory }) {
     className: proseClass
   })
   const promotion = usePromotion(seed, details.title)
+  useInsertTarget(editor) // recebe os fragmentos da gaveta do Commonplace
+  // A gaveta do Commonplace à direita (design: SeedTaken.dc.html). Começa fechada.
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   return (
-    <div className={styles.screenWithSeed}>
+    <div className={styles.screenWithSeed} data-drawer={drawerOpen || undefined}>
       <SeedPanel seed={seed} story={story} onPromote={promotion.ask} promoting={promotion.busy} />
       {promotion.dialog}
       <div className={styles.screen}>
@@ -100,11 +108,19 @@ function StoryEditor({ seed, story }: { seed: Seed; story: SeedStory }) {
           <div className={styles.meta}>
             <WordCount words={words} />
             <SaveStatusLabel status={status} />
+            <PanelToggle
+              icon={<CommonplaceIcon size={14} />}
+              label="Commonplace"
+              pressed={drawerOpen}
+              titles={{ on: 'Fechar o Commonplace', off: 'Ver os fragmentos do Commonplace, para pôr no texto' }}
+              onToggle={() => setDrawerOpen(!drawerOpen)}
+            />
           </div>
         </div>
 
         <StoryWriting seed={seed} details={details} editor={editor} isEmpty={isEmpty} />
       </div>
+      {drawerOpen && <CommonplaceDrawer onClose={() => setDrawerOpen(false)} />}
     </div>
   )
 }

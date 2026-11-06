@@ -2,6 +2,7 @@ import { EditorContent, type Editor } from '@tiptap/react'
 import { useEffect, useRef } from 'react'
 import { docWordCount, type RichTextDoc } from '../../../../shared/rich-text'
 import { BrainstormIcon, CloseIcon, LockIcon } from '../../components/icons'
+import { PanelToggle } from '../../components/PanelToggle'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
@@ -25,16 +26,13 @@ import styles from './BrainstormPanel.module.css'
 export function BrainstormToggle() {
   const { brainstormOpen, setBrainstormOpen } = useStructure()
   return (
-    <button
-      type="button"
-      className={styles.toggle}
-      aria-pressed={brainstormOpen}
-      title={brainstormOpen ? 'Fechar o Brainstorm' : 'Ver o Brainstorm ao lado do texto (só leitura)'}
-      onClick={() => setBrainstormOpen(!brainstormOpen)}
-    >
-      <BrainstormIcon size={14} />
-      Brainstorm
-    </button>
+    <PanelToggle
+      icon={<BrainstormIcon size={14} />}
+      label="Brainstorm"
+      pressed={brainstormOpen}
+      titles={{ on: 'Fechar o Brainstorm', off: 'Ver o Brainstorm ao lado do texto (só leitura)' }}
+      onToggle={() => setBrainstormOpen(!brainstormOpen)}
+    />
   )
 }
 

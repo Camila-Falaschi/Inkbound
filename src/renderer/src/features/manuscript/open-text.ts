@@ -5,8 +5,8 @@
 // Cada editor se registra aqui ao aparecer e sai ao fechar.
 //
 // Aqui também ficam os salvamentos em andamento, para quem vai ler um texto do
-// disco esperar por eles antes (ver afterPendingSaves), e o texto do manuscrito
-// aberto, para o Brainstorm ao lado trazer trechos para ele (ver insertIntoManuscript).
+// disco esperar por eles antes (ver afterPendingSaves), e o texto aberto (do
+// manuscrito ou de um conto), para receber trechos de fora dele (ver insertIntoOpenText).
 
 import type { SliceJSON } from '../brainstorm/selection'
 
@@ -64,39 +64,37 @@ export async function afterPendingSaves(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// O manuscrito aberto, para "Trazer para o manuscrito"
+// O texto aberto, para receber trechos de fora ("Trazer para o manuscrito", "Inserir")
 // ---------------------------------------------------------------------------
 //
-// O painel do Brainstorm fica fora da folha do manuscrito (ver ManuscriptScreen),
-// então não enxerga o editor dela. A folha registra aqui como pôr um trecho no texto.
-// Só existe uma folha assim por vez (o painel não aparece no lado a lado).
+// O painel do Brainstorm e a gaveta do Commonplace ficam fora do editor (ver
+// ManuscriptScreen e StoryScreen), então não enxergam o editor. O editor aberto (a
+// folha do manuscrito ou o conto de uma seed) registra aqui como pôr um trecho no
+// texto dele (ver useInsertTarget). Só existe um assim por vez (no lado a lado, nenhum).
 
 /**
- * Põe um trecho no texto aberto do manuscrito. Devolve a função que desfaz (tira
- * o trecho); ela devolve false se não deu para desfazer (o texto mudou depois).
+ * Põe um trecho no texto aberto. Devolve a função que desfaz (tira o trecho); ela
+ * devolve false se não deu para desfazer (o texto mudou depois).
  */
 type Inserter = (slice: SliceJSON) => UndoInsert
 
-/** Desfaz um "Trazer para o manuscrito". false = não deu (o texto mudou depois, ou a página fechou). */
+/** Desfaz um trecho posto no texto. false = não deu (o texto mudou depois, ou a página fechou). */
 export type UndoInsert = () => boolean
 
-let manuscriptInserter: { insert: Inserter } | null = null
+let textInserter: { insert: Inserter } | null = null
 
-/** A folha do manuscrito registra como pôr um trecho no texto dela. Devolve a função que desfaz o registro. */
-export function registerManuscriptInserter(insert: Inserter): () => void {
+/** O editor aberto registra como pôr um trecho no texto dele. Devolve a função que desfaz o registro. */
+export function registerTextInserter(insert: Inserter): () => void {
   const entry = { insert }
-  manuscriptInserter = entry
+  textInserter = entry
   return () => {
-    // A folha que sai não apaga o registro da folha que acabou de entrar.
-    if (manuscriptInserter === entry) manuscriptInserter = null
+    // O editor que sai não apaga o registro do editor que acabou de entrar.
+    if (textInserter === entry) textInserter = null
   }
 }
 
-/**
- * Põe o trecho no manuscrito aberto e devolve a função que desfaz. null se
- * nenhum texto do manuscrito estiver aberto.
- */
-export function insertIntoManuscript(slice: SliceJSON): UndoInsert | null {
-  if (!manuscriptInserter) return null
-  return manuscriptInserter.insert(slice)
+/** Põe o trecho no texto aberto e devolve a função que desfaz. null se nenhum texto estiver aberto. */
+export function insertIntoOpenText(slice: SliceJSON): UndoInsert | null {
+  if (!textInserter) return null
+  return textInserter.insert(slice)
 }

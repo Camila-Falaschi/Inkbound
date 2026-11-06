@@ -1,0 +1,188 @@
+/* A gaveta do Commonplace nos editores (design: SeedTaken.dc.html, coluna da
+   direita): 290 px, fundo do painel contextual, rolagem própria na lista. */
+
+.drawer {
+  flex: 0 0 290px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-panel);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* "COMMONPLACE" */
+.title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.close {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.close:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.search {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-input);
+  color: var(--color-text-secondary);
+}
+
+.search:focus-within {
+  border-color: var(--color-accent);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.search input:focus-visible {
+  outline: none;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* Espaço para o cartão levantado ao arrastar não ser cortado na borda. */
+  margin: 0 -6px;
+  padding: 0 6px 6px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Um cartão: alcinha, texto e "Inserir". O cartão inteiro se arrasta. */
+.card {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 8px;
+  background: var(--color-input);
+  cursor: grab;
+}
+
+.card:hover,
+.card:focus-within {
+  border-color: var(--color-accent);
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.grip {
+  flex: 0 0 auto;
+  padding-top: 3px;
+  color: var(--color-text-secondary);
+}
+
+.card:hover .grip {
+  color: var(--color-accent);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.text {
+  white-space: pre-line; /* as linhas quebradas do fragmento */
+}
+
+.word {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.extra {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* "Inserir": aparece com o mouse em cima ou com Tab (sempre existe, para o teclado). */
+.insert {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--color-accent);
+  border-radius: 6px;
+  background: var(--color-paper);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent);
+  opacity: 0;
+}
+
+.card:hover .insert,
+.card:focus-within .insert {
+  opacity: 1;
+}
+
+.note,
+.error {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.error {
+  color: var(--color-error);
+}
