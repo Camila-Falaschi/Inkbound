@@ -37,7 +37,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | S5 | Promover a livro: no painel da seed, com confirmação; o livro nasce na hora (título do conto, da seed ou "Sem título"; idioma do conto), com todo o conteúdo no Brainstorm (ideia e fragmentos em itálico, depois o conto) e abre nele com o cursor no fim; a seed sai do quadro (fica guardada como promovida, com o livro de destino) |
 | C4 | Gaveta do Commonplace no conto e no manuscrito: botão "Commonplace" na barra (no manuscrito, um de cada vez com o Brainstorm ao lado e o lado a lado); busca sem maiúsculas nem acentos; arrastar um fragmento solta onde cair; "Inserir" põe no cursor (ou no fim, sem cursor escolhido); entra só o texto do fragmento |
 | CM1 | Comentários no manuscrito: selecionar um trecho e apertar Ctrl+M (ou o botão "Comentar" na barra) abre o quadrinho com cinco tipos (Geral, Melhorar depois, Música, Citação, Pesquisa), cada um com a sua cor; o trecho fica destacado; clicar nele mostra o comentário para editar, resolver ou excluir (com Desfazer); cada idioma tem os seus; colar um trecho comentado não duplica o comentário |
-| CM2a | Tela "Comentários" do livro: item na sidebar; os comentários do idioma escolhido em duas abas (Abertos e Resolvidos), filtro por tipo e busca (no comentário ou no trecho, sem maiúsculas nem acentos), agrupados por capítulo na ordem do texto; clicar abre o painel com tipo, trecho e "Capítulo 2 · parágrafo 4", e os botões "Ir ao trecho" (abre o capítulo), Resolver (ou Reabrir) e Excluir, com Desfazer; o comentário cujo trecho foi apagado continua na lista com o aviso "o trecho não está mais no texto"; os de capítulos na lixeira não aparecem; Alt+← volta para a lista como estava |
+| CM2 | Tela "Comentários" do livro: item na sidebar; os comentários do idioma escolhido em duas abas (Abertos e Resolvidos), filtro por tipo e busca (no comentário ou no trecho, sem maiúsculas nem acentos), agrupados por capítulo na ordem do texto; clicar abre o painel com tipo, trecho e "Capítulo 2 · parágrafo 4", e os botões "Ir ao trecho", Resolver (ou Reabrir) e Excluir, com Desfazer; "Ir ao trecho" abre o capítulo, rola até o trecho e abre o comentário (também no lado a lado, na coluna do idioma; um resolvido fica destacado enquanto aberto e oferece "Reabrir"); o comentário cujo trecho foi apagado continua na lista com o aviso "o trecho não está mais no texto" e "Ir ao trecho" abre só o capítulo; os de capítulos na lixeira não aparecem; Alt+← volta para a lista como estava, rolada até o comentário escolhido |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -47,7 +47,7 @@ O MVP ficou completo em 2026-10-06.
 2. ~~Lixeira do livro: tela para ver e restaurar partes, capítulos e cenas excluídos~~ (concluído)
 3. ~~Histórico de versões~~ (concluído, com a comparação entre versões)
 4. ~~Bloco novo: Commonplace, Story Seeds e Brainstorm~~ (concluído; detalhado abaixo)
-5. **Comentários**: CM1 no manuscrito (concluído), CM2a a tela "Comentários" do livro (concluído) e CM2b, "Ir ao trecho" levando direto ao trecho, com o comentário aberto
+5. ~~Comentários~~ (concluído: CM1 no manuscrito e CM2 a tela "Comentários" do livro)
 6. Personagens, lugares, notas e linha do tempo
 7. Referências
 8. O resto do design

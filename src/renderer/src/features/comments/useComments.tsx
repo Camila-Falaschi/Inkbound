@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { Language } from '../../../../shared/book'
 import type { BookComment, CommentKind } from '../../../../shared/comments'
 import { useToast } from '../../components/Toast'
+import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { extensionsWithComments } from '../manuscript/extensions'
 import { commentRangesIn, markComment, refreshCommentHighlights } from './comment-mark'
@@ -25,6 +26,11 @@ export interface TextComments {
   byId: Map<string, BookComment>
   /** As extensões do editor deste texto (criadas uma vez por editor). */
   extensions: AnyExtension[]
+  /**
+   * O comentário com o quadrinho aberto. Ele fica destacado mesmo se estiver resolvido
+   * (ao chegar pelo "Ir ao trecho" da tela de Comentários), para mostrar onde está.
+   */
+  showing: React.RefObject<string | null>
   put(comment: BookComment): void
   remove(id: string): void
 }
@@ -37,10 +43,12 @@ export function useTextComments(language: Language, sceneId: string): TextCommen
   // A lista mais nova, para o destaque ler na hora de ser desenhado.
   const latest = useRef(byId)
   latest.current = byId
+  const showing = useRef<string | null>(null)
   const [extensions] = useState(() =>
     extensionsWithComments((id) => {
       const comment = latest.current.get(id)
-      return comment ? { kind: comment.kind, resolved: comment.resolvedAt !== null } : undefined
+      if (!comment) return undefined
+      return { kind: comment.kind, resolved: comment.resolvedAt !== null && showing.current !== id }
     })
   )
 
@@ -73,7 +81,7 @@ export function useTextComments(language: Language, sceneId: string): TextCommen
     })
   }, [])
 
-  return { folderName, language, sceneId, byId, extensions, put, remove }
+  return { folderName, language, sceneId, byId, extensions, showing, put, remove }
 }
 
 /** O quadrinho aberto: escrever um comentário novo, ver um ou editar um. */
@@ -92,10 +100,33 @@ export function useCommenting(editor: Editor, comments: TextComments, paper: Rea
   const [place, setPlace] = useState<{ top: number; left: number } | null>(null)
   const byId = useRef(comments.byId)
   byId.current = comments.byId
-  const { folderName, language, sceneId, put, remove } = comments
+  const { folderName, language, sceneId, showing, put, remove } = comments
 
-  // O destaque acompanha a lista (comentário novo, resolvido, excluído...).
-  useEffect(() => refreshCommentHighlights(editor), [editor, comments.byId])
+  // O destaque acompanha a lista (comentário novo, resolvido, excluído...) e o
+  // quadrinho aberto (um resolvido fica destacado enquanto o quadrinho dele está aberto).
+  const openId = open && open.mode !== 'new' ? open.id : null
+  useEffect(() => {
+    showing.current = openId
+    refreshCommentHighlights(editor)
+  }, [editor, comments.byId, openId, showing])
+
+  // "Ir ao trecho" (tela de Comentários): a rota traz o comentário. Quando ele aparece
+  // na lista deste texto (no lado a lado, só a coluna do idioma dele tem), a folha rola
+  // até o trecho e o quadrinho abre. Uma vez só: depois, é como clicar no destaque.
+  // Se o trecho saiu do texto, fica só o capítulo aberto.
+  const { route } = useNavigation()
+  const wanted = route.name === 'book' && route.view === 'manuscript' ? route.commentId : undefined
+  const handled = useRef<string | null>(null)
+  useEffect(() => {
+    if (!wanted || handled.current === wanted || !comments.byId.has(wanted)) return
+    handled.current = wanted
+    const range = commentRangesIn(editor.state.doc).find((item) => item.commentId === wanted)
+    if (!range) return
+    const { node } = editor.view.domAtPos(range.from)
+    const element = node instanceof Element ? node : node.parentElement
+    element?.scrollIntoView({ block: 'center' })
+    setOpen({ mode: 'view', id: wanted })
+  }, [wanted, comments.byId, editor])
 
   /** Abre o quadrinho para comentar o trecho selecionado. */
   const start = useCallback(() => {
@@ -192,9 +223,10 @@ export function useCommenting(editor: Editor, comments: TextComments, paper: Rea
   // Resolver (o destaque some, o comentário fica guardado) e excluir: o quadrinho
   // fecha e o aviso oferece Desfazer (ver useCommentActions).
   const actions = useCommentActions(folderName, put, remove)
+  // Um resolvido (aberto pelo "Ir ao trecho") é reaberto.
   function resolve(comment: BookComment) {
     setOpen(null)
-    void actions.resolve(comment)
+    void (comment.resolvedAt === null ? actions.resolve(comment) : actions.reopen(comment))
   }
   function trash(comment: BookComment) {
     setOpen(null)

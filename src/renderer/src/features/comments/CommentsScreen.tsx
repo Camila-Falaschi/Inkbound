@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { COMMENT_KINDS, type BookCommentEntry, type CommentKind } from '../../../../shared/comments'
 import type { StructureNode } from '../../../../shared/manuscript'
 import { CloseIcon, SearchIcon } from '../../components/icons'
@@ -79,6 +79,18 @@ export function CommentsScreen({ route }: { route: CommentsRoute }) {
   }, [])
   const actions = useCommentActions(folderName, put, remove)
 
+  // Ao voltar do manuscrito (Alt+←), a lista rola até o comentário escolhido, que pode
+  // estar mais abaixo. Uma vez só, quando a lista chega: depois, quem rola é você.
+  const listRef = useRef<HTMLDivElement>(null)
+  const scrolled = useRef(false)
+  useEffect(() => {
+    if (scrolled.current || list.status !== 'ok') return
+    scrolled.current = true
+    if (!route.commentId) return
+    const row = listRef.current?.querySelector(`[data-comment-row="${CSS.escape(route.commentId)}"]`)
+    row?.scrollIntoView({ block: 'center' })
+  }, [list.status, route.commentId])
+
   if (bookState.status === 'failed') return <BookUnavailable message={bookState.message} />
 
   const nodes = structure.state.status === 'ok' ? structure.state.nodes : []
@@ -108,7 +120,7 @@ export function CommentsScreen({ route }: { route: CommentsRoute }) {
         }
       }}
     >
-      <div className={styles.main}>
+      <div ref={listRef} className={styles.main}>
         <header className={styles.header}>
           <div className={styles.heading}>
             <h1 className={styles.title}>Comentários</h1>
@@ -202,7 +214,9 @@ export function CommentsScreen({ route }: { route: CommentsRoute }) {
           comment={selected}
           nodes={nodes}
           onClose={close}
-          onGo={() => navigate({ name: 'book', folderName, view: 'manuscript', sceneId: selected.sceneId })}
+          onGo={() =>
+            navigate({ name: 'book', folderName, view: 'manuscript', sceneId: selected.sceneId, commentId: selected.id })
+          }
           onResolve={() => {
             close()
             void (selected.resolvedAt === null ? actions.resolve(selected) : actions.reopen(selected))
@@ -240,6 +254,7 @@ function CommentRow({ item, resolvedTab, selected, onSelect }: RowProps) {
     <button
       type="button"
       className={styles.row}
+      data-comment-row={comment.id}
       aria-pressed={selected}
       style={{ '--kind-color': commentKindColor(comment.kind) } as React.CSSProperties}
       onClick={onSelect}

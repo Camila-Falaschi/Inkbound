@@ -119,7 +119,10 @@ interface CardProps {
   onClose(): void
 }
 
-/** Ver um comentário do texto: o tipo, o que foi escrito e as ações. Esc ou clicar fora fecha. */
+/**
+ * Ver um comentário do texto: o tipo, o que foi escrito e as ações. Esc ou clicar fora fecha.
+ * Um resolvido (aberto pelo "Ir ao trecho") mostra "Reabrir" no lugar de "Resolver".
+ */
 export function CommentCard({ comment, onEdit, onResolve, onTrash, onClose }: CardProps) {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -155,7 +158,9 @@ export function CommentCard({ comment, onEdit, onResolve, onTrash, onClose }: Ca
         <span className={styles.kindLabel} style={{ '--kind-color': commentKindColor(comment.kind) } as React.CSSProperties}>
           <span className={styles.dot} aria-hidden="true" />
           {COMMENT_KIND_LABELS[comment.kind]}
-          <span className={styles.when}>· {formatSince(comment.createdAt)}</span>
+          <span className={styles.when}>
+            · {comment.resolvedAt ? `resolvido ${formatSince(comment.resolvedAt)}` : formatSince(comment.createdAt)}
+          </span>
         </span>
         <button type="button" className={styles.close} aria-label="Fechar o comentário" onClick={onClose}>
           <CloseIcon size={11} />
@@ -170,7 +175,7 @@ export function CommentCard({ comment, onEdit, onResolve, onTrash, onClose }: Ca
           Excluir
         </button>
         <button type="button" className={styles.primary} onClick={onResolve}>
-          Resolver
+          {comment.resolvedAt ? 'Reabrir' : 'Resolver'}
         </button>
       </div>
     </div>

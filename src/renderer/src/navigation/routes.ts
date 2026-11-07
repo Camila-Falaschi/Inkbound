@@ -27,7 +27,8 @@ export type BookRoute =
   // no fim do texto, pronto para continuar escrevendo (ao promover uma seed a livro).
   | { name: 'book'; folderName: string; view: 'brainstorm'; writeAtEnd?: boolean }
   // Manuscrito: a cena aberta (null = nenhuma, ex.: livro ainda sem capítulos).
-  | { name: 'book'; folderName: string; view: 'manuscript'; sceneId: string | null }
+  // commentId: "Ir ao trecho" da tela de Comentários — a folha rola até o trecho e abre o comentário.
+  | { name: 'book'; folderName: string; view: 'manuscript'; sceneId: string | null; commentId?: string }
   // Histórico de versões do texto de uma cena (no idioma escolhido no Manuscrito).
   | { name: 'book'; folderName: string; view: 'history'; sceneId: string }
   // Comentários do livro, no idioma escolhido. O que está na tela fica na rota, para o
