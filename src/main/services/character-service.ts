@@ -16,6 +16,7 @@ import {
   insertRelation,
   listCharacterRows,
   markCharacterDeleted,
+  setCharacterAliases,
   setCharacterFields,
   undeleteCharacter,
   updateCharacter
@@ -33,6 +34,7 @@ const MAX_LINE = 300 // nome, papel, linha curta, nome de um campo
 const MAX_VALUE = 2000 // o que está escrito num campo
 const MAX_NOTES = 100_000
 const MAX_FIELDS = 60
+const MAX_ALIASES = 30
 
 const NOT_FOUND = 'Personagem não encontrado (talvez já tenha sido excluído).'
 
@@ -63,6 +65,7 @@ export function saveCharacter(db: DatabaseSync, id: string, input: unknown, now 
   transaction(db, () => {
     if (!updateCharacter(db, id, character, now)) throw new StructureError(NOT_FOUND)
     setCharacterFields(db, id, character.fields)
+    setCharacterAliases(db, id, character.aliases)
     touchBook(db, now)
   })
   return readBack(db, id)
@@ -179,10 +182,15 @@ export function asCharacterInput(value: unknown): CharacterInput {
       }
     })
     .filter((field) => field.label !== '' || field.value !== '')
+  // Apelidos: cada um numa linha; vazios e repetidos saem.
+  const rawAliases = Array.isArray(raw['aliases']) ? (raw['aliases'] as unknown[]) : []
+  if (rawAliases.length > MAX_ALIASES) throw new StructureError(`Um personagem tem no máximo ${MAX_ALIASES} apelidos.`)
+  const aliases = [...new Set(rawAliases.map((alias) => line(alias, 'Um apelido')))].filter((alias) => alias !== '')
   return {
     name: line(raw['name'], 'O nome'),
     role: line(raw['role'], 'O papel'),
     summary: line(raw['summary'], 'A linha sobre o personagem'),
+    aliases,
     main: raw['main'] === true,
     fields,
     notes: text(raw['notes'], MAX_NOTES, 'As notas', 'end')

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { characterName, type BookCharacter, type CharacterField } from '../../../../shared/characters'
 import { CloseIcon, PlusIcon } from '../../components/icons'
+import { AliasField } from './AliasField'
+import { Appearances } from './Appearances'
 import { Avatar } from './Avatar'
 import { RelationPicker } from './RelationPicker'
 import type { SaveStatus } from './useCharacterSaver'
@@ -9,7 +11,7 @@ import styles from './CharacterPage.module.css'
 // A ficha de um personagem (Characters.dc.html): editada direto, sem botão de salvar.
 // Cada mudança vai para onChange (a tela guarda e o salvamento automático grava).
 // As relações têm canais próprios (onRelate/onUnrelate): mudam duas fichas de uma vez.
-// Sem a parte que vem depois: apelidos e aparições no texto (P2b).
+// As aparições (Appearances) são contadas no main, pelo nome e pelos apelidos da ficha.
 
 interface Props {
   character: BookCharacter
@@ -104,10 +106,11 @@ export function CharacterPage(props: Props) {
             className={styles.summary}
             value={character.summary}
             maxLength={300}
-            placeholder="Uma linha sobre o personagem (ex.: apelidos)"
+            placeholder="Uma linha sobre o personagem"
             aria-label="Linha sobre o personagem"
             onChange={(event) => set({ summary: event.target.value })}
           />
+          <AliasField aliases={character.aliases} onChange={(aliases) => set({ aliases })} />
         </div>
 
         <section className={styles.section}>
@@ -218,6 +221,8 @@ export function CharacterPage(props: Props) {
             />
           )}
         </section>
+
+        <Appearances names={[character.name, ...character.aliases]} />
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Notas</h2>

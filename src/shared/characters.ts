@@ -43,6 +43,8 @@ export interface BookCharacter {
   role: string
   /** Uma linha: "Também chamada de Lu pelo irmão." */
   summary: string
+  /** "Também chamado de": outros nomes ("Lu", "a cartógrafa"), usados nas aparições. */
+  aliases: string[]
   /** true = principal; false = secundário. */
   main: boolean
   fields: CharacterField[]
@@ -58,6 +60,7 @@ export interface CharacterInput {
   name: string
   role: string
   summary: string
+  aliases: string[]
   main: boolean
   fields: CharacterField[]
   notes: string
@@ -91,6 +94,23 @@ export type SaveCharacterResult = { status: 'saved'; character: BookCharacter } 
 export type TrashCharacterResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
 
 export type RestoreCharacterResult = { status: 'restored' } | { status: 'failed'; message: string }
+
+/**
+ * Um capítulo do livro na conta de aparições de um personagem (na ordem do livro).
+ * Aparecer = o nome ou um apelido está no texto do capítulo, como palavra inteira e
+ * escrito igual (mesmas maiúsculas e acentos).
+ */
+export interface ChapterAppearance {
+  chapterId: string
+  /** O número do capítulo no livro (Capítulo 1, 2...). */
+  number: number
+  title: string
+  /** A cena para abrir: a primeira em que o personagem aparece (ou a primeira do capítulo). */
+  sceneId: string | null
+  appears: boolean
+}
+
+export type AppearancesResult = { status: 'ok'; chapters: ChapterAppearance[] } | { status: 'failed'; message: string }
 
 /**
  * Resposta ao criar ou tirar uma relação: os personagens de novo (a relação muda as

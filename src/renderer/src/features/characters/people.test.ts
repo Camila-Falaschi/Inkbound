@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { BookCharacter } from '../../../../shared/characters'
-import { avatarColor, filterCharacters, groupCharacters, initialOf } from './people'
+import { appearanceSummary, avatarColor, filterCharacters, groupCharacters, initialOf } from './people'
 
 function character(name: string, extra: Partial<BookCharacter> = {}): BookCharacter {
   return {
@@ -10,6 +10,7 @@ function character(name: string, extra: Partial<BookCharacter> = {}): BookCharac
     summary: '',
     main: false,
     fields: [],
+    aliases: [],
     notes: '',
     relations: [],
     createdAt: '2026-11-23T10:00:00.000Z',
@@ -46,5 +47,18 @@ describe('a lista', () => {
 
   it('separa principais e secundários, cada um por nome', () => {
     expect(groupCharacters([mira, luna, kael])).toEqual({ main: [luna], others: [kael, mira] })
+  })
+
+  it('a busca também acha pelos apelidos', () => {
+    const lu = character('Luna', { aliases: ['Lu', 'a cartógrafa'] })
+    expect(filterCharacters([lu, kael], 'cartografa')).toEqual([lu])
+  })
+})
+
+describe('resumo das aparições', () => {
+  it('primeiro, último e em quantos capítulos', () => {
+    const chapters = [1, 2, 3, 4].map((number) => ({ number, appears: number === 2 || number === 4 }))
+    expect(appearanceSummary(chapters)).toEqual({ first: chapters[1], last: chapters[3], count: 2 })
+    expect(appearanceSummary(chapters.map((chapter) => ({ ...chapter, appears: false })))).toBeNull()
   })
 })

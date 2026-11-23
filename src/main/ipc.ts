@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
+  AppearancesResult,
   CharacterListResult,
   RelationChangeResult,
   RestoreCharacterResult,
@@ -68,6 +69,7 @@ import {
   updateBookInfo
 } from './services/library-service'
 import { checkBackupDir, createBackup } from './services/backup-service'
+import { bookAppearances } from './services/appearances'
 import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-service'
 import {
   addBookCharacter,
@@ -549,6 +551,15 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('characters:unrelate', (_event, folderName: unknown, relationId: unknown): RelationChangeResult =>
     failSafe('tirar a relação', () => ({ status: 'ok', ...unrelateBookCharacters(libraryDir, folderName, relationId) }))
+  )
+
+  ipcMain.handle(
+    'characters:appearances',
+    (_event, folderName: unknown, language: unknown, names: unknown): AppearancesResult =>
+      failSafe('procurar o personagem no texto', () => ({
+        status: 'ok',
+        chapters: bookAppearances(libraryDir, folderName, language, names)
+      }))
   )
 
   // --- Texto das cenas -------------------------------------------------------------

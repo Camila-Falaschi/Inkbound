@@ -216,6 +216,9 @@ export function exportCharactersMarkdown(db: DatabaseSync, book: Book): string |
     const about = [character.role, character.main ? 'principal' : 'secundário'].filter((part) => part !== '')
     blocks.push(`*${escapeInline(about.join(' · '))}*`)
     if (character.summary) blocks.push(protectLineStart(escapeInline(character.summary)))
+    if (character.aliases.length > 0) {
+      blocks.push(`*Também chamado de: ${escapeInline(character.aliases.join(', '))}*`)
+    }
     const fields = character.fields.filter((field) => field.value !== '')
     if (fields.length > 0) {
       blocks.push(

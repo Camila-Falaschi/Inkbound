@@ -20,15 +20,29 @@ export function avatarColor(id: string): number {
   return (hash % AVATAR_COLORS) + 1
 }
 
-/** Os personagens com a busca no nome, no papel ou na linha curta (sem maiúsculas nem acentos). */
+/** Os personagens com a busca no nome, nos apelidos, no papel ou na linha curta (sem maiúsculas nem acentos). */
 export function filterCharacters(characters: BookCharacter[], search: string): BookCharacter[] {
   if (search.trim() === '') return characters
   return characters.filter(
     (character) =>
       matchesSearch(character.name, search) ||
+      character.aliases.some((alias) => matchesSearch(alias, search)) ||
       matchesSearch(character.role, search) ||
       matchesSearch(character.summary, search)
   )
+}
+
+/**
+ * O resumo das aparições: primeiro e último capítulo onde aparece e em quantos.
+ * null = não aparece em nenhum.
+ */
+export function appearanceSummary<T extends { appears: boolean }>(
+  chapters: T[]
+): { first: T; last: T; count: number } | null {
+  const found = chapters.filter((chapter) => chapter.appears)
+  const first = found[0]
+  const last = found.at(-1)
+  return first && last ? { first, last, count: found.length } : null
 }
 
 /** Os dois grupos da lista, cada um por nome (ver compareCharacters). */

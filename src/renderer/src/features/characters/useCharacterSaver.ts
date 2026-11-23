@@ -67,6 +67,6 @@ export function useCharacterSaver(folderName: string) {
 }
 
 function toInput(character: BookCharacter): CharacterInput {
-  const { name, role, summary, main, fields, notes } = character
-  return { name, role, summary, main, fields, notes }
+  const { name, role, summary, aliases, main, fields, notes } = character
+  return { name, role, summary, aliases, main, fields, notes }
 }

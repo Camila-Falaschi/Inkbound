@@ -50,6 +50,7 @@ function luna(overrides: Record<string, unknown> = {}) {
     name: 'Luna',
     role: 'Protagonista',
     summary: 'Também chamada de Lu pelo irmão.',
+    aliases: ['Lu', 'a cartógrafa'],
     main: true,
     fields: [
       { label: 'Idade', value: '24' },
@@ -61,8 +62,12 @@ function luna(overrides: Record<string, unknown> = {}) {
 }
 
 describe('personagens', () => {
-  it('as migrações 6 e 7 existem (livros antigos ganham as tabelas ao abrir)', () => {
-    expect(MIGRATIONS.slice(-2).map((migration) => migration.name)).toEqual(['006_characters', '007_character_relations'])
+  it('as migrações 6, 7 e 8 existem (livros antigos ganham as tabelas ao abrir)', () => {
+    expect(MIGRATIONS.slice(-3).map((migration) => migration.name)).toEqual([
+      '006_characters',
+      '007_character_relations',
+      '008_character_aliases'
+    ])
   })
 
   it('um personagem novo nasce sem nome, secundário, com Idade, Espécie e Ocupação', () => {
@@ -72,6 +77,7 @@ describe('personagens', () => {
       name: '',
       role: '',
       summary: '',
+      aliases: [],
       main: false,
       fields: [
         { label: 'Idade', value: '' },
@@ -100,6 +106,7 @@ describe('personagens', () => {
         name: '  Luna ',
         role: 'Prota\ngonista',
         summary: 3,
+        aliases: [' Lu ', 'Lu', '', 'a\ncartógrafa', 7],
         main: 'sim',
         fields: [
           { label: ' Idade ', value: ' 24\nanos ' },
@@ -113,6 +120,7 @@ describe('personagens', () => {
       name: 'Luna',
       role: 'Prota gonista',
       summary: '',
+      aliases: ['Lu', 'a cartógrafa'],
       main: false,
       fields: [
         { label: 'Idade', value: '24 anos' },
@@ -202,7 +210,19 @@ describe('relações', () => {
 
 describe('ordem da lista', () => {
   function character(name: string, main: boolean, createdAt = now.toISOString()): BookCharacter {
-    return { id: name, name, role: '', summary: '', main, fields: [], notes: '', relations: [], createdAt, updatedAt: createdAt }
+    return {
+      id: name,
+      name,
+      role: '',
+      summary: '',
+      aliases: [],
+      main,
+      fields: [],
+      notes: '',
+      relations: [],
+      createdAt,
+      updatedAt: createdAt
+    }
   }
 
   it('principais primeiro; por nome sem maiúsculas nem acentos; sem nome no fim', () => {
@@ -241,6 +261,7 @@ describe('personagens no Markdown do backup', () => {
         '## Luna',
         '*Protagonista · principal*',
         'Também chamada de Lu pelo irmão.',
+        '*Também chamado de: Lu, a cartógrafa*',
         '- **Idade:** 24\n- **Ocupação:** Aprendiz de cartógrafa',
         '**Relações:** Kael (irmão)',
         'Guarda os mapas.\\\nTodos.',

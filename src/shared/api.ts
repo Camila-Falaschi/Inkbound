@@ -13,6 +13,7 @@ import type {
   TrashCommentResult
 } from './comments'
 import type {
+  AppearancesResult,
   CharacterInput,
   CharacterListResult,
   RelationChangeResult,
@@ -207,6 +208,11 @@ export interface InkboundApi {
   relateCharacters(folderName: string, relation: RelationInput): Promise<RelationChangeResult>
   /** Tira uma relação. Devolve os personagens de novo e a relação como estava (para o Desfazer). */
   unrelateCharacters(folderName: string, relationId: string): Promise<RelationChangeResult>
+  /**
+   * Em quais capítulos (num idioma) aparecem estes nomes (o nome e os apelidos de um
+   * personagem, como estão na ficha): palavra inteira, escrita igual.
+   */
+  findAppearances(folderName: string, language: Language, names: string[]): Promise<AppearancesResult>
   /** O texto de uma cena, no formato do editor. */
   getSceneText(folderName: string, language: Language, sceneId: string): Promise<SceneTextResult>
   /** Grava o texto de uma cena. As palavras são contadas no processo principal. */

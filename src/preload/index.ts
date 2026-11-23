@@ -72,6 +72,8 @@ const api: InkboundApi = {
   restoreCharacter: (folderName, id, deletedAt) => ipcRenderer.invoke('characters:restore', folderName, id, deletedAt),
   relateCharacters: (folderName, relation) => ipcRenderer.invoke('characters:relate', folderName, relation),
   unrelateCharacters: (folderName, relationId) => ipcRenderer.invoke('characters:unrelate', folderName, relationId),
+  findAppearances: (folderName, language, names) =>
+    ipcRenderer.invoke('characters:appearances', folderName, language, names),
   getSceneText: (folderName, language, sceneId) => ipcRenderer.invoke('text:get', folderName, language, sceneId),
   saveSceneText: (folderName, language, sceneId, doc) =>
     ipcRenderer.invoke('text:save', folderName, language, sceneId, doc),

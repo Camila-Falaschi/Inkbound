@@ -7,8 +7,9 @@ import type {
   RelationInput
 } from '../../shared/characters'
 
-// SQL das tabelas character, character_field (migração 006) e character_relation
-// (migração 007). Sem regras: quem decide o que pode é o character-service.
+// SQL das tabelas character, character_field (migração 006), character_relation
+// (migração 007) e character_alias (migração 008). Sem regras: quem decide o que pode
+// é o character-service.
 
 interface CharacterRow {
   id: string
@@ -41,8 +42,15 @@ export function listCharacterRows(db: DatabaseSync): BookCharacter[] {
     list.push({ label, value })
     fields.set(characterId, list)
   }
+  const aliases = new Map<string, string[]>()
+  const aliasRows = db
+    .prepare('SELECT character_id AS characterId, alias FROM character_alias ORDER BY character_id, position')
+    .all() as unknown as { characterId: string; alias: string }[]
+  for (const { characterId, alias } of aliasRows) aliases.set(characterId, [...(aliases.get(characterId) ?? []), alias])
   const relations = relationsByCharacter(db, null)
-  return rows.map((row) => toCharacter(row, fields.get(row.id) ?? [], relations.get(row.id) ?? []))
+  return rows.map((row) =>
+    toCharacter(row, fields.get(row.id) ?? [], aliases.get(row.id) ?? [], relations.get(row.id) ?? [])
+  )
 }
 
 /** Um personagem fora da lixeira, ou null. */
@@ -54,7 +62,19 @@ export function getCharacterRow(db: DatabaseSync, id: string): BookCharacter | n
   const fields = db
     .prepare('SELECT label, value FROM character_field WHERE character_id = ? ORDER BY position')
     .all(id) as unknown as CharacterField[]
-  return toCharacter(row, fields, relationsByCharacter(db, id).get(id) ?? [])
+  const aliases = (
+    db.prepare('SELECT alias FROM character_alias WHERE character_id = ? ORDER BY position').all(id) as unknown as {
+      alias: string
+    }[]
+  ).map((row) => row.alias)
+  return toCharacter(row, fields, aliases, relationsByCharacter(db, id).get(id) ?? [])
+}
+
+/** Troca os apelidos pelos da lista, na ordem dela. */
+export function setCharacterAliases(db: DatabaseSync, id: string, aliases: string[]): void {
+  db.prepare('DELETE FROM character_alias WHERE character_id = ?').run(id)
+  const insert = db.prepare('INSERT INTO character_alias (character_id, position, alias) VALUES (:id, :position, :alias)')
+  aliases.forEach((alias, position) => insert.run({ id, position, alias }))
 }
 
 // --- Relações ---------------------------------------------------------------------------
@@ -163,12 +183,18 @@ export function undeleteCharacter(db: DatabaseSync, id: string, deletedAt: strin
   return Number(result.changes) > 0
 }
 
-function toCharacter(row: CharacterRow, fields: CharacterField[], relations: CharacterRelation[]): BookCharacter {
+function toCharacter(
+  row: CharacterRow,
+  fields: CharacterField[],
+  aliases: string[],
+  relations: CharacterRelation[]
+): BookCharacter {
   return {
     id: row.id,
     name: row.name,
     role: row.role,
     summary: row.summary,
+    aliases,
     main: row.main === 1,
     fields,
     notes: row.notes,
