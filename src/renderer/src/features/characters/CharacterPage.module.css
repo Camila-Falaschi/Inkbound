@@ -1,0 +1,267 @@
+/* Ficha do personagem (Characters.dc.html). Os campos parecem texto: a borda só
+   aparece ao passar o mouse ou ao editar. */
+
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 40px 48px;
+  padding: 40px 56px 48px;
+}
+
+.portrait {
+  flex: 0 0 152px;
+}
+
+.sheet {
+  flex: 1 1 420px;
+  min-width: 0;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+/* Campo que parece texto */
+.role,
+.name,
+.summary,
+.fieldLabel,
+.fieldValue,
+.notes {
+  width: 100%;
+  min-width: 0;
+  margin-left: -7px;
+  padding: 2px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text);
+  outline: none;
+}
+
+.role:hover,
+.name:hover,
+.summary:hover,
+.fieldLabel:hover,
+.fieldValue:hover,
+.notes:hover {
+  border-color: var(--color-border-subtle);
+}
+
+.role:focus,
+.name:focus,
+.summary:focus,
+.fieldLabel:focus,
+.fieldValue:focus,
+.notes:focus {
+  border-color: var(--color-accent);
+  background: var(--color-input);
+}
+
+.role::placeholder,
+.name::placeholder,
+.summary::placeholder,
+.fieldLabel::placeholder,
+.fieldValue::placeholder,
+.notes::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.75;
+}
+
+/* Linha de cima: papel, grupo e o aviso de salvamento */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* O papel encolhe para caber o grupo e o aviso de salvamento na mesma linha. */
+.role {
+  flex: 1 1 140px;
+  max-width: 300px;
+  width: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.groupToggle {
+  flex: none;
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--color-chip);
+}
+
+.groupToggle button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.groupToggle button[aria-pressed='true'] {
+  background: var(--color-paper);
+  font-weight: 600;
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgba(60, 45, 30, 0.08);
+}
+
+.status {
+  flex: none;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.status[data-status='failed'] {
+  color: var(--color-error);
+}
+
+/* Nome e a linha curta */
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.name {
+  font-family: var(--font-serif);
+  font-size: 44px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.summary {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--color-text-secondary);
+}
+
+/* Informações básicas e notas */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionTitle {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fieldHead {
+  display: flex;
+  align-items: center;
+}
+
+.fieldLabel {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* O "×" de tirar só aparece com o mouse em cima da informação (ou com o foco nela). */
+.removeField {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  opacity: 0;
+}
+
+.field:hover .removeField,
+.field:focus-within .removeField {
+  opacity: 1;
+}
+
+.removeField:hover {
+  background: var(--color-hover);
+}
+
+.fieldValue {
+  field-sizing: content;
+  resize: none;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.addField {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.addField:hover {
+  background: var(--color-hover);
+}
+
+/* Cresce com o texto (field-sizing), como os campos do Commonplace. */
+.notes {
+  field-sizing: content;
+  min-height: 5.1em;
+  resize: none;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.footer {
+  display: flex;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.trash {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.trash:hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}

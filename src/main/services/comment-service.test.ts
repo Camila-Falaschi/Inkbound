@@ -47,7 +47,7 @@ const now = new Date('2026-11-05T10:00:00.000Z')
 
 describe('comentários', () => {
   it('a migração 5 existe (livros antigos ganham a tabela ao abrir)', () => {
-    expect(MIGRATIONS.at(-1)?.name).toBe('005_comments')
+    expect(MIGRATIONS.find((migration) => migration.version === 5)?.name).toBe('005_comments')
   })
 
   it('cria um comentário num trecho e devolve como ficou gravado', () => {

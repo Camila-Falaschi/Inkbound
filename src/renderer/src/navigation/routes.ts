@@ -31,6 +31,8 @@ export type BookRoute =
   | { name: 'book'; folderName: string; view: 'manuscript'; sceneId: string | null; commentId?: string }
   // Histórico de versões do texto de uma cena (no idioma escolhido no Manuscrito).
   | { name: 'book'; folderName: string; view: 'history'; sceneId: string }
+  // Personagens do livro. characterId: o da ficha aberta (sem = o primeiro da lista).
+  | { name: 'book'; folderName: string; view: 'characters'; characterId?: string }
   // Comentários do livro, no idioma escolhido. O que está na tela fica na rota, para o
   // Alt+← voltar à lista como estava: a aba (sem = abertos), o tipo (sem = todos), a
   // busca e o comentário escolhido (o do painel).

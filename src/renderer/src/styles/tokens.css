@@ -69,6 +69,20 @@
   --color-comment-music: #8a5a84;
   --color-comment-quote: #6b6359;
   --color-comment-research: #4f6e99;
+
+  /* Personagens (Characters.dc.html): a coluna da lista e os círculos com a inicial.
+     Cada personagem fica com uma das cinco cores, escolhida pelo id. A 5ª é derivada. */
+  --color-list: #f0ebe1;
+  --color-avatar-1-bg: #e3d7c3;
+  --color-avatar-1-text: #6e5a3e;
+  --color-avatar-2-bg: #d9ddd0;
+  --color-avatar-2-text: #4d5a45;
+  --color-avatar-3-bg: #e6d5d0;
+  --color-avatar-3-text: #6e4a40;
+  --color-avatar-4-bg: #d6dae3;
+  --color-avatar-4-text: #44506a;
+  --color-avatar-5-bg: #e2d7df;
+  --color-avatar-5-text: #5e4a5a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -117,5 +131,18 @@
     --color-comment-music: #b48aae;
     --color-comment-quote: #aba294;
     --color-comment-research: #8aa6cc;
+
+    /* derivados: a lista entre a sidebar e o fundo; círculos escuros com a letra clara */
+    --color-list: #1c1a17;
+    --color-avatar-1-bg: #463e31;
+    --color-avatar-1-text: #e3d2b2;
+    --color-avatar-2-bg: #383e33;
+    --color-avatar-2-text: #c9d4bd;
+    --color-avatar-3-bg: #463733;
+    --color-avatar-3-text: #e6c8be;
+    --color-avatar-4-bg: #333944;
+    --color-avatar-4-text: #c3cde3;
+    --color-avatar-5-bg: #413641;
+    --color-avatar-5-text: #dccbd8;
   }
 }

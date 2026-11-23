@@ -65,6 +65,11 @@ const api: InkboundApi = {
   resolveComment: (folderName, id, resolved) => ipcRenderer.invoke('comments:resolve', folderName, id, resolved),
   trashComment: (folderName, id) => ipcRenderer.invoke('comments:trash', folderName, id),
   restoreComment: (folderName, id, deletedAt) => ipcRenderer.invoke('comments:restore', folderName, id, deletedAt),
+  listCharacters: (folderName) => ipcRenderer.invoke('characters:list', folderName),
+  addCharacter: (folderName) => ipcRenderer.invoke('characters:add', folderName),
+  saveCharacter: (folderName, id, input) => ipcRenderer.invoke('characters:save', folderName, id, input),
+  trashCharacter: (folderName, id) => ipcRenderer.invoke('characters:trash', folderName, id),
+  restoreCharacter: (folderName, id, deletedAt) => ipcRenderer.invoke('characters:restore', folderName, id, deletedAt),
   getSceneText: (folderName, language, sceneId) => ipcRenderer.invoke('text:get', folderName, language, sceneId),
   saveSceneText: (folderName, language, sceneId, doc) =>
     ipcRenderer.invoke('text:save', folderName, language, sceneId, doc),

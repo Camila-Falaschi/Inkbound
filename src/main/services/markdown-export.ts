@@ -1,8 +1,10 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Book, Language } from '../../shared/book'
+import { characterName, compareCharacters } from '../../shared/characters'
 import { paperLabel, seedName } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
 import { isRichTextDoc, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
+import { listCharacterRows } from '../repositories/character-repo'
 import { listSeedsOnBoard } from '../repositories/library-data-repo'
 import { getSeedStoryRow } from '../repositories/seed-story-repo'
 import { getBrainstorm } from './brainstorm-service'
@@ -194,6 +196,49 @@ export function exportBrainstormMarkdown(db: DatabaseSync, book: Book): string |
   const blocks = doc ? docToBlocks(doc) : []
   if (blocks.length === 0) return null
   return [title, ...blocks].join('\n\n') + '\n'
+}
+
+// ---------------------------------------------------------------------------
+// Personagens
+// ---------------------------------------------------------------------------
+
+/**
+ * Os personagens do livro em Markdown, na ordem da lista (principais primeiro, por
+ * nome); null se o livro não tem nenhum. Informações em branco ficam de fora.
+ */
+export function exportCharactersMarkdown(db: DatabaseSync, book: Book): string | null {
+  const characters = listCharacterRows(db).sort(compareCharacters)
+  if (characters.length === 0) return null
+  const blocks = [`# ${escapeHeading(book.title)} — Personagens`]
+  for (const character of characters) {
+    blocks.push(`## ${escapeHeading(characterName(character))}`)
+    const about = [character.role, character.main ? 'principal' : 'secundário'].filter((part) => part !== '')
+    blocks.push(`*${escapeInline(about.join(' · '))}*`)
+    if (character.summary) blocks.push(protectLineStart(escapeInline(character.summary)))
+    const fields = character.fields.filter((field) => field.value !== '')
+    if (fields.length > 0) {
+      blocks.push(
+        fields.map((field) => `- **${escapeInline(field.label || 'Informação')}:** ${escapeInline(field.value)}`).join('\n')
+      )
+    }
+    blocks.push(...plainTextToBlocks(character.notes))
+  }
+  return blocks.join('\n\n') + '\n'
+}
+
+// Texto livre (as notas): um bloco por parágrafo (separados por linha em branco); dentro
+// dele, cada quebra de linha vira uma quebra de linha do Markdown.
+function plainTextToBlocks(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) =>
+      paragraph
+        .split('\n')
+        .map((line) => protectLineStart(escapeInline(line.trim())))
+        .filter((line) => line !== '')
+        .join('\\\n')
+    )
+    .filter((paragraph) => paragraph !== '')
 }
 
 // ---------------------------------------------------------------------------

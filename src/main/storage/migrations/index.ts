@@ -7,14 +7,16 @@ import manuscript from './002_manuscript.sql?raw'
 import versions from './003_versions.sql?raw'
 import brainstorm from './004_brainstorm.sql?raw'
 import comments from './005_comments.sql?raw'
+import characters from './006_characters.sql?raw'
 
 // Todas as migrações do arquivo de livro, em ordem.
-// Para mudar o banco: criar 005_....sql e acrescentar uma linha aqui.
+// Para mudar o banco: criar 007_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: '001_init', sql: init },
   { version: 2, name: '002_manuscript', sql: manuscript },
   { version: 3, name: '003_versions', sql: versions },
   { version: 4, name: '004_brainstorm', sql: brainstorm },
-  { version: 5, name: '005_comments', sql: comments }
+  { version: 5, name: '005_comments', sql: comments },
+  { version: 6, name: '006_characters', sql: characters }
 ]

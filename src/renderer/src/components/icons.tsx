@@ -175,6 +175,17 @@ export function ChevronLeftIcon({ size = 16 }: IconProps) {
   )
 }
 
+/** Duas pessoas: "Personagens" na sidebar do livro (Characters.dc.html). */
+export function CharactersIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5" />
+      <path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2" />
+    </Svg>
+  )
+}
+
 /** Balão de fala (comentário), como no "Comment" do design (CommentAdd.dc.html). */
 export function CommentIcon({ size = 15 }: IconProps) {
   return (

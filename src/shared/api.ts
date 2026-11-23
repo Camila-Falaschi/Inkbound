@@ -13,6 +13,13 @@ import type {
   TrashCommentResult
 } from './comments'
 import type {
+  CharacterInput,
+  CharacterListResult,
+  RestoreCharacterResult,
+  SaveCharacterResult,
+  TrashCharacterResult
+} from './characters'
+import type {
   AddFragmentResult,
   AddSeedResult,
   EditFragmentResult,
@@ -181,6 +188,19 @@ export interface InkboundApi {
   trashComment(folderName: string, id: string): Promise<TrashCommentResult>
   /** Desfaz a exclusão de um comentário. */
   restoreComment(folderName: string, id: string, deletedAt: string): Promise<RestoreCommentResult>
+
+  // Personagens do livro (valem para os dois idiomas).
+
+  /** Os personagens do livro (fora da lixeira). */
+  listCharacters(folderName: string): Promise<CharacterListResult>
+  /** Cria um personagem sem nome, com Idade, Espécie e Ocupação para preencher. */
+  addCharacter(folderName: string): Promise<SaveCharacterResult>
+  /** Grava a ficha inteira de um personagem (o salvamento automático da ficha). */
+  saveCharacter(folderName: string, id: string, input: CharacterInput): Promise<SaveCharacterResult>
+  /** Põe um personagem na lixeira. Devolve a data da exclusão, para o Desfazer. */
+  trashCharacter(folderName: string, id: string): Promise<TrashCharacterResult>
+  /** Desfaz a exclusão de um personagem. */
+  restoreCharacter(folderName: string, id: string, deletedAt: string): Promise<RestoreCharacterResult>
   /** O texto de uma cena, no formato do editor. */
   getSceneText(folderName: string, language: Language, sceneId: string): Promise<SceneTextResult>
   /** Grava o texto de uma cena. As palavras são contadas no processo principal. */

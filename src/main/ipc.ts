@@ -2,6 +2,12 @@ import { existsSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
+  CharacterListResult,
+  RestoreCharacterResult,
+  SaveCharacterResult,
+  TrashCharacterResult
+} from '../shared/characters'
+import type {
   BookCommentsResult,
   CommentListResult,
   RestoreCommentResult,
@@ -62,6 +68,13 @@ import {
 } from './services/library-service'
 import { checkBackupDir, createBackup } from './services/backup-service'
 import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-service'
+import {
+  addBookCharacter,
+  listBookCharacters,
+  restoreBookCharacter,
+  saveBookCharacter,
+  trashBookCharacter
+} from './services/character-service'
 import {
   addBookComment,
   editBookComment,
@@ -495,6 +508,36 @@ export function registerIpcHandlers(context: IpcContext): void {
       restoreBookComment(libraryDir, folderName, id, deletedAt)
       return { status: 'restored' }
     })
+  )
+
+  // --- Personagens do livro ------------------------------------------------------------
+
+  ipcMain.handle('characters:list', (_event, folderName: unknown): CharacterListResult =>
+    failSafe('ler os personagens', () => ({ status: 'ok', characters: listBookCharacters(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('characters:add', (_event, folderName: unknown): SaveCharacterResult =>
+    failSafe('criar o personagem', () => ({ status: 'saved', character: addBookCharacter(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('characters:save', (_event, folderName: unknown, id: unknown, input: unknown): SaveCharacterResult =>
+    failSafe('salvar o personagem', () => ({
+      status: 'saved',
+      character: saveBookCharacter(libraryDir, folderName, id, input)
+    }))
+  )
+
+  ipcMain.handle('characters:trash', (_event, folderName: unknown, id: unknown): TrashCharacterResult =>
+    failSafe('excluir o personagem', () => ({ status: 'trashed', deletedAt: trashBookCharacter(libraryDir, folderName, id) }))
+  )
+
+  ipcMain.handle(
+    'characters:restore',
+    (_event, folderName: unknown, id: unknown, deletedAt: unknown): RestoreCharacterResult =>
+      failSafe('restaurar o personagem', () => {
+        restoreBookCharacter(libraryDir, folderName, id, deletedAt)
+        return { status: 'restored' }
+      })
   )
 
   // --- Texto das cenas -------------------------------------------------------------
