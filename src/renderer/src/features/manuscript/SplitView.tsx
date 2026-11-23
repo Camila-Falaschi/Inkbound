@@ -9,6 +9,7 @@ import { useOpenBook } from '../book/OpenBookProvider'
 import { BrainstormToggle } from '../brainstorm/BrainstormPanel'
 import { CharactersToggle } from '../characters/CharactersPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
+import { useNameClicks, useNameHighlights } from '../characters/useCharacterNames'
 import { useCommenting, useTextComments } from '../comments/useComments'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
@@ -101,14 +102,17 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
   const sceneHidden = visiblePath(path).length < path.length
   // Cada coluna tem os comentários do idioma dela (os textos são independentes).
   const comments = useTextComments(language, path[path.length - 1]!.id)
+  const names = useNameHighlights()
+  const [extensions] = useState(() => [...comments.extensions, names.extension])
   const { editor, status, words, isEmpty } = useTextEditor({
     sceneId: path[path.length - 1]!.id,
     language,
     initialDoc,
     label: `${sceneHidden ? 'Texto do capítulo' : 'Texto da cena'} em ${LANGUAGE_NAMES[language]}`,
     className: proseClass,
-    extensions: comments.extensions
+    extensions
   })
+  useNameClicks(editor, names)
   // Sem barra de formatação no lado a lado: comenta-se com Ctrl+M, na coluna do cursor.
   const paper = useRef<HTMLElement>(null)
   const commenting = useCommenting(editor, comments, paper)

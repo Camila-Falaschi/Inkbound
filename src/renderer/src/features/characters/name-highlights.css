@@ -1,0 +1,23 @@
+/* Nomes dos personagens no manuscrito, com o painel de personagens aberto (P3b).
+   CSS comum (não de módulo): as classes vêm de uma decoração do ProseMirror. */
+
+/* Sublinhado leve na cor de destaque: dá para ver que é clicável sem pesar na folha. */
+.ink-name {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.ink-name:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+/* O personagem que está no painel, como no design (Main.dc.html). */
+.ink-name-selected {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-paper));
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-accent) 45%, var(--color-paper));
+  text-decoration: none;
+}

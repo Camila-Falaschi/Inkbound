@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { AddItemResult, ItemKind, StructureNode, TrashSummaryResult } from '../../../../shared/manuscript'
+import type { NameEntry } from '../../../../shared/names'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useToast } from '../../components/Toast'
 import { findPath, itemLabel, trashMessage } from '../../lib/structure'
@@ -48,6 +49,12 @@ interface Structure {
   panelCharacterId: string | null
   /** Mostra um personagem no painel (e abre o painel), ou volta à lista (null). */
   showCharacter(id: string | null): void
+  /**
+   * Os nomes e apelidos dos personagens, para os editores sublinharem no texto. O painel
+   * publica ao abrir e limpa ao fechar: sem o painel, a folha fica limpa (decisão dela).
+   */
+  characterNames: NameEntry[]
+  setCharacterNames(names: NameEntry[]): void
 
   /** Cena aberta agora no Manuscrito (vem da rota), ou null. */
   currentSceneId: string | null
@@ -104,6 +111,7 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   // O personagem do painel fica guardado enquanto o livro está aberto (fechar e abrir
   // o painel volta nele).
   const [panelCharacterId, setPanelCharacterId] = useState<string | null>(null)
+  const [characterNames, setCharacterNames] = useState<NameEntry[]>([])
   // Ligar um desliga o outro. Desligar só mexe no que estava ligado: escolher a
   // aba de um idioma (que desliga o lado a lado) não fecha o Brainstorm.
   function toggleBeside(which: Exclude<Beside, 'nothing'>, on: boolean) {
@@ -302,6 +310,8 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
       setPanelCharacterId(id)
       if (id) toggleBeside('characters', true)
     },
+    characterNames,
+    setCharacterNames,
     currentSceneId,
     lastSceneId,
     expanded,

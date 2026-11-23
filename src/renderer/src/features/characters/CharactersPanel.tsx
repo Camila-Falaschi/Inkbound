@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { characterName, type BookCharacter } from '../../../../shared/characters'
+import { characterName, compareCharacters, type BookCharacter } from '../../../../shared/characters'
 import { CharactersIcon, ChevronLeftIcon, CloseIcon, SearchIcon } from '../../components/icons'
 import { PanelToggle } from '../../components/PanelToggle'
 import { useNavigation } from '../../navigation/NavigationProvider'
@@ -37,7 +37,7 @@ type ListState =
 
 export function CharactersPanel({ className }: { className?: string }) {
   const { folderName } = useOpenBook()
-  const { panelCharacterId, showCharacter, setCharactersOpen } = useStructure()
+  const { panelCharacterId, showCharacter, setCharactersOpen, setCharacterNames } = useStructure()
   const { navigate } = useNavigation()
   const [list, setList] = useState<ListState>({ status: 'loading' })
   const [search, setSearch] = useState('')
@@ -61,6 +61,19 @@ export function CharactersPanel({ className }: { className?: string }) {
       current = false
     }
   }, [folderName])
+
+  // Com o painel aberto, os editores sublinham os nomes e apelidos no texto (P3b). Na
+  // ordem da lista: se dois personagens tiverem o mesmo nome, vale o primeiro. Fechar o
+  // painel limpa (a folha volta a ficar limpa).
+  useEffect(() => {
+    if (list.status !== 'ok') return
+    const ordered = [...list.characters].sort(compareCharacters)
+    const names = ordered.flatMap((character) =>
+      [character.name, ...character.aliases].map((name) => ({ name, id: character.id }))
+    )
+    setCharacterNames(names)
+  }, [list, setCharacterNames])
+  useEffect(() => () => setCharacterNames([]), [setCharacterNames])
 
   const characters = list.status === 'ok' ? list.characters : []
   const selected = characters.find((character) => character.id === panelCharacterId) ?? null

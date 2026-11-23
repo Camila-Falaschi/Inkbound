@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { StructureNode } from '../../../../shared/manuscript'
 import type { RichTextDoc } from '../../../../shared/rich-text'
@@ -9,6 +9,7 @@ import { useOpenBook } from '../book/OpenBookProvider'
 import { BrainstormToggle } from '../brainstorm/BrainstormPanel'
 import { CharactersToggle } from '../characters/CharactersPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
+import { useNameClicks, useNameHighlights } from '../characters/useCharacterNames'
 import { useCommenting, useTextComments } from '../comments/useComments'
 import { EditorToolbar } from './EditorToolbar'
 import { useStructure } from './StructureProvider'
@@ -39,14 +40,18 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   const scene = path[path.length - 1]!
   const sceneHidden = visiblePath(path).length < path.length
   const comments = useTextComments(language, scene.id)
+  const names = useNameHighlights()
+  // Criadas uma vez: o destaque dos comentários deste texto e dos nomes dos personagens.
+  const [extensions] = useState(() => [...comments.extensions, names.extension])
   const { editor, status, words, isEmpty } = useTextEditor({
     sceneId: scene.id,
     language,
     initialDoc,
     label: sceneHidden ? 'Texto do capítulo' : 'Texto da cena',
     className: proseClass,
-    extensions: comments.extensions // com o destaque dos comentários deste texto
+    extensions
   })
+  useNameClicks(editor, names) // com o painel de personagens aberto, clicar num nome mostra o personagem
   useInsertTarget(editor) // recebe trechos do Brainstorm ao lado e da gaveta do Commonplace
   // Comentar (Ctrl+M ou o botão da barra) e abrir um comentário (clicando no trecho).
   const paper = useRef<HTMLElement>(null)

@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import type { Language } from '../../shared/book'
 import type { ChapterAppearance } from '../../shared/characters'
 import type { StructureNode } from '../../shared/manuscript'
+import { namePattern } from '../../shared/names'
 import { docPlainText, isRichTextDoc } from '../../shared/rich-text'
 import { getText } from '../repositories/manuscript-repo'
 import { withBook } from './library-service'
@@ -21,19 +22,9 @@ export interface ChapterText {
   scenes: { id: string; text: string }[]
 }
 
-/**
- * O que procurar: os nomes como palavras inteiras, escritos igual. Um nome com espaço
- * ("a cartógrafa") aceita qualquer espaço ou quebra de linha no meio. null = sem nome.
- */
-export function namePattern(names: string[]): RegExp | null {
-  const clean = [...new Set(names.map((name) => name.replace(/\s+/g, ' ').trim()).filter((name) => name !== ''))]
-  if (clean.length === 0) return null
-  // Os mais compridos primeiro: "Lu Andrade" antes de "Lu".
-  clean.sort((a, b) => b.length - a.length)
-  const escaped = clean.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+'))
-  // Antes e depois do nome não pode haver letra nem número (\p{L}, \p{N}: de qualquer língua).
-  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${escaped.join('|')})(?![\\p{L}\\p{N}])`, 'u')
-}
+// A regra de achar o nome mora em shared/names.ts (a tela usa a mesma para sublinhar
+// os nomes no manuscrito).
+export { namePattern }
 
 /** Em quais capítulos os nomes aparecem (todos os capítulos, na ordem do livro). */
 export function chapterAppearances(chapters: ChapterText[], names: string[]): ChapterAppearance[] {
