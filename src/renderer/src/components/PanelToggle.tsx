@@ -19,11 +19,13 @@ export function PanelToggle({ icon, label, pressed, titles, onToggle }: PanelTog
       type="button"
       className={styles.toggle}
       aria-pressed={pressed}
+      aria-label={label}
       title={pressed ? titles.on : titles.off}
       onClick={onToggle}
     >
       {icon}
-      {label}
+      {/* Numa barra estreita, só o ícone fica (ver o CSS); o nome continua na dica. */}
+      <span className={styles.label}>{label}</span>
     </button>
   )
 }

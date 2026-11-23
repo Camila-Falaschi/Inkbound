@@ -7,6 +7,7 @@ import { visiblePath } from '../../lib/structure'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { BrainstormToggle } from '../brainstorm/BrainstormPanel'
+import { CharactersToggle } from '../characters/CharactersPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
 import { useCommenting, useTextComments } from '../comments/useComments'
 import { EditorToolbar } from './EditorToolbar'
@@ -34,7 +35,7 @@ interface SceneEditorProps {
 export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   const { folderName } = useOpenBook()
   const { navigate } = useNavigation()
-  const { brainstormOpen, commonplaceOpen } = useStructure()
+  const { brainstormOpen, commonplaceOpen, charactersOpen } = useStructure()
   const scene = path[path.length - 1]!
   const sceneHidden = visiblePath(path).length < path.length
   const comments = useTextComments(language, scene.id)
@@ -52,7 +53,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   const commenting = useCommenting(editor, comments, paper)
 
   return (
-    <div className={styles.screen} data-beside={brainstormOpen || commonplaceOpen || undefined}>
+    <div className={styles.screen} data-beside={brainstormOpen || commonplaceOpen || charactersOpen || undefined}>
       <TopBar
         className={styles.bar}
         path={path}
@@ -60,6 +61,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
           <>
             <BrainstormToggle />
             <CommonplaceToggle />
+            <CharactersToggle />
           </>
         }
         right={

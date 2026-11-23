@@ -13,13 +13,17 @@ import styles from './CharacterPage.module.css'
 // capítulos o nome ou um apelido aparece, no idioma escolhido do livro. A conta é
 // feita no main (ver appearances.ts) e refeita quando o nome ou os apelidos mudam.
 
-type State =
+export type AppearancesState =
   | { status: 'loading' }
   | { status: 'ok'; chapters: ChapterAppearance[] }
   | { status: 'failed'; message: string }
+type State = AppearancesState
 
-/** Pede a conta ao main; ao mudar os nomes, espera uma pausa curta antes de pedir de novo. */
-function useAppearances(folderName: string, language: Language | null, names: string[]): State {
+/**
+ * Pede a conta ao main; ao mudar os nomes, espera uma pausa curta antes de pedir de
+ * novo. Também usado no painel de personagens ao lado do manuscrito.
+ */
+export function useAppearances(folderName: string, language: Language | null, names: string[]): State {
   const [state, setState] = useState<State>({ status: 'loading' })
   const first = useRef(true)
   const key = JSON.stringify(names)

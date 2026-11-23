@@ -19,6 +19,18 @@
   color: var(--color-text);
 }
 
+/* Na barra do manuscrito (container "topbar", ver TextParts.module.css), quando ela
+   fica estreita (três botões, janela menor), os botões mostram só o ícone. */
+@container topbar (max-width: 1120px) {
+  .label {
+    display: none;
+  }
+
+  .toggle {
+    padding: 0 9px;
+  }
+}
+
 .toggle[aria-pressed='true'] {
   border-color: var(--color-accent);
   background: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg));

@@ -5,6 +5,7 @@ import { findPath } from '../../lib/structure'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { BrainstormPanel } from '../brainstorm/BrainstormPanel'
+import { CharactersPanel } from '../characters/CharactersPanel'
 import { CommonplaceDrawer } from '../commonplace/CommonplaceDrawer'
 import { SceneEditor } from './SceneEditor'
 import { SplitView } from './SplitView'
@@ -57,14 +58,14 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
   const language = structure.language
   if (!language) return null
 
-  // O painel ao lado (o Brainstorm ou a gaveta do Commonplace) fica fora da página da
-  // cena (que é recriada a cada cena e idioma): assim, trocar de capítulo não
-  // recarrega o painel nem perde a rolagem dele. A caixa em volta existe sempre (só a
-  // classe muda), para que abrir ou fechar o painel não recrie o editor, que perderia
-  // o cursor e o desfazer.
+  // O painel ao lado (o Brainstorm, a gaveta do Commonplace ou os personagens) fica
+  // fora da página da cena (que é recriada a cada cena e idioma): assim, trocar de
+  // capítulo não recarrega o painel nem perde a rolagem dele. A caixa em volta existe
+  // sempre (só a classe muda), para que abrir ou fechar o painel não recrie o editor,
+  // que perderia o cursor e o desfazer. Os personagens usam a grade da gaveta.
   const layout = structure.brainstormOpen
     ? styles.withBrainstorm
-    : structure.commonplaceOpen
+    : structure.commonplaceOpen || structure.charactersOpen
       ? styles.withDrawer
       : styles.single
   return (
@@ -74,6 +75,7 @@ export function ManuscriptScreen({ sceneId }: { sceneId: string | null }) {
       {structure.commonplaceOpen && (
         <CommonplaceDrawer className={styles.drawer} onClose={() => structure.setCommonplaceOpen(false)} />
       )}
+      {structure.charactersOpen && <CharactersPanel className={styles.drawer} />}
     </div>
   )
 }

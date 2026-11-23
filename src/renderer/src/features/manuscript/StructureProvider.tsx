@@ -41,6 +41,13 @@ interface Structure {
   /** Manuscrito com a gaveta do Commonplace ao lado. Ligar um desliga o outro. */
   commonplaceOpen: boolean
   setCommonplaceOpen(on: boolean): void
+  /** Manuscrito com o painel de personagens ao lado (só para consultar). Ligar um desliga o outro. */
+  charactersOpen: boolean
+  setCharactersOpen(on: boolean): void
+  /** O personagem mostrado no painel; null = a lista. */
+  panelCharacterId: string | null
+  /** Mostra um personagem no painel (e abre o painel), ou volta à lista (null). */
+  showCharacter(id: string | null): void
 
   /** Cena aberta agora no Manuscrito (vem da rota), ou null. */
   currentSceneId: string | null
@@ -70,7 +77,7 @@ interface Structure {
 }
 
 /** O que fica ao lado do texto no Manuscrito (um de cada vez). */
-type Beside = 'nothing' | 'otherLanguage' | 'brainstorm' | 'commonplace'
+type Beside = 'nothing' | 'otherLanguage' | 'brainstorm' | 'commonplace' | 'characters'
 
 // Botão "não excluir" da confirmação.
 const KEEP_LABELS: Record<ItemKind, string> = { part: 'Manter parte', chapter: 'Manter capítulo', scene: 'Manter cena' }
@@ -93,6 +100,10 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   const sideBySide = beside === 'otherLanguage' && languages.length > 1
   const brainstormOpen = beside === 'brainstorm'
   const commonplaceOpen = beside === 'commonplace'
+  const charactersOpen = beside === 'characters'
+  // O personagem do painel fica guardado enquanto o livro está aberto (fechar e abrir
+  // o painel volta nele).
+  const [panelCharacterId, setPanelCharacterId] = useState<string | null>(null)
   // Ligar um desliga o outro. Desligar só mexe no que estava ligado: escolher a
   // aba de um idioma (que desliga o lado a lado) não fecha o Brainstorm.
   function toggleBeside(which: Exclude<Beside, 'nothing'>, on: boolean) {
@@ -284,6 +295,13 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     setBrainstormOpen: (on) => toggleBeside('brainstorm', on),
     commonplaceOpen,
     setCommonplaceOpen: (on) => toggleBeside('commonplace', on),
+    charactersOpen,
+    setCharactersOpen: (on) => toggleBeside('characters', on),
+    panelCharacterId,
+    showCharacter: (id) => {
+      setPanelCharacterId(id)
+      if (id) toggleBeside('characters', true)
+    },
     currentSceneId,
     lastSceneId,
     expanded,

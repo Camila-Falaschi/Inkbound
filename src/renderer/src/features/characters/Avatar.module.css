@@ -1,6 +1,8 @@
-/* O círculo com a inicial (Characters.dc.html): 30 px na lista, grande na ficha. */
+/* O círculo com a inicial (Characters.dc.html): 30 px na lista, 64 px no painel ao
+   lado do manuscrito (Main.dc.html), grande na ficha. */
 
 .small,
+.medium,
 .large {
   flex: none;
   display: flex;
@@ -17,6 +19,12 @@
   width: 30px;
   height: 30px;
   font-size: 14px;
+}
+
+.medium {
+  width: 64px;
+  height: 64px;
+  font-size: 24px;
 }
 
 .large {

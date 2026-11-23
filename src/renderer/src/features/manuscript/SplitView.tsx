@@ -7,6 +7,7 @@ import { LANGUAGE_NAMES } from '../../lib/format'
 import { findPath, visiblePath } from '../../lib/structure'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { BrainstormToggle } from '../brainstorm/BrainstormPanel'
+import { CharactersToggle } from '../characters/CharactersPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
 import { useCommenting, useTextComments } from '../comments/useComments'
 import { useStructure } from './StructureProvider'
@@ -53,6 +54,7 @@ export function SplitView({ path }: { path: StructureNode[] }) {
           <>
             <BrainstormToggle />
             <CommonplaceToggle />
+            <CharactersToggle />
           </>
         }
       />

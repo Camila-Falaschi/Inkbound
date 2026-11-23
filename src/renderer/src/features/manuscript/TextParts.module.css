@@ -3,6 +3,9 @@
 /* Barra de cima em três colunas: caminho à esquerda, abas de idioma no centro,
    palavras e salvamento à direita. */
 .topBar {
+  /* A barra é um "container": os botões de painel (PanelToggle) olham a largura dela
+     para esconder o nome quando ela fica estreita. */
+  container: topbar / inline-size;
   height: 48px;
   flex: 0 0 48px;
   display: grid;
@@ -46,6 +49,7 @@
   gap: 14px;
   flex-shrink: 0;
   font-size: 12.5px;
+  white-space: nowrap;
 }
 
 .status {
