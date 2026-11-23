@@ -1,21 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
-import type { BookCharacter, CharacterField } from '../../../../shared/characters'
+import { characterName, type BookCharacter, type CharacterField } from '../../../../shared/characters'
 import { CloseIcon, PlusIcon } from '../../components/icons'
 import { Avatar } from './Avatar'
+import { RelationPicker } from './RelationPicker'
 import type { SaveStatus } from './useCharacterSaver'
 import styles from './CharacterPage.module.css'
 
 // A ficha de um personagem (Characters.dc.html): editada direto, sem botão de salvar.
 // Cada mudança vai para onChange (a tela guarda e o salvamento automático grava).
-// Sem as partes que vêm depois: relações e aparições (P2).
+// As relações têm canais próprios (onRelate/onUnrelate): mudam duas fichas de uma vez.
+// Sem a parte que vem depois: apelidos e aparições no texto (P2b).
 
 interface Props {
   character: BookCharacter
+  /** Todos os personagens do livro (para os nomes das relações e o quadrinho de adicionar). */
+  characters: BookCharacter[]
   status: SaveStatus
   /** Pôr o cursor no nome ao abrir (personagem que acabou de ser criado). */
   focusName: boolean
   onChange(next: BookCharacter): void
   onTrash(): void
+  /** Abre a ficha de outro personagem (clicar numa relação). */
+  onOpen(id: string): void
+  /** Cria uma relação deste personagem com outro; devolve se deu certo. */
+  onRelate(toId: string, label: string, backLabel: string): Promise<boolean>
+  onUnrelate(relationId: string): void
 }
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
@@ -24,11 +33,16 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   failed: 'Não foi possível salvar'
 }
 
-export function CharacterPage({ character, status, focusName, onChange, onTrash }: Props) {
+export function CharacterPage(props: Props) {
+  const { character, characters, status, focusName, onChange, onTrash, onOpen, onRelate, onUnrelate } = props
   const nameRef = useRef<HTMLInputElement>(null)
   const fieldsRef = useRef<HTMLDivElement>(null)
   // Depois de "Adicionar informação", o cursor vai para o nome da informação nova.
   const [focusField, setFocusField] = useState<number | null>(null)
+  const [picking, setPicking] = useState(false)
+  const byId = new Map(characters.map((other) => [other.id, other]))
+  // Uma relação com alguém que acabou de ir para a lixeira some na hora.
+  const relations = character.relations.filter((relation) => byId.has(relation.otherId))
 
   useEffect(() => {
     if (focusName) nameRef.current?.focus()
@@ -148,6 +162,61 @@ export function CharacterPage({ character, status, focusName, onChange, onTrash 
             <PlusIcon size={12} />
             Adicionar informação
           </button>
+        </section>
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Relações</h2>
+          <div className={styles.relations}>
+            {relations.map((relation) => {
+              const other = byId.get(relation.otherId)
+              if (!other) return null
+              const name = characterName(other)
+              return (
+                <span key={relation.id} className={styles.relation}>
+                  <button
+                    type="button"
+                    className={styles.relationLink}
+                    title={`Abrir a ficha de ${name}`}
+                    onClick={() => onOpen(other.id)}
+                  >
+                    <Avatar id={other.id} name={other.name} size="small" />
+                    {name}
+                    {relation.label && <span className={styles.relationLabel}>{relation.label}</span>}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.removeRelation}
+                    aria-label={`Tirar a relação com ${name}`}
+                    onClick={() => onUnrelate(relation.id)}
+                  >
+                    <CloseIcon size={10} />
+                  </button>
+                </span>
+              )
+            })}
+            <button
+              type="button"
+              className={styles.addRelation}
+              aria-label="Adicionar relação"
+              title="Adicionar relação"
+              aria-expanded={picking}
+              onClick={() => setPicking(true)}
+            >
+              <PlusIcon size={14} />
+            </button>
+          </div>
+          {picking && (
+            <RelationPicker
+              character={character}
+              characters={characters}
+              onCancel={() => setPicking(false)}
+              onAdd={async (toId, label, backLabel) => {
+                const added = await onRelate(toId, label, backLabel)
+                if (added) setPicking(false)
+                return added
+              }}
+            />
+          )}
         </section>
 
         <section className={styles.section}>

@@ -10,6 +10,30 @@ export interface CharacterField {
   value: string
 }
 
+/**
+ * Uma relação vista da ficha de um personagem: com quem e o que essa pessoa é deste
+ * ("Kael · irmão" na ficha da Luna). A mesma relação aparece na ficha do outro, com o
+ * nome do outro lado ("Luna · irmã").
+ */
+export interface CharacterRelation {
+  id: string
+  /** O outro personagem. */
+  otherId: string
+  /** O que o outro é deste personagem (pode estar vazio). */
+  label: string
+}
+
+/** Uma relação como fica guardada (para o Desfazer de "tirar a relação"). */
+export interface RelationInput {
+  /** A ficha onde a relação foi criada. */
+  fromId: string
+  toId: string
+  /** O que toId é de fromId ("irmão"). */
+  label: string
+  /** O que fromId é de toId ("irmã"); pode ficar vazio. */
+  backLabel: string
+}
+
 /** Um personagem, como as telas recebem. ("BookCharacter" para não confundir com "caractere".) */
 export interface BookCharacter {
   id: string
@@ -23,11 +47,13 @@ export interface BookCharacter {
   main: boolean
   fields: CharacterField[]
   notes: string
+  /** As relações com outros personagens (fora da lixeira), da mais antiga à mais nova. */
+  relations: CharacterRelation[]
   createdAt: string
   updatedAt: string
 }
 
-/** O que a ficha manda para salvar (o personagem inteiro, como está na tela). */
+/** O que a ficha manda para salvar (o personagem inteiro, como está na tela; as relações têm canais próprios). */
 export interface CharacterInput {
   name: string
   role: string
@@ -65,3 +91,11 @@ export type SaveCharacterResult = { status: 'saved'; character: BookCharacter } 
 export type TrashCharacterResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
 
 export type RestoreCharacterResult = { status: 'restored' } | { status: 'failed'; message: string }
+
+/**
+ * Resposta ao criar ou tirar uma relação: os personagens de novo (a relação muda as
+ * duas fichas) e a relação como estava guardada (para o Desfazer de tirar).
+ */
+export type RelationChangeResult =
+  | { status: 'ok'; characters: BookCharacter[]; relation: RelationInput }
+  | { status: 'failed'; message: string }

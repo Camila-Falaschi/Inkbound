@@ -39,6 +39,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | CM1 | Comentários no manuscrito: selecionar um trecho e apertar Ctrl+M (ou o botão "Comentar" na barra) abre o quadrinho com cinco tipos (Geral, Melhorar depois, Música, Citação, Pesquisa), cada um com a sua cor; o trecho fica destacado; clicar nele mostra o comentário para editar, resolver ou excluir (com Desfazer); cada idioma tem os seus; colar um trecho comentado não duplica o comentário |
 | CM2 | Tela "Comentários" do livro: item na sidebar; os comentários do idioma escolhido em duas abas (Abertos e Resolvidos), filtro por tipo e busca (no comentário ou no trecho, sem maiúsculas nem acentos), agrupados por capítulo na ordem do texto; clicar abre o painel com tipo, trecho e "Capítulo 2 · parágrafo 4", e os botões "Ir ao trecho", Resolver (ou Reabrir) e Excluir, com Desfazer; "Ir ao trecho" abre o capítulo, rola até o trecho e abre o comentário (também no lado a lado, na coluna do idioma; um resolvido fica destacado enquanto aberto e oferece "Reabrir"); o comentário cujo trecho foi apagado continua na lista com o aviso "o trecho não está mais no texto" e "Ir ao trecho" abre só o capítulo; os de capítulos na lixeira não aparecem; Alt+← volta para a lista como estava, rolada até o comentário escolhido |
 | P1 | Personagens: item na sidebar (depois de Manuscrito); lista com busca (nome, papel ou linha curta, sem maiúsculas nem acentos), dividida em Principais e Secundários, cada grupo por nome; "Novo personagem" abre a ficha com o cursor no nome; ficha com o círculo da inicial, papel, Principal ou Secundário, nome, uma linha curta, informações básicas livres (começa com Idade, Espécie e Ocupação; dá para renomear, tirar e adicionar) e notas; tudo salva sozinho (aviso "Salvo"), também ao trocar de personagem, sair da tela ou fechar a janela; excluir com Desfazer; entra no backup em Markdown ("(Personagens).md") |
+| P2a | Relações na ficha do personagem: pílulas com a inicial, o nome e o que a pessoa é ("Kael · irmão"); aparecem nas duas fichas, cada uma com o seu nome ("Luna · irmã" no Kael); o "+" abre o quadrinho para escolher com quem (com busca) e escrever o que o outro é deste e, se quiser, o contrário; clicar numa pílula abre a ficha do outro; o "×" tira, com Desfazer; com um dos dois na lixeira, a relação some e volta com ele; entra no Markdown do backup ("Relações: Kael (irmão) · Mira") |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -79,7 +80,8 @@ Código das etapas: **P** = personagens, **T** = linha do tempo, **L** = lugares
 | Etapa | O que faz |
 |---|---|
 | P1 | Lista e ficha de cada personagem: item "Personagens" na sidebar; lista com busca, dividida em Principais e Secundários; ficha com nome, papel, uma linha curta, informações básicas e notas, editada direto e salva sozinha |
-| P2 | Relações ("Kael · irmão") e aparições no texto (primeira e última, "aparece em 14 de 18 capítulos"), contadas pelo nome e pelos apelidos |
+| P2a | Relações ("Kael · irmão"), nas duas fichas, cada uma com o seu nome |
+| P2b | Apelidos ("Também chamado de") e aparições no texto (primeira e última, faixa de capítulos, "aparece em 14 de 18 capítulos"), contadas pelo nome e pelos apelidos |
 | P3 | A ficha do personagem ao lado do manuscrito, para consultar sem sair do texto |
 | T1 | Linha do tempo: eventos em ordem (ano e uma data mais precisa, como "fim do outono"), com o marco "A história começa" |
 | T2 | Eventos ligados a personagens, capítulos e lugares; vista "Por personagem"; "Abrir capítulo" |
@@ -87,11 +89,14 @@ Código das etapas: **P** = personagens, **T** = linha do tempo, **L** = lugares
 | N1 | Notas: post-its do livro, salvos enquanto se escreve |
 | N2 | "Ligar a…": notas ligadas a capítulos, personagens, eventos e lugares, com filtros (inclusive "Sem ligação") |
 
-Ordem: P1 → P2 → P3 → T1 → T2 → L1 → N1 → N2 (as notas por último, porque se ligam a todo o resto).
+Ordem: P1 → P2a → P2b → P3 → T1 → T2 → L1 → N1 → N2 (as notas por último, porque se ligam a todo o resto).
 
 Decisões de 2026-11-23:
 - Retrato do personagem: por enquanto, um círculo com a inicial numa cor. Imagem fica para "O resto do design".
 - Informações básicas: campos livres, criados por ela ("Idade", "Cor dos olhos", "Magia"...); todo personagem novo começa com Idade, Espécie e Ocupação, que dá para renomear ou tirar.
+- Relações: aparecem nas duas fichas, cada uma com o seu nome (na Luna, "Kael · irmão"; no Kael, "Luna · irmã"). Ao criar, ela escreve o que o outro é deste e, se quiser, o contrário.
+- Aparições: o nome e os apelidos contam como palavra inteira e escritos igual (mesmas maiúsculas e acentos): "Lu" não conta em "Luz", e "Rosa" não conta a flor "rosa".
+- Aparições: contadas no idioma escolhido do livro (o mesmo da árvore), com a ficha dizendo qual.
 
 ---
 

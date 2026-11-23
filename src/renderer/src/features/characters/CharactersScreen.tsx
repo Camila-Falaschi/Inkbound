@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { characterName, type BookCharacter } from '../../../../shared/characters'
+import { characterName, type BookCharacter, type RelationInput } from '../../../../shared/characters'
 import { PlusIcon, SearchIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
@@ -132,6 +132,49 @@ export function CharactersScreen({ route }: { route: CharactersRoute }) {
     })
   }
 
+  // Criar ou tirar uma relação muda duas fichas: o main devolve os personagens de novo,
+  // e daqui só as relações são trocadas (o resto da ficha pode ter mudanças a caminho).
+  function takeRelations(fresh: BookCharacter[]) {
+    const relations = new Map(fresh.map((character) => [character.id, character.relations]))
+    setList((previous) =>
+      previous.status === 'ok'
+        ? {
+            status: 'ok',
+            characters: previous.characters.map((character) => ({
+              ...character,
+              relations: relations.get(character.id) ?? character.relations
+            }))
+          }
+        : previous
+    )
+  }
+
+  async function relate(relation: RelationInput): Promise<boolean> {
+    const result = await window.inkbound
+      .relateCharacters(folderName, relation)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status === 'failed') {
+      showToast(`Não foi possível adicionar a relação. ${result.message}`, { tone: 'error' })
+      return false
+    }
+    takeRelations(result.characters)
+    return true
+  }
+
+  async function unrelate(relationId: string, otherName: string) {
+    const result = await window.inkbound
+      .unrelateCharacters(folderName, relationId)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status === 'failed') {
+      showToast(`Não foi possível tirar a relação. ${result.message}`, { tone: 'error' })
+      return
+    }
+    takeRelations(result.characters)
+    showToast(`A relação com “${otherName}” saiu.`, {
+      action: { label: 'Desfazer', onClick: () => void relate(result.relation) }
+    })
+  }
+
   const rows = (items: BookCharacter[]) =>
     items.map((character) => (
       <button
@@ -203,10 +246,18 @@ export function CharactersScreen({ route }: { route: CharactersRoute }) {
           <CharacterPage
             key={selected.id}
             character={selected}
+            characters={characters}
             status={saver.status}
             focusName={selected.id === created}
             onChange={change}
             onTrash={() => void trash(selected)}
+            onOpen={select}
+            onRelate={(toId, label, backLabel) => relate({ fromId: selected.id, toId, label, backLabel })}
+            onUnrelate={(relationId) => {
+              const relation = selected.relations.find((item) => item.id === relationId)
+              const other = characters.find((item) => item.id === relation?.otherId)
+              void unrelate(relationId, other ? characterName(other) : 'Sem nome')
+            }}
           />
         )}
       </div>

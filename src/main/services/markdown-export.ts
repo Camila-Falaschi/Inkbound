@@ -209,6 +209,7 @@ export function exportBrainstormMarkdown(db: DatabaseSync, book: Book): string |
 export function exportCharactersMarkdown(db: DatabaseSync, book: Book): string | null {
   const characters = listCharacterRows(db).sort(compareCharacters)
   if (characters.length === 0) return null
+  const names = new Map(characters.map((character) => [character.id, characterName(character)]))
   const blocks = [`# ${escapeHeading(book.title)} — Personagens`]
   for (const character of characters) {
     blocks.push(`## ${escapeHeading(characterName(character))}`)
@@ -221,6 +222,12 @@ export function exportCharactersMarkdown(db: DatabaseSync, book: Book): string |
         fields.map((field) => `- **${escapeInline(field.label || 'Informação')}:** ${escapeInline(field.value)}`).join('\n')
       )
     }
+    // "Relações: Kael (irmão) · Mira"
+    const relations = character.relations.map((relation) => {
+      const name = escapeInline(names.get(relation.otherId) ?? 'Sem nome')
+      return relation.label ? `${name} (${escapeInline(relation.label)})` : name
+    })
+    if (relations.length > 0) blocks.push(`**Relações:** ${relations.join(' · ')}`)
     blocks.push(...plainTextToBlocks(character.notes))
   }
   return blocks.join('\n\n') + '\n'

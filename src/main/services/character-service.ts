@@ -1,10 +1,19 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
-import { SUGGESTED_FIELDS, type BookCharacter, type CharacterField, type CharacterInput } from '../../shared/characters'
+import {
+  SUGGESTED_FIELDS,
+  type BookCharacter,
+  type CharacterField,
+  type CharacterInput,
+  type RelationInput
+} from '../../shared/characters'
 import { touchBook } from '../repositories/book-repo'
 import {
+  deleteRelation,
   getCharacterRow,
+  getRelation,
   insertCharacter,
+  insertRelation,
   listCharacterRows,
   markCharacterDeleted,
   setCharacterFields,
@@ -72,6 +81,29 @@ export function restoreCharacter(db: DatabaseSync, id: string, deletedAt: unknow
   if (!undeleteCharacter(db, id, deletedAt, now)) throw new StructureError('Este personagem não está mais na lixeira.')
 }
 
+/** Liga dois personagens (fora da lixeira). Devolve a relação como ficou guardada. */
+export function relateCharacters(db: DatabaseSync, input: unknown, now = new Date()): RelationInput {
+  const relation = asRelationInput(input)
+  if (relation.fromId === relation.toId) throw new StructureError('Um personagem não tem relação com ele mesmo.')
+  if (!getCharacterRow(db, relation.fromId) || !getCharacterRow(db, relation.toId)) throw new StructureError(NOT_FOUND)
+  transaction(db, () => {
+    insertRelation(db, randomUUID(), relation, now)
+    touchBook(db, now)
+  })
+  return relation
+}
+
+/** Tira uma relação. Devolve como ela estava, para o Desfazer criar de novo. */
+export function unrelateCharacters(db: DatabaseSync, id: string, now = new Date()): RelationInput {
+  const relation = getRelation(db, id)
+  if (!relation) throw new StructureError('Esta relação não existe mais.')
+  transaction(db, () => {
+    deleteRelation(db, id)
+    touchBook(db, now)
+  })
+  return relation
+}
+
 // --- Pedidos da tela (pelo IPC): abrem o livro pela pasta, conferem e fecham ----------
 
 export function listBookCharacters(libraryDir: string, folderName: unknown): BookCharacter[] {
@@ -95,6 +127,31 @@ export function trashBookCharacter(libraryDir: string, folderName: unknown, id: 
 export function restoreBookCharacter(libraryDir: string, folderName: unknown, id: unknown, deletedAt: unknown): void {
   const characterId = asCharacterId(id)
   withBook(libraryDir, folderName, (db) => restoreCharacter(db, characterId, deletedAt))
+}
+
+// Criar ou tirar uma relação muda duas fichas: a resposta traz os personagens de novo.
+
+export function relateBookCharacters(
+  libraryDir: string,
+  folderName: unknown,
+  input: unknown
+): { relation: RelationInput; characters: BookCharacter[] } {
+  return withBook(libraryDir, folderName, (db) => {
+    const relation = relateCharacters(db, input)
+    return { relation, characters: listCharacters(db) }
+  })
+}
+
+export function unrelateBookCharacters(
+  libraryDir: string,
+  folderName: unknown,
+  relationId: unknown
+): { relation: RelationInput; characters: BookCharacter[] } {
+  const id = asCharacterId(relationId)
+  return withBook(libraryDir, folderName, (db) => {
+    const relation = unrelateCharacters(db, id)
+    return { relation, characters: listCharacters(db) }
+  })
 }
 
 // --- Conferências -------------------------------------------------------------------
@@ -129,6 +186,17 @@ export function asCharacterInput(value: unknown): CharacterInput {
     main: raw['main'] === true,
     fields,
     notes: text(raw['notes'], MAX_NOTES, 'As notas', 'end')
+  }
+}
+
+/** A relação que a tela mandou, conferida: os dois personagens e os nomes, cada um numa linha. */
+function asRelationInput(value: unknown): RelationInput {
+  const raw = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
+  return {
+    fromId: asCharacterId(raw['fromId']),
+    toId: asCharacterId(raw['toId']),
+    label: line(raw['label'], 'O nome da relação'),
+    backLabel: line(raw['backLabel'], 'O nome da relação')
   }
 }
 

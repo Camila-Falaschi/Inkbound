@@ -1,8 +1,14 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { BookCharacter, CharacterField, CharacterInput } from '../../shared/characters'
+import type {
+  BookCharacter,
+  CharacterField,
+  CharacterInput,
+  CharacterRelation,
+  RelationInput
+} from '../../shared/characters'
 
-// SQL das tabelas character e character_field (ver a migração 006). Sem regras: quem
-// decide o que pode é o character-service.
+// SQL das tabelas character, character_field (migração 006) e character_relation
+// (migração 007). Sem regras: quem decide o que pode é o character-service.
 
 interface CharacterRow {
   id: string
@@ -35,7 +41,8 @@ export function listCharacterRows(db: DatabaseSync): BookCharacter[] {
     list.push({ label, value })
     fields.set(characterId, list)
   }
-  return rows.map((row) => toCharacter(row, fields.get(row.id) ?? []))
+  const relations = relationsByCharacter(db, null)
+  return rows.map((row) => toCharacter(row, fields.get(row.id) ?? [], relations.get(row.id) ?? []))
 }
 
 /** Um personagem fora da lixeira, ou null. */
@@ -47,7 +54,62 @@ export function getCharacterRow(db: DatabaseSync, id: string): BookCharacter | n
   const fields = db
     .prepare('SELECT label, value FROM character_field WHERE character_id = ? ORDER BY position')
     .all(id) as unknown as CharacterField[]
-  return toCharacter(row, fields)
+  return toCharacter(row, fields, relationsByCharacter(db, id).get(id) ?? [])
+}
+
+// --- Relações ---------------------------------------------------------------------------
+
+/**
+ * As relações vistas de cada ficha: a relação Luna → Kael ("irmão" / "irmã") vira
+ * "Kael · irmão" na Luna e "Luna · irmã" no Kael. Só as com os dois fora da lixeira.
+ * onlyOf: só as de um personagem (null = todas).
+ */
+function relationsByCharacter(db: DatabaseSync, onlyOf: string | null): Map<string, CharacterRelation[]> {
+  const rows = db
+    .prepare(
+      `SELECT relation.id, relation.from_id AS fromId, relation.to_id AS toId, relation.label,
+              relation.back_label AS backLabel
+       FROM character_relation relation
+       JOIN character one ON one.id = relation.from_id AND one.deleted_at IS NULL
+       JOIN character other ON other.id = relation.to_id AND other.deleted_at IS NULL
+       WHERE :onlyOf IS NULL OR relation.from_id = :onlyOf OR relation.to_id = :onlyOf
+       ORDER BY relation.created_at, relation.rowid`
+    )
+    .all({ onlyOf }) as unknown as (RelationInput & { id: string })[]
+  const byCharacter = new Map<string, CharacterRelation[]>()
+  const add = (characterId: string, relation: CharacterRelation) => {
+    const list = byCharacter.get(characterId) ?? []
+    list.push(relation)
+    byCharacter.set(characterId, list)
+  }
+  for (const row of rows) {
+    add(row.fromId, { id: row.id, otherId: row.toId, label: row.label })
+    add(row.toId, { id: row.id, otherId: row.fromId, label: row.backLabel })
+  }
+  return byCharacter
+}
+
+/** A relação como está guardada, ou null. */
+export function getRelation(db: DatabaseSync, id: string): RelationInput | null {
+  const row = db
+    .prepare(
+      `SELECT from_id AS fromId, to_id AS toId, label, back_label AS backLabel
+       FROM character_relation WHERE id = ?`
+    )
+    .get(id) as RelationInput | undefined
+  return row ?? null
+}
+
+export function insertRelation(db: DatabaseSync, id: string, relation: RelationInput, now: Date): void {
+  db.prepare(
+    `INSERT INTO character_relation (id, from_id, to_id, label, back_label, created_at)
+     VALUES (:id, :fromId, :toId, :label, :backLabel, :now)`
+  ).run({ id, ...relation, now: now.toISOString() })
+}
+
+/** Apaga a relação (o Desfazer cria de novo, com o que estava guardado). Devolve se achou. */
+export function deleteRelation(db: DatabaseSync, id: string): boolean {
+  return Number(db.prepare('DELETE FROM character_relation WHERE id = ?').run(id).changes) > 0
 }
 
 export function insertCharacter(db: DatabaseSync, id: string, now: Date): void {
@@ -101,7 +163,7 @@ export function undeleteCharacter(db: DatabaseSync, id: string, deletedAt: strin
   return Number(result.changes) > 0
 }
 
-function toCharacter(row: CharacterRow, fields: CharacterField[]): BookCharacter {
+function toCharacter(row: CharacterRow, fields: CharacterField[], relations: CharacterRelation[]): BookCharacter {
   return {
     id: row.id,
     name: row.name,
@@ -110,6 +172,7 @@ function toCharacter(row: CharacterRow, fields: CharacterField[]): BookCharacter
     main: row.main === 1,
     fields,
     notes: row.notes,
+    relations,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt
   }

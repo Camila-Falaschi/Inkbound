@@ -3,6 +3,7 @@ import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
   CharacterListResult,
+  RelationChangeResult,
   RestoreCharacterResult,
   SaveCharacterResult,
   TrashCharacterResult
@@ -71,9 +72,11 @@ import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-ser
 import {
   addBookCharacter,
   listBookCharacters,
+  relateBookCharacters,
   restoreBookCharacter,
   saveBookCharacter,
-  trashBookCharacter
+  trashBookCharacter,
+  unrelateBookCharacters
 } from './services/character-service'
 import {
   addBookComment,
@@ -538,6 +541,14 @@ export function registerIpcHandlers(context: IpcContext): void {
         restoreBookCharacter(libraryDir, folderName, id, deletedAt)
         return { status: 'restored' }
       })
+  )
+
+  ipcMain.handle('characters:relate', (_event, folderName: unknown, input: unknown): RelationChangeResult =>
+    failSafe('ligar os personagens', () => ({ status: 'ok', ...relateBookCharacters(libraryDir, folderName, input) }))
+  )
+
+  ipcMain.handle('characters:unrelate', (_event, folderName: unknown, relationId: unknown): RelationChangeResult =>
+    failSafe('tirar a relação', () => ({ status: 'ok', ...unrelateBookCharacters(libraryDir, folderName, relationId) }))
   )
 
   // --- Texto das cenas -------------------------------------------------------------

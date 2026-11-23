@@ -13,9 +13,11 @@ import {
   addCharacter,
   asCharacterInput,
   listCharacters,
+  relateCharacters,
   restoreCharacter,
   saveCharacter,
-  trashCharacter
+  trashCharacter,
+  unrelateCharacters
 } from './character-service'
 import { StructureError } from './manuscript-service'
 import { exportCharactersMarkdown } from './markdown-export'
@@ -59,8 +61,8 @@ function luna(overrides: Record<string, unknown> = {}) {
 }
 
 describe('personagens', () => {
-  it('a migração 6 é a última (livros antigos ganham as tabelas ao abrir)', () => {
-    expect(MIGRATIONS.at(-1)?.name).toBe('006_characters')
+  it('as migrações 6 e 7 existem (livros antigos ganham as tabelas ao abrir)', () => {
+    expect(MIGRATIONS.slice(-2).map((migration) => migration.name)).toEqual(['006_characters', '007_character_relations'])
   })
 
   it('um personagem novo nasce sem nome, secundário, com Idade, Espécie e Ocupação', () => {
@@ -77,6 +79,7 @@ describe('personagens', () => {
         { label: 'Ocupação', value: '' }
       ],
       notes: '',
+      relations: [],
       createdAt: now.toISOString(),
       updatedAt: now.toISOString()
     })
@@ -87,7 +90,7 @@ describe('personagens', () => {
     const { id } = addCharacter(db, now)
     const later = new Date('2026-11-23T11:00:00.000Z')
     const saved = saveCharacter(db, id, luna(), later)
-    expect(saved).toEqual({ id, ...luna(), createdAt: now.toISOString(), updatedAt: later.toISOString() })
+    expect(saved).toEqual({ id, ...luna(), relations: [], createdAt: now.toISOString(), updatedAt: later.toISOString() })
     expect(listCharacters(db)).toEqual([saved])
   })
 
@@ -140,9 +143,66 @@ describe('personagens', () => {
   })
 })
 
+describe('relações', () => {
+  function named(name: string): string {
+    const { id } = addCharacter(db, now)
+    saveCharacter(db, id, luna({ name }))
+    return id
+  }
+  const relationsOf = (id: string) =>
+    listCharacters(db)
+      .find((character) => character.id === id)
+      ?.relations.map((relation) => [relation.otherId, relation.label])
+
+  it('aparece nas duas fichas, cada uma com o seu nome', () => {
+    const luna = named('Luna')
+    const kael = named('Kael')
+    const mira = named('Mira')
+    relateCharacters(db, { fromId: luna, toId: kael, label: ' irmão ', backLabel: 'irmã' })
+    relateCharacters(db, { fromId: mira, toId: luna, label: 'amiga', backLabel: '' })
+    expect(relationsOf(luna)).toEqual([
+      [kael, 'irmão'],
+      [mira, '']
+    ])
+    expect(relationsOf(kael)).toEqual([[luna, 'irmã']])
+    expect(relationsOf(mira)).toEqual([[luna, 'amiga']])
+  })
+
+  it('recusa relação consigo mesmo e com quem não existe', () => {
+    const luna = named('Luna')
+    expect(() => relateCharacters(db, { fromId: luna, toId: luna, label: '', backLabel: '' })).toThrow(StructureError)
+    expect(() => relateCharacters(db, { fromId: luna, toId: 'nao-existe', label: '', backLabel: '' })).toThrow(
+      StructureError
+    )
+  })
+
+  it('com um dos dois na lixeira, some das fichas; volta com ele', () => {
+    const luna = named('Luna')
+    const kael = named('Kael')
+    relateCharacters(db, { fromId: luna, toId: kael, label: 'irmão', backLabel: 'irmã' })
+    const deletedAt = trashCharacter(db, kael, now)
+    expect(relationsOf(luna)).toEqual([])
+    restoreCharacter(db, kael, deletedAt)
+    expect(relationsOf(luna)).toEqual([[kael, 'irmão']])
+  })
+
+  it('tirar devolve como estava, e criar de novo é o Desfazer', () => {
+    const luna = named('Luna')
+    const kael = named('Kael')
+    relateCharacters(db, { fromId: luna, toId: kael, label: 'irmão', backLabel: 'irmã' })
+    const [relation] = listCharacters(db).find((character) => character.id === kael)?.relations ?? []
+    const removed = unrelateCharacters(db, relation?.id ?? '')
+    expect(removed).toEqual({ fromId: luna, toId: kael, label: 'irmão', backLabel: 'irmã' })
+    expect(relationsOf(luna)).toEqual([])
+    expect(() => unrelateCharacters(db, relation?.id ?? '')).toThrow(StructureError)
+    relateCharacters(db, removed)
+    expect(relationsOf(kael)).toEqual([[luna, 'irmã']])
+  })
+})
+
 describe('ordem da lista', () => {
   function character(name: string, main: boolean, createdAt = now.toISOString()): BookCharacter {
-    return { id: name, name, role: '', summary: '', main, fields: [], notes: '', createdAt, updatedAt: createdAt }
+    return { id: name, name, role: '', summary: '', main, fields: [], notes: '', relations: [], createdAt, updatedAt: createdAt }
   }
 
   it('principais primeiro; por nome sem maiúsculas nem acentos; sem nome no fim', () => {
@@ -173,6 +233,7 @@ describe('personagens no Markdown do backup', () => {
     saveCharacter(db, kael.id, { name: 'Kael', role: '', summary: '', main: false, fields: [{ label: 'Idade', value: '' }], notes: '' })
     const first = addCharacter(db, now)
     saveCharacter(db, first.id, luna({ notes: 'Guarda os mapas.\nTodos.\n\n- Não chora na frente dos outros.' }))
+    relateCharacters(db, { fromId: first.id, toId: kael.id, label: 'irmão', backLabel: '' })
 
     expect(exportCharactersMarkdown(db, book())).toBe(
       [
@@ -181,10 +242,12 @@ describe('personagens no Markdown do backup', () => {
         '*Protagonista · principal*',
         'Também chamada de Lu pelo irmão.',
         '- **Idade:** 24\n- **Ocupação:** Aprendiz de cartógrafa',
+        '**Relações:** Kael (irmão)',
         'Guarda os mapas.\\\nTodos.',
         '\\- Não chora na frente dos outros.',
         '## Kael',
-        '*secundário*'
+        '*secundário*',
+        '**Relações:** Luna'
       ].join('\n\n') + '\n'
     )
   })

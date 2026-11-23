@@ -11,6 +11,7 @@ function character(name: string, extra: Partial<BookCharacter> = {}): BookCharac
     main: false,
     fields: [],
     notes: '',
+    relations: [],
     createdAt: '2026-11-23T10:00:00.000Z',
     updatedAt: '2026-11-23T10:00:00.000Z',
     ...extra

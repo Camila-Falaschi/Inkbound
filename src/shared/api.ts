@@ -15,6 +15,8 @@ import type {
 import type {
   CharacterInput,
   CharacterListResult,
+  RelationChangeResult,
+  RelationInput,
   RestoreCharacterResult,
   SaveCharacterResult,
   TrashCharacterResult
@@ -201,6 +203,10 @@ export interface InkboundApi {
   trashCharacter(folderName: string, id: string): Promise<TrashCharacterResult>
   /** Desfaz a exclusão de um personagem. */
   restoreCharacter(folderName: string, id: string, deletedAt: string): Promise<RestoreCharacterResult>
+  /** Liga dois personagens (aparece nas duas fichas). Devolve os personagens de novo. */
+  relateCharacters(folderName: string, relation: RelationInput): Promise<RelationChangeResult>
+  /** Tira uma relação. Devolve os personagens de novo e a relação como estava (para o Desfazer). */
+  unrelateCharacters(folderName: string, relationId: string): Promise<RelationChangeResult>
   /** O texto de uma cena, no formato do editor. */
   getSceneText(folderName: string, language: Language, sceneId: string): Promise<SceneTextResult>
   /** Grava o texto de uma cena. As palavras são contadas no processo principal. */
