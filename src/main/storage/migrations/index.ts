@@ -16,9 +16,10 @@ import eventLinks from './011_event_links.sql?raw'
 import places from './012_places.sql?raw'
 import eventPlaces from './013_event_places.sql?raw'
 import notes from './014_notes.sql?raw'
+import noteLinks from './015_note_links.sql?raw'
 
 // Todas as migrações do arquivo de livro, em ordem.
-// Para mudar o banco: criar 015_....sql e acrescentar uma linha aqui.
+// Para mudar o banco: criar 016_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: '001_init', sql: init },
@@ -34,5 +35,6 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 11, name: '011_event_links', sql: eventLinks },
   { version: 12, name: '012_places', sql: places },
   { version: 13, name: '013_event_places', sql: eventPlaces },
-  { version: 14, name: '014_notes', sql: notes }
+  { version: 14, name: '014_notes', sql: notes },
+  { version: 15, name: '015_note_links', sql: noteLinks }
 ]

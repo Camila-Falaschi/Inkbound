@@ -154,7 +154,7 @@ function bookView(route: BookRoute, structure: StructureState): { viewTitle: str
     case 'places':
       return { viewTitle: 'Lugares', screen: <PlacesScreen route={route} /> }
     case 'notes':
-      return { viewTitle: 'Notas', screen: <NotesScreen /> }
+      return { viewTitle: 'Notas', screen: <NotesScreen route={route} /> }
     case 'brainstorm':
       return { viewTitle: 'Brainstorm', screen: <BrainstormScreen writeAtEnd={route.writeAtEnd ?? false} /> }
     case 'manuscript': {

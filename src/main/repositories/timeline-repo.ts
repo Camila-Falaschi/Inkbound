@@ -105,6 +105,12 @@ export function activeChapterIds(db: DatabaseSync, ids: string[]): Set<string> {
   return new Set(ids.filter((id) => check.get(id) !== undefined))
 }
 
+/** Dos ids pedidos, os que são eventos fora da lixeira. */
+export function activeEventIds(db: DatabaseSync, ids: string[]): Set<string> {
+  const check = db.prepare('SELECT 1 FROM timeline_event WHERE id = ? AND deleted_at IS NULL')
+  return new Set(ids.filter((id) => check.get(id) !== undefined))
+}
+
 /** Dos ids pedidos, os que são lugares fora da lixeira. */
 export function activePlaceIds(db: DatabaseSync, ids: string[]): Set<string> {
   const check = db.prepare('SELECT 1 FROM place WHERE id = ? AND deleted_at IS NULL')

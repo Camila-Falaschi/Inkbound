@@ -617,8 +617,8 @@ export function registerIpcHandlers(context: IpcContext): void {
     failSafe('criar a nota', () => ({ status: 'saved', note: addBookNote(libraryDir, folderName) }))
   )
 
-  ipcMain.handle('notes:save', (_event, folderName: unknown, id: unknown, body: unknown): SaveNoteResult =>
-    failSafe('salvar a nota', () => ({ status: 'saved', note: saveBookNote(libraryDir, folderName, id, body) }))
+  ipcMain.handle('notes:save', (_event, folderName: unknown, id: unknown, input: unknown): SaveNoteResult =>
+    failSafe('salvar a nota', () => ({ status: 'saved', note: saveBookNote(libraryDir, folderName, id, input) }))
   )
 
   ipcMain.handle('notes:trash', (_event, folderName: unknown, id: unknown): TrashNoteResult =>

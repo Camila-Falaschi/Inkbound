@@ -56,6 +56,33 @@
   color: var(--color-on-accent);
 }
 
+/* Filtros do topo (Notes.dc.html): pílulas; a escolhida fica escura. */
+.filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text);
+}
+
+.filter:hover {
+  border-color: var(--color-border-strong);
+}
+
+.filter[aria-pressed='true'] {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -100,6 +127,63 @@
   font-style: italic;
 }
 
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* As ligações: o capítulo em verde, o resto em bege (como no design). */
+.links {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-text) 9%, var(--color-paper));
+  font-size: 12px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.link[data-kind='chapterIds'] {
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-paper));
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.card .link:hover {
+  text-decoration: underline;
+}
+
+.editing .link {
+  padding-right: 3px;
+  cursor: default;
+}
+
+.unlink {
+  display: flex;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.unlink:hover {
+  background: color-mix(in srgb, var(--color-text) 12%, transparent);
+}
+
 .date {
   font-size: 12px;
   color: var(--color-text-secondary);
@@ -141,10 +225,38 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap; /* num cartão estreito, o aviso desce */
+  gap: 8px 10px;
+}
+
+.editButtons {
+  display: flex;
+  gap: 6px;
+}
+
+.linkButton {
+  flex: none;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 14px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.linkButton:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .trash {
+  flex: none;
+  white-space: nowrap;
   height: 28px;
   padding: 0 10px;
   border: 1px solid var(--color-border);
@@ -160,6 +272,7 @@
 }
 
 .status {
+  margin-left: auto;
   text-align: right;
   font-size: 12px;
   color: var(--color-text-secondary);

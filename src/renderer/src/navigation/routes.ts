@@ -1,5 +1,6 @@
 import type { CommentKind } from '../../../shared/comments'
 import type { FragmentKind } from '../../../shared/library-data'
+import type { NoteFilter } from '../features/notes/notes'
 
 // Todas as telas do app, como um tipo do TypeScript.
 // Cada tela é um objeto com "name"; telas que precisam de dados extras
@@ -39,8 +40,9 @@ export type BookRoute =
   | { name: 'book'; folderName: string; view: 'timeline'; eventId?: string; start?: boolean; characterId?: string }
   // Lugares do livro. placeId: o da ficha aberta (sem = o primeiro da lista).
   | { name: 'book'; folderName: string; view: 'places'; placeId?: string }
-  // Notas do livro ("Ideias que ainda não estão no manuscrito").
-  | { name: 'book'; folderName: string; view: 'notes' }
+  // Notas do livro ("Ideias que ainda não estão no manuscrito"). filter: o filtro do
+  // topo (sem = todas), na rota para o Alt+← voltar com ele.
+  | { name: 'book'; folderName: string; view: 'notes'; filter?: NoteFilter }
   // Comentários do livro, no idioma escolhido. O que está na tela fica na rota, para o
   // Alt+← voltar à lista como estava: a aba (sem = abertos), o tipo (sem = todos), a
   // busca e o comentário escolhido (o do painel).

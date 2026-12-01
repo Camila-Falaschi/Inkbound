@@ -208,6 +208,16 @@ export function PlaceIcon({ size }: IconProps) {
   )
 }
 
+/** Dois elos de corrente: "Ligar a…" nas notas (Notes.dc.html). */
+export function LinkIcon({ size }: IconProps) {
+  return (
+    <Svg size={size} strokeWidth={2}>
+      <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
+      <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
+    </Svg>
+  )
+}
+
 /** Um papel de recado com a ponta dobrada: "Notas" na sidebar do livro. */
 export function NotesIcon({ size }: IconProps) {
   return (

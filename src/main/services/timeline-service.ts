@@ -22,7 +22,7 @@ import {
 import { transaction } from '../storage/database'
 import { withBook } from './library-service'
 import { StructureError } from './manuscript-service'
-import { asRecordId, freeText, oneLine } from './text-input'
+import { asRecordId, freeText, idList, oneLine } from './text-input'
 
 // Linha do tempo do livro (etapas T1a e T1b; ver as migrações 009 e 010 e shared/timeline.ts).
 // O painel do evento salva sozinho enquanto ela escreve: cada salvamento manda o evento
@@ -181,10 +181,4 @@ export function asEventInput(value: unknown): TimelineEventInput {
     chapterIds: idList(raw['chapterIds']),
     placeIds: idList(raw['placeIds'])
   }
-}
-
-// Uma lista de ids: só textos, sem repetir, até um limite que nenhuma tela de verdade alcança.
-function idList(value: unknown): string[] {
-  const ids = Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string' && id !== '') : []
-  return [...new Set(ids)].slice(0, 500)
 }

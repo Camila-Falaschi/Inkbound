@@ -4,8 +4,8 @@ import { matchesSearch } from '../../lib/search'
 import { Avatar } from '../characters/Avatar'
 import styles from './TimelineScreen.module.css'
 
-// O quadrinho de "+ Adicionar" (personagem) e "+ Ligar" (capítulo) no painel do evento:
-// uma lista com busca. Clicar (ou Enter, no primeiro da lista) escolhe; Esc ou clicar
+// O quadrinho de "+ Adicionar" (personagem, lugar) e "+ Ligar" (capítulo) no painel do
+// evento, e o "Ligar a…" das notas: uma lista com busca. Clicar (ou Enter, no primeiro da lista) escolhe; Esc ou clicar
 // fora fecha.
 
 export interface LinkOption {
@@ -13,6 +13,10 @@ export interface LinkOption {
   label: string
   /** O círculo com a inicial (personagens). */
   avatar?: { id: string; name: string }
+  /** O tipo, à direita ("Personagem", "Lugar"), quando a lista mistura tipos. */
+  hint?: string
+  /** O texto em que a busca procura (sem = o label). */
+  searchLabel?: string
 }
 
 interface Props {
@@ -23,21 +27,27 @@ interface Props {
   emptyText: string
   onPick(id: string): void
   onClose(): void
+  /** O botão que abre o quadrinho: clicar nele não conta como "clicar fora" (ele mesmo fecha). */
+  anchor?: React.RefObject<HTMLElement | null>
 }
 
-export function LinkPicker({ label, options, emptyText, onPick, onClose }: Props) {
+export function LinkPicker({ label, options, emptyText, onPick, onClose, anchor }: Props) {
   const [search, setSearch] = useState('')
   const box = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  const shown = search.trim() === '' ? options : options.filter((option) => matchesSearch(option.label, search))
+  const shown = search.trim() === '' ? options : options.filter((option) => matchesSearch(option.searchLabel ?? option.label, search))
   const close = useRef(onClose)
   close.current = onClose
+  const anchorRef = useRef(anchor)
+  anchorRef.current = anchor
 
   // Ao abrir: o cursor vai para a busca; clicar fora fecha. (Uma vez só, ao abrir.)
   useEffect(() => {
     input.current?.focus()
     function onPointer(event: MouseEvent) {
-      if (event.target instanceof Node && !box.current?.contains(event.target)) close.current()
+      if (!(event.target instanceof Node) || box.current?.contains(event.target)) return
+      if (anchorRef.current?.current?.contains(event.target)) return
+      close.current()
     }
     document.addEventListener('mousedown', onPointer, true)
     return () => document.removeEventListener('mousedown', onPointer, true)
@@ -83,6 +93,7 @@ export function LinkPicker({ label, options, emptyText, onPick, onClose }: Props
               <button key={option.id} type="button" className={styles.pickerOption} onClick={() => onPick(option.id)}>
                 {option.avatar && <Avatar id={option.avatar.id} name={option.avatar.name} size="tiny" />}
                 <span>{option.label}</span>
+                {option.hint && <span className={styles.pickerHint}>{option.hint}</span>}
               </button>
             ))}
             {shown.length === 0 && <p className={styles.pickerEmpty}>Nada com “{search.trim()}”.</p>}

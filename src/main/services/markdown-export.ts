@@ -247,18 +247,49 @@ export function exportCharactersMarkdown(db: DatabaseSync, book: Book): string |
 
 /**
  * As notas do livro em Markdown, as mais novas primeiro, cada uma com o dia em que foi
- * criada ("## 1 de dezembro de 2026"); null se não há nenhuma (as vazias não contam).
+ * criada ("## 1 de dezembro de 2026") e, depois do texto, as ligações ("Ligada a:
+ * Capítulo 2 · Luna · Fundação de Arken · Arken"); null se não há nenhuma (as vazias
+ * não contam).
  */
 export function exportNotesMarkdown(db: DatabaseSync, book: Book): string | null {
   const notes = listNoteRows(db).filter((note) => note.body.trim() !== '')
   if (notes.length === 0) return null
   const day = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+  // O número de cada capítulo e o nome de cada personagem, evento e lugar.
+  const chapters = chapterNumbersOf(db, book)
+  const names = new Map<string, string>([
+    ...listCharacterRows(db).map((character): [string, string] => [character.id, characterName(character)]),
+    ...listEventRows(db).map((event): [string, string] => [event.id, eventTitle(event)]),
+    ...listPlaceRows(db).map((place): [string, string] => [place.id, placeName(place)])
+  ])
   const blocks = [`# ${escapeHeading(book.title)} — Notas`]
   for (const note of notes) {
     blocks.push(`## ${day.format(new Date(note.createdAt))}`)
     blocks.push(...plainTextToBlocks(note.body))
+    const linked = [
+      ...note.chapterIds.flatMap((id) => {
+        const number = chapters.get(id)
+        return number === undefined ? [] : [`Capítulo ${number}`]
+      }),
+      ...[...note.characterIds, ...note.eventIds, ...note.placeIds].flatMap((id) => names.get(id) ?? [])
+    ]
+    if (linked.length > 0) blocks.push(`*Ligada a: ${escapeInline(linked.join(' · '))}*`)
   }
   return blocks.join('\n\n') + '\n'
+}
+
+/** O número de cada capítulo do livro (na estrutura do primeiro idioma). */
+function chapterNumbersOf(db: DatabaseSync, book: Book): Map<string, number> {
+  const numbers = new Map<string, number>()
+  const visit = (nodes: StructureNode[]) => {
+    for (const node of nodes) {
+      if (node.kind === 'chapter') numbers.set(node.id, node.number)
+      visit(node.children)
+    }
+  }
+  const language = book.languages[0]
+  if (language) visit(getStructure(db, language))
+  return numbers
 }
 
 // ---------------------------------------------------------------------------
@@ -296,15 +327,7 @@ export function exportTimelineMarkdown(db: DatabaseSync, book: Book): string | n
   // Para as ligações: o nome de cada personagem e de cada lugar e o número de cada capítulo.
   const names = new Map(listCharacterRows(db).map((character) => [character.id, characterName(character)]))
   const placeNames = new Map(listPlaceRows(db).map((place) => [place.id, placeName(place)]))
-  const chapterNumbers = new Map<string, number>()
-  const visit = (nodes: StructureNode[]) => {
-    for (const node of nodes) {
-      if (node.kind === 'chapter') chapterNumbers.set(node.id, node.number)
-      visit(node.children)
-    }
-  }
-  const language = book.languages[0]
-  if (language) visit(getStructure(db, language))
+  const chapterNumbers = chapterNumbersOf(db, book)
   // O marco "A história começa" fica antes dos eventos do ano dele (ou no fim).
   const start = getStoryStartYear(db)
   let startShown = start === null

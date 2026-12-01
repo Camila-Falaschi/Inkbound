@@ -31,7 +31,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from './characters'
-import type { NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from './notes'
+import type { NoteInput, NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from './notes'
 import type { PlaceInput, PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from './places'
 import type {
   AddFragmentResult,
@@ -244,8 +244,8 @@ export interface InkboundApi {
   listNotes(folderName: string): Promise<NoteListResult>
   /** Cria uma nota vazia (o cartão abre em edição). */
   addNote(folderName: string): Promise<SaveNoteResult>
-  /** Grava o texto de uma nota (o salvamento automático do cartão). */
-  saveNote(folderName: string, id: string, body: string): Promise<SaveNoteResult>
+  /** Grava uma nota inteira, o texto e as ligações (o salvamento automático do cartão). */
+  saveNote(folderName: string, id: string, input: NoteInput): Promise<SaveNoteResult>
   /** Põe uma nota na lixeira. Devolve a data da exclusão, para o Desfazer. */
   trashNote(folderName: string, id: string): Promise<TrashNoteResult>
   /** Desfaz a exclusão de uma nota. */

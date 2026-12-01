@@ -19,6 +19,12 @@ export function freeText(value: unknown, what: string, max: number, trim: 'both'
   return trimmed
 }
 
+/** Uma lista de ids: só textos, sem repetir, até um limite que nenhuma tela de verdade alcança. */
+export function idList(value: unknown): string[] {
+  const ids = Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string' && id !== '') : []
+  return [...new Set(ids)].slice(0, 500)
+}
+
 /** Um identificador: texto não vazio. */
 export function asRecordId(value: unknown, what: string): string {
   if (typeof value !== 'string' || value === '') throw new StructureError(`Pedido inválido: ${what} sem identificador.`)

@@ -45,6 +45,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | T2 | Eventos ligados a personagens e capítulos: no painel, "Personagens" (etiquetas com a inicial e "×", "+ Adicionar" com busca) e "Capítulos" ("Capítulo 2", que abre o capítulo, e "+ Ligar"); no cartão, as iniciais uma por cima da outra, os nomes e a etiqueta do capítulo (clicar abre o capítulo; Alt+← volta); salvas junto com o resto do evento; personagem ou capítulo na lixeira some do evento e a ligação volta com ele; entram no Markdown ("Personagens: Luna · Capítulo 2"); abas "A história toda" e "Por personagem" (fileira de nomes no topo, só os eventos do escolhido, com o marco; "Novo evento" ali já nasce ligado a ele); "Linha do tempo de Luna →" na ficha, ao lado das aparições (Alt+← volta à ficha) |
 | L1 | Lugares: item "Lugares" na sidebar (depois de Linha do tempo); lista por nome com busca (nome ou tipo, sem maiúsculas nem acentos); "Novo lugar" com o cursor no nome; ficha com tipo, nome, informações livres (começam vazias; o mesmo bloco da ficha do personagem), aparições no texto (a mesma regra dos personagens) e notas, salva sozinha; excluir com Desfazer; "(Lugares).md" no backup em Markdown; eventos ligados a lugares: "Lugares" no painel do evento (com "+ Adicionar"), "Lugar · Arken" no cartão, "Lugares: Arken" no Markdown; na ficha do lugar, "Eventos aqui" com ano e título (clicar abre o evento na linha do tempo; Alt+← volta); lugar na lixeira some do evento e a ligação volta com ele |
 | N1 | Notas: item "Notas" na sidebar (depois de Lugares), com o subtítulo "Ideias que ainda não estão no manuscrito."; cartões de papel numa grade, as mais novas primeiro, com a data ("Hoje", "Há 3 dias"); "Nova nota" abre um cartão já em edição; clicar num cartão escreve nele mesmo, salvo enquanto se escreve (Esc ou clicar fora fecha); nota que fica vazia some sem aviso; excluir com Desfazer; "(Notas).md" no backup |
+| N2 | Notas ligadas: "Ligar a…" no cartão em edição (uma busca só com capítulos, personagens, eventos e lugares, cada um com o tipo); as ligações no cartão (o capítulo em verde), com × na edição; clicar abre o que está ligado (Alt+← volta com o filtro); filtros Todas · Capítulos · Personagens · Eventos · Lugares · Sem ligação; quem vai para a lixeira some da nota e volta com o Desfazer; "Ligada a: …" no Markdown. BLOCO COMPLETO |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -55,7 +56,7 @@ O MVP ficou completo em 2026-10-06.
 3. ~~Histórico de versões~~ (concluído, com a comparação entre versões)
 4. ~~Bloco novo: Commonplace, Story Seeds e Brainstorm~~ (concluído; detalhado abaixo)
 5. ~~Comentários~~ (concluído: CM1 no manuscrito e CM2 a tela "Comentários" do livro)
-6. **Personagens, linha do tempo, lugares e notas** (detalhado abaixo)
+6. ~~Personagens, linha do tempo, lugares e notas~~ (concluído; detalhado abaixo)
 7. Referências
 8. O resto do design
 
@@ -96,9 +97,9 @@ Código das etapas: **P** = personagens, **T** = linha do tempo, **L** = lugares
 | L1a | Lugares: item "Lugares" na sidebar (depois de Linha do tempo); lista por nome com busca; ficha com nome, tipo ("Cidade portuária"), informações livres (começam vazias) e notas, salva sozinha; aparições no texto (a mesma regra dos personagens); excluir com Desfazer; Markdown no backup |
 | L1b | Eventos ligados a lugares: "Lugares" no painel do evento (com "+ Adicionar"), "Lugar · Arken" no cartão; na ficha do lugar, "Eventos aqui" com ano e título (clicar abre o evento; Alt+← volta); no Markdown |
 | N1 | Notas: item "Notas" na sidebar (depois de Lugares); cartões de papel numa grade (Notes.dc.html), as mais novas primeiro, com a data ("hoje", "há 3 dias"); "Nova nota" abre um cartão já em edição; escrever direto no cartão, salvo enquanto se escreve; nota que fica vazia some; excluir com Desfazer; "(Notas).md" no backup |
-| N2 | "Ligar a…": notas ligadas a capítulos, personagens, eventos e lugares, com filtros (inclusive "Sem ligação") |
+| N2 | "Ligar a…" no cartão em edição: uma busca só, com capítulos, personagens, eventos e lugares (cada resultado com o tipo); as ligações no cartão ("Capítulo 10", "Luna", "Arken"), com × na edição; clicar abre o que está ligado (Alt+← volta); filtros Todas · Capítulos · Personagens · Eventos · Lugares · Sem ligação; quem vai para a lixeira some da nota e volta com o Desfazer; ligações no Markdown |
 
-Ordem: ~~P1~~ → ~~P2a~~ → ~~P2b~~ → ~~P3a~~ → ~~P3b~~ → ~~T1a~~ → ~~T1b~~ → ~~T2a~~ → ~~T2b~~ → ~~L1a~~ → ~~L1b~~ → ~~N1~~ → N2 (as notas por último, porque se ligam a todo o resto).
+Ordem: ~~P1~~ → ~~P2a~~ → ~~P2b~~ → ~~P3a~~ → ~~P3b~~ → ~~T1a~~ → ~~T1b~~ → ~~T2a~~ → ~~T2b~~ → ~~L1a~~ → ~~L1b~~ → ~~N1~~ → ~~N2~~ (as notas por último, porque se ligam a todo o resto).
 
 Decisões de 2026-11-23:
 - Retrato do personagem: por enquanto, um círculo com a inicial numa cor. Imagem fica para "O resto do design".
@@ -107,6 +108,7 @@ Decisões de 2026-11-23:
 - Aparições: o nome e os apelidos contam como palavra inteira e escritos igual (mesmas maiúsculas e acentos): "Lu" não conta em "Luz", e "Rosa" não conta a flor "rosa".
 - Aparições: contadas no idioma escolhido do livro (o mesmo da árvore), com a ficha dizendo qual.
 - Ligações dos eventos (T2, 2026-11-30): só personagens e capítulos agora; os lugares se ligam aos eventos no próprio L1, quando existirem. "Por personagem" = escolher um personagem numa fileira de nomes e ver só os eventos dele (com o marco); colunas lado a lado ficam de fora. O capítulo ligado não tem nota ("flashback" pode ir em "Mais preciso" ou nas notas).
+- Ligações das notas (N2, 2026-12-01): só capítulos, personagens, eventos e lugares (o design liga também a cenas, que ficam de fora, como nos eventos); clicar numa ligação abre o que está ligado (capítulo, ficha, evento na linha do tempo); as notas ligadas NÃO aparecem nas fichas nem no painel do evento por enquanto.
 - Notas (N1, 2026-12-01): o nome é "Notas" (o design diz "Ideas"), com o subtítulo "Ideias que ainda não estão no manuscrito."; escreve-se e edita-se no próprio cartão, como no design (Esc ou clicar fora fecha); as mais novas primeiro, pela data de criação (editar não muda o lugar); uma nota que fica vazia ao sair do cartão é descartada sem aviso.
 - Lugares (L1, 2026-12-01): ficha mais simples que a do personagem — nome, tipo (uma linha), informações livres que ela cria (começam vazias) e notas; sem Principais/Secundários (lista por nome). Aparições no texto pela mesma regra dos personagens (palavra inteira, escrita igual, no idioma escolhido). A ficha lista os eventos que acontecem lá.
 - Linha do tempo (T1, 2026-11-30): a ordem é pelo ano (um número, pode ser negativo, como -300) e, dentro do mesmo ano, a ordem em que ela arrastar; o marco "A história começa" é um por livro, no ano que ela escolher, antes dos eventos daquele ano; a palavra "Ano" fica fixa por enquanto (escolher outra para o calendário do mundo fica para "O resto do design").
