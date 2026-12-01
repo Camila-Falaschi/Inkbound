@@ -174,6 +174,48 @@
   box-shadow: 0 3px 0 0 var(--color-accent);
 }
 
+/* Personagens e capítulos ligados, no cartão (Timeline.dc.html): iniciais uma por
+   cima da outra, os nomes e a etiqueta do capítulo. */
+.cardLinks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.faces {
+  display: flex;
+}
+
+/* Cada inicial (menos a primeira) entra um pouco por baixo da anterior, com um aro da cor do cartão. */
+.faces > * {
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+
+.faces > * + * {
+  margin-left: -6px;
+}
+
+.names {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.cardChapter {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-paper));
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.cardChapter:hover {
+  text-decoration: underline;
+}
+
 .cardTitle {
   font-family: var(--font-serif);
   font-size: 18px;
@@ -394,6 +436,153 @@
 
 .field input[aria-invalid] {
   border-color: var(--color-error);
+}
+
+/* Etiquetas de personagens e capítulos no painel, como no design */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 4px 0 2px;
+  border-radius: 14px;
+  background: var(--color-chip);
+  font-size: 12.5px;
+  color: var(--color-text);
+}
+
+.chapterChip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 4px 0 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-panel));
+}
+
+.chapterOpen {
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.chapterOpen:hover {
+  text-decoration: underline;
+}
+
+.chipRemove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.chipRemove:hover {
+  background: var(--color-hover);
+  color: var(--color-error);
+}
+
+.addChip {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 14px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.addChip:hover {
+  background: var(--color-hover);
+}
+
+/* O quadrinho de escolher (personagem ou capítulo), logo abaixo das etiquetas */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-paper);
+  box-shadow: 0 6px 20px rgba(60, 45, 30, 0.1);
+}
+
+.pickerSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-input);
+  color: var(--color-text-secondary);
+}
+
+.pickerSearch:focus-within {
+  border-color: var(--color-accent);
+}
+
+.pickerSearch input {
+  flex: 1;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0 !important;
+  background: transparent;
+  outline: none;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.pickerOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.pickerOption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.pickerOption:hover,
+.pickerOption:focus-visible {
+  background: var(--color-hover);
+}
+
+.pickerEmpty {
+  padding: 4px 6px;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
 }
 
 .titleInput {

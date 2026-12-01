@@ -3,7 +3,7 @@ import styles from './Avatar.module.css'
 
 // O círculo com a inicial do personagem (o retrato, por enquanto). A cor sai do id:
 // cada personagem fica sempre com a mesma, entre as cinco do tema.
-export function Avatar({ id, name, size }: { id: string; name: string; size: 'small' | 'medium' | 'large' }) {
+export function Avatar({ id, name, size }: { id: string; name: string; size: 'tiny' | 'small' | 'medium' | 'large' }) {
   const color = avatarColor(id)
   return (
     <span

@@ -1,26 +1,106 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { TimelineEvent, TimelineEventInput } from '../../shared/timeline'
 
-// SQL da tabela timeline_event (ver a migração 009). Sem regras: quem decide o que
-// pode é o timeline-service.
+// SQL das tabelas timeline_event (migração 009), timeline_settings (010) e das
+// ligações event_character e event_chapter (011). Sem regras: quem decide o que pode
+// é o timeline-service.
 
 const COLUMNS = `id, title, year, when_text AS "when", notes, position,
   created_at AS createdAt, updated_at AS updatedAt`
 
-/** Os eventos do livro (fora da lixeira), na ordem da linha do tempo. */
+type EventRow = Omit<TimelineEvent, 'characterIds' | 'chapterIds'>
+
+/** Os eventos do livro (fora da lixeira), na ordem da linha do tempo, com as ligações. */
 export function listEventRows(db: DatabaseSync): TimelineEvent[] {
-  return db
+  const rows = db
     .prepare(
       `SELECT ${COLUMNS} FROM timeline_event WHERE deleted_at IS NULL
        ORDER BY year, position, created_at, rowid`
     )
-    .all() as unknown as TimelineEvent[]
+    .all() as unknown as EventRow[]
+  const links = eventLinks(db, null)
+  return rows.map((row) => withLinks(row, links))
 }
 
 /** Um evento fora da lixeira, ou null. */
 export function getEventRow(db: DatabaseSync, id: string): TimelineEvent | null {
-  const row = db.prepare(`SELECT ${COLUMNS} FROM timeline_event WHERE id = ? AND deleted_at IS NULL`).get(id)
-  return (row as unknown as TimelineEvent | undefined) ?? null
+  const row = db.prepare(`SELECT ${COLUMNS} FROM timeline_event WHERE id = ? AND deleted_at IS NULL`).get(id) as
+    | EventRow
+    | undefined
+  return row ? withLinks(row, eventLinks(db, id)) : null
+}
+
+// --- Ligações ---------------------------------------------------------------------------
+
+interface Links {
+  characters: Map<string, string[]>
+  chapters: Map<string, string[]>
+}
+
+/** As ligações com personagens e capítulos fora da lixeira (onlyOf: só as de um evento). */
+function eventLinks(db: DatabaseSync, onlyOf: string | null): Links {
+  const characters = db
+    .prepare(
+      `SELECT link.event_id AS eventId, link.character_id AS id FROM event_character link
+       JOIN character ON character.id = link.character_id AND character.deleted_at IS NULL
+       WHERE :onlyOf IS NULL OR link.event_id = :onlyOf
+       ORDER BY link.event_id, link.position`
+    )
+    .all({ onlyOf }) as unknown as { eventId: string; id: string }[]
+  const chapters = db
+    .prepare(
+      `SELECT link.event_id AS eventId, link.chapter_id AS id FROM event_chapter link
+       JOIN manuscript_item item ON item.id = link.chapter_id AND item.deleted_at IS NULL
+       WHERE :onlyOf IS NULL OR link.event_id = :onlyOf
+       ORDER BY link.event_id, link.position`
+    )
+    .all({ onlyOf }) as unknown as { eventId: string; id: string }[]
+  return { characters: group(characters), chapters: group(chapters) }
+}
+
+function group(rows: { eventId: string; id: string }[]): Map<string, string[]> {
+  const byEvent = new Map<string, string[]>()
+  for (const { eventId, id } of rows) byEvent.set(eventId, [...(byEvent.get(eventId) ?? []), id])
+  return byEvent
+}
+
+function withLinks(row: EventRow, links: Links): TimelineEvent {
+  return { ...row, characterIds: links.characters.get(row.id) ?? [], chapterIds: links.chapters.get(row.id) ?? [] }
+}
+
+/** Dos ids pedidos, os que são personagens fora da lixeira. */
+export function activeCharacterIds(db: DatabaseSync, ids: string[]): Set<string> {
+  const check = db.prepare('SELECT 1 FROM character WHERE id = ? AND deleted_at IS NULL')
+  return new Set(ids.filter((id) => check.get(id) !== undefined))
+}
+
+/** Dos ids pedidos, os que são capítulos fora da lixeira. */
+export function activeChapterIds(db: DatabaseSync, ids: string[]): Set<string> {
+  const check = db.prepare("SELECT 1 FROM manuscript_item WHERE id = ? AND kind = 'chapter' AND deleted_at IS NULL")
+  return new Set(ids.filter((id) => check.get(id) !== undefined))
+}
+
+/**
+ * Troca as ligações de um evento pelas da lista, na ordem dela. As ligações com quem
+ * está na lixeira ficam (a tela não as vê; voltam junto com o personagem ou capítulo).
+ */
+export function setEventLinks(db: DatabaseSync, id: string, characterIds: string[], chapterIds: string[]): void {
+  db.prepare(
+    `DELETE FROM event_character WHERE event_id = ?
+     AND character_id IN (SELECT id FROM character WHERE deleted_at IS NULL)`
+  ).run(id)
+  db.prepare(
+    `DELETE FROM event_chapter WHERE event_id = ?
+     AND chapter_id IN (SELECT id FROM manuscript_item WHERE deleted_at IS NULL)`
+  ).run(id)
+  const addCharacter = db.prepare(
+    'INSERT OR IGNORE INTO event_character (event_id, character_id, position) VALUES (:id, :other, :position)'
+  )
+  characterIds.forEach((other, position) => addCharacter.run({ id, other, position }))
+  const addChapter = db.prepare(
+    'INSERT OR IGNORE INTO event_chapter (event_id, chapter_id, position) VALUES (:id, :other, :position)'
+  )
+  chapterIds.forEach((other, position) => addChapter.run({ id, other, position }))
 }
 
 /** A próxima posição num ano (depois do último evento daquele ano). */
@@ -52,7 +132,15 @@ export function updateEvent(
        SET title = :title, year = :year, when_text = :when, notes = :notes, position = :position, updated_at = :now
        WHERE id = :id AND deleted_at IS NULL`
     )
-    .run({ id, ...input, position, now: now.toISOString() })
+    .run({
+      id,
+      title: input.title,
+      year: input.year,
+      when: input.when,
+      notes: input.notes,
+      position,
+      now: now.toISOString()
+    })
   return Number(result.changes) > 0
 }
 

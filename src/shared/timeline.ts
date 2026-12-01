@@ -13,16 +13,22 @@ export interface TimelineEvent {
   notes: string
   /** A ordem dentro do mesmo ano. */
   position: number
+  /** Os personagens ligados (fora da lixeira), na ordem do painel. */
+  characterIds: string[]
+  /** Os capítulos ligados (fora da lixeira), na ordem do painel. */
+  chapterIds: string[]
   createdAt: string
   updatedAt: string
 }
 
-/** O que o painel manda para salvar (o evento inteiro, como está na tela). */
+/** O que o painel manda para salvar (o evento inteiro, como está na tela, com as ligações). */
 export interface TimelineEventInput {
   title: string
   year: number
   when: string
   notes: string
+  characterIds: string[]
+  chapterIds: string[]
 }
 
 /** O título para mostrar: "Sem título" enquanto ela não escreveu um. */

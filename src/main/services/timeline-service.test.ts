@@ -8,7 +8,8 @@ import { getBook } from '../repositories/book-repo'
 import { createBookFile } from '../storage/book-file'
 import { MIGRATIONS } from '../storage/migrations'
 import { removeTempDir } from '../test-helpers'
-import { StructureError } from './manuscript-service'
+import { addCharacter, restoreCharacter, saveCharacter, trashCharacter } from './character-service'
+import { addChapter, restoreItem, StructureError, trashItem } from './manuscript-service'
 import { exportTimelineMarkdown } from './markdown-export'
 import {
   addEvent,
@@ -53,8 +54,10 @@ function event(title: string, year: number, extra: Record<string, unknown> = {})
 const titles = () => listTimeline(db).map((item) => `${item.year}:${item.title}`)
 
 describe('linha do tempo', () => {
-  it('as migrações 9 e 10 são as últimas (livros antigos ganham as tabelas ao abrir)', () => {
-    expect(MIGRATIONS.slice(-2).map((migration) => migration.name)).toEqual(['009_timeline', '010_timeline_start'])
+  it('as migrações 9, 10 e 11 existem (livros antigos ganham as tabelas ao abrir)', () => {
+    expect(
+      MIGRATIONS.filter((migration) => [9, 10, 11].includes(migration.version)).map((migration) => migration.name)
+    ).toEqual(['009_timeline', '010_timeline_start', '011_event_links'])
   })
 
   it('um evento novo nasce sem título, no ano pedido; sem ano, no do último evento (ou 0)', () => {
@@ -66,6 +69,8 @@ describe('linha do tempo', () => {
       when: '',
       notes: '',
       position: 0,
+      characterIds: [],
+      chapterIds: [],
       createdAt: now.toISOString(),
       updatedAt: now.toISOString()
     })
@@ -104,8 +109,13 @@ describe('linha do tempo', () => {
       title: 'Luna conhece Kael',
       year: -3,
       when: '',
-      notes: '  Só em flashback.'
+      notes: '  Só em flashback.',
+      characterIds: [],
+      chapterIds: []
     })
+    expect(
+      asEventInput({ title: 'x', year: 1, when: '', notes: '', characterIds: ['a', 'a', 3, '', 'b'], chapterIds: 'c' })
+    ).toMatchObject({ characterIds: ['a', 'b'], chapterIds: [] })
     expect(() => asEventInput({ title: 'x', year: '21', when: '', notes: '' })).toThrow(StructureError)
     expect(() => asEventInput({ title: 'x', year: 2.5, when: '', notes: '' })).toThrow(StructureError)
   })
@@ -153,6 +163,44 @@ describe('arrastar e o marco', () => {
   })
 })
 
+describe('personagens e capítulos ligados', () => {
+  function person(name: string): string {
+    const { id } = addCharacter(db, now)
+    saveCharacter(db, id, { name, role: '', summary: '', aliases: [], main: false, fields: [], notes: '' })
+    return id
+  }
+  const links = (id: string) => {
+    const found = listTimeline(db).find((item) => item.id === id)
+    return [found?.characterIds, found?.chapterIds]
+  }
+
+  it('guarda as ligações na ordem do painel; ids que não existem saem', () => {
+    const luna = person('Luna')
+    const kael = person('Kael')
+    const chapter = addChapter(db, null)
+    const meet = event('Luna conhece Kael', 21, {
+      characterIds: [kael, luna, 'nao-existe'],
+      chapterIds: [chapter.chapterId, chapter.sceneId] // uma cena não é capítulo
+    })
+    expect(links(meet.id)).toEqual([[kael, luna], [chapter.chapterId]])
+  })
+
+  it('quem vai para a lixeira some do evento e volta com o Desfazer, mesmo se o evento for salvo no meio', () => {
+    const luna = person('Luna')
+    const kael = person('Kael')
+    const chapter = addChapter(db, null)
+    const meet = event('Luna conhece Kael', 21, { characterIds: [luna, kael], chapterIds: [chapter.chapterId] })
+    const kaelGone = trashCharacter(db, kael, now)
+    const chapterGone = trashItem(db, chapter.chapterId, now)
+    expect(links(meet.id)).toEqual([[luna], []])
+    // O painel salva o evento sem ver o Kael e o capítulo (estão na lixeira).
+    saveEvent(db, meet.id, { title: 'Encontro', year: 21, when: '', notes: '', characterIds: [luna], chapterIds: [] })
+    restoreCharacter(db, kael, kaelGone)
+    restoreItem(db, chapter.chapterId, chapterGone)
+    expect(links(meet.id)).toEqual([[luna, kael], [chapter.chapterId]])
+  })
+})
+
 describe('linha do tempo no Markdown do backup', () => {
   function book(): Book {
     const found = getBook(db)
@@ -176,6 +224,15 @@ describe('linha do tempo no Markdown do backup', () => {
         'Só em flashback.\\\nNo mercado do rio.'
       ].join('\n\n') + '\n'
     )
+  })
+
+  it('as ligações numa linha: personagens e capítulos', () => {
+    const { id: luna } = addCharacter(db, now)
+    saveCharacter(db, luna, { name: 'Luna', role: '', summary: '', aliases: [], main: true, fields: [], notes: '' })
+    addChapter(db, null)
+    const second = addChapter(db, null)
+    event('Luna conhece Kael', 21, { characterIds: [luna], chapterIds: [second.chapterId] })
+    expect(exportTimelineMarkdown(db, book())).toContain('## Ano 21 · Luna conhece Kael\n\nPersonagens: Luna · Capítulo 2\n')
   })
 
   it('o marco entra antes dos eventos do ano dele, ou no fim', () => {

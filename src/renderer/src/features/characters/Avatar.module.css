@@ -1,6 +1,7 @@
 /* O círculo com a inicial (Characters.dc.html): 30 px na lista, 64 px no painel ao
    lado do manuscrito (Main.dc.html), grande na ficha. */
 
+.tiny,
 .small,
 .medium,
 .large {
@@ -13,6 +14,13 @@
   font-family: var(--font-serif);
   color: var(--avatar-text);
   line-height: 1;
+}
+
+/* 24 px, nos cartões e etiquetas da linha do tempo (Timeline.dc.html). */
+.tiny {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
 }
 
 .small {

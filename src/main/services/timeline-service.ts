@@ -3,6 +3,8 @@ import type { DatabaseSync } from 'node:sqlite'
 import { MAX_YEAR, type TimelineEvent, type TimelineEventInput } from '../../shared/timeline'
 import { touchBook } from '../repositories/book-repo'
 import {
+  activeChapterIds,
+  activeCharacterIds,
   eventIdsIn,
   getEventRow,
   getStoryStartYear,
@@ -10,6 +12,7 @@ import {
   listEventRows,
   markEventDeleted,
   nextPositionIn,
+  setEventLinks,
   setEventPositions,
   setStoryStartYear,
   undeleteEvent,
@@ -53,9 +56,18 @@ export function saveEvent(db: DatabaseSync, id: string, input: unknown, now = ne
   const event = asEventInput(input)
   const current = getEventRow(db, id)
   if (!current) throw new StructureError(NOT_FOUND)
+  // Só ligações com quem existe e está fora da lixeira (na ordem do painel).
+  const characters = activeCharacterIds(db, event.characterIds)
+  const chapters = activeChapterIds(db, event.chapterIds)
   transaction(db, () => {
     const position = event.year === current.year ? current.position : nextPositionIn(db, event.year)
     updateEvent(db, id, event, position, now)
+    setEventLinks(
+      db,
+      id,
+      event.characterIds.filter((other) => characters.has(other)),
+      event.chapterIds.filter((other) => chapters.has(other))
+    )
     touchBook(db, now)
   })
   return readBack(db, id)
@@ -163,6 +175,14 @@ export function asEventInput(value: unknown): TimelineEventInput {
     title: oneLine(raw['title'], 'O título'),
     year: raw['year'],
     when: oneLine(raw['when'], 'A data mais precisa'),
-    notes: freeText(raw['notes'], 'As notas', MAX_NOTES, 'end')
+    notes: freeText(raw['notes'], 'As notas', MAX_NOTES, 'end'),
+    characterIds: idList(raw['characterIds']),
+    chapterIds: idList(raw['chapterIds'])
   }
+}
+
+// Uma lista de ids: só textos, sem repetir, até um limite que nenhuma tela de verdade alcança.
+function idList(value: unknown): string[] {
+  const ids = Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string' && id !== '') : []
+  return [...new Set(ids)].slice(0, 500)
 }

@@ -247,6 +247,17 @@ export function exportTimelineMarkdown(db: DatabaseSync, book: Book): string | n
   const events = listEventRows(db)
   if (events.length === 0) return null
   const blocks = [`# ${escapeHeading(book.title)} — Linha do tempo`]
+  // Para as ligações: o nome de cada personagem e o número de cada capítulo.
+  const names = new Map(listCharacterRows(db).map((character) => [character.id, characterName(character)]))
+  const chapterNumbers = new Map<string, number>()
+  const visit = (nodes: StructureNode[]) => {
+    for (const node of nodes) {
+      if (node.kind === 'chapter') chapterNumbers.set(node.id, node.number)
+      visit(node.children)
+    }
+  }
+  const language = book.languages[0]
+  if (language) visit(getStructure(db, language))
   // O marco "A história começa" fica antes dos eventos do ano dele (ou no fim).
   const start = getStoryStartYear(db)
   let startShown = start === null
@@ -257,6 +268,15 @@ export function exportTimelineMarkdown(db: DatabaseSync, book: Book): string | n
     }
     blocks.push(`## Ano ${event.year} · ${escapeHeading(eventTitle(event))}`)
     if (event.when) blocks.push(`*${escapeInline(event.when)}*`)
+    // "Personagens: Luna, Kael · Capítulo 6"
+    const linked: string[] = []
+    const people = event.characterIds.map((id) => names.get(id)).filter((name): name is string => Boolean(name))
+    if (people.length > 0) linked.push(`Personagens: ${escapeInline(people.join(', '))}`)
+    for (const id of event.chapterIds) {
+      const number = chapterNumbers.get(id)
+      if (number !== undefined) linked.push(`Capítulo ${number}`)
+    }
+    if (linked.length > 0) blocks.push(linked.join(' · '))
     blocks.push(...plainTextToBlocks(event.notes))
   }
   if (!startShown && start !== null) blocks.push(`## Ano ${start} · A história começa`)

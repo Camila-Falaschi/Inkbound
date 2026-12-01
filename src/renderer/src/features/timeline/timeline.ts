@@ -1,3 +1,4 @@
+import type { StructureNode } from '../../../../shared/manuscript'
 import { compareEvents, type TimelineEvent } from '../../../../shared/timeline'
 
 // A linha do tempo na tela: a ordem, o marco "A história começa", o rótulo do ano, o
@@ -92,6 +93,33 @@ export function applyOrder(events: TimelineEvent[], order: YearOrder): TimelineE
     const position = order.ids.indexOf(event.id)
     return position >= 0 ? { ...event, position } : event
   })
+}
+
+/** Um capítulo para ligar a um evento: o número, o título e a cena para abrir. */
+export interface ChapterOption {
+  id: string
+  number: number
+  title: string
+  /** A primeira cena do capítulo (para "abrir o capítulo"); null = capítulo sem cena. */
+  sceneId: string | null
+}
+
+/** Os capítulos do livro, na ordem (os de dentro das partes também). */
+export function chaptersOf(nodes: StructureNode[]): ChapterOption[] {
+  const chapters: ChapterOption[] = []
+  for (const node of nodes) {
+    if (node.kind === 'chapter') {
+      chapters.push({ id: node.id, number: node.number, title: node.title, sceneId: node.children[0]?.id ?? null })
+    } else {
+      chapters.push(...chaptersOf(node.children))
+    }
+  }
+  return chapters
+}
+
+/** "Capítulo 6" ou "Capítulo 6 · O Mercado". */
+export function chapterLabel(chapter: ChapterOption, withTitle = false): string {
+  return withTitle && chapter.title ? `Capítulo ${chapter.number} · ${chapter.title}` : `Capítulo ${chapter.number}`
 }
 
 /** "Ano 21", "Ano -300" (a tela põe em maiúsculas). */

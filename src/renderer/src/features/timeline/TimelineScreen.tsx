@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { characterName, compareCharacters, type BookCharacter } from '../../../../shared/characters'
 import { eventTitle, type TimelineEvent, type TimelineEventInput } from '../../../../shared/timeline'
 import { GripIcon, PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
@@ -8,16 +9,20 @@ import { useNavigation } from '../../navigation/NavigationProvider'
 import type { BookRoute } from '../../navigation/routes'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { Avatar } from '../characters/Avatar'
 import { useStructure } from '../manuscript/StructureProvider'
 import { EventPanel } from './EventPanel'
 import { StartPanel } from './StartPanel'
 import {
   applyOrder,
+  chapterLabel,
+  chaptersOf,
   moveByStep,
   moveWithinYear,
   placeAfterChange,
   timelineRows,
   yearLabel,
+  type ChapterOption,
   type YearOrder
 } from './timeline'
 import styles from './TimelineScreen.module.css'
@@ -26,8 +31,8 @@ import styles from './TimelineScreen.module.css'
 // vertical, em ordem de ano, com o marco "A história começa" no ano dele. Clicar num
 // evento (ou no marco) abre o painel à direita, onde ele é editado e salvo sozinho.
 // Arrastar um cartão (ou Alt+↑ / Alt+↓) muda a ordem dentro do mesmo ano.
-// O que está aberto fica na rota (com replace). Fica para o T2: as ligações com
-// personagens, capítulos e lugares e a aba "Por personagem".
+// O que está aberto fica na rota (com replace). Os cartões mostram os personagens e
+// capítulos ligados (T2a). Fica para o T2b a aba "Por personagem"; os lugares, para o L1.
 
 type TimelineRoute = Extract<BookRoute, { view: 'timeline' }>
 
@@ -68,6 +73,21 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
     }
   }, [folderName])
 
+  // Os personagens do livro, para os nomes nos cartões e o "+ Adicionar" do painel.
+  const [characters, setCharacters] = useState<BookCharacter[]>([])
+  useEffect(() => {
+    let current = true
+    void window.inkbound
+      .listCharacters(folderName)
+      .catch(() => null)
+      .then((result) => {
+        if (current && result?.status === 'ok') setCharacters([...result.characters].sort(compareCharacters))
+      })
+    return () => {
+      current = false
+    }
+  }, [folderName])
+
   // Mudanças na lista, guardando o resto (o marco, os outros eventos).
   const update = useCallback((change: (events: TimelineEvent[]) => TimelineEvent[]) => {
     setList((previous) => (previous.status === 'ok' ? { ...previous, events: change(previous.events) } : previous))
@@ -98,6 +118,10 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
   const openFirstChapter = firstScene
     ? () => navigate({ name: 'book', folderName, view: 'manuscript', sceneId: firstScene })
     : null
+  const chapters = chaptersOf(nodes)
+  const openChapter = (chapter: ChapterOption) => {
+    if (chapter.sceneId) navigate({ name: 'book', folderName, view: 'manuscript', sceneId: chapter.sceneId })
+  }
 
   function open(changes: { eventId?: string; start?: boolean }) {
     void saver.flush()
@@ -312,6 +336,12 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
                       <span className={styles.cardTitle}>{eventTitle(event)}</span>
                       {event.when.trim() && <span className={styles.cardWhen}>{event.when.trim()}</span>}
                       {event.notes.trim() && <span className={styles.cardNotes}>{event.notes.trim()}</span>}
+                      <CardLinks
+                        event={event}
+                        characters={characters}
+                        chapters={chapters}
+                        onOpenChapter={openChapter}
+                      />
                     </span>
                     <span className={styles.grip} aria-hidden="true">
                       <GripIcon size={14} />
@@ -344,9 +374,12 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
         <EventPanel
           key={selected.id}
           event={selected}
+          characters={characters}
+          chapters={chapters}
           status={saver.status}
           focusTitle={selected.id === created}
           onChange={(next) => change(selected, next)}
+          onOpenChapter={openChapter}
           onClose={() => open({})}
           onTrash={() => void trash(selected)}
         />
@@ -368,7 +401,56 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
   )
 }
 
+interface CardLinksProps {
+  event: TimelineEvent
+  characters: BookCharacter[]
+  chapters: ChapterOption[]
+  onOpenChapter(chapter: ChapterOption): void
+}
+
+/**
+ * No cartão: as iniciais dos personagens (uma por cima da outra), os nomes e as
+ * etiquetas dos capítulos, como no design. A etiqueta do capítulo abre o capítulo (o
+ * cartão é um botão: ela é um texto clicável; pelo teclado, o painel tem o mesmo).
+ */
+function CardLinks({ event, characters, chapters, onOpenChapter }: CardLinksProps) {
+  const people = event.characterIds
+    .map((id) => characters.find((character) => character.id === id))
+    .filter((character): character is BookCharacter => character !== undefined)
+  const linked = event.chapterIds
+    .map((id) => chapters.find((chapter) => chapter.id === id))
+    .filter((chapter): chapter is ChapterOption => chapter !== undefined)
+  if (people.length === 0 && linked.length === 0) return null
+  return (
+    <span className={styles.cardLinks}>
+      {people.length > 0 && (
+        <>
+          <span className={styles.faces}>
+            {people.map((character) => (
+              <Avatar key={character.id} id={character.id} name={character.name} size="tiny" />
+            ))}
+          </span>
+          <span className={styles.names}>{people.map((character) => characterName(character)).join(', ')}</span>
+        </>
+      )}
+      {linked.map((chapter) => (
+        <span
+          key={chapter.id}
+          className={styles.cardChapter}
+          title={`Abrir o ${chapterLabel(chapter, true)}`}
+          onClick={(clickEvent) => {
+            clickEvent.stopPropagation() // abre o capítulo, sem abrir o painel
+            onOpenChapter(chapter)
+          }}
+        >
+          {chapterLabel(chapter)}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 function toInput(event: TimelineEvent): TimelineEventInput {
-  const { title, year, when, notes } = event
-  return { title, year, when, notes }
+  const { title, year, when, notes, characterIds, chapterIds } = event
+  return { title, year, when, notes, characterIds, chapterIds }
 }

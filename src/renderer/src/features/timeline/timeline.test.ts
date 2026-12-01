@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import type { StructureNode } from '../../../../shared/manuscript'
 import type { TimelineEvent } from '../../../../shared/timeline'
 import {
   applyOrder,
+  chapterLabel,
+  chaptersOf,
   moveByStep,
   moveWithinYear,
   placeAfterChange,
@@ -14,8 +17,39 @@ let counter = 0
 function event(title: string, year: number, position: number): TimelineEvent {
   counter += 1
   const createdAt = new Date(Date.UTC(2026, 10, 30, 10, counter)).toISOString()
-  return { id: title, title, year, when: '', notes: '', position, createdAt, updatedAt: createdAt }
+  return {
+    id: title,
+    title,
+    year,
+    when: '',
+    notes: '',
+    position,
+    characterIds: [],
+    chapterIds: [],
+    createdAt,
+    updatedAt: createdAt
+  }
 }
+
+describe('capítulos para ligar', () => {
+  const node = (kind: StructureNode['kind'], id: string, number: number, children: StructureNode[] = [], title = '') =>
+    ({ id, kind, title, number, wordCount: 0, children }) as StructureNode
+
+  it('os capítulos em ordem, também os de dentro das partes, com a primeira cena', () => {
+    const nodes = [
+      node('part', 'p1', 1, [node('chapter', 'c1', 1, [node('scene', 's1', 1), node('scene', 's2', 2)], 'A Partida')]),
+      node('chapter', 'c2', 2, []),
+      node('chapter', 'c3', 3, [node('scene', 's3', 1)])
+    ]
+    const chapters = chaptersOf(nodes)
+    expect(chapters.map((chapter) => [chapter.id, chapter.sceneId])).toEqual([
+      ['c1', 's1'],
+      ['c2', null],
+      ['c3', 's3']
+    ])
+    expect([chapterLabel(chapters[0]!), chapterLabel(chapters[0]!, true)]).toEqual(['Capítulo 1', 'Capítulo 1 · A Partida'])
+  })
+})
 
 const show = (rows: TimelineRow[]) =>
   rows.map((row) => (row.kind === 'start' ? `marco ${row.year}` : `${row.event.title}${row.showYear ? ' (ano)' : ''}`))
