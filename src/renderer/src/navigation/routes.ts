@@ -28,8 +28,16 @@ export type BookRoute =
   // no fim do texto, pronto para continuar escrevendo (ao promover uma seed a livro).
   | { name: 'book'; folderName: string; view: 'brainstorm'; writeAtEnd?: boolean }
   // Manuscrito: a cena aberta (null = nenhuma, ex.: livro ainda sem capítulos).
-  // commentId: "Ir ao trecho" da tela de Comentários — a folha rola até o trecho e abre o comentário.
-  | { name: 'book'; folderName: string; view: 'manuscript'; sceneId: string | null; commentId?: string }
+  // commentId / referenceId: "Ir ao trecho" da tela de Comentários (ou de outra
+  // referência) — a folha rola até o trecho e abre o comentário (ou a referência).
+  | {
+      name: 'book'
+      folderName: string
+      view: 'manuscript'
+      sceneId: string | null
+      commentId?: string
+      referenceId?: string
+    }
   // Histórico de versões do texto de uma cena (no idioma escolhido no Manuscrito).
   | { name: 'book'; folderName: string; view: 'history'; sceneId: string }
   // Personagens do livro. characterId: o da ficha aberta (sem = o primeiro da lista).
@@ -43,17 +51,18 @@ export type BookRoute =
   // Notas do livro ("Ideias que ainda não estão no manuscrito"). filter: o filtro do
   // topo (sem = todas), na rota para o Alt+← voltar com ele.
   | { name: 'book'; folderName: string; view: 'notes'; filter?: NoteFilter }
-  // Comentários do livro, no idioma escolhido. O que está na tela fica na rota, para o
-  // Alt+← voltar à lista como estava: a aba (sem = abertos), o tipo (sem = todos), a
-  // busca e o comentário escolhido (o do painel).
+  // Comentários e referências do livro, no idioma escolhido. O que está na tela fica na
+  // rota, para o Alt+← voltar à lista como estava: a aba (sem = comentários abertos), o
+  // tipo (sem = todos), a busca e o escolhido (o do painel: um comentário ou uma referência).
   | {
       name: 'book'
       folderName: string
       view: 'comments'
-      tab?: 'resolved'
+      tab?: 'resolved' | 'references'
       kind?: CommentKind
       search?: string
       commentId?: string
+      referenceId?: string
     }
 
 // Duas rotas são a mesma tela quando todos os campos são iguais

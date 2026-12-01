@@ -46,7 +46,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | L1 | Lugares: item "Lugares" na sidebar (depois de Linha do tempo); lista por nome com busca (nome ou tipo, sem maiúsculas nem acentos); "Novo lugar" com o cursor no nome; ficha com tipo, nome, informações livres (começam vazias; o mesmo bloco da ficha do personagem), aparições no texto (a mesma regra dos personagens) e notas, salva sozinha; excluir com Desfazer; "(Lugares).md" no backup em Markdown; eventos ligados a lugares: "Lugares" no painel do evento (com "+ Adicionar"), "Lugar · Arken" no cartão, "Lugares: Arken" no Markdown; na ficha do lugar, "Eventos aqui" com ano e título (clicar abre o evento na linha do tempo; Alt+← volta); lugar na lixeira some do evento e a ligação volta com ele |
 | N1 | Notas: item "Notas" na sidebar (depois de Lugares), com o subtítulo "Ideias que ainda não estão no manuscrito."; cartões de papel numa grade, as mais novas primeiro, com a data ("Hoje", "Há 3 dias"); "Nova nota" abre um cartão já em edição; clicar num cartão escreve nele mesmo, salvo enquanto se escreve (Esc ou clicar fora fecha); nota que fica vazia some sem aviso; excluir com Desfazer; "(Notas).md" no backup |
 | N2 | Notas ligadas: "Ligar a…" no cartão em edição (uma busca só com capítulos, personagens, eventos e lugares, cada um com o tipo); as ligações no cartão (o capítulo em verde), com × na edição; clicar abre o que está ligado (Alt+← volta com o filtro); filtros Todas · Capítulos · Personagens · Eventos · Lugares · Sem ligação; quem vai para a lixeira some da nota e volta com o Desfazer; "Ligada a: …" no Markdown. BLOCO COMPLETO |
-| R1 | Referências no texto: selecionar um trecho e apertar Ctrl+L (ou o botão de corrente na barra) abre a busca de capítulos e cenas; o trecho fica sublinhado; clicar nele abre o quadrinho "Referência" com o destino, a primeira frase de lá, "Ir ao trecho" (Alt+← volta), "Trocar o destino" e "Tirar o link"; também no lado a lado; a referência fica dentro do texto (marca com o destino), sem tabela nova no banco |
+| R | Referências no texto: selecionar um trecho e apertar Ctrl+L (ou o botão de corrente na barra) abre a busca de capítulos e cenas; o trecho fica sublinhado; clicar nele abre o quadrinho "Referência" com o destino, a primeira frase de lá, "Ir ao trecho" (Alt+← volta), "Trocar o destino" e "Tirar o link"; também no lado a lado; a referência fica dentro do texto (marca com o destino), sem tabela nova no banco. Aba Referências: a tela "Comentários" virou "Comentários e referências" (o item da sidebar continua "Comentários"), com a terceira aba listando as referências do idioma por capítulo (trecho, destino, "Capítulo 1 · parágrafo 3"), busca no trecho e no destino, painel com "Ir ao trecho" (abre o quadrinho dela) e "Abrir o destino"; o quadrinho da referência mostra "Também referenciado de" (outras que levam ao mesmo lugar). REFERÊNCIAS COMPLETAS |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -58,7 +58,7 @@ O MVP ficou completo em 2026-10-06.
 4. ~~Bloco novo: Commonplace, Story Seeds e Brainstorm~~ (concluído; detalhado abaixo)
 5. ~~Comentários~~ (concluído: CM1 no manuscrito e CM2 a tela "Comentários" do livro)
 6. ~~Personagens, linha do tempo, lugares e notas~~ (concluído; detalhado abaixo)
-7. **Referências** (detalhado abaixo)
+7. ~~Referências~~ (concluído; detalhado abaixo)
 8. O resto do design
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
@@ -87,7 +87,7 @@ capítulo ou cena do livro. Fica no texto de um idioma (como os comentários).
 | R1 | Link no texto: selecionar um trecho e apertar Ctrl+L (ou o botão "Referência" na barra) abre uma busca de capítulos e cenas; o trecho fica sublinhado; clicar nele abre o painel "Referência" com o destino, a primeira frase de lá, "Ir ao trecho" (Alt+← volta), "Trocar o destino" e "Tirar o link"; também no lado a lado |
 | R2 | A tela "Comentários" vira "Comentários e referências", com a aba Referências (todas as do idioma, por capítulo, com o trecho e o destino); o painel da referência mostra "Também referenciado de" |
 
-Ordem: ~~R1~~ → R2.
+Ordem: ~~R1~~ → ~~R2~~.
 
 Decisões de 2026-12-01:
 - O destino é um capítulo ou uma cena (não um trecho exato); "Ir ao trecho" abre o começo dele.

@@ -31,6 +31,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from './characters'
+import type { BookReferencesResult } from './references'
 import type { NoteInput, NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from './notes'
 import type { PlaceInput, PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from './places'
 import type {
@@ -190,6 +191,8 @@ export interface InkboundApi {
   saveBrainstorm(folderName: string, doc: RichTextDoc): Promise<SaveBrainstormResult>
   /** Os comentários do livro num idioma (abertos e resolvidos), com o lugar de cada trecho no texto. */
   listBookComments(folderName: string, language: Language): Promise<BookCommentsResult>
+  /** As referências do livro num idioma (links no texto), na ordem do livro, com o lugar de cada trecho. */
+  listBookReferences(folderName: string, language: Language): Promise<BookReferencesResult>
   /** Os comentários de uma cena num idioma (fora da lixeira). */
   listComments(folderName: string, language: Language, sceneId: string): Promise<CommentListResult>
   /** Cria um comentário num trecho da cena. A marca no texto é posta pela tela. */

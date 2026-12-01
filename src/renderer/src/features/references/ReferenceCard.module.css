@@ -36,3 +36,26 @@
 .actions > button {
   white-space: nowrap;
 }
+
+/* "Também referenciado de" (ManuscriptDark.dc.html, "Also referenced from"). */
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.other {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.other:hover {
+  text-decoration: underline;
+}

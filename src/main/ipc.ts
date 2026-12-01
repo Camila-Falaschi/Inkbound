@@ -17,6 +17,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from '../shared/characters'
+import type { BookReferencesResult } from '../shared/references'
 import type { NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from '../shared/notes'
 import type { PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from '../shared/places'
 import type {
@@ -106,6 +107,7 @@ import {
   saveBookPlace,
   trashBookPlace
 } from './services/place-service'
+import { listBookReferences } from './services/reference-service'
 import { addBookNote, listBookNotes, restoreBookNote, saveBookNote, trashBookNote } from './services/note-service'
 import {
   addBookComment,
@@ -605,6 +607,15 @@ export function registerIpcHandlers(context: IpcContext): void {
         restoreBookPlace(libraryDir, folderName, id, deletedAt)
         return { status: 'restored' }
       })
+  )
+
+  // --- Referências do livro ----------------------------------------------------------
+
+  ipcMain.handle('references:list', (_event, folderName: unknown, language: unknown): BookReferencesResult =>
+    failSafe('ler as referências do livro', () => ({
+      status: 'ok',
+      references: listBookReferences(libraryDir, folderName, language)
+    }))
   )
 
   // --- Notas do livro ----------------------------------------------------------------

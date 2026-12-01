@@ -146,7 +146,7 @@ function bookView(route: BookRoute, structure: StructureState): { viewTitle: str
     case 'trash':
       return { viewTitle: 'Lixeira', screen: <TrashScreen /> }
     case 'comments':
-      return { viewTitle: 'Comentários', screen: <CommentsScreen route={route} /> }
+      return { viewTitle: 'Comentários e referências', screen: <CommentsScreen route={route} /> }
     case 'characters':
       return { viewTitle: 'Personagens', screen: <CharactersScreen route={route} /> }
     case 'timeline':

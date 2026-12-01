@@ -1,12 +1,15 @@
 import type { Editor } from '@tiptap/react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Language } from '../../../../shared/book'
+import type { StructureNode } from '../../../../shared/manuscript'
+import type { BookReference } from '../../../../shared/references'
 import { docPlainText } from '../../../../shared/rich-text'
 import { CloseIcon } from '../../components/icons'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { useStructure } from '../manuscript/StructureProvider'
 import { LinkPicker } from '../timeline/LinkPicker'
+import { referenceWhere } from './list'
 import { markReference, referenceRangesIn, unmarkReference, type ReferenceRange } from './reference-mark'
 import { findTarget, firstSentence, referenceTargets, type ReferenceTarget } from './targets'
 import popover from '../comments/CommentPopover.module.css'
@@ -64,6 +67,23 @@ export function useReferencing(editor: Editor, language: Language, paper: React.
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [editor, start])
+
+  // "Ir ao trecho" (aba Referências, ou "Também referenciado de"): a rota traz a
+  // referência. Quando ela está neste texto (no lado a lado, só a coluna do idioma dela
+  // tem), a folha rola até o trecho e o quadrinho abre. Uma vez só, como nos comentários.
+  const { route } = useNavigation()
+  const wanted = route.name === 'book' && route.view === 'manuscript' ? route.referenceId : undefined
+  const handled = useRef<string | null>(null)
+  useEffect(() => {
+    if (!wanted || handled.current === wanted) return
+    const range = rangeOf(wanted)
+    if (!range) return
+    handled.current = wanted
+    const { node } = editor.view.domAtPos(range.from)
+    const element = node instanceof Element ? node : node.parentElement
+    element?.scrollIntoView({ block: 'center' })
+    setOpen({ mode: 'view', referenceId: wanted })
+  }, [wanted, editor, rangeOf])
 
   // Clicar num trecho ligado abre a referência (se não estiver selecionando texto).
   // Num trecho que também tem comentário aberto, vale o comentário.
@@ -137,12 +157,15 @@ export function useReferencing(editor: Editor, language: Language, paper: React.
       const target = nodes ? findTarget(nodes, targets, range.targetId) : null
       content = (
         <ReferenceCard
+          referenceId={range.referenceId}
+          targetId={range.targetId}
           target={target}
+          nodes={nodes ?? []}
           folderName={folderName}
           language={language}
-          onGo={(sceneId) => {
+          onGo={(sceneId, referenceId) => {
             setOpen(null)
-            navigate({ name: 'book', folderName, view: 'manuscript', sceneId })
+            navigate({ name: 'book', folderName, view: 'manuscript', sceneId, referenceId })
           }}
           onChange={() => setOpen({ mode: 'pick', from: range.from, to: range.to, referenceId: range.referenceId })}
           onRemove={() => {
@@ -172,22 +195,45 @@ export function useReferencing(editor: Editor, language: Language, paper: React.
 }
 
 interface CardProps {
+  referenceId: string
+  targetId: string
   /** Para onde leva; null = o destino não existe mais (foi para a lixeira, por exemplo). */
   target: ReferenceTarget | null
+  nodes: StructureNode[]
   folderName: string
   language: Language
-  onGo(sceneId: string): void
+  /** Abre uma cena; com referenceId, abre também o quadrinho daquela referência. */
+  onGo(sceneId: string, referenceId?: string): void
   onChange(): void
   onRemove(): void
   onClose(): void
 }
 
 /** O quadrinho "Referência" (ManuscriptDark.dc.html, o painel "Reference"). */
-function ReferenceCard({ target, folderName, language, onGo, onChange, onRemove, onClose }: CardProps) {
+function ReferenceCard(props: CardProps) {
+  const { referenceId, targetId, target, nodes, folderName, language, onGo, onChange, onRemove, onClose } = props
   const ref = useRef<HTMLDivElement>(null)
   // A primeira frase do destino, no idioma deste texto. undefined = lendo.
   const [sentence, setSentence] = useState<string | undefined>(undefined)
   const sceneId = target?.sceneId ?? null
+  // "Também referenciado de": as outras referências do livro (neste idioma) que levam
+  // ao mesmo lugar. Lidas do disco: a deste texto que acabou de mudar pode faltar por um
+  // instante, até o salvamento automático gravar.
+  const [others, setOthers] = useState<BookReference[]>([])
+
+  useEffect(() => {
+    let current = true
+    void window.inkbound
+      .listBookReferences(folderName, language)
+      .catch(() => null)
+      .then((result) => {
+        if (!current || result?.status !== 'ok') return
+        setOthers(result.references.filter((item) => item.targetId === targetId && item.referenceId !== referenceId))
+      })
+    return () => {
+      current = false
+    }
+  }, [folderName, language, targetId, referenceId])
 
   useEffect(() => {
     if (!sceneId) return
@@ -265,6 +311,22 @@ function ReferenceCard({ target, folderName, language, onGo, onChange, onRemove,
           Ir ao trecho
         </button>
       </div>
+      {others.length > 0 && (
+        <div className={styles.others}>
+          <span className={styles.leads}>Também referenciado de</span>
+          {others.map((other) => (
+            <button
+              key={other.referenceId}
+              type="button"
+              className={styles.other}
+              title={`“${other.quote}”`}
+              onClick={() => onGo(other.sceneId, other.referenceId)}
+            >
+              {referenceWhere(other, nodes)}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
