@@ -208,6 +208,17 @@ export function PlaceIcon({ size }: IconProps) {
   )
 }
 
+/** Um papel de recado com a ponta dobrada: "Notas" na sidebar do livro. */
+export function NotesIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M5 4h14v10l-6 6H5z" />
+      <path d="M13 20v-6h6" />
+      <path d="M8.5 9h7M8.5 12.5h4" />
+    </Svg>
+  )
+}
+
 /** Balão de fala (comentário), como no "Comment" do design (CommentAdd.dc.html). */
 export function CommentIcon({ size = 15 }: IconProps) {
   return (

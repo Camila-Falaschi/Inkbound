@@ -8,6 +8,7 @@ import type { StructureNode } from '../../shared/manuscript'
 import { isRichTextDoc, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import { listCharacterRows } from '../repositories/character-repo'
 import { listSeedsOnBoard } from '../repositories/library-data-repo'
+import { listNoteRows } from '../repositories/note-repo'
 import { listPlaceRows } from '../repositories/place-repo'
 import { getStoryStartYear, listEventRows } from '../repositories/timeline-repo'
 import { getSeedStoryRow } from '../repositories/seed-story-repo'
@@ -236,6 +237,26 @@ export function exportCharactersMarkdown(db: DatabaseSync, book: Book): string |
     })
     if (relations.length > 0) blocks.push(`**Relações:** ${relations.join(' · ')}`)
     blocks.push(...plainTextToBlocks(character.notes))
+  }
+  return blocks.join('\n\n') + '\n'
+}
+
+// ---------------------------------------------------------------------------
+// Notas
+// ---------------------------------------------------------------------------
+
+/**
+ * As notas do livro em Markdown, as mais novas primeiro, cada uma com o dia em que foi
+ * criada ("## 1 de dezembro de 2026"); null se não há nenhuma (as vazias não contam).
+ */
+export function exportNotesMarkdown(db: DatabaseSync, book: Book): string | null {
+  const notes = listNoteRows(db).filter((note) => note.body.trim() !== '')
+  if (notes.length === 0) return null
+  const day = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+  const blocks = [`# ${escapeHeading(book.title)} — Notas`]
+  for (const note of notes) {
+    blocks.push(`## ${day.format(new Date(note.createdAt))}`)
+    blocks.push(...plainTextToBlocks(note.body))
   }
   return blocks.join('\n\n') + '\n'
 }

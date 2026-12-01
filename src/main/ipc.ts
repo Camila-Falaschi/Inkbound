@@ -17,6 +17,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from '../shared/characters'
+import type { NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from '../shared/notes'
 import type { PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from '../shared/places'
 import type {
   BookCommentsResult,
@@ -105,6 +106,7 @@ import {
   saveBookPlace,
   trashBookPlace
 } from './services/place-service'
+import { addBookNote, listBookNotes, restoreBookNote, saveBookNote, trashBookNote } from './services/note-service'
 import {
   addBookComment,
   editBookComment,
@@ -601,6 +603,33 @@ export function registerIpcHandlers(context: IpcContext): void {
     (_event, folderName: unknown, id: unknown, deletedAt: unknown): RestorePlaceResult =>
       failSafe('restaurar o lugar', () => {
         restoreBookPlace(libraryDir, folderName, id, deletedAt)
+        return { status: 'restored' }
+      })
+  )
+
+  // --- Notas do livro ----------------------------------------------------------------
+
+  ipcMain.handle('notes:list', (_event, folderName: unknown): NoteListResult =>
+    failSafe('ler as notas', () => ({ status: 'ok', notes: listBookNotes(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('notes:add', (_event, folderName: unknown): SaveNoteResult =>
+    failSafe('criar a nota', () => ({ status: 'saved', note: addBookNote(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('notes:save', (_event, folderName: unknown, id: unknown, body: unknown): SaveNoteResult =>
+    failSafe('salvar a nota', () => ({ status: 'saved', note: saveBookNote(libraryDir, folderName, id, body) }))
+  )
+
+  ipcMain.handle('notes:trash', (_event, folderName: unknown, id: unknown): TrashNoteResult =>
+    failSafe('excluir a nota', () => ({ status: 'trashed', deletedAt: trashBookNote(libraryDir, folderName, id) }))
+  )
+
+  ipcMain.handle(
+    'notes:restore',
+    (_event, folderName: unknown, id: unknown, deletedAt: unknown): RestoreNoteResult =>
+      failSafe('restaurar a nota', () => {
+        restoreBookNote(libraryDir, folderName, id, deletedAt)
         return { status: 'restored' }
       })
   )

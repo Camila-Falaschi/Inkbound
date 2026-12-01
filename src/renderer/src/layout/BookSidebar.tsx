@@ -5,6 +5,7 @@ import {
   CommentIcon,
   LockIcon,
   ManuscriptIcon,
+  NotesIcon,
   OverviewIcon,
   PlaceIcon,
   SwitchIcon,
@@ -128,6 +129,15 @@ export function BookSidebar() {
         >
           <PlaceIcon />
           Lugares
+        </button>
+        <button
+          type="button"
+          className={styles.item}
+          aria-current={route.name === 'book' && route.view === 'notes' ? 'page' : undefined}
+          onClick={() => navigate({ name: 'book', folderName, view: 'notes' })}
+        >
+          <NotesIcon />
+          Notas
         </button>
         <button
           type="button"

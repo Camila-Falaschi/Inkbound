@@ -31,6 +31,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from './characters'
+import type { NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from './notes'
 import type { PlaceInput, PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from './places'
 import type {
   AddFragmentResult,
@@ -236,6 +237,19 @@ export interface InkboundApi {
   trashPlace(folderName: string, id: string): Promise<TrashPlaceResult>
   /** Desfaz a exclusão de um lugar. */
   restorePlace(folderName: string, id: string, deletedAt: string): Promise<RestorePlaceResult>
+
+  // Notas do livro (valem para os dois idiomas).
+
+  /** As notas do livro (fora da lixeira), as mais novas primeiro. */
+  listNotes(folderName: string): Promise<NoteListResult>
+  /** Cria uma nota vazia (o cartão abre em edição). */
+  addNote(folderName: string): Promise<SaveNoteResult>
+  /** Grava o texto de uma nota (o salvamento automático do cartão). */
+  saveNote(folderName: string, id: string, body: string): Promise<SaveNoteResult>
+  /** Põe uma nota na lixeira. Devolve a data da exclusão, para o Desfazer. */
+  trashNote(folderName: string, id: string): Promise<TrashNoteResult>
+  /** Desfaz a exclusão de uma nota. */
+  restoreNote(folderName: string, id: string, deletedAt: string): Promise<RestoreNoteResult>
 
   // Linha do tempo do livro (vale para os dois idiomas).
 

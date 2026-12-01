@@ -39,6 +39,8 @@ export type BookRoute =
   | { name: 'book'; folderName: string; view: 'timeline'; eventId?: string; start?: boolean; characterId?: string }
   // Lugares do livro. placeId: o da ficha aberta (sem = o primeiro da lista).
   | { name: 'book'; folderName: string; view: 'places'; placeId?: string }
+  // Notas do livro ("Ideias que ainda não estão no manuscrito").
+  | { name: 'book'; folderName: string; view: 'notes' }
   // Comentários do livro, no idioma escolhido. O que está na tela fica na rota, para o
   // Alt+← voltar à lista como estava: a aba (sem = abertos), o tipo (sem = todos), a
   // busca e o comentário escolhido (o do painel).
