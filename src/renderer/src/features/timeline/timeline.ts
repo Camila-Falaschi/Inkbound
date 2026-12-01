@@ -1,12 +1,33 @@
 import { compareEvents, type TimelineEvent } from '../../../../shared/timeline'
 
-// A linha do tempo na tela: a ordem, o rótulo do ano e o lugar de um evento que mudou
-// de ano. Funções puras: recebem os eventos já carregados.
+// A linha do tempo na tela: a ordem, o marco "A história começa", o rótulo do ano, o
+// lugar de um evento que mudou de ano e a ordem nova ao arrastar. Funções puras.
 
-/** Os eventos em ordem, cada um dizendo se mostra o ano (só o primeiro de cada ano mostra). */
-export function timelineRows(events: TimelineEvent[]): { event: TimelineEvent; showYear: boolean }[] {
+/** Uma linha da tela: um evento ou o marco "A história começa". */
+export type TimelineRow =
+  | { kind: 'event'; event: TimelineEvent; showYear: boolean }
+  | { kind: 'start'; year: number }
+
+/**
+ * Os eventos em ordem, com o marco antes dos eventos do ano dele (ou no fim). O ano
+ * aparece só na primeira linha de cada ano (o marco conta como a primeira do ano dele).
+ */
+export function timelineRows(events: TimelineEvent[], storyStart: number | null = null): TimelineRow[] {
   const sorted = [...events].sort(compareEvents)
-  return sorted.map((event, index) => ({ event, showYear: index === 0 || sorted[index - 1]?.year !== event.year }))
+  const rows: TimelineRow[] = []
+  let startShown = storyStart === null
+  let lastYear: number | undefined
+  for (const event of sorted) {
+    if (!startShown && storyStart !== null && event.year >= storyStart) {
+      rows.push({ kind: 'start', year: storyStart })
+      startShown = true
+      lastYear = storyStart
+    }
+    rows.push({ kind: 'event', event, showYear: event.year !== lastYear })
+    lastYear = event.year
+  }
+  if (!startShown && storyStart !== null) rows.push({ kind: 'start', year: storyStart })
+  return rows
 }
 
 /**
@@ -17,6 +38,60 @@ export function placeAfterChange(events: TimelineEvent[], previous: TimelineEven
   if (next.year === previous.year) return next
   const positions = events.filter((event) => event.year === next.year && event.id !== next.id).map((e) => e.position)
   return { ...next, position: positions.length > 0 ? Math.max(...positions) + 1 : 0 }
+}
+
+/** A ordem nova de um ano: os ids na ordem em que ficam. null = não muda nada. */
+export interface YearOrder {
+  year: number
+  ids: string[]
+}
+
+// Os ids de um ano, na ordem de agora.
+function idsOfYear(events: TimelineEvent[], year: number): string[] {
+  return events
+    .filter((event) => event.year === year)
+    .sort(compareEvents)
+    .map((event) => event.id)
+}
+
+/**
+ * Arrastar: o evento vai para antes ou depois de outro, do mesmo ano (arrastar não muda
+ * o ano). null se os dois não são do mesmo ano, ou se nada mudaria.
+ */
+export function moveWithinYear(
+  events: TimelineEvent[],
+  draggedId: string,
+  targetId: string,
+  place: 'before' | 'after'
+): YearOrder | null {
+  const dragged = events.find((event) => event.id === draggedId)
+  const target = events.find((event) => event.id === targetId)
+  if (!dragged || !target || dragged.id === target.id || dragged.year !== target.year) return null
+  const before = idsOfYear(events, dragged.year)
+  const ids = before.filter((id) => id !== draggedId)
+  ids.splice(ids.indexOf(targetId) + (place === 'after' ? 1 : 0), 0, draggedId)
+  return ids.join() === before.join() ? null : { year: dragged.year, ids }
+}
+
+/** Alt+↑ / Alt+↓: o evento sobe ou desce uma casa dentro do ano. null = já está na ponta. */
+export function moveByStep(events: TimelineEvent[], id: string, step: -1 | 1): YearOrder | null {
+  const event = events.find((item) => item.id === id)
+  if (!event) return null
+  const ids = idsOfYear(events, event.year)
+  const index = ids.indexOf(id)
+  const to = index + step
+  if (to < 0 || to >= ids.length) return null
+  ids.splice(index, 1)
+  ids.splice(to, 0, id)
+  return { year: event.year, ids }
+}
+
+/** Os eventos com as posições da ordem nova (para a tela mudar na hora). */
+export function applyOrder(events: TimelineEvent[], order: YearOrder): TimelineEvent[] {
+  return events.map((event) => {
+    const position = order.ids.indexOf(event.id)
+    return position >= 0 ? { ...event, position } : event
+  })
 }
 
 /** "Ano 21", "Ano -300" (a tela põe em maiúsculas). */

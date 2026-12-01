@@ -3,11 +3,15 @@ import type { DatabaseSync } from 'node:sqlite'
 import { MAX_YEAR, type TimelineEvent, type TimelineEventInput } from '../../shared/timeline'
 import { touchBook } from '../repositories/book-repo'
 import {
+  eventIdsIn,
   getEventRow,
+  getStoryStartYear,
   insertEvent,
   listEventRows,
   markEventDeleted,
   nextPositionIn,
+  setEventPositions,
+  setStoryStartYear,
   undeleteEvent,
   updateEvent
 } from '../repositories/timeline-repo'
@@ -16,7 +20,7 @@ import { withBook } from './library-service'
 import { StructureError } from './manuscript-service'
 import { asRecordId, freeText, oneLine } from './text-input'
 
-// Linha do tempo do livro (etapa T1a; ver a migração 009 e shared/timeline.ts).
+// Linha do tempo do livro (etapas T1a e T1b; ver as migrações 009 e 010 e shared/timeline.ts).
 // O painel do evento salva sozinho enquanto ela escreve: cada salvamento manda o evento
 // inteiro, e aqui ele é conferido e gravado de uma vez.
 
@@ -70,10 +74,53 @@ export function restoreEvent(db: DatabaseSync, id: string, deletedAt: unknown, n
   if (!undeleteEvent(db, id, deletedAt, now)) throw new StructureError('Este evento não está mais na lixeira.')
 }
 
+/**
+ * A nova ordem dos eventos de um ano (ela arrastou). A lista precisa ter exatamente os
+ * eventos daquele ano: arrastar não muda o ano (isso é no painel).
+ */
+export function reorderEvents(db: DatabaseSync, year: unknown, ids: unknown, now = new Date()): TimelineEvent[] {
+  if (!isYear(year)) throw new StructureError('Pedido inválido: ano sem número.')
+  const order = Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []
+  const current = eventIdsIn(db, year)
+  const same = order.length === current.length && new Set(order).size === order.length && order.every((id) => current.includes(id))
+  if (!same) throw new StructureError('A linha do tempo mudou enquanto você arrastava. Tente de novo.')
+  transaction(db, () => {
+    setEventPositions(db, order, now)
+    touchBook(db, now)
+  })
+  return listEventRows(db)
+}
+
+/** O ano do marco "A história começa" (null = sem marco). */
+export function getStoryStart(db: DatabaseSync): number | null {
+  return getStoryStartYear(db)
+}
+
+/** Põe o marco num ano, ou tira (null). */
+export function setStoryStart(db: DatabaseSync, year: unknown, now = new Date()): number | null {
+  if (year !== null && !isYear(year)) throw new StructureError('O ano precisa ser um número inteiro (pode ser negativo).')
+  transaction(db, () => {
+    setStoryStartYear(db, year)
+    touchBook(db, now)
+  })
+  return getStoryStartYear(db)
+}
+
 // --- Pedidos da tela (pelo IPC): abrem o livro pela pasta, conferem e fecham ----------
 
-export function listBookTimeline(libraryDir: string, folderName: unknown): TimelineEvent[] {
-  return withBook(libraryDir, folderName, (db) => listTimeline(db))
+export function listBookTimeline(
+  libraryDir: string,
+  folderName: unknown
+): { events: TimelineEvent[]; storyStart: number | null } {
+  return withBook(libraryDir, folderName, (db) => ({ events: listTimeline(db), storyStart: getStoryStart(db) }))
+}
+
+export function reorderBookEvents(libraryDir: string, folderName: unknown, year: unknown, ids: unknown): TimelineEvent[] {
+  return withBook(libraryDir, folderName, (db) => reorderEvents(db, year, ids))
+}
+
+export function setBookStoryStart(libraryDir: string, folderName: unknown, year: unknown): number | null {
+  return withBook(libraryDir, folderName, (db) => setStoryStart(db, year))
 }
 
 export function addBookEvent(libraryDir: string, folderName: unknown, year: unknown): TimelineEvent {

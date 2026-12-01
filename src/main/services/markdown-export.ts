@@ -7,7 +7,7 @@ import type { StructureNode } from '../../shared/manuscript'
 import { isRichTextDoc, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import { listCharacterRows } from '../repositories/character-repo'
 import { listSeedsOnBoard } from '../repositories/library-data-repo'
-import { listEventRows } from '../repositories/timeline-repo'
+import { getStoryStartYear, listEventRows } from '../repositories/timeline-repo'
 import { getSeedStoryRow } from '../repositories/seed-story-repo'
 import { getBrainstorm } from './brainstorm-service'
 import { getSceneText, getStructure } from './manuscript-service'
@@ -247,11 +247,19 @@ export function exportTimelineMarkdown(db: DatabaseSync, book: Book): string | n
   const events = listEventRows(db)
   if (events.length === 0) return null
   const blocks = [`# ${escapeHeading(book.title)} — Linha do tempo`]
+  // O marco "A história começa" fica antes dos eventos do ano dele (ou no fim).
+  const start = getStoryStartYear(db)
+  let startShown = start === null
   for (const event of events) {
+    if (!startShown && start !== null && event.year >= start) {
+      blocks.push(`## Ano ${start} · A história começa`)
+      startShown = true
+    }
     blocks.push(`## Ano ${event.year} · ${escapeHeading(eventTitle(event))}`)
     if (event.when) blocks.push(`*${escapeInline(event.when)}*`)
     blocks.push(...plainTextToBlocks(event.notes))
   }
+  if (!startShown && start !== null) blocks.push(`## Ano ${start} · A história começa`)
   return blocks.join('\n\n') + '\n'
 }
 

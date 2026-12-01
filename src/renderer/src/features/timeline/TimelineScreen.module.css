@@ -122,8 +122,7 @@
   min-width: 0;
   max-width: 560px;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  gap: 12px;
   padding: 14px 16px;
   border: 1px solid var(--color-border-subtle);
   border-radius: 10px;
@@ -139,6 +138,40 @@
 .card[aria-pressed='true'] {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+}
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* A alça ⋮⋮: o cartão inteiro arrasta; ela só mostra que dá. */
+.grip {
+  flex: none;
+  padding-top: 2px;
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+  cursor: grab;
+}
+
+.card:hover .grip {
+  opacity: 1;
+}
+
+/* Arrastando: o cartão que se move fica apagado; uma linha mostra onde ele vai cair. */
+.item[data-dragging] .card {
+  opacity: 0.45;
+}
+
+.card[data-drop='before'] {
+  box-shadow: 0 -3px 0 0 var(--color-accent);
+}
+
+.card[data-drop='after'] {
+  box-shadow: 0 3px 0 0 var(--color-accent);
 }
 
 .cardTitle {
@@ -165,12 +198,90 @@
   white-space: pre-line;
 }
 
+/* O marco "A história começa": um losango escuro na linha e o cartão escuro do design. */
+.diamond {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  margin-top: 18px;
+  margin-right: -4px;
+  margin-left: -5px;
+  background: var(--color-text);
+  transform: rotate(45deg);
+}
+
+.startCard {
+  flex: 1;
+  min-width: 0;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.startCard[data-selected] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+
+.startMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.startLabel {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-bg) 75%, var(--color-text));
+}
+
+.startTitle {
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+.startOpen {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--color-bg) 30%, var(--color-text));
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: inherit;
+}
+
+.startOpen:hover {
+  background: color-mix(in srgb, var(--color-bg) 12%, var(--color-text));
+}
+
+.endButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: 11px;
+}
+
 .addAfter {
   display: flex;
   align-items: center;
   gap: 8px;
   height: 36px;
-  margin-left: 11px;
   padding: 0 14px;
   border: 1px dashed var(--color-border-strong);
   border-radius: 8px;
@@ -222,6 +333,27 @@
 }
 
 .close:hover {
+  background: var(--color-hover);
+}
+
+.panelText {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.secondaryButton {
+  align-self: flex-start;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.secondaryButton:hover {
   background: var(--color-hover);
 }
 

@@ -13,8 +13,10 @@ import type {
   TrashCommentResult
 } from './comments'
 import type {
+  ReorderTimelineResult,
   RestoreTimelineEventResult,
   SaveTimelineEventResult,
+  StoryStartResult,
   TimelineEventInput,
   TimelineListResult,
   TrashTimelineEventResult
@@ -223,8 +225,12 @@ export interface InkboundApi {
 
   // Linha do tempo do livro (vale para os dois idiomas).
 
-  /** Os eventos do livro, na ordem da linha do tempo (ano, depois a ordem no ano). */
+  /** Os eventos do livro, na ordem da linha do tempo (ano, depois a ordem no ano), e o ano do marco. */
   listTimeline(folderName: string): Promise<TimelineListResult>
+  /** A nova ordem dos eventos de um ano (todos os daquele ano, na ordem nova). */
+  reorderTimeline(folderName: string, year: number, ids: string[]): Promise<ReorderTimelineResult>
+  /** Põe o marco "A história começa" num ano, ou tira (null). */
+  setStoryStart(folderName: string, year: number | null): Promise<StoryStartResult>
   /** Cria um evento sem título no ano pedido (sem ano: o do último evento, ou 0). */
   addTimelineEvent(folderName: string, year?: number): Promise<SaveTimelineEventResult>
   /** Grava o evento inteiro (o salvamento automático do painel). */

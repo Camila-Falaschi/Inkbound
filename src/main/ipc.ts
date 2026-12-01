@@ -2,8 +2,10 @@ import { existsSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
+  ReorderTimelineResult,
   RestoreTimelineEventResult,
   SaveTimelineEventResult,
+  StoryStartResult,
   TimelineListResult,
   TrashTimelineEventResult
 } from '../shared/timeline'
@@ -79,8 +81,10 @@ import { bookAppearances } from './services/appearances'
 import {
   addBookEvent,
   listBookTimeline,
+  reorderBookEvents,
   restoreBookEvent,
   saveBookEvent,
+  setBookStoryStart,
   trashBookEvent
 } from './services/timeline-service'
 import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-service'
@@ -569,7 +573,18 @@ export function registerIpcHandlers(context: IpcContext): void {
   // --- Linha do tempo do livro ---------------------------------------------------------
 
   ipcMain.handle('timeline:list', (_event, folderName: unknown): TimelineListResult =>
-    failSafe('ler a linha do tempo', () => ({ status: 'ok', events: listBookTimeline(libraryDir, folderName) }))
+    failSafe('ler a linha do tempo', () => ({ status: 'ok', ...listBookTimeline(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('timeline:reorder', (_event, folderName: unknown, year: unknown, ids: unknown): ReorderTimelineResult =>
+    failSafe('mudar a ordem dos eventos', () => ({ status: 'ok', events: reorderBookEvents(libraryDir, folderName, year, ids) }))
+  )
+
+  ipcMain.handle('timeline:set-start', (_event, folderName: unknown, year: unknown): StoryStartResult =>
+    failSafe('marcar onde a história começa', () => ({
+      status: 'saved',
+      storyStart: setBookStoryStart(libraryDir, folderName, year)
+    }))
   )
 
   ipcMain.handle('timeline:add', (_event, folderName: unknown, year: unknown): SaveTimelineEventResult =>

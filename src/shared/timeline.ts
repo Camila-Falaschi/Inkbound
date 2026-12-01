@@ -38,7 +38,15 @@ export function compareEvents(a: TimelineEvent, b: TimelineEvent): number {
 /** Maior e menor ano aceitos (só para impedir um número absurdo). */
 export const MAX_YEAR = 1_000_000_000
 
-export type TimelineListResult = { status: 'ok'; events: TimelineEvent[] } | { status: 'failed'; message: string }
+/** A linha do tempo inteira: os eventos e o ano do marco "A história começa" (null = sem marco). */
+export type TimelineListResult =
+  | { status: 'ok'; events: TimelineEvent[]; storyStart: number | null }
+  | { status: 'failed'; message: string }
+
+export type StoryStartResult = { status: 'saved'; storyStart: number | null } | { status: 'failed'; message: string }
+
+/** Resposta ao arrastar: os eventos de novo, com as posições novas. */
+export type ReorderTimelineResult = { status: 'ok'; events: TimelineEvent[] } | { status: 'failed'; message: string }
 
 export type SaveTimelineEventResult = { status: 'saved'; event: TimelineEvent } | { status: 'failed'; message: string }
 

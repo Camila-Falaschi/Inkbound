@@ -10,7 +10,17 @@ import { MIGRATIONS } from '../storage/migrations'
 import { removeTempDir } from '../test-helpers'
 import { StructureError } from './manuscript-service'
 import { exportTimelineMarkdown } from './markdown-export'
-import { addEvent, asEventInput, listTimeline, restoreEvent, saveEvent, trashEvent } from './timeline-service'
+import {
+  addEvent,
+  asEventInput,
+  getStoryStart,
+  listTimeline,
+  reorderEvents,
+  restoreEvent,
+  saveEvent,
+  setStoryStart,
+  trashEvent
+} from './timeline-service'
 
 const info: BookInfo = {
   title: 'O Último Dragão',
@@ -43,8 +53,8 @@ function event(title: string, year: number, extra: Record<string, unknown> = {})
 const titles = () => listTimeline(db).map((item) => `${item.year}:${item.title}`)
 
 describe('linha do tempo', () => {
-  it('a migração 9 é a última (livros antigos ganham a tabela ao abrir)', () => {
-    expect(MIGRATIONS.at(-1)?.name).toBe('009_timeline')
+  it('as migrações 9 e 10 são as últimas (livros antigos ganham as tabelas ao abrir)', () => {
+    expect(MIGRATIONS.slice(-2).map((migration) => migration.name)).toEqual(['009_timeline', '010_timeline_start'])
   })
 
   it('um evento novo nasce sem título, no ano pedido; sem ano, no do último evento (ou 0)', () => {
@@ -111,6 +121,38 @@ describe('linha do tempo', () => {
   })
 })
 
+describe('arrastar e o marco', () => {
+  it('arrastar muda a ordem dentro do ano', () => {
+    const meet = event('Luna conhece Kael', 21)
+    const letter = event('A carta chega', 21)
+    const war = event('A Grande Guerra', 0)
+    reorderEvents(db, 21, [letter.id, meet.id])
+    expect(titles()).toEqual(['0:A Grande Guerra', '21:A carta chega', '21:Luna conhece Kael'])
+    // Mudar de ano depois continua indo para o fim do ano novo.
+    saveEvent(db, war.id, { title: 'A Grande Guerra', year: 21, when: '', notes: '' })
+    expect(titles().at(-1)).toBe('21:A Grande Guerra')
+  })
+
+  it('recusa uma ordem que não tem exatamente os eventos daquele ano', () => {
+    const meet = event('Luna conhece Kael', 21)
+    const letter = event('A carta chega', 21)
+    const war = event('A Grande Guerra', 0)
+    expect(() => reorderEvents(db, 21, [meet.id])).toThrow(StructureError)
+    expect(() => reorderEvents(db, 21, [meet.id, letter.id, war.id])).toThrow(StructureError)
+    expect(() => reorderEvents(db, 21, [meet.id, meet.id])).toThrow(StructureError)
+    expect(() => reorderEvents(db, '21', [letter.id, meet.id])).toThrow(StructureError)
+  })
+
+  it('o marco começa vazio, vai para um ano e sai', () => {
+    expect(getStoryStart(db)).toBeNull()
+    expect(setStoryStart(db, 22)).toBe(22)
+    expect(setStoryStart(db, -5)).toBe(-5)
+    expect(setStoryStart(db, null)).toBeNull()
+    expect(() => setStoryStart(db, 2.5)).toThrow(StructureError)
+    expect(() => setStoryStart(db, '22')).toThrow(StructureError)
+  })
+})
+
 describe('linha do tempo no Markdown do backup', () => {
   function book(): Book {
     const found = getBook(db)
@@ -134,5 +176,21 @@ describe('linha do tempo no Markdown do backup', () => {
         'Só em flashback.\\\nNo mercado do rio.'
       ].join('\n\n') + '\n'
     )
+  })
+
+  it('o marco entra antes dos eventos do ano dele, ou no fim', () => {
+    event('Os primeiros reis', -300)
+    event('A carta chega', 22)
+    setStoryStart(db, 22)
+    expect(exportTimelineMarkdown(db, book())).toBe(
+      [
+        '# O Último Dragão — Linha do tempo',
+        '## Ano -300 · Os primeiros reis',
+        '## Ano 22 · A história começa',
+        '## Ano 22 · A carta chega'
+      ].join('\n\n') + '\n'
+    )
+    setStoryStart(db, 40)
+    expect(exportTimelineMarkdown(db, book())?.trimEnd().endsWith('## Ano 40 · A história começa')).toBe(true)
   })
 })

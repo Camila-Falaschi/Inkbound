@@ -63,6 +63,33 @@ export function markEventDeleted(db: DatabaseSync, id: string, deletedAt: string
   return Number(result.changes) > 0
 }
 
+/** Os ids dos eventos de um ano (fora da lixeira), na ordem de agora. */
+export function eventIdsIn(db: DatabaseSync, year: number): string[] {
+  return (
+    db
+      .prepare('SELECT id FROM timeline_event WHERE year = ? AND deleted_at IS NULL ORDER BY position, created_at, rowid')
+      .all(year) as unknown as { id: string }[]
+  ).map((row) => row.id)
+}
+
+/** Grava a ordem: cada id recebe a sua posição na lista (0, 1, 2...). */
+export function setEventPositions(db: DatabaseSync, ids: string[], now: Date): void {
+  const update = db.prepare('UPDATE timeline_event SET position = :position, updated_at = :now WHERE id = :id')
+  ids.forEach((id, position) => update.run({ id, position, now: now.toISOString() }))
+}
+
+/** O ano do marco "A história começa", ou null (sem marco). */
+export function getStoryStartYear(db: DatabaseSync): number | null {
+  const row = db.prepare('SELECT story_start_year AS year FROM timeline_settings WHERE id = 1').get() as
+    | { year: number | null }
+    | undefined
+  return row?.year ?? null
+}
+
+export function setStoryStartYear(db: DatabaseSync, year: number | null): void {
+  db.prepare('UPDATE timeline_settings SET story_start_year = ? WHERE id = 1').run(year)
+}
+
 /** Tira da lixeira, se a data da exclusão for a mesma (o Desfazer daquela exclusão). */
 export function undeleteEvent(db: DatabaseSync, id: string, deletedAt: string, now: Date): boolean {
   const result = db
