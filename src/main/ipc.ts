@@ -18,6 +18,7 @@ import type {
   TrashCharacterResult
 } from '../shared/characters'
 import type { BookReferencesResult } from '../shared/references'
+import type { RestoreRecordResult, TrashedRecordsResult } from '../shared/trash'
 import type { NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from '../shared/notes'
 import type { PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from '../shared/places'
 import type {
@@ -108,6 +109,7 @@ import {
   trashBookPlace
 } from './services/place-service'
 import { listBookReferences } from './services/reference-service'
+import { listBookTrashedRecords, restoreBookRecord } from './services/record-trash-service'
 import { addBookNote, listBookNotes, restoreBookNote, saveBookNote, trashBookNote } from './services/note-service'
 import {
   addBookComment,
@@ -469,6 +471,23 @@ export function registerIpcHandlers(context: IpcContext): void {
       status: 'ok',
       entries: listBookTrash(libraryDir, folderName, language)
     }))
+  )
+
+  // O resto da lixeira (D1): personagens, lugares, eventos, notas e comentários.
+  ipcMain.handle('trash:list-records', (_event, folderName: unknown, language: unknown): TrashedRecordsResult =>
+    failSafe('ler a lixeira do livro', () => ({
+      status: 'ok',
+      records: listBookTrashedRecords(libraryDir, folderName, language)
+    }))
+  )
+
+  ipcMain.handle(
+    'trash:restore-record',
+    (_event, folderName: unknown, kind: unknown, id: unknown, deletedAt: unknown): RestoreRecordResult =>
+      failSafe('restaurar da lixeira', () => {
+        restoreBookRecord(libraryDir, folderName, kind, id, deletedAt)
+        return { status: 'restored' }
+      })
   )
 
   ipcMain.handle(

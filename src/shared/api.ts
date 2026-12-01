@@ -32,6 +32,7 @@ import type {
   TrashCharacterResult
 } from './characters'
 import type { BookReferencesResult } from './references'
+import type { RecordKind, RestoreRecordResult, TrashedRecordsResult } from './trash'
 import type { NoteInput, NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from './notes'
 import type { PlaceInput, PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from './places'
 import type {
@@ -180,6 +181,10 @@ export interface InkboundApi {
   trashItem(folderName: string, itemId: string): Promise<TrashItemResult>
   /** A lixeira do livro: uma entrada por exclusão que dá para restaurar, a mais recente primeiro. */
   listTrash(folderName: string, language: Language): Promise<TrashListResult>
+  /** O resto da lixeira: personagens, lugares, eventos, notas e comentários (do idioma), o mais recente primeiro. */
+  listTrashedRecords(folderName: string, language: Language): Promise<TrashedRecordsResult>
+  /** Tira da lixeira um personagem, lugar, evento, nota ou comentário (com a data da exclusão). */
+  restoreTrashedRecord(folderName: string, kind: RecordKind, id: string, deletedAt: string): Promise<RestoreRecordResult>
   /** Desfaz uma exclusão (com a "deletedAt" devolvida por trashItem). */
   restoreItem(folderName: string, itemId: string, deletedAt: string): Promise<StructureChangeResult>
 

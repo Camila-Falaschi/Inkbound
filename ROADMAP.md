@@ -47,6 +47,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | N1 | Notas: item "Notas" na sidebar (depois de Lugares), com o subtítulo "Ideias que ainda não estão no manuscrito."; cartões de papel numa grade, as mais novas primeiro, com a data ("Hoje", "Há 3 dias"); "Nova nota" abre um cartão já em edição; clicar num cartão escreve nele mesmo, salvo enquanto se escreve (Esc ou clicar fora fecha); nota que fica vazia some sem aviso; excluir com Desfazer; "(Notas).md" no backup |
 | N2 | Notas ligadas: "Ligar a…" no cartão em edição (uma busca só com capítulos, personagens, eventos e lugares, cada um com o tipo); as ligações no cartão (o capítulo em verde), com × na edição; clicar abre o que está ligado (Alt+← volta com o filtro); filtros Todas · Capítulos · Personagens · Eventos · Lugares · Sem ligação; quem vai para a lixeira some da nota e volta com o Desfazer; "Ligada a: …" no Markdown. BLOCO COMPLETO |
 | R | Referências no texto: selecionar um trecho e apertar Ctrl+L (ou o botão de corrente na barra) abre a busca de capítulos e cenas; o trecho fica sublinhado; clicar nele abre o quadrinho "Referência" com o destino, a primeira frase de lá, "Ir ao trecho" (Alt+← volta), "Trocar o destino" e "Tirar o link"; também no lado a lado; a referência fica dentro do texto (marca com o destino), sem tabela nova no banco. Aba Referências: a tela "Comentários" virou "Comentários e referências" (o item da sidebar continua "Comentários"), com a terceira aba listando as referências do idioma por capítulo (trecho, destino, "Capítulo 1 · parágrafo 3"), busca no trecho e no destino, painel com "Ir ao trecho" (abre o quadrinho dela) e "Abrir o destino"; o quadrinho da referência mostra "Também referenciado de" (outras que levam ao mesmo lugar). REFERÊNCIAS COMPLETAS |
+| D1 | Lixeira completa: a Lixeira do livro mostra numa lista só (a exclusão mais recente primeiro, com filtros por tipo) as partes, capítulos e cenas e também os personagens, lugares, eventos, notas e comentários (do idioma escolhido) excluídos, cada um com "Restaurar"; notas que ficaram vazias (descartadas sozinhas) não aparecem |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -59,7 +60,7 @@ O MVP ficou completo em 2026-10-06.
 5. ~~Comentários~~ (concluído: CM1 no manuscrito e CM2 a tela "Comentários" do livro)
 6. ~~Personagens, linha do tempo, lugares e notas~~ (concluído; detalhado abaixo)
 7. ~~Referências~~ (concluído; detalhado abaixo)
-8. O resto do design
+8. **O resto do design** (detalhado abaixo)
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
 editor, o histórico é o que protege a escrita. Pelo mesmo motivo, a lixeira vem logo no começo.
@@ -70,6 +71,35 @@ altura do parágrafo 3 do outro) e recolher a sidebar para ganhar espaço. Entra
 Fora por enquanto: "Mover para…" (levar um capítulo para dentro de uma parte, ou uma cena para
 outro capítulo). O livro deve ter só capítulos, e "Mover para cima/baixo" já reordena.
 Se fizer falta, entra junto com o arrastar e soltar na árvore.
+
+---
+
+## O resto do design
+
+Decidido com a Camila em 2026-12-01: o que sobrou das telas do design (e dos pendentes do
+ROADMAP) que entra. Cada etapa traz as suas decisões pequenas antes de começar.
+
+Código das etapas: **D**.
+
+| Etapa | O que faz |
+|---|---|
+| D1 | Lixeira completa: a Lixeira do livro mostra também personagens, lugares, eventos e notas excluídos, para restaurar depois que o aviso com Desfazer some |
+| D2 | Busca rápida (Ctrl+K, do design): um campo que pula para qualquer capítulo, personagem, lugar, evento ou nota digitando parte do nome |
+| D3 | Modo foco (do design): só a folha, sem sidebar e barras; Esc sai |
+| D4 | Lado a lado melhor: "Alinhar parágrafos" (o parágrafo 3 de um idioma na altura do 3 do outro) e recolher a sidebar num trilho fino |
+| D5 | A palavra "Ano" da linha do tempo escolhida por livro ("Era", "Ciclo"...) |
+| D6 | Cor de destaque escolhida (do design: verde, terracota, azul, ocre) |
+| D7 | Imagem no retrato do personagem (no lugar do círculo com a inicial), copiada para a pasta do livro |
+| D8 | Ilustrações (Illustrations.dc.html): imagens do livro, colocadas depois de um capítulo ou cena, com exibição e prévia |
+
+Ordem: ~~D1~~ → D2 → D3 → D4 → D5 → D6 → D7 → D8 (proteção primeiro; as imagens no fim, porque
+o retrato e as ilustrações usam a mesma base de copiar imagens para a pasta do livro).
+
+Fica de fora: o corretor gramatical do design (precisaria de dicionário e regras de gramática
+offline para os dois idiomas).
+
+Decisões de 2026-12-01:
+- Lixeira (D1): os comentários excluídos também entram; uma lista só, a mais recente primeiro, com filtros por tipo. Nada é apagado para sempre.
 
 ---
 

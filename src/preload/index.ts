@@ -53,6 +53,9 @@ const api: InkboundApi = {
   getTrashSummary: (folderName, itemId) => ipcRenderer.invoke('structure:trash-summary', folderName, itemId),
   trashItem: (folderName, itemId) => ipcRenderer.invoke('structure:trash', folderName, itemId),
   listTrash: (folderName, language) => ipcRenderer.invoke('structure:trash-list', folderName, language),
+  listTrashedRecords: (folderName, language) => ipcRenderer.invoke('trash:list-records', folderName, language),
+  restoreTrashedRecord: (folderName, kind, id, deletedAt) =>
+    ipcRenderer.invoke('trash:restore-record', folderName, kind, id, deletedAt),
   restoreItem: (folderName, itemId, deletedAt) =>
     ipcRenderer.invoke('structure:restore', folderName, itemId, deletedAt),
   getBrainstorm: (folderName) => ipcRenderer.invoke('brainstorm:get', folderName),
