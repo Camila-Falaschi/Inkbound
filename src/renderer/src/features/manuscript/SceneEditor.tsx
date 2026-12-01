@@ -11,6 +11,7 @@ import { CharactersToggle } from '../characters/CharactersPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
 import { useNameClicks, useNameHighlights } from '../characters/useCharacterNames'
 import { useCommenting, useTextComments } from '../comments/useComments'
+import { useReferencing } from '../references/useReferencing'
 import { EditorToolbar } from './EditorToolbar'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
@@ -56,6 +57,8 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   // Comentar (Ctrl+M ou o botão da barra) e abrir um comentário (clicando no trecho).
   const paper = useRef<HTMLElement>(null)
   const commenting = useCommenting(editor, comments, paper)
+  // Ligar um trecho a outro capítulo ou cena (Ctrl+L ou o botão) e abrir a referência.
+  const referencing = useReferencing(editor, language, paper)
 
   return (
     <div className={styles.screen} data-beside={brainstormOpen || commonplaceOpen || charactersOpen || undefined}>
@@ -90,7 +93,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
       {/* A barra de formatação e a folha. Com o Brainstorm ao lado, esta parte rola sozinha. */}
       <div className={styles.textArea}>
         <div className={styles.toolbarRow}>
-          <EditorToolbar editor={editor} onComment={commenting.start} />
+          <EditorToolbar editor={editor} onComment={commenting.start} onReference={referencing.start} />
         </div>
 
         <div className={styles.paperArea}>
@@ -98,6 +101,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
             <PaperHeading path={path} language={language} />
             <TextBody editor={editor} isEmpty={isEmpty} />
             {commenting.layer}
+            {referencing.layer}
           </article>
         </div>
       </div>

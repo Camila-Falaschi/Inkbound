@@ -3,6 +3,7 @@ import { getSchema, type AnyExtension } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import type { RichTextDoc } from '../../../../shared/rich-text'
 import { CommentMark, type CommentLookup } from '../comments/comment-mark'
+import { ReferenceMark } from '../references/reference-mark'
 
 // O que os editores de texto sabem fazer, e a conferência de que um texto gravado
 // cabe neles antes de abrir o editor.
@@ -26,16 +27,17 @@ const STARTER_KIT = StarterKit.configure({
   trailingNode: false
 })
 
-// Mais a marca dos comentários (ver comments/comment-mark.ts): todo editor precisa
-// conhecê-la, senão um texto comentado não abriria (ver fitsSchema). Sem a lista de
-// comentários do texto, ela não desenha destaque nenhum.
+// Mais as marcas dos comentários (ver comments/comment-mark.ts) e das referências (ver
+// references/reference-mark.ts): todo editor precisa conhecê-las, senão um texto com
+// elas não abriria (ver fitsSchema). Sem a lista de comentários do texto, a marca do
+// comentário não desenha destaque nenhum.
 // Vale para o manuscrito, o conto e o histórico de versões; o Brainstorm usa estas
 // mais a marca "usado no Cap. N" (ver brainstorm/reused-mark.ts).
-export const EXTENSIONS: AnyExtension[] = [STARTER_KIT, CommentMark]
+export const EXTENSIONS: AnyExtension[] = [STARTER_KIT, CommentMark, ReferenceMark]
 
 /** As extensões do manuscrito com os comentários do texto aberto (destaque na cor do tipo). */
 export function extensionsWithComments(lookup: CommentLookup): AnyExtension[] {
-  return [STARTER_KIT, CommentMark.configure({ lookup })]
+  return [STARTER_KIT, CommentMark.configure({ lookup }), ReferenceMark]
 }
 
 /** As regras do texto do manuscrito (o que pode aparecer nele), tiradas das extensões. */

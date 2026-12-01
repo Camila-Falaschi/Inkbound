@@ -11,6 +11,7 @@ import { CharactersToggle } from '../characters/CharactersPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
 import { useNameClicks, useNameHighlights } from '../characters/useCharacterNames'
 import { useCommenting, useTextComments } from '../comments/useComments'
+import { useReferencing } from '../references/useReferencing'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
 import { useStoredText, useTextEditor } from './useSceneText'
@@ -113,9 +114,11 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
     extensions
   })
   useNameClicks(editor, names)
-  // Sem barra de formatação no lado a lado: comenta-se com Ctrl+M, na coluna do cursor.
+  // Sem barra de formatação no lado a lado: comenta-se com Ctrl+M e liga-se com Ctrl+L,
+  // na coluna do cursor.
   const paper = useRef<HTMLElement>(null)
   const commenting = useCommenting(editor, comments, paper)
+  const referencing = useReferencing(editor, language, paper)
 
   useEffect(() => {
     onEditor(language, editor)
@@ -132,6 +135,7 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
         <PaperHeading path={path} language={language} />
         <TextBody editor={editor} isEmpty={isEmpty} />
         {commenting.layer}
+        {referencing.layer}
       </article>
     </section>
   )

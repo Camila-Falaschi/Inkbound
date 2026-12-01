@@ -42,15 +42,20 @@ export function LinkPicker({ label, options, emptyText, onPick, onClose, anchor 
   anchorRef.current = anchor
 
   // Ao abrir: o cursor vai para a busca; clicar fora fecha. (Uma vez só, ao abrir.)
+  // O foco espera um quadro: dentro do texto (referências), o quadrinho nasce invisível
+  // enquanto mede onde vai ficar, e um campo invisível não recebe o cursor.
   useEffect(() => {
-    input.current?.focus()
+    const frame = requestAnimationFrame(() => input.current?.focus())
     function onPointer(event: MouseEvent) {
       if (!(event.target instanceof Node) || box.current?.contains(event.target)) return
       if (anchorRef.current?.current?.contains(event.target)) return
       close.current()
     }
     document.addEventListener('mousedown', onPointer, true)
-    return () => document.removeEventListener('mousedown', onPointer, true)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('mousedown', onPointer, true)
+    }
   }, [])
 
   return (

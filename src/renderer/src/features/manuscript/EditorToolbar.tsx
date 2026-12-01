@@ -1,5 +1,5 @@
 import { useEditorState, type Editor } from '@tiptap/react'
-import { CommentIcon, RedoIcon, UndoIcon } from '../../components/icons'
+import { CommentIcon, LinkIcon, RedoIcon, UndoIcon } from '../../components/icons'
 import styles from './EditorToolbar.module.css'
 
 // Barra discreta de formatação, acima da folha (design: Main.dc.html).
@@ -7,8 +7,17 @@ import styles from './EditorToolbar.module.css'
 //
 // "onMouseDown + preventDefault" impede o botão de roubar o foco do texto:
 // a seleção continua visível e dá para seguir digitando depois do clique.
-// Com onComment, a barra ganha "Comentar" (Ctrl+M), ligado com um trecho selecionado.
-export function EditorToolbar({ editor, onComment }: { editor: Editor; onComment?: () => void }) {
+// Com onComment, a barra ganha "Comentar" (Ctrl+M), e com onReference, "Referência"
+// (Ctrl+L); os dois ligados com um trecho selecionado.
+export function EditorToolbar({
+  editor,
+  onComment,
+  onReference
+}: {
+  editor: Editor
+  onComment?: () => void
+  onReference?: () => void
+}) {
   // Lido de novo a cada mudança no editor (texto ou cursor). A barra só
   // redesenha quando algum destes valores muda.
   const state = useEditorState({
@@ -66,6 +75,15 @@ export function EditorToolbar({ editor, onComment }: { editor: Editor; onComment
             <CommentIcon />
           </ToolButton>
         </>
+      )}
+      {onReference && (
+        <ToolButton
+          label="Ligar o trecho selecionado a outro capítulo ou cena (Ctrl+L)"
+          disabled={!state.hasSelection}
+          onClick={onReference}
+        >
+          <LinkIcon size={15} />
+        </ToolButton>
       )}
     </div>
   )
