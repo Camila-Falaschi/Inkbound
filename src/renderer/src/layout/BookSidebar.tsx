@@ -6,6 +6,7 @@ import {
   LockIcon,
   ManuscriptIcon,
   OverviewIcon,
+  PlaceIcon,
   SwitchIcon,
   TimelineIcon,
   TrashIcon
@@ -118,6 +119,15 @@ export function BookSidebar() {
         >
           <TimelineIcon />
           Linha do tempo
+        </button>
+        <button
+          type="button"
+          className={styles.item}
+          aria-current={route.name === 'book' && route.view === 'places' ? 'page' : undefined}
+          onClick={() => navigate({ name: 'book', folderName, view: 'places' })}
+        >
+          <PlaceIcon />
+          Lugares
         </button>
         <button
           type="button"

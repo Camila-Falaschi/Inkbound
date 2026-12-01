@@ -31,6 +31,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from './characters'
+import type { PlaceInput, PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from './places'
 import type {
   AddFragmentResult,
   AddSeedResult,
@@ -222,6 +223,19 @@ export interface InkboundApi {
    * personagem, como estão na ficha): palavra inteira, escrita igual.
    */
   findAppearances(folderName: string, language: Language, names: string[]): Promise<AppearancesResult>
+
+  // Lugares do livro (valem para os dois idiomas). As aparições usam findAppearances.
+
+  /** Os lugares do livro (fora da lixeira). */
+  listPlaces(folderName: string): Promise<PlaceListResult>
+  /** Cria um lugar sem nome e sem informações. */
+  addPlace(folderName: string): Promise<SavePlaceResult>
+  /** Grava a ficha inteira de um lugar (o salvamento automático da ficha). */
+  savePlace(folderName: string, id: string, input: PlaceInput): Promise<SavePlaceResult>
+  /** Põe um lugar na lixeira. Devolve a data da exclusão, para o Desfazer. */
+  trashPlace(folderName: string, id: string): Promise<TrashPlaceResult>
+  /** Desfaz a exclusão de um lugar. */
+  restorePlace(folderName: string, id: string, deletedAt: string): Promise<RestorePlaceResult>
 
   // Linha do tempo do livro (vale para os dois idiomas).
 

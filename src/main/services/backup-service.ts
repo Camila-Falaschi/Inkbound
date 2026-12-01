@@ -12,6 +12,7 @@ import {
   exportBookMarkdown,
   exportBrainstormMarkdown,
   exportCharactersMarkdown,
+  exportPlacesMarkdown,
   exportTimelineMarkdown,
   exportSeedStoriesMarkdown,
   type StoryMarkdown
@@ -185,6 +186,8 @@ function backupBook(sourceDir: string, destDir: string, markdownDir: string, fol
       if (characters) files.push({ label: 'Personagens', content: characters })
       const timeline = exportTimelineMarkdown(db, book)
       if (timeline) files.push({ label: 'Linha do tempo', content: timeline })
+      const places = exportPlacesMarkdown(db, book)
+      if (places) files.push({ label: 'Lugares', content: places })
       markdown = { files }
     } catch (error) {
       markdown = { error: String(error) }
@@ -350,9 +353,9 @@ function readme(libraryDir: string): string {
     'em .seguranca, as cópias automáticas mais recentes daquele livro.',
     '',
     'Na pasta "Markdown" está o texto de cada livro, um arquivo por idioma',
-    '(ex.: "O Último Dragão (Português).md"), mais o Brainstorm, os personagens e a',
-    'linha do tempo de cada livro ("(Brainstorm).md", "(Personagens).md" e',
-    '"(Linha do tempo).md"). Eles abrem em qualquer programa (Bloco de Notas, Word,',
+    '(ex.: "O Último Dragão (Português).md"), mais o Brainstorm, os personagens, a',
+    'linha do tempo e os lugares de cada livro ("(Brainstorm).md", "(Personagens).md",',
+    '"(Linha do tempo).md" e "(Lugares).md"). Eles abrem em qualquer programa (Bloco de Notas, Word,',
     'Obsidian...), mesmo sem o Inkbound. Servem para ler; para restaurar no Inkbound,',
     'use a pasta "Livros".',
     '',

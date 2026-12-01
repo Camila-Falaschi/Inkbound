@@ -17,6 +17,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from '../shared/characters'
+import type { PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from '../shared/places'
 import type {
   BookCommentsResult,
   CommentListResult,
@@ -97,6 +98,13 @@ import {
   trashBookCharacter,
   unrelateBookCharacters
 } from './services/character-service'
+import {
+  addBookPlace,
+  listBookPlaces,
+  restoreBookPlace,
+  saveBookPlace,
+  trashBookPlace
+} from './services/place-service'
 import {
   addBookComment,
   editBookComment,
@@ -568,6 +576,33 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('characters:unrelate', (_event, folderName: unknown, relationId: unknown): RelationChangeResult =>
     failSafe('tirar a relação', () => ({ status: 'ok', ...unrelateBookCharacters(libraryDir, folderName, relationId) }))
+  )
+
+  // --- Lugares do livro --------------------------------------------------------------
+
+  ipcMain.handle('places:list', (_event, folderName: unknown): PlaceListResult =>
+    failSafe('ler os lugares', () => ({ status: 'ok', places: listBookPlaces(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('places:add', (_event, folderName: unknown): SavePlaceResult =>
+    failSafe('criar o lugar', () => ({ status: 'saved', place: addBookPlace(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('places:save', (_event, folderName: unknown, id: unknown, input: unknown): SavePlaceResult =>
+    failSafe('salvar o lugar', () => ({ status: 'saved', place: saveBookPlace(libraryDir, folderName, id, input) }))
+  )
+
+  ipcMain.handle('places:trash', (_event, folderName: unknown, id: unknown): TrashPlaceResult =>
+    failSafe('excluir o lugar', () => ({ status: 'trashed', deletedAt: trashBookPlace(libraryDir, folderName, id) }))
+  )
+
+  ipcMain.handle(
+    'places:restore',
+    (_event, folderName: unknown, id: unknown, deletedAt: unknown): RestorePlaceResult =>
+      failSafe('restaurar o lugar', () => {
+        restoreBookPlace(libraryDir, folderName, id, deletedAt)
+        return { status: 'restored' }
+      })
   )
 
   // --- Linha do tempo do livro ---------------------------------------------------------

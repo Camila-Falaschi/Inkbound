@@ -50,8 +50,19 @@ export function useAppearances(folderName: string, language: Language | null, na
   return state
 }
 
-/** names: o nome e os apelidos. action: um link no canto do título ("Linha do tempo da Luna →"). */
-export function Appearances({ names, action }: { names: string[]; action?: React.ReactNode }) {
+/**
+ * names: o nome e os apelidos. action: um link no canto do título ("Linha do tempo da
+ * Luna →"). subject: de quem é a ficha, para o aviso sem nome ("o lugar").
+ */
+export function Appearances({
+  names,
+  action,
+  subject = 'o personagem'
+}: {
+  names: string[]
+  action?: React.ReactNode
+  subject?: string
+}) {
   const { folderName } = useOpenBook()
   const { language } = useStructure()
   const { navigate } = useNavigation()
@@ -65,7 +76,7 @@ export function Appearances({ names, action }: { names: string[]; action?: React
 
   let content: React.ReactNode = null
   if (!named) {
-    content = <p className={styles.appearNote}>Escreva o nome para ver onde o personagem aparece.</p>
+    content = <p className={styles.appearNote}>Escreva o nome para ver onde {subject} aparece.</p>
   } else if (state.status === 'failed') {
     content = <p className={styles.appearError}>Não foi possível procurar no texto. {state.message}</p>
   } else if (state.status === 'ok') {

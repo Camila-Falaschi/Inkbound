@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { characterName, type BookCharacter, type CharacterField } from '../../../../shared/characters'
+import { characterName, type BookCharacter } from '../../../../shared/characters'
 import { CloseIcon, PlusIcon } from '../../components/icons'
 import { AliasField } from './AliasField'
 import { Appearances } from './Appearances'
 import { Avatar } from './Avatar'
+import { InfoFields } from './InfoFields'
 import { RelationPicker } from './RelationPicker'
 import type { SaveStatus } from './useCharacterSaver'
 import styles from './CharacterPage.module.css'
@@ -41,9 +42,6 @@ export function CharacterPage(props: Props) {
   const { character, characters, status, focusName, onChange, onTrash, onOpen, onRelate, onUnrelate, onOpenTimeline } =
     props
   const nameRef = useRef<HTMLInputElement>(null)
-  const fieldsRef = useRef<HTMLDivElement>(null)
-  // Depois de "Adicionar informação", o cursor vai para o nome da informação nova.
-  const [focusField, setFocusField] = useState<number | null>(null)
   const [picking, setPicking] = useState(false)
   const byId = new Map(characters.map((other) => [other.id, other]))
   // Uma relação com alguém que acabou de ir para a lixeira some na hora.
@@ -53,17 +51,8 @@ export function CharacterPage(props: Props) {
     if (focusName) nameRef.current?.focus()
   }, [focusName])
 
-  useEffect(() => {
-    if (focusField === null) return
-    fieldsRef.current?.querySelectorAll<HTMLInputElement>('[data-field-label]')[focusField]?.focus()
-    setFocusField(null)
-  }, [focusField])
-
   function set(changes: Partial<BookCharacter>) {
     onChange({ ...character, ...changes })
-  }
-  function setField(index: number, changes: Partial<CharacterField>) {
-    set({ fields: character.fields.map((field, i) => (i === index ? { ...field, ...changes } : field)) })
   }
 
   return (
@@ -118,56 +107,7 @@ export function CharacterPage(props: Props) {
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Informações básicas</h2>
-          <div ref={fieldsRef} className={styles.fields}>
-            {character.fields.map((field, index) => (
-              <div key={index} className={styles.field}>
-                <div className={styles.fieldHead}>
-                  <input
-                    data-field-label
-                    className={styles.fieldLabel}
-                    value={field.label}
-                    maxLength={300}
-                    placeholder="Informação"
-                    aria-label={`Nome da informação ${index + 1}`}
-                    onChange={(event) => setField(index, { label: event.target.value })}
-                  />
-                  <button
-                    type="button"
-                    className={styles.removeField}
-                    aria-label={`Tirar a informação “${field.label || index + 1}”`}
-                    onClick={() => set({ fields: character.fields.filter((_, i) => i !== index) })}
-                  >
-                    <CloseIcon size={10} />
-                  </button>
-                </div>
-                {/* Quebra a linha e cresce com o texto, para uma informação longa não ficar
-                    cortada; mas é uma linha só (Enter não cria outra). */}
-                <textarea
-                  className={styles.fieldValue}
-                  value={field.value}
-                  rows={1}
-                  maxLength={2000}
-                  placeholder="—"
-                  aria-label={field.label || `Informação ${index + 1}`}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') event.preventDefault()
-                  }}
-                  onChange={(event) => setField(index, { value: event.target.value.replace(/\s*\n\s*/g, ' ') })}
-                />
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            className={styles.addField}
-            onClick={() => {
-              set({ fields: [...character.fields, { label: '', value: '' }] })
-              setFocusField(character.fields.length)
-            }}
-          >
-            <PlusIcon size={12} />
-            Adicionar informação
-          </button>
+          <InfoFields fields={character.fields} onChange={(fields) => set({ fields })} />
         </section>
 
         <section className={styles.section}>

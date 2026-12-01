@@ -1,12 +1,14 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Book, Language } from '../../shared/book'
 import { characterName, compareCharacters } from '../../shared/characters'
+import { comparePlaces, placeName } from '../../shared/places'
 import { eventTitle } from '../../shared/timeline'
 import { paperLabel, seedName } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
 import { isRichTextDoc, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import { listCharacterRows } from '../repositories/character-repo'
 import { listSeedsOnBoard } from '../repositories/library-data-repo'
+import { listPlaceRows } from '../repositories/place-repo'
 import { getStoryStartYear, listEventRows } from '../repositories/timeline-repo'
 import { getSeedStoryRow } from '../repositories/seed-story-repo'
 import { getBrainstorm } from './brainstorm-service'
@@ -234,6 +236,29 @@ export function exportCharactersMarkdown(db: DatabaseSync, book: Book): string |
     })
     if (relations.length > 0) blocks.push(`**Relações:** ${relations.join(' · ')}`)
     blocks.push(...plainTextToBlocks(character.notes))
+  }
+  return blocks.join('\n\n') + '\n'
+}
+
+// ---------------------------------------------------------------------------
+// Lugares
+// ---------------------------------------------------------------------------
+
+/** Os lugares do livro em Markdown, por nome; null se não há nenhum. */
+export function exportPlacesMarkdown(db: DatabaseSync, book: Book): string | null {
+  const places = listPlaceRows(db).sort(comparePlaces)
+  if (places.length === 0) return null
+  const blocks = [`# ${escapeHeading(book.title)} — Lugares`]
+  for (const place of places) {
+    blocks.push(`## ${escapeHeading(placeName(place))}`)
+    if (place.kind) blocks.push(`*${escapeInline(place.kind)}*`)
+    const fields = place.fields.filter((field) => field.value !== '')
+    if (fields.length > 0) {
+      blocks.push(
+        fields.map((field) => `- **${escapeInline(field.label || 'Informação')}:** ${escapeInline(field.value)}`).join('\n')
+      )
+    }
+    blocks.push(...plainTextToBlocks(place.notes))
   }
   return blocks.join('\n\n') + '\n'
 }

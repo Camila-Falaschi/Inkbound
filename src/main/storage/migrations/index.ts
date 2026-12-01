@@ -13,9 +13,10 @@ import aliases from './008_character_aliases.sql?raw'
 import timeline from './009_timeline.sql?raw'
 import timelineStart from './010_timeline_start.sql?raw'
 import eventLinks from './011_event_links.sql?raw'
+import places from './012_places.sql?raw'
 
 // Todas as migrações do arquivo de livro, em ordem.
-// Para mudar o banco: criar 012_....sql e acrescentar uma linha aqui.
+// Para mudar o banco: criar 013_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: '001_init', sql: init },
@@ -28,5 +29,6 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 8, name: '008_character_aliases', sql: aliases },
   { version: 9, name: '009_timeline', sql: timeline },
   { version: 10, name: '010_timeline_start', sql: timelineStart },
-  { version: 11, name: '011_event_links', sql: eventLinks }
+  { version: 11, name: '011_event_links', sql: eventLinks },
+  { version: 12, name: '012_places', sql: places }
 ]
