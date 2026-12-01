@@ -1,0 +1,138 @@
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import type { DatabaseSync } from 'node:sqlite'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { Book, BookInfo } from '../../shared/book'
+import { getBook } from '../repositories/book-repo'
+import { createBookFile } from '../storage/book-file'
+import { MIGRATIONS } from '../storage/migrations'
+import { removeTempDir } from '../test-helpers'
+import { StructureError } from './manuscript-service'
+import { exportTimelineMarkdown } from './markdown-export'
+import { addEvent, asEventInput, listTimeline, restoreEvent, saveEvent, trashEvent } from './timeline-service'
+
+const info: BookInfo = {
+  title: 'O Último Dragão',
+  author: 'Camila',
+  genre: 'Fantasia',
+  languages: ['pt-BR', 'en-US'],
+  coverColor: 'green'
+}
+
+let dir: string
+let db: DatabaseSync
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'inkbound-teste-'))
+  db = createBookFile(join(dir, 'livro.inkbound'), info)
+})
+
+afterEach(async () => {
+  db.close()
+  await removeTempDir(dir)
+})
+
+const now = new Date('2026-11-30T10:00:00.000Z')
+
+function event(title: string, year: number, extra: Record<string, unknown> = {}) {
+  const { id } = addEvent(db, year, now)
+  return saveEvent(db, id, { title, year, when: '', notes: '', ...extra }, now)
+}
+
+const titles = () => listTimeline(db).map((item) => `${item.year}:${item.title}`)
+
+describe('linha do tempo', () => {
+  it('a migração 9 é a última (livros antigos ganham a tabela ao abrir)', () => {
+    expect(MIGRATIONS.at(-1)?.name).toBe('009_timeline')
+  })
+
+  it('um evento novo nasce sem título, no ano pedido; sem ano, no do último evento (ou 0)', () => {
+    const first = addEvent(db, undefined, now)
+    expect(first).toEqual({
+      id: expect.any(String),
+      title: '',
+      year: 0,
+      when: '',
+      notes: '',
+      position: 0,
+      createdAt: now.toISOString(),
+      updatedAt: now.toISOString()
+    })
+    expect(addEvent(db, 22, now).year).toBe(22)
+    expect(addEvent(db, undefined, now).year).toBe(22)
+    expect(addEvent(db, 1.5, now).year).toBe(22) // ano quebrado não vale: vai para o último
+  })
+
+  it('em ordem de ano (negativos primeiro); no mesmo ano, na ordem em que foram criados', () => {
+    event('Luna conhece Kael', 21)
+    event('A Grande Guerra', 0)
+    event('Fundação de Arken', 7)
+    event('Os primeiros reis', -300)
+    event('A carta chega', 21)
+    expect(titles()).toEqual([
+      '-300:Os primeiros reis',
+      '0:A Grande Guerra',
+      '7:Fundação de Arken',
+      '21:Luna conhece Kael',
+      '21:A carta chega'
+    ])
+  })
+
+  it('mudar o ano leva o evento para o fim do ano novo; o mesmo ano mantém o lugar', () => {
+    const war = event('A Grande Guerra', 0)
+    event('A carta chega', 21)
+    event('Luna conhece Kael', 21)
+    saveEvent(db, war.id, { title: 'A Grande Guerra', year: 21, when: 'inverno', notes: '' })
+    expect(titles()).toEqual(['21:A carta chega', '21:Luna conhece Kael', '21:A Grande Guerra'])
+    saveEvent(db, war.id, { title: 'A Guerra', year: 21, when: 'inverno', notes: '' })
+    expect(titles().at(-1)).toBe('21:A Guerra')
+  })
+
+  it('confere o que chega: linhas sem quebras, ano inteiro', () => {
+    expect(asEventInput({ title: ' Luna\nconhece Kael ', year: -3, when: 7, notes: '  Só em flashback.  ' })).toEqual({
+      title: 'Luna conhece Kael',
+      year: -3,
+      when: '',
+      notes: '  Só em flashback.'
+    })
+    expect(() => asEventInput({ title: 'x', year: '21', when: '', notes: '' })).toThrow(StructureError)
+    expect(() => asEventInput({ title: 'x', year: 2.5, when: '', notes: '' })).toThrow(StructureError)
+  })
+
+  it('excluir tira da linha; o Desfazer (com a mesma data) devolve', () => {
+    const war = event('A Grande Guerra', 0)
+    const deletedAt = trashEvent(db, war.id, now)
+    expect(listTimeline(db)).toEqual([])
+    expect(() => saveEvent(db, war.id, { title: 'x', year: 0, when: '', notes: '' })).toThrow(StructureError)
+    expect(() => restoreEvent(db, war.id, 'outra-data')).toThrow(StructureError)
+    restoreEvent(db, war.id, deletedAt)
+    expect(titles()).toEqual(['0:A Grande Guerra'])
+  })
+})
+
+describe('linha do tempo no Markdown do backup', () => {
+  function book(): Book {
+    const found = getBook(db)
+    if (!found) throw new Error('livro sem informações')
+    return found
+  }
+
+  it('sem eventos, não há arquivo', () => {
+    expect(exportTimelineMarkdown(db, book())).toBeNull()
+  })
+
+  it('cada evento com o ano, o título, a data mais precisa e as notas', () => {
+    event('Luna conhece Kael', 21, { when: 'fim do outono', notes: 'Só em flashback.\nNo mercado do rio.' })
+    event('', -300)
+    expect(exportTimelineMarkdown(db, book())).toBe(
+      [
+        '# O Último Dragão — Linha do tempo',
+        '## Ano -300 · Sem título',
+        '## Ano 21 · Luna conhece Kael',
+        '*fim do outono*',
+        'Só em flashback.\\\nNo mercado do rio.'
+      ].join('\n\n') + '\n'
+    )
+  })
+})

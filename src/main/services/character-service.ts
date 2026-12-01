@@ -24,13 +24,13 @@ import {
 import { transaction } from '../storage/database'
 import { withBook } from './library-service'
 import { StructureError } from './manuscript-service'
+import { asRecordId, freeText, oneLine } from './text-input'
 
 // Personagens do livro (etapa P1; ver a migração 006 e shared/characters.ts).
 // A ficha salva sozinha enquanto ela escreve: cada salvamento manda o personagem
 // inteiro, e aqui ele é conferido e gravado de uma vez.
 
 // Limites só para impedir um pedido absurdo; uma ficha de verdade fica muito abaixo.
-const MAX_LINE = 300 // nome, papel, linha curta, nome de um campo
 const MAX_VALUE = 2000 // o que está escrito num campo
 const MAX_NOTES = 100_000
 const MAX_FIELDS = 60
@@ -208,19 +208,8 @@ function asRelationInput(value: unknown): RelationInput {
   }
 }
 
-// Uma linha: sem quebras (viram espaço) e sem os espaços das pontas.
-function line(value: unknown, what: string, max = MAX_LINE): string {
-  return text(typeof value === 'string' ? value.replace(/\s*\n\s*/g, ' ') : value, max, what)
-}
-
-function text(value: unknown, max: number, what: string, trim: 'both' | 'end' = 'both'): string {
-  const raw = typeof value === 'string' ? value : ''
-  const trimmed = trim === 'both' ? raw.trim() : raw.trimEnd()
-  if (Array.from(trimmed).length > max) throw new StructureError(`${what} passou do tamanho máximo (${max} letras).`)
-  return trimmed
-}
-
-function asCharacterId(value: unknown): string {
-  if (typeof value !== 'string' || value === '') throw new StructureError('Pedido inválido: personagem sem identificador.')
-  return value
-}
+// As conferências de texto moram em text-input.ts (a linha do tempo usa as mesmas).
+const line = oneLine
+const text = (value: unknown, max: number, what: string, trim: 'both' | 'end' = 'both') =>
+  freeText(value, what, max, trim)
+const asCharacterId = (value: unknown) => asRecordId(value, 'personagem')

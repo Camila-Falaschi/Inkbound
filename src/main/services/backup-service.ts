@@ -12,6 +12,7 @@ import {
   exportBookMarkdown,
   exportBrainstormMarkdown,
   exportCharactersMarkdown,
+  exportTimelineMarkdown,
   exportSeedStoriesMarkdown,
   type StoryMarkdown
 } from './markdown-export'
@@ -182,6 +183,8 @@ function backupBook(sourceDir: string, destDir: string, markdownDir: string, fol
       if (brainstorm) files.push({ label: 'Brainstorm', content: brainstorm })
       const characters = exportCharactersMarkdown(db, book)
       if (characters) files.push({ label: 'Personagens', content: characters })
+      const timeline = exportTimelineMarkdown(db, book)
+      if (timeline) files.push({ label: 'Linha do tempo', content: timeline })
       markdown = { files }
     } catch (error) {
       markdown = { error: String(error) }
@@ -347,10 +350,11 @@ function readme(libraryDir: string): string {
     'em .seguranca, as cópias automáticas mais recentes daquele livro.',
     '',
     'Na pasta "Markdown" está o texto de cada livro, um arquivo por idioma',
-    '(ex.: "O Último Dragão (Português).md"), mais o Brainstorm e os personagens',
-    'de cada livro ("(Brainstorm).md" e "(Personagens).md"). Eles abrem em qualquer',
-    'programa (Bloco de Notas, Word, Obsidian...), mesmo sem o Inkbound. Servem para',
-    'ler; para restaurar no Inkbound, use a pasta "Livros".',
+    '(ex.: "O Último Dragão (Português).md"), mais o Brainstorm, os personagens e a',
+    'linha do tempo de cada livro ("(Brainstorm).md", "(Personagens).md" e',
+    '"(Linha do tempo).md"). Eles abrem em qualquer programa (Bloco de Notas, Word,',
+    'Obsidian...), mesmo sem o Inkbound. Servem para ler; para restaurar no Inkbound,',
+    'use a pasta "Livros".',
     '',
     'A pasta "Livros\\.biblioteca" guarda as Story Seeds e o Commonplace. Para',
     'restaurar, feche o Inkbound e copie a pasta .biblioteca para a biblioteca.',

@@ -10,9 +10,10 @@ import comments from './005_comments.sql?raw'
 import characters from './006_characters.sql?raw'
 import relations from './007_character_relations.sql?raw'
 import aliases from './008_character_aliases.sql?raw'
+import timeline from './009_timeline.sql?raw'
 
 // Todas as migrações do arquivo de livro, em ordem.
-// Para mudar o banco: criar 009_....sql e acrescentar uma linha aqui.
+// Para mudar o banco: criar 010_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: '001_init', sql: init },
@@ -22,5 +23,6 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 5, name: '005_comments', sql: comments },
   { version: 6, name: '006_characters', sql: characters },
   { version: 7, name: '007_character_relations', sql: relations },
-  { version: 8, name: '008_character_aliases', sql: aliases }
+  { version: 8, name: '008_character_aliases', sql: aliases },
+  { version: 9, name: '009_timeline', sql: timeline }
 ]

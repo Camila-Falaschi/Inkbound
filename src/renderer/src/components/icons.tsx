@@ -186,6 +186,18 @@ export function CharactersIcon({ size }: IconProps) {
   )
 }
 
+/** Uma linha com dois marcos: "Linha do tempo" na sidebar do livro (Timeline.dc.html). */
+export function TimelineIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M12 3v18" />
+      <circle cx="12" cy="7" r="2" />
+      <circle cx="12" cy="17" r="2" />
+      <path d="M14 7h6M4 17h6" />
+    </Svg>
+  )
+}
+
 /** Balão de fala (comentário), como no "Comment" do design (CommentAdd.dc.html). */
 export function CommentIcon({ size = 15 }: IconProps) {
   return (

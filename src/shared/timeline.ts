@@ -1,0 +1,48 @@
+// Linha do tempo do livro, usada pelos dois lados (ver a migração 009).
+//
+// Um evento é do livro e vale para os dois idiomas. A ordem é pelo ano (um número
+// inteiro, pode ser negativo) e, dentro do mesmo ano, pela posição.
+
+export interface TimelineEvent {
+  id: string
+  /** Pode estar vazio (a tela mostra "Sem título"). */
+  title: string
+  year: number
+  /** "Mais preciso": "fim do outono", "na véspera do casamento". */
+  when: string
+  notes: string
+  /** A ordem dentro do mesmo ano. */
+  position: number
+  createdAt: string
+  updatedAt: string
+}
+
+/** O que o painel manda para salvar (o evento inteiro, como está na tela). */
+export interface TimelineEventInput {
+  title: string
+  year: number
+  when: string
+  notes: string
+}
+
+/** O título para mostrar: "Sem título" enquanto ela não escreveu um. */
+export function eventTitle(event: { title: string }): string {
+  return event.title.trim() || 'Sem título'
+}
+
+/** A ordem da linha do tempo: ano, depois a posição no ano, depois a criação. */
+export function compareEvents(a: TimelineEvent, b: TimelineEvent): number {
+  return a.year - b.year || a.position - b.position || a.createdAt.localeCompare(b.createdAt)
+}
+
+/** Maior e menor ano aceitos (só para impedir um número absurdo). */
+export const MAX_YEAR = 1_000_000_000
+
+export type TimelineListResult = { status: 'ok'; events: TimelineEvent[] } | { status: 'failed'; message: string }
+
+export type SaveTimelineEventResult = { status: 'saved'; event: TimelineEvent } | { status: 'failed'; message: string }
+
+/** Resposta ao excluir. deletedAt: a data da exclusão, para o Desfazer. */
+export type TrashTimelineEventResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
+
+export type RestoreTimelineEventResult = { status: 'restored' } | { status: 'failed'; message: string }

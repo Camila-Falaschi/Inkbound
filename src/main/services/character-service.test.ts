@@ -63,7 +63,7 @@ function luna(overrides: Record<string, unknown> = {}) {
 
 describe('personagens', () => {
   it('as migrações 6, 7 e 8 existem (livros antigos ganham as tabelas ao abrir)', () => {
-    expect(MIGRATIONS.slice(-3).map((migration) => migration.name)).toEqual([
+    expect(MIGRATIONS.filter((migration) => [6, 7, 8].includes(migration.version)).map((migration) => migration.name)).toEqual([
       '006_characters',
       '007_character_relations',
       '008_character_aliases'

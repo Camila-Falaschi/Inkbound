@@ -13,6 +13,13 @@ import type {
   TrashCommentResult
 } from './comments'
 import type {
+  RestoreTimelineEventResult,
+  SaveTimelineEventResult,
+  TimelineEventInput,
+  TimelineListResult,
+  TrashTimelineEventResult
+} from './timeline'
+import type {
   AppearancesResult,
   CharacterInput,
   CharacterListResult,
@@ -213,6 +220,19 @@ export interface InkboundApi {
    * personagem, como estão na ficha): palavra inteira, escrita igual.
    */
   findAppearances(folderName: string, language: Language, names: string[]): Promise<AppearancesResult>
+
+  // Linha do tempo do livro (vale para os dois idiomas).
+
+  /** Os eventos do livro, na ordem da linha do tempo (ano, depois a ordem no ano). */
+  listTimeline(folderName: string): Promise<TimelineListResult>
+  /** Cria um evento sem título no ano pedido (sem ano: o do último evento, ou 0). */
+  addTimelineEvent(folderName: string, year?: number): Promise<SaveTimelineEventResult>
+  /** Grava o evento inteiro (o salvamento automático do painel). */
+  saveTimelineEvent(folderName: string, id: string, input: TimelineEventInput): Promise<SaveTimelineEventResult>
+  /** Põe um evento na lixeira. Devolve a data da exclusão, para o Desfazer. */
+  trashTimelineEvent(folderName: string, id: string): Promise<TrashTimelineEventResult>
+  /** Desfaz a exclusão de um evento. */
+  restoreTimelineEvent(folderName: string, id: string, deletedAt: string): Promise<RestoreTimelineEventResult>
   /** O texto de uma cena, no formato do editor. */
   getSceneText(folderName: string, language: Language, sceneId: string): Promise<SceneTextResult>
   /** Grava o texto de uma cena. As palavras são contadas no processo principal. */

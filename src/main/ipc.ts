@@ -2,6 +2,12 @@ import { existsSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
+  RestoreTimelineEventResult,
+  SaveTimelineEventResult,
+  TimelineListResult,
+  TrashTimelineEventResult
+} from '../shared/timeline'
+import type {
   AppearancesResult,
   CharacterListResult,
   RelationChangeResult,
@@ -70,6 +76,13 @@ import {
 } from './services/library-service'
 import { checkBackupDir, createBackup } from './services/backup-service'
 import { bookAppearances } from './services/appearances'
+import {
+  addBookEvent,
+  listBookTimeline,
+  restoreBookEvent,
+  saveBookEvent,
+  trashBookEvent
+} from './services/timeline-service'
 import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-service'
 import {
   addBookCharacter,
@@ -551,6 +564,33 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('characters:unrelate', (_event, folderName: unknown, relationId: unknown): RelationChangeResult =>
     failSafe('tirar a relação', () => ({ status: 'ok', ...unrelateBookCharacters(libraryDir, folderName, relationId) }))
+  )
+
+  // --- Linha do tempo do livro ---------------------------------------------------------
+
+  ipcMain.handle('timeline:list', (_event, folderName: unknown): TimelineListResult =>
+    failSafe('ler a linha do tempo', () => ({ status: 'ok', events: listBookTimeline(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('timeline:add', (_event, folderName: unknown, year: unknown): SaveTimelineEventResult =>
+    failSafe('criar o evento', () => ({ status: 'saved', event: addBookEvent(libraryDir, folderName, year) }))
+  )
+
+  ipcMain.handle('timeline:save', (_event, folderName: unknown, id: unknown, input: unknown): SaveTimelineEventResult =>
+    failSafe('salvar o evento', () => ({ status: 'saved', event: saveBookEvent(libraryDir, folderName, id, input) }))
+  )
+
+  ipcMain.handle('timeline:trash', (_event, folderName: unknown, id: unknown): TrashTimelineEventResult =>
+    failSafe('excluir o evento', () => ({ status: 'trashed', deletedAt: trashBookEvent(libraryDir, folderName, id) }))
+  )
+
+  ipcMain.handle(
+    'timeline:restore',
+    (_event, folderName: unknown, id: unknown, deletedAt: unknown): RestoreTimelineEventResult =>
+      failSafe('restaurar o evento', () => {
+        restoreBookEvent(libraryDir, folderName, id, deletedAt)
+        return { status: 'restored' }
+      })
   )
 
   ipcMain.handle(

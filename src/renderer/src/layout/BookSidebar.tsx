@@ -1,5 +1,15 @@
 import { COVER_PALETTES } from '../components/BookCover'
-import { BrainstormIcon, CharactersIcon, CommentIcon, LockIcon, ManuscriptIcon, OverviewIcon, SwitchIcon, TrashIcon } from '../components/icons'
+import {
+  BrainstormIcon,
+  CharactersIcon,
+  CommentIcon,
+  LockIcon,
+  ManuscriptIcon,
+  OverviewIcon,
+  SwitchIcon,
+  TimelineIcon,
+  TrashIcon
+} from '../components/icons'
 import { useOpenBook } from '../features/book/OpenBookProvider'
 import { useStructure } from '../features/manuscript/StructureProvider'
 import { StructureTree } from '../features/manuscript/StructureTree'
@@ -99,6 +109,15 @@ export function BookSidebar() {
         >
           <CharactersIcon />
           Personagens
+        </button>
+        <button
+          type="button"
+          className={styles.item}
+          aria-current={route.name === 'book' && route.view === 'timeline' ? 'page' : undefined}
+          onClick={() => navigate({ name: 'book', folderName, view: 'timeline' })}
+        >
+          <TimelineIcon />
+          Linha do tempo
         </button>
         <button
           type="button"

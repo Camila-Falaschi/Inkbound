@@ -41,6 +41,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | P1 | Personagens: item na sidebar (depois de Manuscrito); lista com busca (nome, papel ou linha curta, sem maiúsculas nem acentos), dividida em Principais e Secundários, cada grupo por nome; "Novo personagem" abre a ficha com o cursor no nome; ficha com o círculo da inicial, papel, Principal ou Secundário, nome, uma linha curta, informações básicas livres (começa com Idade, Espécie e Ocupação; dá para renomear, tirar e adicionar) e notas; tudo salva sozinho (aviso "Salvo"), também ao trocar de personagem, sair da tela ou fechar a janela; excluir com Desfazer; entra no backup em Markdown ("(Personagens).md") |
 | P2 | Relações e aparições na ficha do personagem. Relações: pílulas com a inicial, o nome e o que a pessoa é ("Kael · irmão"); aparecem nas duas fichas, cada uma com o seu nome ("Luna · irmã" no Kael); o "+" abre o quadrinho para escolher com quem (com busca) e escrever o que o outro é deste e, se quiser, o contrário; clicar numa pílula abre a ficha do outro; o "×" tira, com Desfazer; com um dos dois na lixeira, a relação some e volta com ele. Apelidos: "Também chamado de", em etiquetas (Enter ou vírgula adiciona), também usados na busca da lista. Aparições: o nome e os apelidos como palavra inteira e escritos igual, no idioma escolhido do livro ("no texto em Português"); primeira e última aparição, uma faixa com um quadradinho por capítulo (pintado onde aparece) e "Aparece em 1 de 2 capítulos"; clicar abre o capítulo, e o Alt+← volta à ficha; a conta se refaz ao mudar o nome ou os apelidos. Tudo entra no Markdown do backup |
 | P3 | Personagens ao lado do manuscrito: botão "Personagens" na barra (um painel de cada vez, com Brainstorm, Commonplace e lado a lado); lista com busca, Principais e Secundários; ficha resumida só para consultar (inicial, nome, papel, linha curta, informações preenchidas, primeira aparição que abre o capítulo, relações que abrem a ficha resumida do outro, notas) e "Abrir a ficha completa →" (Alt+← volta ao texto); "← Todos" volta à lista; o painel fica aberto ao trocar de capítulo e lembra o personagem ao fechar e abrir. Com o painel aberto, os nomes e apelidos dos personagens ficam sublinhados de leve no texto (mesma regra das aparições) e clicar num nome mostra o personagem no painel, com o nome destacado como no design; fechar o painel deixa a folha limpa. Numa barra estreita, os botões de painel mostram só o ícone (o nome fica na dica) |
+| T1a | Linha do tempo: item na sidebar (depois de Personagens); eventos numa linha vertical, em ordem de ano (pode ser negativo), com "ANO 21" só no primeiro de cada ano; cartão com título, data mais precisa ("fim do outono") e o começo das notas; "Novo evento" (no ano do último) e "Adicionar evento no ano 21" no fim da linha; clicar abre o painel à direita (Título, Ano, Mais preciso, Notas), salvo sozinho, com o cursor no título do evento novo; mudar o ano leva o evento para o fim do ano novo; Esc fecha o painel; excluir com Desfazer; entra no backup em Markdown ("(Linha do tempo).md") |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -85,13 +86,14 @@ Código das etapas: **P** = personagens, **T** = linha do tempo, **L** = lugares
 | P2b | Apelidos ("Também chamado de") e aparições no texto (primeira e última, faixa de capítulos, "aparece em 14 de 18 capítulos"), contadas pelo nome e pelos apelidos |
 | P3a | Painel de personagens ao lado do manuscrito (botão "Personagens" na barra, um de cada vez com Brainstorm, Commonplace e lado a lado): lista com busca e a ficha resumida, só para consultar |
 | P3b | Clicar no nome (ou apelido) de um personagem no texto mostra a ficha resumida dele no painel; com o painel aberto, os nomes ficam sublinhados de leve |
-| T1 | Linha do tempo: eventos em ordem (ano e uma data mais precisa, como "fim do outono"), com o marco "A história começa" |
+| T1a | Linha do tempo: item na sidebar; eventos em ordem de ano, com uma data mais precisa ("fim do outono") e notas; painel à direita para editar, salvo sozinho; excluir com Desfazer; Markdown no backup |
+| T1b | Arrastar para mudar a ordem dentro do mesmo ano; o marco "A história começa" (um por livro, no ano escolhido) com "Abrir capítulo" |
 | T2 | Eventos ligados a personagens, capítulos e lugares; vista "Por personagem"; "Abrir capítulo" |
 | L1 | Lugares: lista e ficha, como os personagens, mais simples |
 | N1 | Notas: post-its do livro, salvos enquanto se escreve |
 | N2 | "Ligar a…": notas ligadas a capítulos, personagens, eventos e lugares, com filtros (inclusive "Sem ligação") |
 
-Ordem: ~~P1~~ → ~~P2a~~ → ~~P2b~~ → ~~P3a~~ → ~~P3b~~ → T1 → T2 → L1 → N1 → N2 (as notas por último, porque se ligam a todo o resto).
+Ordem: ~~P1~~ → ~~P2a~~ → ~~P2b~~ → ~~P3a~~ → ~~P3b~~ → ~~T1a~~ → T1b → T2 → L1 → N1 → N2 (as notas por último, porque se ligam a todo o resto).
 
 Decisões de 2026-11-23:
 - Retrato do personagem: por enquanto, um círculo com a inicial numa cor. Imagem fica para "O resto do design".
@@ -99,6 +101,7 @@ Decisões de 2026-11-23:
 - Relações: aparecem nas duas fichas, cada uma com o seu nome (na Luna, "Kael · irmão"; no Kael, "Luna · irmã"). Ao criar, ela escreve o que o outro é deste e, se quiser, o contrário.
 - Aparições: o nome e os apelidos contam como palavra inteira e escritos igual (mesmas maiúsculas e acentos): "Lu" não conta em "Luz", e "Rosa" não conta a flor "rosa".
 - Aparições: contadas no idioma escolhido do livro (o mesmo da árvore), com a ficha dizendo qual.
+- Linha do tempo (T1, 2026-11-30): a ordem é pelo ano (um número, pode ser negativo, como -300) e, dentro do mesmo ano, a ordem em que ela arrastar; o marco "A história começa" é um por livro, no ano que ela escolher, antes dos eventos daquele ano; a palavra "Ano" fica fixa por enquanto (escolher outra para o calendário do mundo fica para "O resto do design").
 - Ficha ao lado do manuscrito (P3): abre também clicando no nome no texto, como no design; os nomes só ficam sublinhados com o painel de personagens aberto (a folha fica limpa enquanto ela escreve); o painel é só para consultar ("Abrir a ficha completa" leva à ficha, e o Alt+← volta ao texto).
 
 ---

@@ -1,11 +1,13 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Book, Language } from '../../shared/book'
 import { characterName, compareCharacters } from '../../shared/characters'
+import { eventTitle } from '../../shared/timeline'
 import { paperLabel, seedName } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
 import { isRichTextDoc, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import { listCharacterRows } from '../repositories/character-repo'
 import { listSeedsOnBoard } from '../repositories/library-data-repo'
+import { listEventRows } from '../repositories/timeline-repo'
 import { getSeedStoryRow } from '../repositories/seed-story-repo'
 import { getBrainstorm } from './brainstorm-service'
 import { getSceneText, getStructure } from './manuscript-service'
@@ -232,6 +234,23 @@ export function exportCharactersMarkdown(db: DatabaseSync, book: Book): string |
     })
     if (relations.length > 0) blocks.push(`**Relações:** ${relations.join(' · ')}`)
     blocks.push(...plainTextToBlocks(character.notes))
+  }
+  return blocks.join('\n\n') + '\n'
+}
+
+// ---------------------------------------------------------------------------
+// Linha do tempo
+// ---------------------------------------------------------------------------
+
+/** Os eventos do livro em Markdown, na ordem da linha do tempo; null se não há nenhum. */
+export function exportTimelineMarkdown(db: DatabaseSync, book: Book): string | null {
+  const events = listEventRows(db)
+  if (events.length === 0) return null
+  const blocks = [`# ${escapeHeading(book.title)} — Linha do tempo`]
+  for (const event of events) {
+    blocks.push(`## Ano ${event.year} · ${escapeHeading(eventTitle(event))}`)
+    if (event.when) blocks.push(`*${escapeInline(event.when)}*`)
+    blocks.push(...plainTextToBlocks(event.notes))
   }
   return blocks.join('\n\n') + '\n'
 }

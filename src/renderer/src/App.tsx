@@ -5,6 +5,7 @@ import { OverviewScreen } from './features/book/OverviewScreen'
 import { BrainstormScreen } from './features/brainstorm/BrainstormScreen'
 import { CharactersScreen } from './features/characters/CharactersScreen'
 import { CommentsScreen } from './features/comments/CommentsScreen'
+import { TimelineScreen } from './features/timeline/TimelineScreen'
 import { CommonplaceReadingScreen } from './features/commonplace/CommonplaceReadingScreen'
 import { CommonplaceScreen } from './features/commonplace/CommonplaceScreen'
 import { CommonplaceTabs } from './features/commonplace/CommonplaceTabs'
@@ -146,6 +147,8 @@ function bookView(route: BookRoute, structure: StructureState): { viewTitle: str
       return { viewTitle: 'Comentários', screen: <CommentsScreen route={route} /> }
     case 'characters':
       return { viewTitle: 'Personagens', screen: <CharactersScreen route={route} /> }
+    case 'timeline':
+      return { viewTitle: 'Linha do tempo', screen: <TimelineScreen route={route} /> }
     case 'brainstorm':
       return { viewTitle: 'Brainstorm', screen: <BrainstormScreen writeAtEnd={route.writeAtEnd ?? false} /> }
     case 'manuscript': {

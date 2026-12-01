@@ -74,6 +74,11 @@ const api: InkboundApi = {
   unrelateCharacters: (folderName, relationId) => ipcRenderer.invoke('characters:unrelate', folderName, relationId),
   findAppearances: (folderName, language, names) =>
     ipcRenderer.invoke('characters:appearances', folderName, language, names),
+  listTimeline: (folderName) => ipcRenderer.invoke('timeline:list', folderName),
+  addTimelineEvent: (folderName, year) => ipcRenderer.invoke('timeline:add', folderName, year),
+  saveTimelineEvent: (folderName, id, input) => ipcRenderer.invoke('timeline:save', folderName, id, input),
+  trashTimelineEvent: (folderName, id) => ipcRenderer.invoke('timeline:trash', folderName, id),
+  restoreTimelineEvent: (folderName, id, deletedAt) => ipcRenderer.invoke('timeline:restore', folderName, id, deletedAt),
   getSceneText: (folderName, language, sceneId) => ipcRenderer.invoke('text:get', folderName, language, sceneId),
   saveSceneText: (folderName, language, sceneId, doc) =>
     ipcRenderer.invoke('text:save', folderName, language, sceneId, doc),
