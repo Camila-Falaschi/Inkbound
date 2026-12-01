@@ -17,6 +17,8 @@ export interface TimelineEvent {
   characterIds: string[]
   /** Os capítulos ligados (fora da lixeira), na ordem do painel. */
   chapterIds: string[]
+  /** Os lugares ligados (fora da lixeira), na ordem do painel. */
+  placeIds: string[]
   createdAt: string
   updatedAt: string
 }
@@ -29,6 +31,7 @@ export interface TimelineEventInput {
   notes: string
   characterIds: string[]
   chapterIds: string[]
+  placeIds: string[]
 }
 
 /** O título para mostrar: "Sem título" enquanto ela não escreveu um. */

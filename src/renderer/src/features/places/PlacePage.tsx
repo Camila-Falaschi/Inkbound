@@ -1,13 +1,16 @@
 import { useEffect, useRef } from 'react'
 import type { Place } from '../../../../shared/places'
+import { eventTitle, type TimelineEvent } from '../../../../shared/timeline'
 import type { SaveStatus } from '../../lib/useDraftSaver'
 import { Appearances } from '../characters/Appearances'
 import { InfoFields } from '../characters/InfoFields'
+import { yearLabel } from '../timeline/timeline'
 import styles from '../characters/CharacterPage.module.css'
 
 // A ficha de um lugar: como a do personagem, mais simples (o design não tem tela de
-// lugares). Tipo, nome, informações livres, aparições no texto e notas, editados direto,
-// sem botão de salvar: cada mudança vai para onChange, e o salvamento automático grava.
+// lugares). Tipo, nome, informações livres, aparições no texto, os eventos que acontecem
+// lá (ligados na linha do tempo) e notas. Editados direto, sem botão de salvar: cada
+// mudança vai para onChange, e o salvamento automático grava.
 // Usa o mesmo CSS da ficha do personagem, para as duas ficarem iguais.
 
 interface Props {
@@ -15,7 +18,11 @@ interface Props {
   status: SaveStatus
   /** Pôr o cursor no nome ao abrir (lugar que acabou de ser criado). */
   focusName: boolean
+  /** "Eventos aqui": os eventos ligados a este lugar, na ordem da linha do tempo; null = ainda lendo. */
+  events: TimelineEvent[] | null
   onChange(next: Place): void
+  /** Abre um evento na linha do tempo. */
+  onOpenEvent(id: string): void
   onTrash(): void
 }
 
@@ -25,7 +32,7 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   failed: 'Não foi possível salvar'
 }
 
-export function PlacePage({ place, status, focusName, onChange, onTrash }: Props) {
+export function PlacePage({ place, status, focusName, events, onChange, onOpenEvent, onTrash }: Props) {
   const nameRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -71,6 +78,28 @@ export function PlacePage({ place, status, focusName, onChange, onTrash }: Props
         </section>
 
         <Appearances names={[place.name]} subject="o lugar" />
+
+        <section className={styles.section}>
+          <h2 className={styles.sectionTitle}>Eventos aqui</h2>
+          {events && events.length === 0 && (
+            <p className={styles.appearNote}>
+              Nenhum evento ainda. Na linha do tempo, ligue o lugar pelo painel do evento, em “Lugares”.
+            </p>
+          )}
+          {events && events.length > 0 && (
+            <ul className={styles.eventsHere}>
+              {events.map((event) => (
+                <li key={event.id}>
+                  <button type="button" className={styles.eventHere} onClick={() => onOpenEvent(event.id)}>
+                    <span className={styles.eventYear}>{yearLabel(event.year)}</span>
+                    <span className={styles.eventTitle}>{eventTitle(event)}</span>
+                    {event.when.trim() && <span className={styles.appearMuted}>{event.when.trim()}</span>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Notas</h2>

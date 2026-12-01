@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { placeName, type Place, type PlaceInput } from '../../../../shared/places'
+import type { TimelineEvent } from '../../../../shared/timeline'
 import { PlaceIcon, PlusIcon, SearchIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { useDraftSaver } from '../../lib/useDraftSaver'
@@ -8,7 +9,7 @@ import type { BookRoute } from '../../navigation/routes'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { PlacePage } from './PlacePage'
-import { filterPlaces } from './places'
+import { eventsAt, filterPlaces } from './places'
 import styles from '../characters/CharactersScreen.module.css'
 
 // Tela "Lugares" do livro (L1a; o design não tem esta tela, então ela segue a de
@@ -23,7 +24,7 @@ type ListState = { status: 'loading' } | { status: 'ok'; places: Place[] } | { s
 
 export function PlacesScreen({ route }: { route: PlacesRoute }) {
   const { folderName, state: bookState } = useOpenBook()
-  const { replace } = useNavigation()
+  const { navigate, replace } = useNavigation()
   const showToast = useToast()
   const [list, setList] = useState<ListState>({ status: 'loading' })
   const [search, setSearch] = useState('')
@@ -40,6 +41,21 @@ export function PlacesScreen({ route }: { route: PlacesRoute }) {
       .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
       .then((result) => {
         if (current) setList(result)
+      })
+    return () => {
+      current = false
+    }
+  }, [folderName])
+
+  // Os eventos da linha do tempo, para "Eventos aqui" na ficha. null = ainda lendo.
+  const [events, setEvents] = useState<TimelineEvent[] | null>(null)
+  useEffect(() => {
+    let current = true
+    void window.inkbound
+      .listTimeline(folderName)
+      .catch(() => null)
+      .then((result) => {
+        if (current) setEvents(result?.status === 'ok' ? result.events : [])
       })
     return () => {
       current = false
@@ -183,7 +199,9 @@ export function PlacesScreen({ route }: { route: PlacesRoute }) {
             place={selected}
             status={saver.status}
             focusName={selected.id === created}
+            events={events && eventsAt(events, selected.id)}
             onChange={change}
+            onOpenEvent={(eventId) => navigate({ name: 'book', folderName, view: 'timeline', eventId })}
             onTrash={() => void trash(selected)}
           />
         )}

@@ -27,6 +27,7 @@ function event(title: string, year: number, position: number): TimelineEvent {
     position,
     characterIds: [],
     chapterIds: [],
+    placeIds: [],
     createdAt,
     updatedAt: createdAt
   }

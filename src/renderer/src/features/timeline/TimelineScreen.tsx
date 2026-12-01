@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { characterName, compareCharacters, type BookCharacter } from '../../../../shared/characters'
+import { comparePlaces, placeName, type Place } from '../../../../shared/places'
 import { eventTitle, type TimelineEvent, type TimelineEventInput } from '../../../../shared/timeline'
 import { GripIcon, PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
@@ -88,6 +89,21 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
       .catch(() => null)
       .then((result) => {
         if (current) setCharacters(result?.status === 'ok' ? [...result.characters].sort(compareCharacters) : [])
+      })
+    return () => {
+      current = false
+    }
+  }, [folderName])
+
+  // Os lugares do livro, por nome: para "Lugar · Arken" nos cartões e o painel.
+  const [places, setPlaces] = useState<Place[]>([])
+  useEffect(() => {
+    let current = true
+    void window.inkbound
+      .listPlaces(folderName)
+      .catch(() => null)
+      .then((result) => {
+        if (current && result?.status === 'ok') setPlaces([...result.places].sort(comparePlaces))
       })
     return () => {
       current = false
@@ -415,6 +431,7 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
                       <CardLinks
                         event={event}
                         characters={characters}
+                        places={places}
                         chapters={chapters}
                         onOpenChapter={openChapter}
                       />
@@ -451,6 +468,7 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
           key={selected.id}
           event={selected}
           characters={characters}
+          places={places}
           chapters={chapters}
           status={saver.status}
           focusTitle={selected.id === created}
@@ -480,23 +498,27 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
 interface CardLinksProps {
   event: TimelineEvent
   characters: BookCharacter[]
+  places: Place[]
   chapters: ChapterOption[]
   onOpenChapter(chapter: ChapterOption): void
 }
 
 /**
- * No cartão: as iniciais dos personagens (uma por cima da outra), os nomes e as
- * etiquetas dos capítulos, como no design. A etiqueta do capítulo abre o capítulo (o
+ * No cartão: as iniciais dos personagens (uma por cima da outra), os nomes, os lugares
+ * ("Lugar · Arken") e as etiquetas dos capítulos, como no design. A etiqueta do capítulo abre o capítulo (o
  * cartão é um botão: ela é um texto clicável; pelo teclado, o painel tem o mesmo).
  */
-function CardLinks({ event, characters, chapters, onOpenChapter }: CardLinksProps) {
+function CardLinks({ event, characters, places, chapters, onOpenChapter }: CardLinksProps) {
   const people = event.characterIds
     .map((id) => characters.find((character) => character.id === id))
     .filter((character): character is BookCharacter => character !== undefined)
   const linked = event.chapterIds
     .map((id) => chapters.find((chapter) => chapter.id === id))
     .filter((chapter): chapter is ChapterOption => chapter !== undefined)
-  if (people.length === 0 && linked.length === 0) return null
+  const where = event.placeIds
+    .map((id) => places.find((place) => place.id === id))
+    .filter((place): place is Place => place !== undefined)
+  if (people.length === 0 && where.length === 0 && linked.length === 0) return null
   return (
     <span className={styles.cardLinks}>
       {people.length > 0 && (
@@ -509,6 +531,11 @@ function CardLinks({ event, characters, chapters, onOpenChapter }: CardLinksProp
           <span className={styles.names}>{people.map((character) => characterName(character)).join(', ')}</span>
         </>
       )}
+      {where.map((place) => (
+        <span key={place.id} className={styles.cardPlace}>
+          Lugar · {placeName(place)}
+        </span>
+      ))}
       {linked.map((chapter) => (
         <span
           key={chapter.id}
@@ -527,6 +554,6 @@ function CardLinks({ event, characters, chapters, onOpenChapter }: CardLinksProp
 }
 
 function toInput(event: TimelineEvent): TimelineEventInput {
-  const { title, year, when, notes, characterIds, chapterIds } = event
-  return { title, year, when, notes, characterIds, chapterIds }
+  const { title, year, when, notes, characterIds, chapterIds, placeIds } = event
+  return { title, year, when, notes, characterIds, chapterIds, placeIds }
 }

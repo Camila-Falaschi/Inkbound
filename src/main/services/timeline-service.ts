@@ -5,6 +5,7 @@ import { touchBook } from '../repositories/book-repo'
 import {
   activeChapterIds,
   activeCharacterIds,
+  activePlaceIds,
   eventIdsIn,
   getEventRow,
   getStoryStartYear,
@@ -59,15 +60,15 @@ export function saveEvent(db: DatabaseSync, id: string, input: unknown, now = ne
   // Só ligações com quem existe e está fora da lixeira (na ordem do painel).
   const characters = activeCharacterIds(db, event.characterIds)
   const chapters = activeChapterIds(db, event.chapterIds)
+  const places = activePlaceIds(db, event.placeIds)
   transaction(db, () => {
     const position = event.year === current.year ? current.position : nextPositionIn(db, event.year)
     updateEvent(db, id, event, position, now)
-    setEventLinks(
-      db,
-      id,
-      event.characterIds.filter((other) => characters.has(other)),
-      event.chapterIds.filter((other) => chapters.has(other))
-    )
+    setEventLinks(db, id, {
+      characterIds: event.characterIds.filter((other) => characters.has(other)),
+      chapterIds: event.chapterIds.filter((other) => chapters.has(other)),
+      placeIds: event.placeIds.filter((other) => places.has(other))
+    })
     touchBook(db, now)
   })
   return readBack(db, id)
@@ -177,7 +178,8 @@ export function asEventInput(value: unknown): TimelineEventInput {
     when: oneLine(raw['when'], 'A data mais precisa'),
     notes: freeText(raw['notes'], 'As notas', MAX_NOTES, 'end'),
     characterIds: idList(raw['characterIds']),
-    chapterIds: idList(raw['chapterIds'])
+    chapterIds: idList(raw['chapterIds']),
+    placeIds: idList(raw['placeIds'])
   }
 }
 

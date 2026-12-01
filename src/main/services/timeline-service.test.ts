@@ -11,6 +11,7 @@ import { removeTempDir } from '../test-helpers'
 import { addCharacter, restoreCharacter, saveCharacter, trashCharacter } from './character-service'
 import { addChapter, restoreItem, StructureError, trashItem } from './manuscript-service'
 import { exportTimelineMarkdown } from './markdown-export'
+import { addPlace, restorePlace, savePlace, trashPlace } from './place-service'
 import {
   addEvent,
   asEventInput,
@@ -54,10 +55,10 @@ function event(title: string, year: number, extra: Record<string, unknown> = {})
 const titles = () => listTimeline(db).map((item) => `${item.year}:${item.title}`)
 
 describe('linha do tempo', () => {
-  it('as migrações 9, 10 e 11 existem (livros antigos ganham as tabelas ao abrir)', () => {
+  it('as migrações 9, 10, 11 e 13 existem (livros antigos ganham as tabelas ao abrir)', () => {
     expect(
-      MIGRATIONS.filter((migration) => [9, 10, 11].includes(migration.version)).map((migration) => migration.name)
-    ).toEqual(['009_timeline', '010_timeline_start', '011_event_links'])
+      MIGRATIONS.filter((migration) => [9, 10, 11, 13].includes(migration.version)).map((migration) => migration.name)
+    ).toEqual(['009_timeline', '010_timeline_start', '011_event_links', '013_event_places'])
   })
 
   it('um evento novo nasce sem título, no ano pedido; sem ano, no do último evento (ou 0)', () => {
@@ -71,6 +72,7 @@ describe('linha do tempo', () => {
       position: 0,
       characterIds: [],
       chapterIds: [],
+      placeIds: [],
       createdAt: now.toISOString(),
       updatedAt: now.toISOString()
     })
@@ -111,7 +113,8 @@ describe('linha do tempo', () => {
       when: '',
       notes: '  Só em flashback.',
       characterIds: [],
-      chapterIds: []
+      chapterIds: [],
+      placeIds: []
     })
     expect(
       asEventInput({ title: 'x', year: 1, when: '', notes: '', characterIds: ['a', 'a', 3, '', 'b'], chapterIds: 'c' })
@@ -201,6 +204,33 @@ describe('personagens e capítulos ligados', () => {
   })
 })
 
+describe('lugares ligados', () => {
+  function where(name: string): string {
+    const { id } = addPlace(db, now)
+    savePlace(db, id, { name, kind: '', fields: [], notes: '' }, now)
+    return id
+  }
+  const placesOf = (id: string) => listTimeline(db).find((item) => item.id === id)?.placeIds
+
+  it('guarda os lugares na ordem do painel; ids que não existem saem', () => {
+    const arken = where('Arken')
+    const bosque = where('Bosque')
+    const meet = event('Luna conhece Kael', 21, { placeIds: [bosque, 'nao-existe', arken] })
+    expect(placesOf(meet.id)).toEqual([bosque, arken])
+  })
+
+  it('o lugar que vai para a lixeira some do evento e volta com o Desfazer, mesmo se o evento for salvo no meio', () => {
+    const arken = where('Arken')
+    const bosque = where('Bosque')
+    const meet = event('Luna conhece Kael', 21, { placeIds: [arken, bosque] })
+    const gone = trashPlace(db, arken, now)
+    expect(placesOf(meet.id)).toEqual([bosque])
+    saveEvent(db, meet.id, { title: 'Encontro', year: 21, when: '', notes: '', placeIds: [bosque] })
+    restorePlace(db, arken, gone)
+    expect(placesOf(meet.id)).toEqual([arken, bosque])
+  })
+})
+
 describe('linha do tempo no Markdown do backup', () => {
   function book(): Book {
     const found = getBook(db)
@@ -226,13 +256,19 @@ describe('linha do tempo no Markdown do backup', () => {
     )
   })
 
-  it('as ligações numa linha: personagens e capítulos', () => {
+  it('as ligações numa linha: personagens, lugares e capítulos', () => {
     const { id: luna } = addCharacter(db, now)
     saveCharacter(db, luna, { name: 'Luna', role: '', summary: '', aliases: [], main: true, fields: [], notes: '' })
     addChapter(db, null)
     const second = addChapter(db, null)
     event('Luna conhece Kael', 21, { characterIds: [luna], chapterIds: [second.chapterId] })
     expect(exportTimelineMarkdown(db, book())).toContain('## Ano 21 · Luna conhece Kael\n\nPersonagens: Luna · Capítulo 2\n')
+    const { id: arken } = addPlace(db, now)
+    savePlace(db, arken, { name: 'Arken', kind: '', fields: [], notes: '' }, now)
+    event('A carta chega', 22, { characterIds: [luna], placeIds: [arken], chapterIds: [second.chapterId] })
+    expect(exportTimelineMarkdown(db, book())).toContain(
+      '## Ano 22 · A carta chega\n\nPersonagens: Luna · Lugares: Arken · Capítulo 2\n'
+    )
   })
 
   it('o marco entra antes dos eventos do ano dele, ou no fim', () => {

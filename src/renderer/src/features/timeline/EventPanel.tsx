@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { characterName, type BookCharacter } from '../../../../shared/characters'
+import { placeName, type Place } from '../../../../shared/places'
 import { MAX_YEAR, type TimelineEvent } from '../../../../shared/timeline'
-import { CloseIcon } from '../../components/icons'
+import { CloseIcon, PlaceIcon } from '../../components/icons'
 import type { SaveStatus } from '../../lib/useDraftSaver'
 import { Avatar } from '../characters/Avatar'
 import { LinkPicker } from './LinkPicker'
@@ -9,13 +10,15 @@ import { chapterLabel, type ChapterOption } from './timeline'
 import styles from './TimelineScreen.module.css'
 
 // O painel do evento escolhido (Timeline.dc.html, "Event"): título, ano, uma data mais
-// precisa, os personagens e capítulos ligados e as notas, editados direto e salvos
-// sozinhos (as ligações vão junto com o resto). Os lugares entram no L1.
+// precisa, os personagens, lugares e capítulos ligados e as notas, editados direto e
+// salvos sozinhos (as ligações vão junto com o resto).
 
 interface Props {
   event: TimelineEvent
   /** Todos os personagens do livro (para os nomes e o "+ Adicionar"), na ordem da lista. */
   characters: BookCharacter[]
+  /** Todos os lugares do livro (para os nomes e o "+ Adicionar"), por nome. */
+  places: Place[]
   /** Todos os capítulos do livro (para os números e o "+ Ligar"). */
   chapters: ChapterOption[]
   status: SaveStatus
@@ -34,13 +37,16 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
 }
 
 export function EventPanel(props: Props) {
-  const { event, characters, chapters, status, focusTitle, onChange, onOpenChapter, onClose, onTrash } = props
+  const { event, characters, places, chapters, status, focusTitle, onChange, onOpenChapter, onClose, onTrash } = props
   const titleRef = useRef<HTMLInputElement>(null)
-  const [picking, setPicking] = useState<'character' | 'chapter' | null>(null)
+  const [picking, setPicking] = useState<'character' | 'place' | 'chapter' | null>(null)
   // Os ligados que a tela conhece (os outros continuam na lista e são salvos juntos).
   const linkedCharacters = event.characterIds
     .map((id) => characters.find((character) => character.id === id))
     .filter((character): character is BookCharacter => character !== undefined)
+  const linkedPlaces = event.placeIds
+    .map((id) => places.find((place) => place.id === id))
+    .filter((place): place is Place => place !== undefined)
   const linkedChapters = event.chapterIds
     .map((id) => chapters.find((chapter) => chapter.id === id))
     .filter((chapter): chapter is ChapterOption => chapter !== undefined)
@@ -145,6 +151,45 @@ export function EventPanel(props: Props) {
               }))}
             onPick={(id) => {
               onChange({ ...event, characterIds: [...event.characterIds, id] })
+              setPicking(null)
+            }}
+            onClose={() => setPicking(null)}
+          />
+        )}
+      </div>
+
+      <div className={styles.field}>
+        <span>Lugares</span>
+        <div className={styles.chips}>
+          {linkedPlaces.map((place) => (
+            <span key={place.id} className={styles.chip}>
+              <span className={styles.chipIcon} aria-hidden="true">
+                <PlaceIcon size={13} />
+              </span>
+              {placeName(place)}
+              <button
+                type="button"
+                className={styles.chipRemove}
+                aria-label={`Tirar ${placeName(place)} do evento`}
+                onClick={() => onChange({ ...event, placeIds: event.placeIds.filter((id) => id !== place.id) })}
+              >
+                <CloseIcon size={9} />
+              </button>
+            </span>
+          ))}
+          <button type="button" className={styles.addChip} onClick={() => setPicking('place')}>
+            + Adicionar
+          </button>
+        </div>
+        {picking === 'place' && (
+          <LinkPicker
+            label="Adicionar lugar ao evento"
+            emptyText={places.length === 0 ? 'O livro ainda não tem lugares.' : 'Todos já estão no evento.'}
+            options={places
+              .filter((place) => !event.placeIds.includes(place.id))
+              .map((place) => ({ id: place.id, label: placeName(place) }))}
+            onPick={(id) => {
+              onChange({ ...event, placeIds: [...event.placeIds, id] })
               setPicking(null)
             }}
             onClose={() => setPicking(null)}

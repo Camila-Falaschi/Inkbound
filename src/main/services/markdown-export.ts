@@ -272,8 +272,9 @@ export function exportTimelineMarkdown(db: DatabaseSync, book: Book): string | n
   const events = listEventRows(db)
   if (events.length === 0) return null
   const blocks = [`# ${escapeHeading(book.title)} — Linha do tempo`]
-  // Para as ligações: o nome de cada personagem e o número de cada capítulo.
+  // Para as ligações: o nome de cada personagem e de cada lugar e o número de cada capítulo.
   const names = new Map(listCharacterRows(db).map((character) => [character.id, characterName(character)]))
+  const placeNames = new Map(listPlaceRows(db).map((place) => [place.id, placeName(place)]))
   const chapterNumbers = new Map<string, number>()
   const visit = (nodes: StructureNode[]) => {
     for (const node of nodes) {
@@ -293,10 +294,12 @@ export function exportTimelineMarkdown(db: DatabaseSync, book: Book): string | n
     }
     blocks.push(`## Ano ${event.year} · ${escapeHeading(eventTitle(event))}`)
     if (event.when) blocks.push(`*${escapeInline(event.when)}*`)
-    // "Personagens: Luna, Kael · Capítulo 6"
+    // "Personagens: Luna, Kael · Lugares: Arken · Capítulo 6"
     const linked: string[] = []
     const people = event.characterIds.map((id) => names.get(id)).filter((name): name is string => Boolean(name))
     if (people.length > 0) linked.push(`Personagens: ${escapeInline(people.join(', '))}`)
+    const where = event.placeIds.map((id) => placeNames.get(id)).filter((name): name is string => Boolean(name))
+    if (where.length > 0) linked.push(`Lugares: ${escapeInline(where.join(', '))}`)
     for (const id of event.chapterIds) {
       const number = chapterNumbers.get(id)
       if (number !== undefined) linked.push(`Capítulo ${number}`)
