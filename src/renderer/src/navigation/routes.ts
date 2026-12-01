@@ -34,8 +34,9 @@ export type BookRoute =
   // Personagens do livro. characterId: o da ficha aberta (sem = o primeiro da lista).
   | { name: 'book'; folderName: string; view: 'characters'; characterId?: string }
   // Linha do tempo do livro. eventId: o evento aberto no painel; start: o painel do marco
-  // "A história começa" (sem os dois = painel fechado).
-  | { name: 'book'; folderName: string; view: 'timeline'; eventId?: string; start?: boolean }
+  // "A história começa" (sem os dois = painel fechado). characterId: a aba "Por personagem",
+  // só com os eventos dele (sem = a aba "A história toda").
+  | { name: 'book'; folderName: string; view: 'timeline'; eventId?: string; start?: boolean; characterId?: string }
   // Comentários do livro, no idioma escolhido. O que está na tela fica na rota, para o
   // Alt+← voltar à lista como estava: a aba (sem = abertos), o tipo (sem = todos), a
   // busca e o comentário escolhido (o do painel).

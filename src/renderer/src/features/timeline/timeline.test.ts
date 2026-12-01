@@ -5,6 +5,7 @@ import {
   applyOrder,
   chapterLabel,
   chaptersOf,
+  eventsOf,
   moveByStep,
   moveWithinYear,
   placeAfterChange,
@@ -75,6 +76,15 @@ describe('linha do tempo na tela', () => {
     expect(placeAfterChange(events, war, { ...war, year: 21 }).position).toBe(2)
     expect(placeAfterChange(events, war, { ...war, year: 5 }).position).toBe(0)
     expect(placeAfterChange(events, war, { ...war, title: 'A Guerra' })).toEqual({ ...war, title: 'A Guerra' })
+  })
+
+  it('por personagem: só os eventos ligados a ele, com o marco no lugar de sempre', () => {
+    const withLuna = { ...meet, characterIds: ['kael', 'luna'] }
+    const onlyKael = { ...war, characterIds: ['kael'] }
+    const events = [onlyKael, withLuna, letter]
+    expect(eventsOf(events, 'luna')).toEqual([withLuna])
+    expect(eventsOf(events, 'mira')).toEqual([])
+    expect(show(timelineRows(eventsOf(events, 'luna'), 7))).toEqual(['marco 7', 'Encontro (ano)'])
   })
 
   it('o rótulo do ano', () => {

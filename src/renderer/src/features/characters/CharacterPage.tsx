@@ -27,6 +27,8 @@ interface Props {
   /** Cria uma relação deste personagem com outro; devolve se deu certo. */
   onRelate(toId: string, label: string, backLabel: string): Promise<boolean>
   onUnrelate(relationId: string): void
+  /** Abre a linha do tempo só com os eventos deste personagem. */
+  onOpenTimeline(): void
 }
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
@@ -36,7 +38,8 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
 }
 
 export function CharacterPage(props: Props) {
-  const { character, characters, status, focusName, onChange, onTrash, onOpen, onRelate, onUnrelate } = props
+  const { character, characters, status, focusName, onChange, onTrash, onOpen, onRelate, onUnrelate, onOpenTimeline } =
+    props
   const nameRef = useRef<HTMLInputElement>(null)
   const fieldsRef = useRef<HTMLDivElement>(null)
   // Depois de "Adicionar informação", o cursor vai para o nome da informação nova.
@@ -222,7 +225,14 @@ export function CharacterPage(props: Props) {
           )}
         </section>
 
-        <Appearances names={[character.name, ...character.aliases]} />
+        <Appearances
+          names={[character.name, ...character.aliases]}
+          action={
+            <button type="button" className={styles.appearLink} onClick={onOpenTimeline}>
+              Linha do tempo {character.name.trim() ? `de ${characterName(character)}` : 'do personagem'} →
+            </button>
+          }
+        />
 
         <section className={styles.section}>
           <h2 className={styles.sectionTitle}>Notas</h2>

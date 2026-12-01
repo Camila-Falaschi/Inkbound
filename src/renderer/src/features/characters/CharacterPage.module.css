@@ -230,6 +230,13 @@
   gap: 12px;
 }
 
+/* O canto do título de uma seção: o idioma das aparições e o link da linha do tempo. */
+.sectionHeadEnd {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+
 /* Aparições (Characters.dc.html, "Timeline") */
 .appearLanguage {
   font-size: 12px;

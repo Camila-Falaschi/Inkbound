@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { characterName, compareCharacters, type BookCharacter } from '../../../../shared/characters'
 import { eventTitle, type TimelineEvent, type TimelineEventInput } from '../../../../shared/timeline'
 import { GripIcon, PlusIcon } from '../../components/icons'
@@ -17,6 +17,7 @@ import {
   applyOrder,
   chapterLabel,
   chaptersOf,
+  eventsOf,
   moveByStep,
   moveWithinYear,
   placeAfterChange,
@@ -32,7 +33,8 @@ import styles from './TimelineScreen.module.css'
 // evento (ou no marco) abre o painel à direita, onde ele é editado e salvo sozinho.
 // Arrastar um cartão (ou Alt+↑ / Alt+↓) muda a ordem dentro do mesmo ano.
 // O que está aberto fica na rota (com replace). Os cartões mostram os personagens e
-// capítulos ligados (T2a). Fica para o T2b a aba "Por personagem"; os lugares, para o L1.
+// capítulos ligados (T2a). A aba "Por personagem" (T2b) mostra só os eventos de quem for
+// escolhido na fileira de nomes, com o marco no lugar de sempre. Os lugares ficam para o L1.
 
 type TimelineRoute = Extract<BookRoute, { view: 'timeline' }>
 
@@ -73,15 +75,19 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
     }
   }, [folderName])
 
-  // Os personagens do livro, para os nomes nos cartões e o "+ Adicionar" do painel.
-  const [characters, setCharacters] = useState<BookCharacter[]>([])
+  // Os personagens do livro, para os nomes nos cartões, a aba "Por personagem" e o
+  // "+ Adicionar" do painel. null = ainda lendo.
+  const [loadedCharacters, setCharacters] = useState<BookCharacter[] | null>(null)
+  const characters = loadedCharacters ?? []
+  // O último escolhido na aba "Por personagem" (voltar à aba volta a ele).
+  const lastPerson = useRef<string | null>(null)
   useEffect(() => {
     let current = true
     void window.inkbound
       .listCharacters(folderName)
       .catch(() => null)
       .then((result) => {
-        if (current && result?.status === 'ok') setCharacters([...result.characters].sort(compareCharacters))
+        if (current) setCharacters(result?.status === 'ok' ? [...result.characters].sort(compareCharacters) : [])
       })
     return () => {
       current = false
@@ -109,10 +115,15 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
 
   const events = list.status === 'ok' ? list.events : []
   const storyStart = list.status === 'ok' ? list.storyStart : null
-  const rows = timelineRows(events, storyStart)
+  // Na aba "Por personagem", só os eventos dele (sem ninguém escolhido, nenhum).
+  const byCharacter = route.characterId !== undefined
+  const person = characters.find((character) => character.id === route.characterId) ?? null
+  if (person) lastPerson.current = person.id
+  const shown = byCharacter ? (person ? eventsOf(events, person.id) : []) : events
+  const rows = shown.length > 0 ? timelineRows(shown, storyStart) : []
   const selected = events.find((event) => event.id === route.eventId) ?? null
   const startOpen = Boolean(route.start) && storyStart !== null
-  const lastYear = events.length > 0 ? Math.max(...events.map((event) => event.year)) : undefined
+  const lastYear = shown.length > 0 ? Math.max(...shown.map((event) => event.year)) : undefined
   const nodes = structure.state.status === 'ok' ? structure.state.nodes : []
   const firstScene = firstSceneId(nodes)
   const openFirstChapter = firstScene
@@ -145,7 +156,15 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
       showToast(`Não foi possível criar o evento. ${result.message}`, { tone: 'error' })
       return
     }
-    put(result.event)
+    // Na aba "Por personagem", o evento novo já nasce ligado a quem está escolhido
+    // (senão ele sumiria da tela na hora).
+    if (person) {
+      const linked = { ...result.event, characterIds: [person.id] }
+      put(linked)
+      saver.change(linked)
+    } else {
+      put(result.event)
+    }
     setCreated(result.event.id)
     replace({ ...route, eventId: result.event.id, start: undefined })
   }
@@ -236,6 +255,14 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
     })
   }
 
+  // Trocar de aba ou de personagem. O painel aberto continua aberto.
+  function showCharacter(characterId: string | undefined) {
+    replace({ ...route, characterId })
+  }
+  // Quem a aba "Por personagem" mostra ao ser escolhida: o último visto, senão o primeiro.
+  const firstPerson =
+    characters.find((character) => character.id === lastPerson.current)?.id ?? characters[0]?.id
+
   function endDrag() {
     setDragging(null)
     setDrop(null)
@@ -248,15 +275,64 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
       <div className={styles.main}>
         <header className={styles.header}>
           <h1 className={styles.title}>Linha do tempo</h1>
-          <button type="button" className={styles.newButton} onClick={() => void add()}>
-            <PlusIcon size={14} />
-            Novo evento
-          </button>
+          <div className={styles.headerTools}>
+            <div role="tablist" aria-label="O que mostrar" className={styles.tabs}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!byCharacter}
+                className={styles.tab}
+                onClick={() => showCharacter(undefined)}
+              >
+                A história toda
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={byCharacter}
+                className={styles.tab}
+                disabled={!byCharacter && !firstPerson}
+                title={!firstPerson ? 'O livro ainda não tem personagens' : undefined}
+                onClick={() => firstPerson && showCharacter(firstPerson)}
+              >
+                Por personagem
+              </button>
+            </div>
+            <button type="button" className={styles.newButton} onClick={() => void add()}>
+              <PlusIcon size={14} />
+              Novo evento
+            </button>
+          </div>
         </header>
+
+        {byCharacter && characters.length > 0 && (
+          <div role="group" aria-label="Personagem" className={styles.people}>
+            {characters.map((character) => (
+              <button
+                key={character.id}
+                type="button"
+                className={styles.person}
+                aria-pressed={character.id === person?.id}
+                onClick={() => showCharacter(character.id)}
+              >
+                <Avatar id={character.id} name={character.name} size="tiny" />
+                {characterName(character)}
+              </button>
+            ))}
+          </div>
+        )}
 
         {list.status === 'failed' && <p className={styles.error}>Não foi possível ler a linha do tempo. {list.message}</p>}
         {list.status === 'ok' && events.length === 0 && (
           <p className={styles.empty}>Nenhum evento ainda. Crie o primeiro com “Novo evento”.</p>
+        )}
+        {list.status === 'ok' && events.length > 0 && byCharacter && loadedCharacters && !person && (
+          <p className={styles.empty}>Escolha um personagem para ver os eventos dele.</p>
+        )}
+        {list.status === 'ok' && events.length > 0 && person && shown.length === 0 && (
+          <p className={styles.empty}>
+            {characterName(person)} ainda não está em nenhum evento. Ligue pelo painel do evento, em “Personagens”.
+          </p>
         )}
 
         {rows.length > 0 && (

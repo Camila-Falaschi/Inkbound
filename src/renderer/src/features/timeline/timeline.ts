@@ -95,6 +95,11 @@ export function applyOrder(events: TimelineEvent[], order: YearOrder): TimelineE
   })
 }
 
+/** A aba "Por personagem": só os eventos ligados a esse personagem. */
+export function eventsOf(events: TimelineEvent[], characterId: string): TimelineEvent[] {
+  return events.filter((event) => event.characterIds.includes(characterId))
+}
+
 /** Um capítulo para ligar a um evento: o número, o título e a cena para abrir. */
 export interface ChapterOption {
   id: string

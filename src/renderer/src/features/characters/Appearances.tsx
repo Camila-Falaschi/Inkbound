@@ -50,7 +50,8 @@ export function useAppearances(folderName: string, language: Language | null, na
   return state
 }
 
-export function Appearances({ names }: { names: string[] }) {
+/** names: o nome e os apelidos. action: um link no canto do título ("Linha do tempo da Luna →"). */
+export function Appearances({ names, action }: { names: string[]; action?: React.ReactNode }) {
   const { folderName } = useOpenBook()
   const { language } = useStructure()
   const { navigate } = useNavigation()
@@ -124,7 +125,10 @@ export function Appearances({ names }: { names: string[] }) {
     <section className={styles.section}>
       <div className={styles.sectionHead}>
         <h2 className={styles.sectionTitle}>Aparições</h2>
-        {language && <span className={styles.appearLanguage}>no texto em {LANGUAGE_NAMES[language]}</span>}
+        <span className={styles.sectionHeadEnd}>
+          {language && <span className={styles.appearLanguage}>no texto em {LANGUAGE_NAMES[language]}</span>}
+          {action}
+        </span>
       </div>
       {content}
     </section>

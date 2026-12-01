@@ -26,7 +26,7 @@ type ListState =
 
 export function CharactersScreen({ route }: { route: CharactersRoute }) {
   const { folderName, state: bookState } = useOpenBook()
-  const { replace } = useNavigation()
+  const { navigate, replace } = useNavigation()
   const showToast = useToast()
   const [list, setList] = useState<ListState>({ status: 'loading' })
   const [search, setSearch] = useState('')
@@ -253,6 +253,7 @@ export function CharactersScreen({ route }: { route: CharactersRoute }) {
             onTrash={() => void trash(selected)}
             onOpen={select}
             onRelate={(toId, label, backLabel) => relate({ fromId: selected.id, toId, label, backLabel })}
+            onOpenTimeline={() => navigate({ name: 'book', folderName, view: 'timeline', characterId: selected.id })}
             onUnrelate={(relationId) => {
               const relation = selected.relations.find((item) => item.id === relationId)
               const other = characters.find((item) => item.id === relation?.otherId)
