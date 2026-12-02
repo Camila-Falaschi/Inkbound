@@ -4,6 +4,7 @@ import type { AddItemResult, ItemKind, StructureNode, TrashSummaryResult } from 
 import type { NameEntry } from '../../../../shared/names'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useToast } from '../../components/Toast'
+import { readFlag, writeFlag } from '../../lib/preferences'
 import { findPath, itemLabel, trashMessage } from '../../lib/structure'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
@@ -61,6 +62,18 @@ interface Structure {
    */
   focusMode: boolean
   setFocusMode(on: boolean): void
+  /**
+   * A sidebar do livro como um trilho fino, só com os ícones (D4). Recolhida por ela
+   * (lembrado entre aberturas) ou pelo lado a lado enquanto ele está aberto.
+   */
+  railShown: boolean
+  /** Recolher (true) ou abrir (false) a sidebar; abrir vale também contra o lado a lado. */
+  setSidebarCollapsed(on: boolean): void
+  /** O lado a lado pede o trilho ao entrar e solta ao sair. */
+  setAutoRail(on: boolean): void
+  /** "Alinhar parágrafos" no lado a lado (lembrado; começa ligado). */
+  alignParagraphs: boolean
+  setAlignParagraphs(on: boolean): void
 
   /** Cena aberta agora no Manuscrito (vem da rota), ou null. */
   currentSceneId: string | null
@@ -110,6 +123,9 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   // três colunas, nenhuma daria para ler direito. Vale enquanto o livro está aberto.
   const [beside, setBeside] = useState<Beside>('nothing')
   const [focusMode, setFocusModeState] = useState(false)
+  const [collapsedByHer, setCollapsedByHer] = useState(() => readFlag('sidebarCollapsed', false))
+  const [autoRail, setAutoRail] = useState(false)
+  const [alignParagraphs, setAlignState] = useState(() => readFlag('alignParagraphs', true))
   // Lado a lado: só vale enquanto o livro tiver os dois idiomas.
   const sideBySide = beside === 'otherLanguage' && languages.length > 1
   const brainstormOpen = beside === 'brainstorm'
@@ -323,6 +339,18 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     setFocusMode: (on) => {
       if (on) setBeside('nothing')
       setFocusModeState(on)
+    },
+    railShown: collapsedByHer || autoRail,
+    setSidebarCollapsed: (on) => {
+      setCollapsedByHer(on)
+      writeFlag('sidebarCollapsed', on)
+      if (!on) setAutoRail(false) // abrir na mão vale também durante o lado a lado
+    },
+    setAutoRail,
+    alignParagraphs,
+    setAlignParagraphs: (on) => {
+      setAlignState(on)
+      writeFlag('alignParagraphs', on)
     },
     currentSceneId,
     lastSceneId,

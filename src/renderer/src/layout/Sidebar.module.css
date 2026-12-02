@@ -254,3 +254,70 @@
   overflow-wrap: anywhere; /* caminhos longos quebram em qualquer ponto */
   user-select: text; /* permite copiar o caminho */
 }
+
+/* O rodapé da sidebar do livro: "Guardado neste computador" e o botão de recolher (D4). */
+.footerText {
+  flex: 1;
+}
+
+.collapse {
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.collapse:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+/* A sidebar recolhida (Bilingual.dc.html): um trilho de 56 px só com os ícones. */
+.rail {
+  flex: 0 0 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 0;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+  user-select: none;
+}
+
+.railButton {
+  display: flex;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.railButton:hover {
+  background: var(--color-hover);
+}
+
+.railButton[aria-current='page'] {
+  background: color-mix(in srgb, var(--color-accent) 11%, var(--color-surface));
+  color: var(--color-accent);
+}
+
+.railDivider {
+  width: 24px;
+  height: 1px;
+  margin: 6px 0;
+  background: var(--color-border);
+}

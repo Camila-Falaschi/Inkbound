@@ -208,6 +208,16 @@ export function PlaceIcon({ size }: IconProps) {
   )
 }
 
+/** Uma janela com a coluna da esquerda: recolher e abrir a sidebar (D4). */
+export function PanelIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+      <path d="M9.5 4.5v15" />
+    </Svg>
+  )
+}
+
 /** Quatro cantos para fora: entrar no modo foco (D3). */
 export function FocusIcon({ size }: IconProps) {
   return (

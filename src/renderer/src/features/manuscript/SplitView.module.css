@@ -88,3 +88,18 @@
   font-size: 13px;
   color: var(--color-error);
 }
+
+/* "Alinhar parágrafos" (D4; Bilingual.dc.html): a caixinha à direita da barra de cima. */
+.align {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.align input {
+  accent-color: var(--color-accent);
+}

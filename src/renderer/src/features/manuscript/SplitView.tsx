@@ -12,6 +12,7 @@ import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
 import { useNameClicks, useNameHighlights } from '../characters/useCharacterNames'
 import { useCommenting, useTextComments } from '../comments/useComments'
 import { useReferencing } from '../references/useReferencing'
+import { AlignSpacing, alignmentPads, currentPads, naturalTops, setPads } from './align-paragraphs'
 import { useStructure } from './StructureProvider'
 import { useFindInText } from './useFindInText'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
@@ -24,16 +25,71 @@ import styles from './SplitView.module.css'
 // - Parágrafos numerados, para comparar as versões.
 // - Sem barra de formatação, como no design: Ctrl+B, Ctrl+I e Ctrl+U valem na coluna do cursor.
 // - Ctrl+Shift+L leva o cursor para a outra coluna.
+// - "Alinhar parágrafos" (D4, começa ligado): o parágrafo N de cada idioma começa na
+//   mesma altura; e a sidebar vira um trilho fino enquanto o lado a lado está aberto.
 // Quem usa recria o componente a cada cena (key), e cada coluna salva ao sair.
 export function SplitView({ path }: { path: StructureNode[] }) {
-  const { languages } = useStructure()
+  const { languages, setAutoRail, alignParagraphs, setAlignParagraphs } = useStructure()
 
-  // Os editores das colunas, para o Ctrl+Shift+L saber onde está o cursor.
+  // Os editores das colunas, para o Ctrl+Shift+L saber onde está o cursor e para alinhar.
   const editors = useRef(new Map<Language, Editor>())
+  const [editorsVersion, setEditorsVersion] = useState(0)
   const registerEditor = useCallback((language: Language, editor: Editor | null) => {
     if (editor) editors.current.set(language, editor)
     else editors.current.delete(language)
+    setEditorsVersion((value) => value + 1)
   }, [])
+
+  // Enquanto o lado a lado está aberto, a sidebar vira o trilho (e volta ao sair).
+  useEffect(() => {
+    setAutoRail(true)
+    return () => setAutoRail(false)
+  }, [setAutoRail])
+
+  // Alinhar parágrafos: recalcula quando o texto de uma coluna muda ou o tamanho muda
+  // (quebra de linha diferente), um quadro depois, para medir a tela já desenhada.
+  useEffect(() => {
+    const list = languages.flatMap((language) => editors.current.get(language) ?? [])
+    if (list.length < 2 || !alignParagraphs) {
+      for (const editor of list) setPads(editor, [])
+      return
+    }
+    const [first, second] = list as [Editor, Editor]
+    let frame = 0
+    // Observa cada parágrafo (a caixa do texto em si é esticada pela folha e não muda
+    // de tamanho quando um parágrafo cresce); a lista é refeita a cada alinhamento.
+    const observer = new ResizeObserver(() => schedule())
+    const observeParagraphs = () => {
+      observer.disconnect()
+      for (const editor of [first, second]) {
+        for (const element of Array.from(editor.view.dom.children)) observer.observe(element)
+      }
+    }
+    const realign = () => {
+      observeParagraphs()
+      const tops = (editor: Editor) =>
+        naturalTops(
+          Array.from(editor.view.dom.children).map((element) => element.getBoundingClientRect().top),
+          currentPads(editor)
+        )
+      const { padA, padB } = alignmentPads(tops(first), tops(second))
+      setPads(first, padA)
+      setPads(second, padB)
+    }
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(realign)
+    }
+    first.on('update', schedule)
+    second.on('update', schedule)
+    schedule()
+    return () => {
+      cancelAnimationFrame(frame)
+      first.off('update', schedule)
+      second.off('update', schedule)
+      observer.disconnect()
+    }
+  }, [languages, alignParagraphs, editorsVersion])
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -59,6 +115,16 @@ export function SplitView({ path }: { path: StructureNode[] }) {
             <CommonplaceToggle />
             <CharactersToggle />
           </>
+        }
+        right={
+          <label className={styles.align}>
+            <input
+              type="checkbox"
+              checked={alignParagraphs}
+              onChange={(event) => setAlignParagraphs(event.target.checked)}
+            />
+            Alinhar parágrafos
+          </label>
         }
       />
       <p className={styles.notice}>Duas versões independentes: editar uma nunca muda a outra. Nada é traduzido.</p>
@@ -105,7 +171,7 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
   // Cada coluna tem os comentários do idioma dela (os textos são independentes).
   const comments = useTextComments(language, path[path.length - 1]!.id)
   const names = useNameHighlights()
-  const [extensions] = useState(() => [...comments.extensions, names.extension])
+  const [extensions] = useState(() => [...comments.extensions, names.extension, AlignSpacing])
   const { editor, status, words, isEmpty } = useTextEditor({
     sceneId: path[path.length - 1]!.id,
     language,

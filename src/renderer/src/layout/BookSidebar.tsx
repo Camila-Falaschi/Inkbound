@@ -7,6 +7,7 @@ import {
   ManuscriptIcon,
   NotesIcon,
   OverviewIcon,
+  PanelIcon,
   PlaceIcon,
   SwitchIcon,
   TimelineIcon,
@@ -18,12 +19,22 @@ import { StructureTree } from '../features/manuscript/StructureTree'
 import { formatLanguages } from '../lib/format'
 import { findPath, firstSceneId } from '../lib/structure'
 import { useNavigation } from '../navigation/NavigationProvider'
+import type { BookRoute } from '../navigation/routes'
 import { LibraryNav } from './LibraryNav'
 import styles from './Sidebar.module.css'
 
 // Sidebar de um livro aberto (design: Overview.dc.html / Main.dc.html).
-// Só mostra o que já existe: "Personagens", "Linha do tempo" etc. entram
-// quando essas partes forem construídas.
+// Recolhida (D4; Bilingual.dc.html), ela vira um trilho fino só com os ícones do livro
+// e um botão para abrir de novo. Os itens ficam numa lista só, para os dois jeitos.
+
+/** Um item do livro: a tela, o nome, o ícone e o que acontece ao clicar. */
+interface BookItem {
+  view: BookRoute['view']
+  label: string
+  icon: React.ReactNode
+  onClick(): void
+}
+
 export function BookSidebar() {
   const { route, navigate } = useNavigation()
   const { folderName, state } = useOpenBook()
@@ -36,6 +47,53 @@ export function BookSidebar() {
     const last = structure.lastSceneId
     const sceneId = last && findPath(nodes, last) ? last : firstSceneId(nodes)
     navigate({ name: 'book', folderName, view: 'manuscript', sceneId })
+  }
+
+  const go = (view: 'overview' | 'brainstorm' | 'characters' | 'timeline' | 'places' | 'notes' | 'comments' | 'trash') =>
+    () => navigate({ name: 'book', folderName, view })
+
+  // Na ordem em que a história acontece: primeiro as ideias, depois o livro.
+  const items: BookItem[] = [
+    { view: 'overview', label: 'Visão geral', icon: <OverviewIcon />, onClick: go('overview') },
+    { view: 'brainstorm', label: 'Brainstorm', icon: <BrainstormIcon />, onClick: go('brainstorm') },
+    { view: 'manuscript', label: 'Manuscrito', icon: <ManuscriptIcon />, onClick: openManuscript },
+    { view: 'characters', label: 'Personagens', icon: <CharactersIcon />, onClick: go('characters') },
+    { view: 'timeline', label: 'Linha do tempo', icon: <TimelineIcon />, onClick: go('timeline') },
+    { view: 'places', label: 'Lugares', icon: <PlaceIcon />, onClick: go('places') },
+    { view: 'notes', label: 'Notas', icon: <NotesIcon />, onClick: go('notes') },
+    { view: 'comments', label: 'Comentários', icon: <CommentIcon size={16} />, onClick: go('comments') },
+    { view: 'trash', label: 'Lixeira', icon: <TrashIcon />, onClick: go('trash') }
+  ]
+  const isCurrent = (item: BookItem) => (route.name === 'book' && route.view === item.view ? 'page' : undefined)
+
+  if (structure.railShown) {
+    return (
+      <nav aria-label="Livro (recolhido)" className={styles.rail}>
+        <button
+          type="button"
+          className={styles.railButton}
+          aria-label="Abrir a sidebar"
+          title="Abrir a sidebar"
+          onClick={() => structure.setSidebarCollapsed(false)}
+        >
+          <PanelIcon />
+        </button>
+        <span className={styles.railDivider} aria-hidden="true" />
+        {items.map((item) => (
+          <button
+            key={item.view}
+            type="button"
+            className={styles.railButton}
+            aria-label={item.label}
+            title={item.label}
+            aria-current={isCurrent(item)}
+            onClick={item.onClick}
+          >
+            {item.icon}
+          </button>
+        ))}
+      </nav>
+    )
   }
 
   return (
@@ -75,88 +133,18 @@ export function BookSidebar() {
 
       <nav aria-label="Livro" className={styles.nav}>
         <div className={styles.label}>LIVRO</div>
-        <button
-          type="button"
-          className={styles.item}
-          aria-current={route.name === 'book' && route.view === 'overview' ? 'page' : undefined}
-          onClick={() => navigate({ name: 'book', folderName, view: 'overview' })}
-        >
-          <OverviewIcon />
-          Visão geral
-        </button>
-        {/* Na ordem em que a história acontece: primeiro as ideias, depois o livro. */}
-        <button
-          type="button"
-          className={styles.item}
-          aria-current={route.name === 'book' && route.view === 'brainstorm' ? 'page' : undefined}
-          onClick={() => navigate({ name: 'book', folderName, view: 'brainstorm' })}
-        >
-          <BrainstormIcon />
-          Brainstorm
-        </button>
-        <button
-          type="button"
-          className={styles.item}
-          aria-current={route.name === 'book' && route.view === 'manuscript' ? 'page' : undefined}
-          onClick={openManuscript}
-        >
-          <ManuscriptIcon />
-          Manuscrito
-        </button>
-        <button
-          type="button"
-          className={styles.item}
-          aria-current={route.name === 'book' && route.view === 'characters' ? 'page' : undefined}
-          onClick={() => navigate({ name: 'book', folderName, view: 'characters' })}
-        >
-          <CharactersIcon />
-          Personagens
-        </button>
-        <button
-          type="button"
-          className={styles.item}
-          aria-current={route.name === 'book' && route.view === 'timeline' ? 'page' : undefined}
-          onClick={() => navigate({ name: 'book', folderName, view: 'timeline' })}
-        >
-          <TimelineIcon />
-          Linha do tempo
-        </button>
-        <button
-          type="button"
-          className={styles.item}
-          aria-current={route.name === 'book' && route.view === 'places' ? 'page' : undefined}
-          onClick={() => navigate({ name: 'book', folderName, view: 'places' })}
-        >
-          <PlaceIcon />
-          Lugares
-        </button>
-        <button
-          type="button"
-          className={styles.item}
-          aria-current={route.name === 'book' && route.view === 'notes' ? 'page' : undefined}
-          onClick={() => navigate({ name: 'book', folderName, view: 'notes' })}
-        >
-          <NotesIcon />
-          Notas
-        </button>
-        <button
-          type="button"
-          className={styles.item}
-          aria-current={route.name === 'book' && route.view === 'comments' ? 'page' : undefined}
-          onClick={() => navigate({ name: 'book', folderName, view: 'comments' })}
-        >
-          <CommentIcon size={16} />
-          Comentários
-        </button>
-        <button
-          type="button"
-          className={styles.item}
-          aria-current={route.name === 'book' && route.view === 'trash' ? 'page' : undefined}
-          onClick={() => navigate({ name: 'book', folderName, view: 'trash' })}
-        >
-          <TrashIcon />
-          Lixeira
-        </button>
+        {items.map((item) => (
+          <button
+            key={item.view}
+            type="button"
+            className={styles.item}
+            aria-current={isCurrent(item)}
+            onClick={item.onClick}
+          >
+            {item.icon}
+            {item.label}
+          </button>
+        ))}
       </nav>
 
       <StructureTree />
@@ -165,7 +153,16 @@ export function BookSidebar() {
 
       <div className={styles.footer}>
         <LockIcon size={14} />
-        Guardado neste computador
+        <span className={styles.footerText}>Guardado neste computador</span>
+        <button
+          type="button"
+          className={styles.collapse}
+          aria-label="Recolher a sidebar"
+          title="Recolher a sidebar"
+          onClick={() => structure.setSidebarCollapsed(true)}
+        >
+          <PanelIcon />
+        </button>
       </div>
     </aside>
   )
