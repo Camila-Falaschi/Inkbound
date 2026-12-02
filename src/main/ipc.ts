@@ -17,6 +17,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from '../shared/characters'
+import type { TextSearchResult } from '../shared/quick-jump'
 import type { BookReferencesResult } from '../shared/references'
 import type { RestoreRecordResult, TrashedRecordsResult } from '../shared/trash'
 import type { NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from '../shared/notes'
@@ -109,6 +110,7 @@ import {
   trashBookPlace
 } from './services/place-service'
 import { listBookReferences } from './services/reference-service'
+import { searchBookText } from './services/text-search-service'
 import { listBookTrashedRecords, restoreBookRecord } from './services/record-trash-service'
 import { addBookNote, listBookNotes, restoreBookNote, saveBookNote, trashBookNote } from './services/note-service'
 import {
@@ -626,6 +628,12 @@ export function registerIpcHandlers(context: IpcContext): void {
         restoreBookPlace(libraryDir, folderName, id, deletedAt)
         return { status: 'restored' }
       })
+  )
+
+  // --- Busca rápida (Ctrl+K): procurar no texto do manuscrito ------------------------
+
+  ipcMain.handle('search:text', (_event, folderName: unknown, language: unknown, query: unknown): TextSearchResult =>
+    failSafe('procurar no texto', () => ({ status: 'ok', hits: searchBookText(libraryDir, folderName, language, query) }))
   )
 
   // --- Referências do livro ----------------------------------------------------------

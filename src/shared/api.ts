@@ -31,6 +31,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from './characters'
+import type { TextSearchResult } from './quick-jump'
 import type { BookReferencesResult } from './references'
 import type { RecordKind, RestoreRecordResult, TrashedRecordsResult } from './trash'
 import type { NoteInput, NoteListResult, RestoreNoteResult, SaveNoteResult, TrashNoteResult } from './notes'
@@ -198,6 +199,8 @@ export interface InkboundApi {
   listBookComments(folderName: string, language: Language): Promise<BookCommentsResult>
   /** As referências do livro num idioma (links no texto), na ordem do livro, com o lugar de cada trecho. */
   listBookReferences(folderName: string, language: Language): Promise<BookReferencesResult>
+  /** Busca rápida: os parágrafos do manuscrito (num idioma) onde o texto aparece, sem diferenciar maiúsculas nem acentos. */
+  searchText(folderName: string, language: Language, query: string): Promise<TextSearchResult>
   /** Os comentários de uma cena num idioma (fora da lixeira). */
   listComments(folderName: string, language: Language, sceneId: string): Promise<CommentListResult>
   /** Cria um comentário num trecho da cena. A marca no texto é posta pela tela. */

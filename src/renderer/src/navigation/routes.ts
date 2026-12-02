@@ -30,6 +30,8 @@ export type BookRoute =
   // Manuscrito: a cena aberta (null = nenhuma, ex.: livro ainda sem capítulos).
   // commentId / referenceId: "Ir ao trecho" da tela de Comentários (ou de outra
   // referência) — a folha rola até o trecho e abre o comentário (ou a referência).
+  // findText / findParagraph: um trecho achado pela busca rápida (Ctrl+K) — a folha
+  // rola até ele e ele fica selecionado.
   | {
       name: 'book'
       folderName: string
@@ -37,6 +39,8 @@ export type BookRoute =
       sceneId: string | null
       commentId?: string
       referenceId?: string
+      findText?: string
+      findParagraph?: number
     }
   // Histórico de versões do texto de uma cena (no idioma escolhido no Manuscrito).
   | { name: 'book'; folderName: string; view: 'history'; sceneId: string }

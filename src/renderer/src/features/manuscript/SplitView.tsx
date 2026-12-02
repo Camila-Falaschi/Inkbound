@@ -13,6 +13,7 @@ import { useNameClicks, useNameHighlights } from '../characters/useCharacterName
 import { useCommenting, useTextComments } from '../comments/useComments'
 import { useReferencing } from '../references/useReferencing'
 import { useStructure } from './StructureProvider'
+import { useFindInText } from './useFindInText'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
 import { useStoredText, useTextEditor } from './useSceneText'
 import styles from './SplitView.module.css'
@@ -114,6 +115,7 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
     extensions
   })
   useNameClicks(editor, names)
+  useFindInText(editor) // um trecho achado pela busca rápida (só a coluna do idioma dele tem)
   // Sem barra de formatação no lado a lado: comenta-se com Ctrl+M e liga-se com Ctrl+L,
   // na coluna do cursor.
   const paper = useRef<HTMLElement>(null)

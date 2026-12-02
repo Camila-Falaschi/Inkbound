@@ -6,6 +6,7 @@ import { BrainstormScreen } from './features/brainstorm/BrainstormScreen'
 import { CharactersScreen } from './features/characters/CharactersScreen'
 import { CommentsScreen } from './features/comments/CommentsScreen'
 import { NotesScreen } from './features/notes/NotesScreen'
+import { QuickJump } from './features/quick-jump/QuickJump'
 import { PlacesScreen } from './features/places/PlacesScreen'
 import { TimelineScreen } from './features/timeline/TimelineScreen'
 import { CommonplaceReadingScreen } from './features/commonplace/CommonplaceReadingScreen'
@@ -132,6 +133,8 @@ function BookArea({ route }: { route: BookRoute }) {
   return (
     <AppShell title={`${title} — ${viewTitle}`} sidebar={<BookSidebar />}>
       {screen}
+      {/* Ctrl+K: a busca rápida, em qualquer tela do livro. */}
+      <QuickJump />
     </AppShell>
   )
 }

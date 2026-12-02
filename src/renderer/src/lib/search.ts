@@ -1,10 +1,9 @@
-// Busca por texto nas telas, sem diferenciar maiúsculas nem acentos.
+import { searchKey } from '../../../shared/search'
 
-/** O texto "achatado" para comparar: "Saudade, ÂNIMO" → "saudade, animo". */
-export function searchKey(text: string): string {
-  // NFD separa a letra do acento ("â" vira "a" + "^"); depois os acentos saem.
-  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR')
-}
+// Busca por texto nas telas, sem diferenciar maiúsculas nem acentos. O achatamento
+// (searchKey) mora em shared/search.ts, porque o main também procura (busca rápida).
+
+export { searchKey }
 
 /** O texto contém a busca? Busca vazia (ou só espaços) não acha nada. */
 export function matchesSearch(text: string, query: string): boolean {

@@ -15,6 +15,7 @@ import { useReferencing } from '../references/useReferencing'
 import { EditorToolbar } from './EditorToolbar'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
+import { useFindInText } from './useFindInText'
 import { useInsertTarget } from './useInsertTarget'
 import { useTextEditor } from './useSceneText'
 import styles from './SceneEditor.module.css'
@@ -54,6 +55,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   })
   useNameClicks(editor, names) // com o painel de personagens aberto, clicar num nome mostra o personagem
   useInsertTarget(editor) // recebe trechos do Brainstorm ao lado e da gaveta do Commonplace
+  useFindInText(editor) // um trecho achado pela busca rápida (Ctrl+K): rola até ele e seleciona
   // Comentar (Ctrl+M ou o botão da barra) e abrir um comentário (clicando no trecho).
   const paper = useRef<HTMLElement>(null)
   const commenting = useCommenting(editor, comments, paper)

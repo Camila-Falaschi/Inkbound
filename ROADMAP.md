@@ -48,6 +48,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | N2 | Notas ligadas: "Ligar a…" no cartão em edição (uma busca só com capítulos, personagens, eventos e lugares, cada um com o tipo); as ligações no cartão (o capítulo em verde), com × na edição; clicar abre o que está ligado (Alt+← volta com o filtro); filtros Todas · Capítulos · Personagens · Eventos · Lugares · Sem ligação; quem vai para a lixeira some da nota e volta com o Desfazer; "Ligada a: …" no Markdown. BLOCO COMPLETO |
 | R | Referências no texto: selecionar um trecho e apertar Ctrl+L (ou o botão de corrente na barra) abre a busca de capítulos e cenas; o trecho fica sublinhado; clicar nele abre o quadrinho "Referência" com o destino, a primeira frase de lá, "Ir ao trecho" (Alt+← volta), "Trocar o destino" e "Tirar o link"; também no lado a lado; a referência fica dentro do texto (marca com o destino), sem tabela nova no banco. Aba Referências: a tela "Comentários" virou "Comentários e referências" (o item da sidebar continua "Comentários"), com a terceira aba listando as referências do idioma por capítulo (trecho, destino, "Capítulo 1 · parágrafo 3"), busca no trecho e no destino, painel com "Ir ao trecho" (abre o quadrinho dela) e "Abrir o destino"; o quadrinho da referência mostra "Também referenciado de" (outras que levam ao mesmo lugar). REFERÊNCIAS COMPLETAS |
 | D1 | Lixeira completa: a Lixeira do livro mostra numa lista só (a exclusão mais recente primeiro, com filtros por tipo) as partes, capítulos e cenas e também os personagens, lugares, eventos, notas e comentários (do idioma escolhido) excluídos, cada um com "Restaurar"; notas que ficaram vazias (descartadas sozinhas) não aparecem |
+| D2 | Busca rápida (Ctrl+K, dentro de um livro): capítulos, cenas, personagens (também pelo apelido), lugares, eventos e notas pelo nome e, a partir de 3 letras, trechos do manuscrito no idioma escolhido; ↑/↓ e Enter; um trecho abre o capítulo rolado até ele e selecionado; Esc fecha |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -92,7 +93,7 @@ Código das etapas: **D**.
 | D7 | Imagem no retrato do personagem (no lugar do círculo com a inicial), copiada para a pasta do livro |
 | D8 | Ilustrações (Illustrations.dc.html): imagens do livro, colocadas depois de um capítulo ou cena, com exibição e prévia |
 
-Ordem: ~~D1~~ → D2 → D3 → D4 → D5 → D6 → D7 → D8 (proteção primeiro; as imagens no fim, porque
+Ordem: ~~D1~~ → ~~D2~~ → D3 → D4 → D5 → D6 → D7 → D8 (proteção primeiro; as imagens no fim, porque
 o retrato e as ilustrações usam a mesma base de copiar imagens para a pasta do livro).
 
 Fica de fora: o corretor gramatical do design (precisaria de dicionário e regras de gramática
