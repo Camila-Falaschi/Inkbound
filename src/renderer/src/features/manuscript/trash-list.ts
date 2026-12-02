@@ -17,7 +17,8 @@ export const TRASH_FILTERS: { filter: TrashFilter; label: string }[] = [
   { filter: 'place', label: 'Lugares' },
   { filter: 'event', label: 'Eventos' },
   { filter: 'note', label: 'Notas' },
-  { filter: 'comment', label: 'Comentários' }
+  { filter: 'comment', label: 'Comentários' },
+  { filter: 'illustration', label: 'Ilustrações' }
 ]
 
 const deletedAtOf = (line: TrashLine) => (line.type === 'item' ? line.entry.deletedAt : line.record.deletedAt)
@@ -41,7 +42,8 @@ const KIND_NAMES: Record<RecordKind, string> = {
   place: 'Lugar',
   event: 'Evento',
   note: 'Nota',
-  comment: 'Comentário'
+  comment: 'Comentário',
+  illustration: 'Ilustração'
 }
 
 // O que mostrar quando não há nome: "Personagem sem nome", "Evento sem título"...
@@ -50,7 +52,8 @@ const NO_NAME: Record<RecordKind, string> = {
   place: 'sem nome',
   event: 'sem título',
   note: 'vazia',
-  comment: ''
+  comment: '',
+  illustration: 'sem nome'
 }
 
 /** "Personagem · Kael", "Evento sem título", "Nota · E se a Mira…" */
@@ -58,9 +61,9 @@ export function recordTitle(record: TrashedRecord): string {
   return record.label ? `${KIND_NAMES[record.kind]} · ${record.label}` : `${KIND_NAMES[record.kind]} ${NO_NAME[record.kind]}`
 }
 
-/** Concordância: "Excluída" (nota) / "Excluído" (os outros). */
+/** Concordância: "Excluída" (nota, ilustração) / "Excluído" (os outros). */
 export function deletedWord(record: TrashedRecord): string {
-  return record.kind === 'note' ? 'Excluída' : 'Excluído'
+  return record.kind === 'note' || record.kind === 'illustration' ? 'Excluída' : 'Excluído'
 }
 
 /** A linha a mais: o papel, o tipo do lugar, o ano do evento (já com a palavra do livro), o trecho comentado. */

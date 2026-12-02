@@ -208,6 +208,17 @@ export function PlaceIcon({ size }: IconProps) {
   )
 }
 
+/** Uma moldura com uma montanha e um sol: "Ilustrações" (D8a). */
+export function ImageIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="m20.5 16-4.5-4.5-8 8" />
+    </Svg>
+  )
+}
+
 /** Uma janela com a coluna da esquerda: recolher e abrir a sidebar (D4). */
 export function PanelIcon({ size }: IconProps) {
   return (

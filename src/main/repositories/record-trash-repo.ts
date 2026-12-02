@@ -46,6 +46,13 @@ export function trashedNotes(db: DatabaseSync): TrashedRow[] {
     .all() as unknown as TrashedRow[]
 }
 
+/** As ilustrações (D8a): o nome. */
+export function trashedIllustrations(db: DatabaseSync): TrashedRow[] {
+  return db
+    .prepare("SELECT id, name AS label, '' AS detail, deleted_at AS deletedAt FROM illustration WHERE deleted_at IS NOT NULL")
+    .all() as unknown as TrashedRow[]
+}
+
 /** Os comentários de um idioma (como a tela de Comentários): detail = o trecho comentado. */
 export function trashedComments(db: DatabaseSync, language: Language): TrashedRow[] {
   return db

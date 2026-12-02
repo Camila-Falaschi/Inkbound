@@ -6,6 +6,7 @@ import {
   trashedCharacters,
   trashedComments,
   trashedEvents,
+  trashedIllustrations,
   trashedNotes,
   trashedPlaces,
   type TrashedRow
@@ -13,6 +14,7 @@ import {
 import { getYearWord } from '../repositories/timeline-repo'
 import { restoreCharacter } from './character-service'
 import { restoreComment } from './comment-service'
+import { restoreIllustration } from './illustration-service'
 import { withBook } from './library-service'
 import { StructureError } from './manuscript-service'
 import { restoreNote } from './note-service'
@@ -34,7 +36,8 @@ const RESTORE: Record<RecordKind, (db: DatabaseSync, id: string, deletedAt: unkn
   place: restorePlace,
   event: restoreEvent,
   note: restoreNote,
-  comment: restoreComment
+  comment: restoreComment,
+  illustration: restoreIllustration
 }
 
 /** O que está na lixeira (fora as partes, capítulos e cenas), o mais recente primeiro. */
@@ -49,7 +52,8 @@ export function listTrashedRecords(db: DatabaseSync, language: Language): Trashe
     ...of('place', trashedPlaces(db)),
     ...of('event', events),
     ...of('note', trashedNotes(db)),
-    ...of('comment', trashedComments(db, language))
+    ...of('comment', trashedComments(db, language)),
+    ...of('illustration', trashedIllustrations(db))
   ].sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
 }
 

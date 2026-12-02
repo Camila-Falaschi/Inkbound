@@ -33,6 +33,14 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from './characters'
+import type {
+  IllustrationInput,
+  IllustrationListResult,
+  ReorderIllustrationsResult,
+  RestoreIllustrationResult,
+  SaveIllustrationResult,
+  TrashIllustrationResult
+} from './illustrations'
 import type { TextSearchResult } from './quick-jump'
 import type { BookReferencesResult } from './references'
 import type { RecordKind, RestoreRecordResult, TrashedRecordsResult } from './trash'
@@ -271,6 +279,21 @@ export interface InkboundApi {
   trashPlace(folderName: string, id: string): Promise<TrashPlaceResult>
   /** Desfaz a exclusão de um lugar. */
   restorePlace(folderName: string, id: string, deletedAt: string): Promise<RestorePlaceResult>
+
+  // Ilustrações do livro (D8a): a imagem é a mesma nos dois idiomas; a legenda, uma por idioma.
+
+  /** As ilustrações do livro (fora da lixeira), com a miniatura. */
+  listIllustrations(folderName: string): Promise<IllustrationListResult>
+  /** Guarda uma imagem nova (data URL do arquivo escolhido; reduzida no main), no começo do livro. */
+  addIllustration(folderName: string, dataUrl: string, name: string): Promise<SaveIllustrationResult>
+  /** Grava o nome, o jeito de mostrar, o lugar e as legendas. */
+  saveIllustration(folderName: string, id: string, input: IllustrationInput): Promise<SaveIllustrationResult>
+  /** A ordem nova das ilustrações de um lugar (null = o começo do livro). */
+  reorderIllustrations(folderName: string, afterId: string | null, ids: string[]): Promise<ReorderIllustrationsResult>
+  /** Põe uma ilustração na lixeira. Devolve a data da exclusão, para o Desfazer. */
+  trashIllustration(folderName: string, id: string): Promise<TrashIllustrationResult>
+  /** Desfaz a exclusão de uma ilustração. */
+  restoreIllustration(folderName: string, id: string, deletedAt: string): Promise<RestoreIllustrationResult>
 
   // Notas do livro (valem para os dois idiomas).
 

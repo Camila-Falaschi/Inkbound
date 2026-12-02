@@ -3,6 +3,7 @@ import {
   BrainstormIcon,
   CharactersIcon,
   CommentIcon,
+  ImageIcon,
   LockIcon,
   ManuscriptIcon,
   NotesIcon,
@@ -49,7 +50,9 @@ export function BookSidebar() {
     navigate({ name: 'book', folderName, view: 'manuscript', sceneId })
   }
 
-  const go = (view: 'overview' | 'brainstorm' | 'characters' | 'timeline' | 'places' | 'notes' | 'comments' | 'trash') =>
+  const go = (
+    view: 'overview' | 'brainstorm' | 'characters' | 'timeline' | 'places' | 'notes' | 'comments' | 'illustrations' | 'trash'
+  ) =>
     () => navigate({ name: 'book', folderName, view })
 
   // Na ordem em que a história acontece: primeiro as ideias, depois o livro.
@@ -62,6 +65,7 @@ export function BookSidebar() {
     { view: 'places', label: 'Lugares', icon: <PlaceIcon />, onClick: go('places') },
     { view: 'notes', label: 'Notas', icon: <NotesIcon />, onClick: go('notes') },
     { view: 'comments', label: 'Comentários', icon: <CommentIcon size={16} />, onClick: go('comments') },
+    { view: 'illustrations', label: 'Ilustrações', icon: <ImageIcon />, onClick: go('illustrations') },
     { view: 'trash', label: 'Lixeira', icon: <TrashIcon />, onClick: go('trash') }
   ]
   const isCurrent = (item: BookItem) => (route.name === 'book' && route.view === item.view ? 'page' : undefined)

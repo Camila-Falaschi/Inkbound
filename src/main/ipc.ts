@@ -173,6 +173,22 @@ import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
 import { currentTheme, setTheme, toggleTheme } from './theme'
 import { PORTRAIT_EXTENSIONS, readPortrait } from './portrait-image'
+import { prepareIllustration } from './illustration-image'
+import type {
+  IllustrationListResult,
+  ReorderIllustrationsResult,
+  RestoreIllustrationResult,
+  SaveIllustrationResult,
+  TrashIllustrationResult
+} from '../shared/illustrations'
+import {
+  addBookIllustration,
+  listBookIllustrations,
+  reorderBookIllustrations,
+  restoreBookIllustration,
+  saveBookIllustration,
+  trashBookIllustration
+} from './services/illustration-service'
 
 // Todos os pedidos que as telas podem fazer ao processo principal.
 // Cada canal aqui corresponde a uma função de src/shared/api.ts (e do preload).
@@ -694,6 +710,48 @@ export function registerIpcHandlers(context: IpcContext): void {
       status: 'ok',
       references: listBookReferences(libraryDir, folderName, language)
     }))
+  )
+
+  // --- Ilustrações do livro (D8a) ---------------------------------------------------
+
+  ipcMain.handle('illustrations:list', (_event, folderName: unknown): IllustrationListResult =>
+    failSafe('ler as ilustrações', () => ({ status: 'ok', illustrations: listBookIllustrations(libraryDir, folderName) }))
+  )
+
+  // A imagem chega da tela como data URL (o campo de arquivo leu o arquivo escolhido) e
+  // é reduzida aqui antes de ir para dentro do livro.
+  ipcMain.handle('illustrations:add', (_event, folderName: unknown, dataUrl: unknown, name: unknown): SaveIllustrationResult =>
+    failSafe('guardar a ilustração', () => {
+      const prepared = prepareIllustration(dataUrl)
+      if (!prepared) return { status: 'failed', message: 'Não foi possível ler essa imagem.' }
+      return { status: 'saved', illustration: addBookIllustration(libraryDir, folderName, prepared, name) }
+    })
+  )
+
+  ipcMain.handle('illustrations:save', (_event, folderName: unknown, id: unknown, input: unknown): SaveIllustrationResult =>
+    failSafe('salvar a ilustração', () => ({ status: 'saved', illustration: saveBookIllustration(libraryDir, folderName, id, input) }))
+  )
+
+  ipcMain.handle(
+    'illustrations:reorder',
+    (_event, folderName: unknown, afterId: unknown, ids: unknown): ReorderIllustrationsResult =>
+      failSafe('mudar a ordem das ilustrações', () => ({
+        status: 'ok',
+        illustrations: reorderBookIllustrations(libraryDir, folderName, afterId, ids)
+      }))
+  )
+
+  ipcMain.handle('illustrations:trash', (_event, folderName: unknown, id: unknown): TrashIllustrationResult =>
+    failSafe('excluir a ilustração', () => ({ status: 'trashed', deletedAt: trashBookIllustration(libraryDir, folderName, id) }))
+  )
+
+  ipcMain.handle(
+    'illustrations:restore',
+    (_event, folderName: unknown, id: unknown, deletedAt: unknown): RestoreIllustrationResult =>
+      failSafe('restaurar a ilustração', () => {
+        restoreBookIllustration(libraryDir, folderName, id, deletedAt)
+        return { status: 'restored' }
+      })
   )
 
   // --- Notas do livro ----------------------------------------------------------------

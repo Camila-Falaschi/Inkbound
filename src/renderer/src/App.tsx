@@ -6,6 +6,7 @@ import { OverviewScreen } from './features/book/OverviewScreen'
 import { BrainstormScreen } from './features/brainstorm/BrainstormScreen'
 import { CharactersScreen } from './features/characters/CharactersScreen'
 import { CommentsScreen } from './features/comments/CommentsScreen'
+import { IllustrationsScreen } from './features/illustrations/IllustrationsScreen'
 import { NotesScreen } from './features/notes/NotesScreen'
 import { QuickJump } from './features/quick-jump/QuickJump'
 import { PlacesScreen } from './features/places/PlacesScreen'
@@ -165,6 +166,8 @@ function bookView(route: BookRoute, structure: StructureState): { viewTitle: str
       return { viewTitle: 'Linha do tempo', screen: <TimelineScreen route={route} /> }
     case 'places':
       return { viewTitle: 'Lugares', screen: <PlacesScreen route={route} /> }
+    case 'illustrations':
+      return { viewTitle: 'Ilustrações', screen: <IllustrationsScreen route={route} /> }
     case 'notes':
       return { viewTitle: 'Notas', screen: <NotesScreen route={route} /> }
     case 'brainstorm':

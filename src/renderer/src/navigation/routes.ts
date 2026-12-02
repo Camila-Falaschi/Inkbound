@@ -55,6 +55,8 @@ export type BookRoute =
   // Notas do livro ("Ideias que ainda não estão no manuscrito"). filter: o filtro do
   // topo (sem = todas), na rota para o Alt+← voltar com ele.
   | { name: 'book'; folderName: string; view: 'notes'; filter?: NoteFilter }
+  // Ilustrações do livro (D8a). illustrationId: a do painel (sem = painel fechado).
+  | { name: 'book'; folderName: string; view: 'illustrations'; illustrationId?: string }
   // Comentários e referências do livro, no idioma escolhido. O que está na tela fica na
   // rota, para o Alt+← voltar à lista como estava: a aba (sem = comentários abertos), o
   // tipo (sem = todos), a busca e o escolhido (o do painel: um comentário ou uma referência).

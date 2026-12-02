@@ -3,7 +3,7 @@
 // TrashEntry em shared/manuscript.ts.) Nada é apagado para sempre: restaurar usa a data
 // da exclusão, como o Desfazer.
 
-export type RecordKind = 'character' | 'place' | 'event' | 'note' | 'comment'
+export type RecordKind = 'character' | 'place' | 'event' | 'note' | 'comment' | 'illustration'
 
 export interface TrashedRecord {
   kind: RecordKind
