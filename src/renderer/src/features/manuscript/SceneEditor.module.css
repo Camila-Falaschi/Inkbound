@@ -76,3 +76,38 @@
 .screen[data-beside] .page {
   padding: 44px 64px 40px;
 }
+
+/* Modo foco (D3; CommentAdd.dc.html): a etiqueta "Modo foco · Esc para sair" no
+   centro da barra, com um "×" para sair. */
+.focusPill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 12px;
+  background: var(--color-chip);
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+}
+
+.focusExit {
+  display: flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.focusExit:hover {
+  background: var(--color-hover);
+}
+
+/* Sem a barra de formatação, um respiro em cima da folha. */
+.screen[data-focus] .paperArea {
+  padding-top: 18px;
+}

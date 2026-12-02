@@ -55,6 +55,12 @@ interface Structure {
    */
   characterNames: NameEntry[]
   setCharacterNames(names: NameEntry[]): void
+  /**
+   * Modo foco (D3): só a folha do manuscrito, sem a sidebar e as barras. Ligar fecha o
+   * que estiver ao lado (painel ou lado a lado).
+   */
+  focusMode: boolean
+  setFocusMode(on: boolean): void
 
   /** Cena aberta agora no Manuscrito (vem da rota), ou null. */
   currentSceneId: string | null
@@ -103,6 +109,7 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   // o Brainstorm (só leitura) ou a gaveta do Commonplace. É um de cada vez: com
   // três colunas, nenhuma daria para ler direito. Vale enquanto o livro está aberto.
   const [beside, setBeside] = useState<Beside>('nothing')
+  const [focusMode, setFocusModeState] = useState(false)
   // Lado a lado: só vale enquanto o livro tiver os dois idiomas.
   const sideBySide = beside === 'otherLanguage' && languages.length > 1
   const brainstormOpen = beside === 'brainstorm'
@@ -312,6 +319,11 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
     },
     characterNames,
     setCharacterNames,
+    focusMode,
+    setFocusMode: (on) => {
+      if (on) setBeside('nothing')
+      setFocusModeState(on)
+    },
     currentSceneId,
     lastSceneId,
     expanded,

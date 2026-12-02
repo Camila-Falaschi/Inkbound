@@ -208,6 +208,15 @@ export function PlaceIcon({ size }: IconProps) {
   )
 }
 
+/** Quatro cantos para fora: entrar no modo foco (D3). */
+export function FocusIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    </Svg>
+  )
+}
+
 /** Dois elos de corrente: "Ligar a…" nas notas (Notes.dc.html). */
 export function LinkIcon({ size }: IconProps) {
   return (

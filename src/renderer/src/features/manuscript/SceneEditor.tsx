@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { StructureNode } from '../../../../shared/manuscript'
 import type { RichTextDoc } from '../../../../shared/rich-text'
-import { HistoryIcon } from '../../components/icons'
+import { CloseIcon, FocusIcon, HistoryIcon } from '../../components/icons'
 import { visiblePath } from '../../lib/structure'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
@@ -13,6 +13,7 @@ import { useNameClicks, useNameHighlights } from '../characters/useCharacterName
 import { useCommenting, useTextComments } from '../comments/useComments'
 import { useReferencing } from '../references/useReferencing'
 import { EditorToolbar } from './EditorToolbar'
+import { SelectionBar } from './SelectionBar'
 import { useStructure } from './StructureProvider'
 import { PaperHeading, paperClass, proseClass, SaveStatusLabel, TextBody, TopBar, WordCount } from './TextParts'
 import { useFindInText } from './useFindInText'
@@ -25,6 +26,9 @@ import styles from './SceneEditor.module.css'
 // Carregar, salvar e contar palavras ficam em useSceneText.ts.
 // Com um painel ao lado (Brainstorm ou Commonplace), as partes desta tela entram na
 // grade do ManuscriptScreen (ver SceneEditor.module.css); o painel em si fica lá, fora desta tela.
+// Modo foco (D3; Ctrl+Shift+F ou o botão da barra; Esc sai): sem a sidebar (o App a
+// esconde), sem as abas de idioma e a barra de formatação; uma barrinha flutuante
+// aparece em cima do trecho selecionado.
 
 interface SceneEditorProps {
   /** Caminho da raiz até a cena: [parte, capítulo, cena] ou [capítulo, cena]. */
@@ -38,7 +42,7 @@ interface SceneEditorProps {
 export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   const { folderName } = useOpenBook()
   const { navigate } = useNavigation()
-  const { brainstormOpen, commonplaceOpen, charactersOpen } = useStructure()
+  const { brainstormOpen, commonplaceOpen, charactersOpen, focusMode, setFocusMode } = useStructure()
   const scene = path[path.length - 1]!
   const sceneHidden = visiblePath(path).length < path.length
   const comments = useTextComments(language, scene.id)
@@ -59,25 +63,86 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   // Comentar (Ctrl+M ou o botão da barra) e abrir um comentário (clicando no trecho).
   const paper = useRef<HTMLElement>(null)
   const commenting = useCommenting(editor, comments, paper)
+
+  // Ctrl+Shift+F entra e sai do modo foco; Esc sai.
+  // - Com o cursor no texto: o Esc é pego antes de chegar ao editor (o ProseMirror usa o
+  //   Esc para "selecionar o bloco em volta", o que mudaria a seleção).
+  // - Em outro lugar: só se nada mais usou o Esc antes (um quadrinho aberto fecha primeiro).
+  useEffect(() => {
+    function onKeyDownFirst(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || !focusMode) return
+      if (event.target instanceof Node && editor.view.dom.contains(event.target)) {
+        event.preventDefault()
+        event.stopPropagation()
+        setFocusMode(false)
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.ctrlKey && event.shiftKey && !event.altKey && event.code === 'KeyF') {
+        event.preventDefault()
+        setFocusMode(!focusMode)
+      } else if (event.key === 'Escape' && focusMode && !event.defaultPrevented) {
+        setFocusMode(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDownFirst, true)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDownFirst, true)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [editor, focusMode, setFocusMode])
   // Ligar um trecho a outro capítulo ou cena (Ctrl+L ou o botão) e abrir a referência.
   const referencing = useReferencing(editor, language, paper)
 
   return (
-    <div className={styles.screen} data-beside={brainstormOpen || commonplaceOpen || charactersOpen || undefined}>
+    <div
+      className={styles.screen}
+      data-beside={brainstormOpen || commonplaceOpen || charactersOpen || undefined}
+      data-focus={focusMode || undefined}
+    >
       <TopBar
         className={styles.bar}
         path={path}
+        languageTabs={!focusMode}
         tools={
-          <>
-            <BrainstormToggle />
-            <CommonplaceToggle />
-            <CharactersToggle />
-          </>
+          focusMode ? (
+            // Como no design: "Modo foco · Esc para sair", e um botão para voltar.
+            <span className={styles.focusPill}>
+              Modo foco · Esc para sair
+              <button
+                type="button"
+                className={styles.focusExit}
+                aria-label="Sair do modo foco (Esc)"
+                title="Sair do modo foco (Esc)"
+                onClick={() => setFocusMode(false)}
+              >
+                <CloseIcon size={10} />
+              </button>
+            </span>
+          ) : (
+            <>
+              <BrainstormToggle />
+              <CommonplaceToggle />
+              <CharactersToggle />
+            </>
+          )
         }
         right={
           <>
             <WordCount words={words} />
             <SaveStatusLabel status={status} />
+            {!focusMode && (
+              <button
+                type="button"
+                className={styles.iconButton}
+                aria-label="Modo foco (Ctrl+Shift+F)"
+                title="Modo foco (Ctrl+Shift+F)"
+                onClick={() => setFocusMode(true)}
+              >
+                <FocusIcon />
+              </button>
+            )}
             {/* Histórico de versões (relógio), como no design. Ao sair daqui, o texto pendente é salvo. */}
             <button
               type="button"
@@ -94,9 +159,11 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
 
       {/* A barra de formatação e a folha. Com o Brainstorm ao lado, esta parte rola sozinha. */}
       <div className={styles.textArea}>
-        <div className={styles.toolbarRow}>
-          <EditorToolbar editor={editor} onComment={commenting.start} onReference={referencing.start} />
-        </div>
+        {!focusMode && (
+          <div className={styles.toolbarRow}>
+            <EditorToolbar editor={editor} onComment={commenting.start} onReference={referencing.start} />
+          </div>
+        )}
 
         <div className={styles.paperArea}>
           <article ref={paper} className={`${paperClass} ${styles.page}`}>
@@ -104,6 +171,9 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
             <TextBody editor={editor} isEmpty={isEmpty} />
             {commenting.layer}
             {referencing.layer}
+            {focusMode && (
+              <SelectionBar editor={editor} paper={paper} onComment={commenting.start} onReference={referencing.start} />
+            )}
           </article>
         </div>
       </div>

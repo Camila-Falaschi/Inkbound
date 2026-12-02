@@ -1,0 +1,39 @@
+/* A barrinha flutuante do modo foco (CommentAdd.dc.html): escura, pequena, logo acima
+   do trecho selecionado. */
+
+.bar {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--color-toast-text) 18%, transparent); /* aparece no tema escuro */
+  border-radius: 8px;
+  background: var(--color-toast-bg);
+  box-shadow: 0 8px 22px rgba(40, 30, 20, 0.22);
+  font-family: var(--font-ui);
+}
+
+.tool {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-toast-text);
+}
+
+.tool:hover,
+.tool[aria-pressed='true'] {
+  background: var(--color-toast-action);
+}
+
+.divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: color-mix(in srgb, var(--color-toast-text) 30%, transparent);
+}

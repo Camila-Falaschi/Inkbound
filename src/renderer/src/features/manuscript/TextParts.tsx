@@ -22,13 +22,15 @@ interface TopBarProps {
   right?: React.ReactNode
   /** Classe a mais para a barra (ex.: o lugar dela numa grade). */
   className?: string
+  /** Mostrar as abas de idioma no centro (no modo foco, não). */
+  languageTabs?: boolean
 }
 
 /**
  * Barra de cima: onde a pessoa está à esquerda, abas de idioma (e o que vier em
  * "tools") no centro e, à direita, o que for passado em "right".
  */
-export function TopBar({ path, tools, right, className }: TopBarProps) {
+export function TopBar({ path, tools, right, className, languageTabs = true }: TopBarProps) {
   const shown = visiblePath(path)
   return (
     <div className={className ? `${styles.topBar} ${className}` : styles.topBar}>
@@ -42,7 +44,7 @@ export function TopBar({ path, tools, right, className }: TopBarProps) {
         ))}
       </nav>
       <div className={styles.center}>
-        <LanguageTabs />
+        {languageTabs && <LanguageTabs />}
         {tools}
       </div>
       {right && <div className={styles.meta}>{right}</div>}

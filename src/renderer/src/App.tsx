@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { ToastProvider } from './components/Toast'
 import { EditBookScreen } from './features/book/EditBookScreen'
 import { OpenBookProvider, useOpenBook } from './features/book/OpenBookProvider'
@@ -129,9 +130,15 @@ function BookArea({ route }: { route: BookRoute }) {
   useLanguageShortcut()
   const title = state.status === 'ok' ? state.overview.book.title : folderName
   const { viewTitle, screen } = bookView(route, structure.state)
+  // Modo foco (D3): só vale no Manuscrito; saindo dele (Alt+←, Ctrl+K...), desliga.
+  const { focusMode, setFocusMode } = structure
+  const focusing = focusMode && route.view === 'manuscript'
+  useEffect(() => {
+    if (focusMode && route.view !== 'manuscript') setFocusMode(false)
+  }, [focusMode, route.view, setFocusMode])
 
   return (
-    <AppShell title={`${title} — ${viewTitle}`} sidebar={<BookSidebar />}>
+    <AppShell title={`${title} — ${viewTitle}`} sidebar={focusing ? null : <BookSidebar />}>
       {screen}
       {/* Ctrl+K: a busca rápida, em qualquer tela do livro. */}
       <QuickJump />
