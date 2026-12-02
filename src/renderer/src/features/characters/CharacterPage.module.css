@@ -11,6 +11,32 @@
 
 .portrait {
   flex: 0 0 152px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+/* "Escolher imagem…" / "Trocar a imagem" e "Tirar a imagem" (D7), discretos, embaixo do retrato. */
+.portraitActions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.portraitButton {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+.portraitButton:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
 }
 
 .sheet {

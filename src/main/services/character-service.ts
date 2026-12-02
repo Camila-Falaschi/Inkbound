@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import {
+  PORTRAIT_TYPES,
   SUGGESTED_FIELDS,
   type BookCharacter,
   type CharacterField,
@@ -17,6 +18,7 @@ import {
   listCharacterRows,
   markCharacterDeleted,
   setCharacterAliases,
+  setCharacterPortrait,
   setCharacterFields,
   undeleteCharacter,
   updateCharacter
@@ -84,6 +86,38 @@ export function restoreCharacter(db: DatabaseSync, id: string, deletedAt: unknow
   if (!undeleteCharacter(db, id, deletedAt, now)) throw new StructureError('Este personagem não está mais na lixeira.')
 }
 
+/** O maior retrato aceito (já reduzido, ele fica bem abaixo disso). */
+const MAX_PORTRAIT_BYTES = 2 * 1024 * 1024
+
+/**
+ * Troca a imagem do retrato (D7) ou tira (null). A imagem já chega reduzida (pela
+ * tela de escolher, ou de volta pelo Desfazer); aqui só é conferida e gravada.
+ */
+export function setPortrait(
+  db: DatabaseSync,
+  id: string,
+  image: { data: Uint8Array; type: string } | null,
+  now = new Date()
+): BookCharacter {
+  if (image) {
+    if (!PORTRAIT_TYPES.some((type) => type === image.type)) throw new StructureError('Tipo de imagem não aceito.')
+    if (image.data.length === 0 || image.data.length > MAX_PORTRAIT_BYTES) throw new StructureError('Imagem grande demais.')
+  }
+  transaction(db, () => {
+    if (!setCharacterPortrait(db, id, image, now)) throw new StructureError(NOT_FOUND)
+    touchBook(db, now)
+  })
+  return readBack(db, id)
+}
+
+/** "data:image/png;base64,..." (o Desfazer manda de volta a que estava) → os bytes e o tipo; ou null. */
+export function portraitFromDataUrl(value: unknown): { data: Uint8Array; type: string } | null {
+  if (value === null) return null
+  const match = typeof value === 'string' ? /^data:(image\/(?:jpeg|png));base64,([A-Za-z0-9+/=]+)$/.exec(value) : null
+  if (!match) throw new StructureError('Pedido inválido: imagem do retrato.')
+  return { type: match[1]!, data: new Uint8Array(Buffer.from(match[2]!, 'base64')) }
+}
+
 /** Liga dois personagens (fora da lixeira). Devolve a relação como ficou guardada. */
 export function relateCharacters(db: DatabaseSync, input: unknown, now = new Date()): RelationInput {
   const relation = asRelationInput(input)
@@ -130,6 +164,16 @@ export function trashBookCharacter(libraryDir: string, folderName: unknown, id: 
 export function restoreBookCharacter(libraryDir: string, folderName: unknown, id: unknown, deletedAt: unknown): void {
   const characterId = asCharacterId(id)
   withBook(libraryDir, folderName, (db) => restoreCharacter(db, characterId, deletedAt))
+}
+
+export function setBookPortrait(
+  libraryDir: string,
+  folderName: unknown,
+  id: unknown,
+  image: { data: Uint8Array; type: string } | null
+): BookCharacter {
+  const characterId = asCharacterId(id)
+  return withBook(libraryDir, folderName, (db) => setPortrait(db, characterId, image))
 }
 
 // Criar ou tirar uma relação muda duas fichas: a resposta traz os personagens de novo.

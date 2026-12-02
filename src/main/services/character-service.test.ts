@@ -11,6 +11,8 @@ import { MIGRATIONS } from '../storage/migrations'
 import { removeTempDir } from '../test-helpers'
 import {
   addCharacter,
+  portraitFromDataUrl,
+  setPortrait,
   asCharacterInput,
   listCharacters,
   relateCharacters,
@@ -86,6 +88,7 @@ describe('personagens', () => {
       ],
       notes: '',
       relations: [],
+      portrait: null,
       createdAt: now.toISOString(),
       updatedAt: now.toISOString()
     })
@@ -96,7 +99,7 @@ describe('personagens', () => {
     const { id } = addCharacter(db, now)
     const later = new Date('2026-11-23T11:00:00.000Z')
     const saved = saveCharacter(db, id, luna(), later)
-    expect(saved).toEqual({ id, ...luna(), relations: [], createdAt: now.toISOString(), updatedAt: later.toISOString() })
+    expect(saved).toEqual({ id, ...luna(), relations: [], portrait: null, createdAt: now.toISOString(), updatedAt: later.toISOString() })
     expect(listCharacters(db)).toEqual([saved])
   })
 
@@ -220,6 +223,7 @@ describe('ordem da lista', () => {
       fields: [],
       notes: '',
       relations: [],
+      portrait: null,
       createdAt,
       updatedAt: createdAt
     }
@@ -271,5 +275,32 @@ describe('personagens no Markdown do backup', () => {
         '**Relações:** Luna'
       ].join('\n\n') + '\n'
     )
+  })
+})
+
+describe('imagem no retrato (D7)', () => {
+  const png = { type: 'image/png', data: new Uint8Array([137, 80, 78, 71, 1, 2, 3]) }
+
+  it('guarda dentro do livro, lê de volta como data URL e tira', () => {
+    const { id } = addCharacter(db, now)
+    expect(listCharacters(db)[0]?.portrait).toBeNull()
+    const withImage = setPortrait(db, id, png, now)
+    expect(withImage.portrait).toBe(`data:image/png;base64,${Buffer.from(png.data).toString('base64')}`)
+    expect(listCharacters(db)[0]?.portrait).toBe(withImage.portrait)
+    // Salvar a ficha não mexe no retrato.
+    saveCharacter(db, id, luna(), now)
+    expect(listCharacters(db)[0]?.portrait).toBe(withImage.portrait)
+    expect(setPortrait(db, id, null, now).portrait).toBeNull()
+  })
+
+  it('o Desfazer devolve a imagem pelo data URL; o que não é imagem é recusado', () => {
+    const { id } = addCharacter(db, now)
+    const url = setPortrait(db, id, png, now).portrait
+    setPortrait(db, id, null, now)
+    expect(setPortrait(db, id, portraitFromDataUrl(url), now).portrait).toBe(url)
+    expect(portraitFromDataUrl(null)).toBeNull()
+    expect(() => portraitFromDataUrl('data:text/html;base64,PGgxPg==')).toThrow(StructureError)
+    expect(() => setPortrait(db, id, { type: 'image/gif', data: png.data }, now)).toThrow(StructureError)
+    expect(() => setPortrait(db, 'nao-existe', png, now)).toThrow(StructureError)
   })
 })

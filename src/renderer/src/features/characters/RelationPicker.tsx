@@ -88,7 +88,7 @@ export function RelationPicker({ character, characters, onAdd, onCancel }: Props
               <div className={styles.options}>
                 {others.map((other) => (
                   <button key={other.id} type="button" className={styles.option} onClick={() => setChosen(other)}>
-                    <Avatar id={other.id} name={other.name} size="small" />
+                    <Avatar id={other.id} name={other.name} portrait={other.portrait} size="small" />
                     <span className={styles.optionText}>
                       <span>{characterName(other)}</span>
                       {other.role.trim() && <span className={styles.optionRole}>{other.role.trim()}</span>}
@@ -116,7 +116,7 @@ export function RelationPicker({ character, characters, onAdd, onCancel }: Props
           }}
         >
           <div className={styles.chosen}>
-            <Avatar id={chosen.id} name={chosen.name} size="small" />
+            <Avatar id={chosen.id} name={chosen.name} portrait={chosen.portrait} size="small" />
             <span className={styles.chosenName}>{characterName(chosen)}</span>
             <button type="button" className={styles.change} onClick={() => setChosen(null)}>
               Trocar

@@ -124,7 +124,7 @@ export function EventPanel(props: Props) {
         <div className={styles.chips}>
           {linkedCharacters.map((character) => (
             <span key={character.id} className={styles.chip}>
-              <Avatar id={character.id} name={character.name} size="tiny" />
+              <Avatar id={character.id} name={character.name} portrait={character.portrait} size="tiny" />
               {characterName(character)}
               <button
                 type="button"
@@ -149,7 +149,7 @@ export function EventPanel(props: Props) {
               .map((character) => ({
                 id: character.id,
                 label: characterName(character),
-                avatar: { id: character.id, name: character.name }
+                avatar: { id: character.id, name: character.name, portrait: character.portrait }
               }))}
             onPick={(id) => {
               onChange({ ...event, characterIds: [...event.characterIds, id] })

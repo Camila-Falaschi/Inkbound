@@ -161,6 +161,53 @@ export function CharactersScreen({ route }: { route: CharactersRoute }) {
     return true
   }
 
+  // O retrato (D7): só o retrato do personagem muda na lista (o resto da ficha pode ter
+  // mudanças a caminho, no salvamento automático).
+  function takePortrait(id: string, portrait: string | null) {
+    setList((previous) =>
+      previous.status === 'ok'
+        ? { status: 'ok', characters: previous.characters.map((item) => (item.id === id ? { ...item, portrait } : item)) }
+        : previous
+    )
+  }
+
+  async function choosePortrait(character: BookCharacter) {
+    const result = await window.inkbound
+      .choosePortrait(folderName, character.id)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status === 'cancelled') return
+    if (result.status === 'failed') {
+      showToast(`Não foi possível pôr a imagem. ${result.message}`, { tone: 'error' })
+      return
+    }
+    takePortrait(character.id, result.character.portrait)
+  }
+
+  async function removePortrait(character: BookCharacter) {
+    const before = character.portrait
+    const result = await window.inkbound
+      .setPortrait(folderName, character.id, null)
+      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+    if (result.status !== 'saved') {
+      showToast(`Não foi possível tirar a imagem. ${result.status === 'failed' ? result.message : ''}`, { tone: 'error' })
+      return
+    }
+    takePortrait(character.id, null)
+    showToast('A imagem do retrato saiu.', {
+      action: {
+        label: 'Desfazer',
+        onClick: () =>
+          void window.inkbound
+            .setPortrait(folderName, character.id, before)
+            .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
+            .then((undone) => {
+              if (undone.status === 'saved') takePortrait(character.id, undone.character.portrait)
+              else showToast('Não foi possível desfazer.', { tone: 'error' })
+            })
+      }
+    })
+  }
+
   async function unrelate(relationId: string, otherName: string) {
     const result = await window.inkbound
       .unrelateCharacters(folderName, relationId)
@@ -184,7 +231,7 @@ export function CharactersScreen({ route }: { route: CharactersRoute }) {
         aria-current={character.id === selected?.id ? 'true' : undefined}
         onClick={() => select(character.id)}
       >
-        <Avatar id={character.id} name={character.name} size="small" />
+        <Avatar id={character.id} name={character.name} portrait={character.portrait} size="small" />
         <span className={styles.rowText}>
           <span className={styles.rowName}>{characterName(character)}</span>
           {character.role.trim() && <span className={styles.rowRole}>{character.role.trim()}</span>}
@@ -254,6 +301,8 @@ export function CharactersScreen({ route }: { route: CharactersRoute }) {
             onOpen={select}
             onRelate={(toId, label, backLabel) => relate({ fromId: selected.id, toId, label, backLabel })}
             onOpenTimeline={() => navigate({ name: 'book', folderName, view: 'timeline', characterId: selected.id })}
+            onChoosePortrait={() => void choosePortrait(selected)}
+            onRemovePortrait={() => void removePortrait(selected)}
             onUnrelate={(relationId) => {
               const relation = selected.relations.find((item) => item.id === relationId)
               const other = characters.find((item) => item.id === relation?.otherId)

@@ -14,6 +14,7 @@ import type {
 import type {
   AppearancesResult,
   CharacterListResult,
+  PortraitResult,
   RelationChangeResult,
   RestoreCharacterResult,
   SaveCharacterResult,
@@ -98,6 +99,8 @@ import {
 import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-service'
 import {
   addBookCharacter,
+  setBookPortrait,
+  portraitFromDataUrl,
   listBookCharacters,
   relateBookCharacters,
   restoreBookCharacter,
@@ -169,6 +172,7 @@ import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
 import { currentTheme, setTheme, toggleTheme } from './theme'
+import { PORTRAIT_EXTENSIONS, readPortrait } from './portrait-image'
 
 // Todos os pedidos que as telas podem fazer ao processo principal.
 // Cada canal aqui corresponde a uma função de src/shared/api.ts (e do preload).
@@ -615,6 +619,35 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('characters:relate', (_event, folderName: unknown, input: unknown): RelationChangeResult =>
     failSafe('ligar os personagens', () => ({ status: 'ok', ...relateBookCharacters(libraryDir, folderName, input) }))
+  )
+
+  // O retrato (D7): escolher a imagem (a janela do Windows; ela é reduzida e vai para
+  // dentro do livro), tirar, ou devolver a que estava (o Desfazer de tirar).
+  ipcMain.handle('characters:choose-portrait', async (event, folderName: unknown, id: unknown): Promise<PortraitResult> => {
+    try {
+      const window = BrowserWindow.fromWebContents(event.sender)
+      const options: OpenDialogOptions = {
+        title: 'Escolha a imagem do retrato',
+        properties: ['openFile'],
+        filters: [{ name: 'Imagens', extensions: PORTRAIT_EXTENSIONS }]
+      }
+      const choice = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
+      const chosen = choice.filePaths[0]
+      if (choice.canceled || !chosen) return { status: 'cancelled' }
+      const image = readPortrait(chosen)
+      if (!image) return { status: 'failed', message: 'Não foi possível ler essa imagem.' }
+      return { status: 'saved', character: setBookPortrait(libraryDir, folderName, id, image) }
+    } catch (error) {
+      console.error('[inkbound] erro ao pôr a imagem do retrato:', error)
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
+  ipcMain.handle('characters:set-portrait', (_event, folderName: unknown, id: unknown, dataUrl: unknown): PortraitResult =>
+    failSafe('trocar a imagem do retrato', () => ({
+      status: 'saved',
+      character: setBookPortrait(libraryDir, folderName, id, portraitFromDataUrl(dataUrl))
+    }))
   )
 
   ipcMain.handle('characters:unrelate', (_event, folderName: unknown, relationId: unknown): RelationChangeResult =>

@@ -12,7 +12,7 @@ export interface LinkOption {
   id: string
   label: string
   /** O círculo com a inicial (personagens). */
-  avatar?: { id: string; name: string }
+  avatar?: { id: string; name: string; portrait?: string | null }
   /** O tipo, à direita ("Personagem", "Lugar"), quando a lista mistura tipos. */
   hint?: string
   /** O texto em que a busca procura (sem = o label). */
@@ -96,7 +96,7 @@ export function LinkPicker({ label, options, emptyText, onPick, onClose, anchor 
           <div className={styles.pickerOptions}>
             {shown.map((option) => (
               <button key={option.id} type="button" className={styles.pickerOption} onClick={() => onPick(option.id)}>
-                {option.avatar && <Avatar id={option.avatar.id} name={option.avatar.name} size="tiny" />}
+                {option.avatar && <Avatar id={option.avatar.id} name={option.avatar.name} portrait={option.avatar.portrait} size="tiny" />}
                 <span>{option.label}</span>
                 {option.hint && <span className={styles.pickerHint}>{option.hint}</span>}
               </button>

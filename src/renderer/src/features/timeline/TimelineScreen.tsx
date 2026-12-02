@@ -353,7 +353,7 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
                 aria-pressed={character.id === person?.id}
                 onClick={() => showCharacter(character.id)}
               >
-                <Avatar id={character.id} name={character.name} size="tiny" />
+                <Avatar id={character.id} name={character.name} portrait={character.portrait} size="tiny" />
                 {characterName(character)}
               </button>
             ))}
@@ -549,7 +549,7 @@ function CardLinks({ event, characters, places, chapters, onOpenChapter }: CardL
         <>
           <span className={styles.faces}>
             {people.map((character) => (
-              <Avatar key={character.id} id={character.id} name={character.name} size="tiny" />
+              <Avatar key={character.id} id={character.id} name={character.name} portrait={character.portrait} size="tiny" />
             ))}
           </span>
           <span className={styles.names}>{people.map((character) => characterName(character)).join(', ')}</span>

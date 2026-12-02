@@ -26,6 +26,7 @@ import type {
   AppearancesResult,
   CharacterInput,
   CharacterListResult,
+  PortraitResult,
   RelationChangeResult,
   RelationInput,
   RestoreCharacterResult,
@@ -248,6 +249,10 @@ export interface InkboundApi {
   relateCharacters(folderName: string, relation: RelationInput): Promise<RelationChangeResult>
   /** Tira uma relação. Devolve os personagens de novo e a relação como estava (para o Desfazer). */
   unrelateCharacters(folderName: string, relationId: string): Promise<RelationChangeResult>
+  /** Abre a janela do Windows para escolher a imagem do retrato (reduzida e guardada no livro). */
+  choosePortrait(folderName: string, id: string): Promise<PortraitResult>
+  /** Troca a imagem do retrato pela de um data URL, ou tira (null) — usado por "Tirar" e pelo Desfazer. */
+  setPortrait(folderName: string, id: string, dataUrl: string | null): Promise<PortraitResult>
   /**
    * Em quais capítulos (num idioma) aparecem estes nomes (o nome e os apelidos de um
    * personagem, como estão na ficha): palavra inteira, escrita igual.

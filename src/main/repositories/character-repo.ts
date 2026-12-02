@@ -20,9 +20,12 @@ interface CharacterRow {
   notes: string
   createdAt: string
   updatedAt: string
+  portrait: Uint8Array | null
+  portraitType: string
 }
 
-const COLUMNS = `id, name, role, summary, main, notes, created_at AS createdAt, updated_at AS updatedAt`
+const COLUMNS = `id, name, role, summary, main, notes, created_at AS createdAt, updated_at AS updatedAt,
+  portrait, portrait_type AS portraitType`
 
 /** Os personagens do livro (fora da lixeira), com as informações básicas, na ordem em que foram criados. */
 export function listCharacterRows(db: DatabaseSync): BookCharacter[] {
@@ -68,6 +71,22 @@ export function getCharacterRow(db: DatabaseSync, id: string): BookCharacter | n
     }[]
   ).map((row) => row.alias)
   return toCharacter(row, fields, aliases, relationsByCharacter(db, id).get(id) ?? [])
+}
+
+/** Troca a imagem do retrato (null = tira). Devolve se achou o personagem. */
+export function setCharacterPortrait(
+  db: DatabaseSync,
+  id: string,
+  image: { data: Uint8Array; type: string } | null,
+  now: Date
+): boolean {
+  const result = db
+    .prepare(
+      `UPDATE character SET portrait = :data, portrait_type = :type, updated_at = :now
+       WHERE id = :id AND deleted_at IS NULL`
+    )
+    .run({ id, data: image?.data ?? null, type: image?.type ?? '', now: now.toISOString() })
+  return Number(result.changes) > 0
 }
 
 /** Troca os apelidos pelos da lista, na ordem dela. */
@@ -199,6 +218,7 @@ function toCharacter(
     fields,
     notes: row.notes,
     relations,
+    portrait: row.portrait && row.portraitType ? `data:${row.portraitType};base64,${Buffer.from(row.portrait).toString('base64')}` : null,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt
   }

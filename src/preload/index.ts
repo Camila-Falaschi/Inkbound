@@ -80,6 +80,8 @@ const api: InkboundApi = {
   restoreCharacter: (folderName, id, deletedAt) => ipcRenderer.invoke('characters:restore', folderName, id, deletedAt),
   relateCharacters: (folderName, relation) => ipcRenderer.invoke('characters:relate', folderName, relation),
   unrelateCharacters: (folderName, relationId) => ipcRenderer.invoke('characters:unrelate', folderName, relationId),
+  choosePortrait: (folderName, id) => ipcRenderer.invoke('characters:choose-portrait', folderName, id),
+  setPortrait: (folderName, id, dataUrl) => ipcRenderer.invoke('characters:set-portrait', folderName, id, dataUrl),
   findAppearances: (folderName, language, names) =>
     ipcRenderer.invoke('characters:appearances', folderName, language, names),
   listPlaces: (folderName) => ipcRenderer.invoke('places:list', folderName),

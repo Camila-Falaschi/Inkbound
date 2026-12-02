@@ -51,6 +51,8 @@ export interface BookCharacter {
   notes: string
   /** As relações com outros personagens (fora da lixeira), da mais antiga à mais nova. */
   relations: CharacterRelation[]
+  /** A imagem do retrato (D7), pronta para a tela ("data:image/jpeg;base64,..."), ou null (a inicial). */
+  portrait: string | null
   createdAt: string
   updatedAt: string
 }
@@ -87,6 +89,15 @@ export function compareCharacters(a: BookCharacter, b: BookCharacter): number {
 export const SUGGESTED_FIELDS = ['Idade', 'Espécie', 'Ocupação'] as const
 
 export type CharacterListResult = { status: 'ok'; characters: BookCharacter[] } | { status: 'failed'; message: string }
+
+/** Tipos de imagem guardados no retrato (a imagem é reduzida e regravada num destes). */
+export const PORTRAIT_TYPES = ['image/jpeg', 'image/png'] as const
+
+/** Resposta ao escolher a imagem do retrato: cancelled = ela fechou a janela sem escolher. */
+export type PortraitResult =
+  | { status: 'saved'; character: BookCharacter }
+  | { status: 'cancelled' }
+  | { status: 'failed'; message: string }
 
 export type SaveCharacterResult = { status: 'saved'; character: BookCharacter } | { status: 'failed'; message: string }
 

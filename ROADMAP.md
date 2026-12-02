@@ -53,6 +53,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | D4 | Lado a lado melhor: "Alinhar parágrafos" (caixinha na barra, começa ligada e é lembrada; o parágrafo N de cada idioma começa na mesma altura, com um espaço em cima do mais alto, sem mexer no texto salvo); a sidebar vira um trilho fino só com os ícones (botão "Recolher" no rodapé, lembrado; o lado a lado recolhe sozinho e devolve ao sair) |
 | D5 | A palavra do ano por livro: "Contar o tempo em [Ano]" no topo da linha do tempo (salva sozinha; vazio = "Ano"); vale nos cartões, no botão ("Adicionar evento em Era 21"), nos painéis do evento e do marco, na ficha do lugar, na busca rápida, na Lixeira e no Markdown |
 | D6 | Aparência no fim de Meus livros: Tema (Claro \| Escuro; o Ctrl+Shift+D continua) e Cor de destaque (Verde, Terracota, Azul, Ocre, cada uma com a sua versão no tema escuro); vale para o app inteiro, fica nas configurações e muda na hora |
+| D7 | Imagem no retrato do personagem: "Escolher imagem…" embaixo do retrato abre a janela do Windows; a imagem é reduzida (no máximo 512 px) e guardada dentro do livro; aparece centralizada no círculo em todo lugar (lista, ficha, painel, relações, linha do tempo); "Trocar a imagem" e "Tirar a imagem" (com Desfazer) |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -97,7 +98,7 @@ Código das etapas: **D**.
 | D7 | Imagem no retrato do personagem (no lugar do círculo com a inicial), copiada para a pasta do livro |
 | D8 | Ilustrações (Illustrations.dc.html): imagens do livro, colocadas depois de um capítulo ou cena, com exibição e prévia |
 
-Ordem: ~~D1~~ → ~~D2~~ → ~~D3~~ → ~~D4~~ → ~~D5~~ → ~~D6~~ → D7 → D8 (proteção primeiro; as imagens no fim, porque
+Ordem: ~~D1~~ → ~~D2~~ → ~~D3~~ → ~~D4~~ → ~~D5~~ → ~~D6~~ → ~~D7~~ → D8 (proteção primeiro; as imagens no fim, porque
 o retrato e as ilustrações usam a mesma base de copiar imagens para a pasta do livro).
 
 Fica de fora: o corretor gramatical do design (precisaria de dicionário e regras de gramática
@@ -110,6 +111,7 @@ Decisões de 2026-12-01:
 - Lado a lado (D4): o trilho tem botão em qualquer tela do livro e o lado a lado recolhe sozinho; "Alinhar parágrafos" começa ligado; as duas escolhas são lembradas.
 - Palavra do ano (D5): escolhida na própria linha do tempo; a frase fica "Adicionar evento em Era 21" (serve para palavra masculina ou feminina).
 - Cor de destaque (D6): escolhida numa seção "Aparência" no fim de Meus livros (o app não tem tela de ajustes), junto com Claro / Escuro; vale para o app inteiro.
+- Retrato (D7): a imagem fica dentro do livro, reduzida (no máximo 512 px), e entra centralizada no círculo, sem recorte.
 
 ---
 

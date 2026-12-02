@@ -30,6 +30,9 @@ interface Props {
   onUnrelate(relationId: string): void
   /** Abre a linha do tempo só com os eventos deste personagem. */
   onOpenTimeline(): void
+  /** Escolher uma imagem para o retrato (a janela do Windows) e tirar a imagem (D7). */
+  onChoosePortrait(): void
+  onRemovePortrait(): void
 }
 
 const STATUS_TEXT: Record<SaveStatus, string> = {
@@ -41,6 +44,7 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
 export function CharacterPage(props: Props) {
   const { character, characters, status, focusName, onChange, onTrash, onOpen, onRelate, onUnrelate, onOpenTimeline } =
     props
+  const { onChoosePortrait, onRemovePortrait } = props
   const nameRef = useRef<HTMLInputElement>(null)
   const [picking, setPicking] = useState(false)
   const byId = new Map(characters.map((other) => [other.id, other]))
@@ -58,7 +62,18 @@ export function CharacterPage(props: Props) {
   return (
     <div className={styles.page}>
       <div className={styles.portrait}>
-        <Avatar id={character.id} name={character.name} size="large" />
+        <Avatar id={character.id} name={character.name} portrait={character.portrait} size="large" />
+        {/* A imagem do retrato (D7): centralizada no círculo, guardada dentro do livro. */}
+        <div className={styles.portraitActions}>
+          <button type="button" className={styles.portraitButton} onClick={onChoosePortrait}>
+            {character.portrait ? 'Trocar a imagem' : 'Escolher imagem…'}
+          </button>
+          {character.portrait && (
+            <button type="button" className={styles.portraitButton} onClick={onRemovePortrait}>
+              Tirar a imagem
+            </button>
+          )}
+        </div>
       </div>
 
       <article className={styles.sheet} aria-label="Ficha do personagem">
@@ -125,7 +140,7 @@ export function CharacterPage(props: Props) {
                     title={`Abrir a ficha de ${name}`}
                     onClick={() => onOpen(other.id)}
                   >
-                    <Avatar id={other.id} name={other.name} size="small" />
+                    <Avatar id={other.id} name={other.name} portrait={other.portrait} size="small" />
                     {name}
                     {relation.label && <span className={styles.relationLabel}>{relation.label}</span>}
                   </button>

@@ -155,7 +155,7 @@ export function CharactersPanel({ className }: { className?: string }) {
                         className={styles.row}
                         onClick={() => showCharacter(character.id)}
                       >
-                        <Avatar id={character.id} name={character.name} size="small" />
+                        <Avatar id={character.id} name={character.name} portrait={character.portrait} size="small" />
                         <span className={styles.rowText}>
                           <span className={styles.rowName}>{characterName(character)}</span>
                           {character.role.trim() && <span className={styles.rowRole}>{character.role.trim()}</span>}
@@ -196,7 +196,7 @@ function Summary({ character, characters, onShow, onOpenSheet }: SummaryProps) {
   return (
     <div className={styles.summary}>
       <div className={styles.identity}>
-        <Avatar id={character.id} name={character.name} size="medium" />
+        <Avatar id={character.id} name={character.name} portrait={character.portrait} size="medium" />
         <div className={styles.identityText}>
           <span className={styles.name}>{characterName(character)}</span>
           {character.role.trim() && <span className={styles.role}>{character.role.trim()}</span>}
@@ -242,7 +242,7 @@ function Summary({ character, characters, onShow, onOpenSheet }: SummaryProps) {
             if (!other) return null
             return (
               <button key={relation.id} type="button" className={styles.relation} onClick={() => onShow(other.id)}>
-                <Avatar id={other.id} name={other.name} size="small" />
+                <Avatar id={other.id} name={other.name} portrait={other.portrait} size="small" />
                 <span className={styles.relationName}>{characterName(other)}</span>
                 {relation.label && <span className={styles.relationLabel}>{relation.label}</span>}
               </button>

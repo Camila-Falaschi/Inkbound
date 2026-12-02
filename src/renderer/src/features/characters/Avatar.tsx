@@ -1,9 +1,21 @@
 import { avatarColor, initialOf } from './people'
 import styles from './Avatar.module.css'
 
-// O círculo com a inicial do personagem (o retrato, por enquanto). A cor sai do id:
-// cada personagem fica sempre com a mesma, entre as cinco do tema.
-export function Avatar({ id, name, size }: { id: string; name: string; size: 'tiny' | 'small' | 'medium' | 'large' }) {
+// O retrato do personagem: a imagem escolhida (D7), centralizada no círculo, ou o
+// círculo com a inicial. A cor do círculo sai do id: cada personagem fica sempre com a
+// mesma, entre as cinco do tema.
+export function Avatar({
+  id,
+  name,
+  size,
+  portrait = null
+}: {
+  id: string
+  name: string
+  size: 'tiny' | 'small' | 'medium' | 'large'
+  /** A imagem do retrato (data URL), ou null para a inicial. */
+  portrait?: string | null
+}) {
   const color = avatarColor(id)
   return (
     <span
@@ -16,7 +28,7 @@ export function Avatar({ id, name, size }: { id: string; name: string; size: 'ti
       }
       aria-hidden="true"
     >
-      {initialOf(name)}
+      {portrait ? <img className={styles.image} src={portrait} alt="" draggable={false} /> : initialOf(name)}
     </span>
   )
 }
