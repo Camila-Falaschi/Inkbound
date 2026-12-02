@@ -1,5 +1,5 @@
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
-import type { Theme } from '../shared/api'
+import { ACCENTS, type Accent, type Theme } from '../shared/api'
 
 // Configurações do app (não do livro), guardadas num arquivo JSON pequeno:
 // %APPDATA%\Inkbound\settings.json (ver index.ts).
@@ -10,6 +10,8 @@ import type { Theme } from '../shared/api'
 
 export interface Settings {
   theme: Theme
+  /** A cor de destaque (D6). */
+  accent: Accent
   /** Pasta escolhida para os backups (normalmente no HD externo), ou null. */
   backupDir: string | null
   /** Quando foi o último backup que deu certo (ISO 8601), ou null. */
@@ -26,6 +28,7 @@ export interface FragmentOfTheDay {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'light',
+  accent: 'green',
   backupDir: null,
   lastBackupAt: null,
   fragmentOfTheDay: null
@@ -65,6 +68,7 @@ export function parseSettings(data: unknown): Settings {
   const raw = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>
   return {
     theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : DEFAULT_SETTINGS.theme,
+    accent: ACCENTS.find((accent) => accent === raw['accent']) ?? DEFAULT_SETTINGS.accent,
     backupDir: nonEmptyString(raw['backupDir']),
     lastBackupAt: nonEmptyString(raw['lastBackupAt']),
     fragmentOfTheDay: parseFragmentOfTheDay(raw['fragmentOfTheDay'])

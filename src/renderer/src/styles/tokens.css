@@ -146,3 +146,37 @@
     --color-avatar-5-text: #dccbd8;
   }
 }
+
+/*
+  Cor de destaque escolhida (D6; as quatro do design, com a versão de cada uma para o
+  tema escuro). Sem escolha (ou "green"), valem as de cima. A escolha vem do processo
+  principal (configurações) e fica no atributo data-accent da página (lib/appearance.ts).
+*/
+:root[data-accent='clay'] {
+  --color-accent: #8a4b3c;
+}
+
+:root[data-accent='blue'] {
+  --color-accent: #3d5a80;
+}
+
+:root[data-accent='ochre'] {
+  --color-accent: #6b5b2e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent='clay'] {
+    --color-accent: #d49a86;
+    --color-on-accent: #2a1712;
+  }
+
+  :root[data-accent='blue'] {
+    --color-accent: #93aed1;
+    --color-on-accent: #111a26;
+  }
+
+  :root[data-accent='ochre'] {
+    --color-accent: #c9b27a;
+    --color-on-accent: #221c0c;
+  }
+}

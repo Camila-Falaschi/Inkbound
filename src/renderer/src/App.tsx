@@ -30,12 +30,14 @@ import { AppShell } from './layout/AppShell'
 import { BookSidebar } from './layout/BookSidebar'
 import { LibrarySidebar } from './layout/LibrarySidebar'
 import { defaultLabel, findPath } from './lib/structure'
+import { useSavedAccent } from './lib/appearance'
 import { useThemeShortcut } from './lib/useThemeShortcut'
 import { NavigationProvider, useNavigation } from './navigation/NavigationProvider'
 import type { BookRoute } from './navigation/routes'
 
 export function App() {
   useThemeShortcut()
+  useSavedAccent() // a cor de destaque guardada (D6)
 
   return (
     <NavigationProvider>

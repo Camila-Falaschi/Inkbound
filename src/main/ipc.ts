@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
+import { ACCENTS, type Accent, type Appearance, type Theme } from '../shared/api'
 import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
 import type {
   ReorderTimelineResult,
@@ -167,7 +168,7 @@ import { chooseFragmentOfTheDay, localDateKey } from './services/fragment-of-the
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
-import { toggleTheme } from './theme'
+import { currentTheme, setTheme, toggleTheme } from './theme'
 
 // Todos os pedidos que as telas podem fazer ao processo principal.
 // Cada canal aqui corresponde a uma função de src/shared/api.ts (e do preload).
@@ -190,6 +191,21 @@ export function registerIpcHandlers(context: IpcContext): void {
     const theme = toggleTheme()
     updateSettings(context, { theme })
     return theme
+  })
+
+  // Aparência (D6): o tema e a cor de destaque, escolhidos em Meus livros.
+  ipcMain.handle('appearance:get', (): Appearance => ({ theme: currentTheme(), accent: context.settings.accent }))
+
+  ipcMain.handle('theme:set', (_event, theme: unknown): Theme => {
+    const chosen = setTheme(theme === 'dark' ? 'dark' : 'light')
+    updateSettings(context, { theme: chosen })
+    return chosen
+  })
+
+  ipcMain.handle('appearance:set-accent', (_event, accent: unknown): Accent => {
+    const chosen = ACCENTS.find((item) => item === accent) ?? 'green'
+    updateSettings(context, { accent: chosen })
+    return chosen
   })
 
   ipcMain.handle('library:location', () => context.libraryDir)

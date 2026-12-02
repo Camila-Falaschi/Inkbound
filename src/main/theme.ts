@@ -35,6 +35,17 @@ export function initTheme(theme: Theme): void {
   nativeTheme.themeSource = theme
 }
 
+/** Escolhe um tema (a seção Aparência, D6); devolve como ficou. */
+export function setTheme(theme: Theme): Theme {
+  nativeTheme.themeSource = theme
+  const now = currentTheme()
+  for (const win of BrowserWindow.getAllWindows()) {
+    win.setTitleBarOverlay(titleBarOverlay(now))
+    win.setBackgroundColor(windowBackground(now))
+  }
+  return now
+}
+
 export function toggleTheme(): Theme {
   nativeTheme.themeSource = currentTheme() === 'dark' ? 'light' : 'dark'
   const theme = currentTheme()

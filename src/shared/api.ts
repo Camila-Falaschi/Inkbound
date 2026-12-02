@@ -89,6 +89,17 @@ import type { RichTextDoc } from './rich-text'
 
 export type Theme = 'light' | 'dark'
 
+/** A cor de destaque do app (D6; as quatro do design). */
+export type Accent = 'green' | 'clay' | 'blue' | 'ochre'
+
+export const ACCENTS: readonly Accent[] = ['green', 'clay', 'blue', 'ochre']
+
+/** O jeito do app: tema e cor de destaque (valem para tudo, ficam nas configurações). */
+export interface Appearance {
+  theme: Theme
+  accent: Accent
+}
+
 export interface InkboundApi {
   /**
    * Avisa quando a pessoa pede para fechar a janela (o fechamento fica esperando
@@ -100,6 +111,12 @@ export interface InkboundApi {
 
   /** Alterna entre tema claro e escuro, salva a escolha e devolve o tema novo. */
   toggleTheme(): Promise<Theme>
+  /** O tema e a cor de destaque guardados nas configurações. */
+  getAppearance(): Promise<Appearance>
+  /** Escolhe o tema (Claro / Escuro). */
+  setTheme(theme: Theme): Promise<Theme>
+  /** Escolhe a cor de destaque. */
+  setAccent(accent: Accent): Promise<Accent>
   /** Pasta onde ficam os livros (em desenvolvimento, a pasta de teste). */
   getLibraryLocation(): Promise<string>
   /** Lista os livros da biblioteca (mais recentes primeiro). */

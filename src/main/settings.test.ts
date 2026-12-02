@@ -35,6 +35,7 @@ describe('loadSettings', () => {
   it('lê de volta o que foi salvo', () => {
     const settings = {
       theme: 'dark',
+      accent: 'clay',
       backupDir: 'E:\\Backups Inkbound',
       lastBackupAt: '2026-10-03T19:45:00.000Z',
       fragmentOfTheDay: { date: '2026-10-08', fragmentId: 'f1' }
@@ -45,7 +46,13 @@ describe('loadSettings', () => {
 
   it('um settings.json antigo (só com o tema) ganha os campos novos com o padrão', () => {
     writeFileSync(file, '{ "theme": "dark" }', 'utf8')
-    expect(loadSettings(file)).toEqual({ theme: 'dark', backupDir: null, lastBackupAt: null, fragmentOfTheDay: null })
+    expect(loadSettings(file)).toEqual({
+      theme: 'dark',
+      accent: 'green',
+      backupDir: null,
+      lastBackupAt: null,
+      fragmentOfTheDay: null
+    })
   })
 
   it('arquivo estragado não impede o app de abrir e é guardado ao lado', () => {
@@ -65,14 +72,16 @@ describe('loadSettings', () => {
 
 describe('parseSettings', () => {
   it('valor desconhecido volta ao padrão, sem afetar o resto', () => {
-    expect(parseSettings({ theme: 'roxo', backupDir: 'E:\\Backups' })).toEqual({
+    expect(parseSettings({ theme: 'roxo', accent: 'roxo', backupDir: 'E:\\Backups' })).toEqual({
       theme: 'light',
+      accent: 'green',
       backupDir: 'E:\\Backups',
       lastBackupAt: null,
       fragmentOfTheDay: null
     })
-    expect(parseSettings({ theme: 'dark', backupDir: 42, lastBackupAt: '' })).toEqual({
+    expect(parseSettings({ theme: 'dark', accent: 'ochre', backupDir: 42, lastBackupAt: '' })).toEqual({
       theme: 'dark',
+      accent: 'ochre',
       backupDir: null,
       lastBackupAt: null,
       fragmentOfTheDay: null

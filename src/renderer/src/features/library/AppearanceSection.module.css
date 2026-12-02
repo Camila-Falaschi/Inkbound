@@ -1,0 +1,81 @@
+/* "Aparência" (D6), no fim de Meus livros: discreta, separada da estante por uma linha. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.label {
+  min-width: 130px;
+  font-size: 13.5px;
+  color: var(--color-text);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* Claro | Escuro: como as outras escolhas de dois botões do app. */
+.toggle {
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--color-chip);
+}
+
+.toggle button {
+  height: 28px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.toggle button[aria-pressed='true'] {
+  background: var(--color-paper);
+  font-weight: 600;
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgba(60, 45, 30, 0.12);
+}
+
+/* As bolinhas de cor; a escolhida ganha um anel. */
+.swatches {
+  display: flex;
+  gap: 10px;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.swatch[aria-checked='true'] {
+  box-shadow: 0 0 0 2px var(--swatch);
+}
