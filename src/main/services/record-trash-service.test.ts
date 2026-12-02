@@ -63,7 +63,7 @@ describe('lixeira: personagens, lugares, eventos, notas e comentários', () => {
     expect(listTrashedRecords(db, 'pt-BR').map((item) => [item.kind, item.label, item.detail])).toEqual([
       ['comment', 'Mais sutil', 'O quarto'],
       ['note', 'E se a Mira sempre soube?', ''],
-      ['event', 'Os primeiros reis', '-300'],
+      ['event', 'Os primeiros reis', 'Ano -300'],
       ['place', 'Arken', 'Cidade portuária'],
       ['character', 'Kael', 'Irmão da Luna']
     ])

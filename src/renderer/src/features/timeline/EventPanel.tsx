@@ -22,6 +22,8 @@ interface Props {
   /** Todos os capítulos do livro (para os números e o "+ Ligar"). */
   chapters: ChapterOption[]
   status: SaveStatus
+  /** A palavra do ano do livro ('' = "Ano"), para o nome do campo. */
+  yearWord: string
   /** Pôr o cursor no título ao abrir (evento que acabou de ser criado). */
   focusTitle: boolean
   onChange(next: TimelineEvent): void
@@ -37,7 +39,7 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
 }
 
 export function EventPanel(props: Props) {
-  const { event, characters, places, chapters, status, focusTitle, onChange, onOpenChapter, onClose, onTrash } = props
+  const { event, characters, places, chapters, status, yearWord, focusTitle, onChange, onOpenChapter, onClose, onTrash } = props
   const titleRef = useRef<HTMLInputElement>(null)
   const [picking, setPicking] = useState<'character' | 'place' | 'chapter' | null>(null)
   // Os ligados que a tela conhece (os outros continuam na lista e são salvos juntos).
@@ -90,7 +92,7 @@ export function EventPanel(props: Props) {
 
       <div className={styles.fieldRow}>
         <label className={styles.field} style={{ flex: 1 }}>
-          <span>Ano</span>
+          <span>{yearWord.trim() || 'Ano'}</span>
           <input
             value={yearText}
             inputMode="numeric"

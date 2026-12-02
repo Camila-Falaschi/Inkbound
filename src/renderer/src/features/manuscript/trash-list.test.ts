@@ -5,7 +5,7 @@ import { filterTrash, recordDetail, recordTitle, trashLines } from './trash-list
 
 const chapter = { id: 'c1', kind: 'chapter', title: 'O Começo', deletedAt: '2026-12-01T10:02:00Z' } as TrashEntry
 const kael: TrashedRecord = { kind: 'character', id: 'k', label: 'Kael', detail: 'Irmão', deletedAt: '2026-12-01T10:03:00Z' }
-const war: TrashedRecord = { kind: 'event', id: 'e', label: '', detail: '-300', deletedAt: '2026-12-01T10:01:00Z' }
+const war: TrashedRecord = { kind: 'event', id: 'e', label: '', detail: 'Ano -300', deletedAt: '2026-12-01T10:01:00Z' }
 const comment: TrashedRecord = { kind: 'comment', id: 'm', label: 'Mais sutil', detail: 'O quarto', deletedAt: '2026-12-01T10:00:00Z' }
 
 describe('lixeira: a lista', () => {

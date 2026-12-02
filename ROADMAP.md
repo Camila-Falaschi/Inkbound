@@ -51,6 +51,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | D2 | Busca rápida (Ctrl+K, dentro de um livro): capítulos, cenas, personagens (também pelo apelido), lugares, eventos e notas pelo nome e, a partir de 3 letras, trechos do manuscrito no idioma escolhido; ↑/↓ e Enter; um trecho abre o capítulo rolado até ele e selecionado; Esc fecha |
 | D3 | Modo foco no manuscrito: botão na barra (tela cheia) ou Ctrl+Shift+F; some a sidebar, as abas de idioma, o painel ao lado e a barra de formatação; etiqueta "Modo foco · Esc para sair"; barrinha flutuante na seleção (negrito, itálico, Comentar, Referência); Esc sai (um quadrinho aberto fecha primeiro); sair do manuscrito desliga |
 | D4 | Lado a lado melhor: "Alinhar parágrafos" (caixinha na barra, começa ligada e é lembrada; o parágrafo N de cada idioma começa na mesma altura, com um espaço em cima do mais alto, sem mexer no texto salvo); a sidebar vira um trilho fino só com os ícones (botão "Recolher" no rodapé, lembrado; o lado a lado recolhe sozinho e devolve ao sair) |
+| D5 | A palavra do ano por livro: "Contar o tempo em [Ano]" no topo da linha do tempo (salva sozinha; vazio = "Ano"); vale nos cartões, no botão ("Adicionar evento em Era 21"), nos painéis do evento e do marco, na ficha do lugar, na busca rápida, na Lixeira e no Markdown |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -95,7 +96,7 @@ Código das etapas: **D**.
 | D7 | Imagem no retrato do personagem (no lugar do círculo com a inicial), copiada para a pasta do livro |
 | D8 | Ilustrações (Illustrations.dc.html): imagens do livro, colocadas depois de um capítulo ou cena, com exibição e prévia |
 
-Ordem: ~~D1~~ → ~~D2~~ → ~~D3~~ → ~~D4~~ → D5 → D6 → D7 → D8 (proteção primeiro; as imagens no fim, porque
+Ordem: ~~D1~~ → ~~D2~~ → ~~D3~~ → ~~D4~~ → ~~D5~~ → D6 → D7 → D8 (proteção primeiro; as imagens no fim, porque
 o retrato e as ilustrações usam a mesma base de copiar imagens para a pasta do livro).
 
 Fica de fora: o corretor gramatical do design (precisaria de dicionário e regras de gramática
@@ -106,6 +107,7 @@ Decisões de 2026-12-01:
 - Busca rápida (D2): nomes e também trechos do texto; só dentro de um livro.
 - Modo foco (D3): botão e Ctrl+Shift+F, sem tela cheia do Windows; barrinha flutuante na seleção, como no design; só no manuscrito.
 - Lado a lado (D4): o trilho tem botão em qualquer tela do livro e o lado a lado recolhe sozinho; "Alinhar parágrafos" começa ligado; as duas escolhas são lembradas.
+- Palavra do ano (D5): escolhida na própria linha do tempo; a frase fica "Adicionar evento em Era 21" (serve para palavra masculina ou feminina).
 
 ---
 

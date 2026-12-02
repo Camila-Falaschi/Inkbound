@@ -1,5 +1,5 @@
 import type { StructureNode } from '../../../../shared/manuscript'
-import { compareEvents, type TimelineEvent } from '../../../../shared/timeline'
+import { compareEvents, yearText, type TimelineEvent } from '../../../../shared/timeline'
 
 // A linha do tempo na tela: a ordem, o marco "A história começa", o rótulo do ano, o
 // lugar de um evento que mudou de ano e a ordem nova ao arrastar. Funções puras.
@@ -127,7 +127,7 @@ export function chapterLabel(chapter: ChapterOption, withTitle = false): string 
   return withTitle && chapter.title ? `Capítulo ${chapter.number} · ${chapter.title}` : `Capítulo ${chapter.number}`
 }
 
-/** "Ano 21", "Ano -300" (a tela põe em maiúsculas). */
-export function yearLabel(year: number): string {
-  return `Ano ${year}`
+/** "Ano 21", "Era -300": com a palavra do livro ('' = "Ano"; a tela põe em maiúsculas). */
+export function yearLabel(year: number, word = ''): string {
+  return yearText(year, word)
 }

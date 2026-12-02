@@ -6,6 +6,7 @@ import type {
   RestoreTimelineEventResult,
   SaveTimelineEventResult,
   StoryStartResult,
+  YearWordResult,
   TimelineListResult,
   TrashTimelineEventResult
 } from '../shared/timeline'
@@ -90,6 +91,7 @@ import {
   restoreBookEvent,
   saveBookEvent,
   setBookStoryStart,
+  setBookYearWord,
   trashBookEvent
 } from './services/timeline-service'
 import { getBookBrainstorm, saveBookBrainstorm } from './services/brainstorm-service'
@@ -680,6 +682,10 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('timeline:reorder', (_event, folderName: unknown, year: unknown, ids: unknown): ReorderTimelineResult =>
     failSafe('mudar a ordem dos eventos', () => ({ status: 'ok', events: reorderBookEvents(libraryDir, folderName, year, ids) }))
+  )
+
+  ipcMain.handle('timeline:set-year-word', (_event, folderName: unknown, word: unknown): YearWordResult =>
+    failSafe('trocar a palavra do ano', () => ({ status: 'saved', yearWord: setBookYearWord(libraryDir, folderName, word) }))
   )
 
   ipcMain.handle('timeline:set-start', (_event, folderName: unknown, year: unknown): StoryStartResult =>

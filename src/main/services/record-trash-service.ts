@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Language } from '../../shared/book'
+import { yearText } from '../../shared/timeline'
 import type { RecordKind, TrashedRecord } from '../../shared/trash'
 import {
   trashedCharacters,
@@ -9,6 +10,7 @@ import {
   trashedPlaces,
   type TrashedRow
 } from '../repositories/record-trash-repo'
+import { getYearWord } from '../repositories/timeline-repo'
 import { restoreCharacter } from './character-service'
 import { restoreComment } from './comment-service'
 import { withBook } from './library-service'
@@ -39,10 +41,13 @@ const RESTORE: Record<RecordKind, (db: DatabaseSync, id: string, deletedAt: unkn
 export function listTrashedRecords(db: DatabaseSync, language: Language): TrashedRecord[] {
   const of = (kind: RecordKind, rows: TrashedRow[]): TrashedRecord[] =>
     rows.map((row) => ({ kind, id: row.id, label: shorten(row.label), detail: shorten(row.detail), deletedAt: row.deletedAt }))
+  // Os eventos dizem o ano com a palavra do livro ("Ano 21", "Era 21").
+  const word = getYearWord(db)
+  const events = trashedEvents(db).map((row) => ({ ...row, detail: yearText(Number(row.detail), word) }))
   return [
     ...of('character', trashedCharacters(db)),
     ...of('place', trashedPlaces(db)),
-    ...of('event', trashedEvents(db)),
+    ...of('event', events),
     ...of('note', trashedNotes(db)),
     ...of('comment', trashedComments(db, language))
   ].sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))

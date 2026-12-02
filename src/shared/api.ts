@@ -17,6 +17,7 @@ import type {
   RestoreTimelineEventResult,
   SaveTimelineEventResult,
   StoryStartResult,
+  YearWordResult,
   TimelineEventInput,
   TimelineListResult,
   TrashTimelineEventResult
@@ -270,6 +271,8 @@ export interface InkboundApi {
   reorderTimeline(folderName: string, year: number, ids: string[]): Promise<ReorderTimelineResult>
   /** Põe o marco "A história começa" num ano, ou tira (null). */
   setStoryStart(folderName: string, year: number | null): Promise<StoryStartResult>
+  /** Troca a palavra que a linha do tempo usa no lugar de "Ano" ('' = "Ano"). */
+  setYearWord(folderName: string, word: string): Promise<YearWordResult>
   /** Cria um evento sem título no ano pedido (sem ano: o do último evento, ou 0). */
   addTimelineEvent(folderName: string, year?: number): Promise<SaveTimelineEventResult>
   /** Grava o evento inteiro (o salvamento automático do painel). */

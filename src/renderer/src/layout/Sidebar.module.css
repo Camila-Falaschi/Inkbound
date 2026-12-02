@@ -258,6 +258,10 @@
 /* O rodapé da sidebar do livro: "Guardado neste computador" e o botão de recolher (D4). */
 .footerText {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap; /* com o botão de recolher ao lado, numa linha só */
 }
 
 .collapse {

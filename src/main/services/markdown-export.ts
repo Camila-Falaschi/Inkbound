@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import type { Book, Language } from '../../shared/book'
 import { characterName, compareCharacters } from '../../shared/characters'
 import { comparePlaces, placeName } from '../../shared/places'
-import { eventTitle } from '../../shared/timeline'
+import { eventTitle, yearText } from '../../shared/timeline'
 import { paperLabel, seedName } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
 import { isRichTextDoc, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
@@ -10,7 +10,7 @@ import { listCharacterRows } from '../repositories/character-repo'
 import { listSeedsOnBoard } from '../repositories/library-data-repo'
 import { listNoteRows } from '../repositories/note-repo'
 import { listPlaceRows } from '../repositories/place-repo'
-import { getStoryStartYear, listEventRows } from '../repositories/timeline-repo'
+import { getStoryStartYear, getYearWord, listEventRows } from '../repositories/timeline-repo'
 import { getSeedStoryRow } from '../repositories/seed-story-repo'
 import { getBrainstorm } from './brainstorm-service'
 import { getSceneText, getStructure } from './manuscript-service'
@@ -330,13 +330,14 @@ export function exportTimelineMarkdown(db: DatabaseSync, book: Book): string | n
   const chapterNumbers = chapterNumbersOf(db, book)
   // O marco "A história começa" fica antes dos eventos do ano dele (ou no fim).
   const start = getStoryStartYear(db)
+  const word = getYearWord(db) // "Ano", ou a palavra que ela escolheu (D5)
   let startShown = start === null
   for (const event of events) {
     if (!startShown && start !== null && event.year >= start) {
-      blocks.push(`## Ano ${start} · A história começa`)
+      blocks.push(`## ${yearText(start, word)} · A história começa`)
       startShown = true
     }
-    blocks.push(`## Ano ${event.year} · ${escapeHeading(eventTitle(event))}`)
+    blocks.push(`## ${yearText(event.year, word)} · ${escapeHeading(eventTitle(event))}`)
     if (event.when) blocks.push(`*${escapeInline(event.when)}*`)
     // "Personagens: Luna, Kael · Lugares: Arken · Capítulo 6"
     const linked: string[] = []
@@ -351,7 +352,7 @@ export function exportTimelineMarkdown(db: DatabaseSync, book: Book): string | n
     if (linked.length > 0) blocks.push(linked.join(' · '))
     blocks.push(...plainTextToBlocks(event.notes))
   }
-  if (!startShown && start !== null) blocks.push(`## Ano ${start} · A história começa`)
+  if (!startShown && start !== null) blocks.push(`## ${yearText(start, word)} · A história começa`)
   return blocks.join('\n\n') + '\n'
 }
 

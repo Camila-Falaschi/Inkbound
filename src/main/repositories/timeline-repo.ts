@@ -220,6 +220,18 @@ export function getStoryStartYear(db: DatabaseSync): number | null {
   return row?.year ?? null
 }
 
+/** A palavra do ano do livro ('' = "Ano"). */
+export function getYearWord(db: DatabaseSync): string {
+  const row = db.prepare('SELECT year_word AS word FROM timeline_settings WHERE id = 1').get() as
+    | { word: string }
+    | undefined
+  return row?.word ?? ''
+}
+
+export function setYearWordRow(db: DatabaseSync, word: string): void {
+  db.prepare('UPDATE timeline_settings SET year_word = ? WHERE id = 1').run(word)
+}
+
 export function setStoryStartYear(db: DatabaseSync, year: number | null): void {
   db.prepare('UPDATE timeline_settings SET story_start_year = ? WHERE id = 1').run(year)
 }

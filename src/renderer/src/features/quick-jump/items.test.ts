@@ -13,7 +13,8 @@ const data: JumpData = {
   characters: [{ id: 'luna', name: 'Luna', aliases: ['Lu'] } as BookCharacter],
   places: [{ id: 'arken', name: 'Arken' } as Place],
   events: [{ id: 'f', title: 'Fundação de Arken', year: 7 } as TimelineEvent],
-  notes: [{ id: 'n', body: 'Pesquisar lanternas de papel\ne velas' } as Note]
+  notes: [{ id: 'n', body: 'Pesquisar lanternas de papel\ne velas' } as Note],
+  yearWord: ''
 }
 
 describe('busca rápida', () => {

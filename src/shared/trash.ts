@@ -10,7 +10,7 @@ export interface TrashedRecord {
   id: string
   /** O nome (personagem, lugar), o título (evento) ou o começo do texto (nota, comentário). */
   label: string
-  /** Mais uma linha: o papel, o tipo, "Ano 21", o trecho comentado ('' = nada). */
+  /** Mais uma linha: o papel, o tipo, "Ano 21" (com a palavra do livro), o trecho comentado ('' = nada). */
   detail: string
   deletedAt: string
 }

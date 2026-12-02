@@ -2,7 +2,7 @@ import { characterName, type BookCharacter } from '../../../../shared/characters
 import type { Note } from '../../../../shared/notes'
 import { placeName, type Place } from '../../../../shared/places'
 import type { TextHit } from '../../../../shared/quick-jump'
-import { eventTitle, type TimelineEvent } from '../../../../shared/timeline'
+import { eventTitle, yearText, type TimelineEvent } from '../../../../shared/timeline'
 import { matchesSearch } from '../../lib/search'
 import type { ReferenceTarget } from '../references/targets'
 
@@ -38,6 +38,8 @@ export interface JumpData {
   places: Place[]
   events: TimelineEvent[]
   notes: Note[]
+  /** A palavra do ano do livro ('' = "Ano"), para "Evento · Era 7". */
+  yearWord: string
 }
 
 /** Os nomes com a busca, na ordem: capítulos e cenas, personagens, lugares, eventos, notas. */
@@ -75,7 +77,7 @@ export function nameItems(data: JumpData, query: string): JumpItem[] {
       items.push({
         key: `e:${event.id}`,
         label: eventTitle(event),
-        hint: `Evento · Ano ${event.year}`,
+        hint: `Evento · ${yearText(event.year, data.yearWord)}`,
         target: { view: 'timeline', eventId: event.id }
       })
     }

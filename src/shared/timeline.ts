@@ -39,6 +39,17 @@ export function eventTitle(event: { title: string }): string {
   return event.title.trim() || 'Sem título'
 }
 
+/** A palavra de sempre para o ano, quando o livro não escolheu outra. */
+export const DEFAULT_YEAR_WORD = 'Ano'
+
+/** Até quantas letras a palavra escolhida pode ter. */
+export const MAX_YEAR_WORD = 30
+
+/** "Ano 21", "Era -300": a palavra do livro ('' = "Ano") e o número (D5). */
+export function yearText(year: number, word: string): string {
+  return `${word.trim() || DEFAULT_YEAR_WORD} ${year}`
+}
+
 /** A ordem da linha do tempo: ano, depois a posição no ano, depois a criação. */
 export function compareEvents(a: TimelineEvent, b: TimelineEvent): number {
   return a.year - b.year || a.position - b.position || a.createdAt.localeCompare(b.createdAt)
@@ -49,8 +60,11 @@ export const MAX_YEAR = 1_000_000_000
 
 /** A linha do tempo inteira: os eventos e o ano do marco "A história começa" (null = sem marco). */
 export type TimelineListResult =
-  | { status: 'ok'; events: TimelineEvent[]; storyStart: number | null }
+  | { status: 'ok'; events: TimelineEvent[]; storyStart: number | null; yearWord: string }
   | { status: 'failed'; message: string }
+
+/** Resposta ao trocar a palavra do ano: como ficou guardada ('' = "Ano"). */
+export type YearWordResult = { status: 'saved'; yearWord: string } | { status: 'failed'; message: string }
 
 export type StoryStartResult = { status: 'saved'; storyStart: number | null } | { status: 'failed'; message: string }
 

@@ -21,6 +21,7 @@ import {
   restoreEvent,
   saveEvent,
   setStoryStart,
+  setYearWord,
   trashEvent
 } from './timeline-service'
 
@@ -285,5 +286,24 @@ describe('linha do tempo no Markdown do backup', () => {
     )
     setStoryStart(db, 40)
     expect(exportTimelineMarkdown(db, book())?.trimEnd().endsWith('## Ano 40 · A história começa')).toBe(true)
+  })
+})
+
+describe('a palavra do ano (D5)', () => {
+  function book(): Book {
+    const found = getBook(db)
+    if (!found) throw new Error('livro sem informações')
+    return found
+  }
+
+  it('vazia = "Ano"; outra palavra vale no Markdown, uma linha, curta', () => {
+    event('A Grande Guerra', 0)
+    setStoryStart(db, 0)
+    expect(exportTimelineMarkdown(db, book())).toContain('## Ano 0 · A história começa')
+    expect(setYearWord(db, '  Era \n')).toBe('Era')
+    expect(exportTimelineMarkdown(db, book())).toContain('## Era 0 · A história começa\n\n## Era 0 · A Grande Guerra')
+    expect(() => setYearWord(db, 'x'.repeat(31))).toThrow(StructureError)
+    expect(setYearWord(db, '')).toBe('')
+    expect(exportTimelineMarkdown(db, book())).toContain('## Ano 0 · A Grande Guerra')
   })
 })

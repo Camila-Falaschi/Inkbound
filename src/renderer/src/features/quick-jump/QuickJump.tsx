@@ -47,7 +47,7 @@ function JumpDialog({ onClose }: { onClose(): void }) {
   const input = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
-  const [lists, setLists] = useState<Omit<JumpData, 'targets'>>({ characters: [], places: [], events: [], notes: [] })
+  const [lists, setLists] = useState<Omit<JumpData, 'targets'>>({ characters: [], places: [], events: [], notes: [], yearWord: '' })
   const [hits, setHits] = useState<TextHit[]>([])
 
   // Ao abrir: o cursor vai para o campo, e as listas do livro são lidas (uma vez).
@@ -65,7 +65,8 @@ function JumpDialog({ onClose }: { onClose(): void }) {
         characters: people?.status === 'ok' ? [...people.characters].sort(compareCharacters) : ([] as BookCharacter[]),
         places: where?.status === 'ok' ? [...where.places].sort(comparePlaces) : ([] as Place[]),
         events: timeline?.status === 'ok' ? timeline.events : ([] as TimelineEvent[]),
-        notes: notes?.status === 'ok' ? notes.notes : ([] as Note[])
+        notes: notes?.status === 'ok' ? notes.notes : ([] as Note[]),
+        yearWord: timeline?.status === 'ok' ? timeline.yearWord : ''
       })
     })
     return () => {

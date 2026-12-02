@@ -9,6 +9,8 @@ import styles from './TimelineScreen.module.css'
 
 interface Props {
   year: number
+  /** A palavra do ano do livro ('' = "Ano"), para o nome do campo. */
+  yearWord: string
   status: SaveStatus
   /** null = o livro ainda não tem capítulo para abrir. */
   onOpenChapter: (() => void) | null
@@ -23,7 +25,7 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   failed: 'Não foi possível salvar'
 }
 
-export function StartPanel({ year, status, onOpenChapter, onChange, onClose, onRemove }: Props) {
+export function StartPanel({ year, yearWord, status, onOpenChapter, onChange, onClose, onRemove }: Props) {
   // O ano como ela está digitando ("-", "-3"...): só vira número quando é um número inteiro.
   const [yearText, setYearText] = useState(String(year))
   const valid = (text: string) => /^-?\d{1,10}$/.test(text.trim()) && Math.abs(Number(text)) <= MAX_YEAR
@@ -52,7 +54,7 @@ export function StartPanel({ year, status, onOpenChapter, onChange, onClose, onR
       </p>
 
       <label className={styles.field}>
-        <span>Ano</span>
+        <span>{yearWord.trim() || 'Ano'}</span>
         <input
           value={yearText}
           inputMode="numeric"

@@ -63,10 +63,9 @@ export function deletedWord(record: TrashedRecord): string {
   return record.kind === 'note' ? 'Excluída' : 'Excluído'
 }
 
-/** A linha a mais: o papel, o tipo do lugar, "Ano 21", o trecho comentado. */
+/** A linha a mais: o papel, o tipo do lugar, o ano do evento (já com a palavra do livro), o trecho comentado. */
 export function recordDetail(record: TrashedRecord): string {
   if (!record.detail) return ''
-  if (record.kind === 'event') return `Ano ${record.detail}`
   if (record.kind === 'comment') return `No trecho “${record.detail}”`
   return record.detail
 }

@@ -41,7 +41,7 @@ type TimelineRoute = Extract<BookRoute, { view: 'timeline' }>
 
 type ListState =
   | { status: 'loading' }
-  | { status: 'ok'; events: TimelineEvent[]; storyStart: number | null }
+  | { status: 'ok'; events: TimelineEvent[]; storyStart: number | null; yearWord: string }
   | { status: 'failed'; message: string }
 
 export function TimelineScreen({ route }: { route: TimelineRoute }) {
@@ -61,6 +61,11 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
   const startSaver = useDraftSaver<number>(
     (year) => window.inkbound.setStoryStart(folderName, year),
     'Não foi possível salvar o ano em que a história começa.'
+  )
+  // A palavra do ano (D5): "Ano", "Era"... salva sozinha, como o resto.
+  const wordSaver = useDraftSaver<string>(
+    (word) => window.inkbound.setYearWord(folderName, word),
+    'Não foi possível salvar a palavra do ano.'
   )
 
   useEffect(() => {
@@ -131,6 +136,8 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
 
   const events = list.status === 'ok' ? list.events : []
   const storyStart = list.status === 'ok' ? list.storyStart : null
+  const yearWord = list.status === 'ok' ? list.yearWord : ''
+  const label = (year: number) => yearLabel(year, yearWord)
   // Na aba "Por personagem", só os eventos dele (sem ninguém escolhido, nenhum).
   const byCharacter = route.characterId !== undefined
   const person = characters.find((character) => character.id === route.characterId) ?? null
@@ -320,6 +327,21 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
             </button>
           </div>
         </header>
+        <label className={styles.yearWord}>
+          Contar o tempo em
+          <input
+            value={yearWord}
+            maxLength={30}
+            placeholder="Ano"
+            aria-label="A palavra do ano (Ano, Era, Ciclo…)"
+            title="A palavra que aparece antes do número: Ano 21, Era 21, Ciclo 21…"
+            onChange={(event) => {
+              const word = event.target.value
+              setList((previous) => (previous.status === 'ok' ? { ...previous, yearWord: word } : previous))
+              wordSaver.change(word)
+            }}
+          />
+        </label>
 
         {byCharacter && characters.length > 0 && (
           <div role="group" aria-label="Personagem" className={styles.people}>
@@ -357,7 +379,7 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
               if (row.kind === 'start') {
                 return (
                   <li key="start" className={styles.item}>
-                    <span className={styles.year}>{yearLabel(row.year)}</span>
+                    <span className={styles.year}>{label(row.year)}</span>
                     <span className={styles.diamond} aria-hidden="true" />
                     <div className={styles.startCard} data-selected={startOpen || undefined}>
                       <button
@@ -407,13 +429,13 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
                   }}
                   onDragEnd={endDrag}
                 >
-                  <span className={styles.year}>{showYear ? yearLabel(event.year) : ''}</span>
+                  <span className={styles.year}>{showYear ? label(event.year) : ''}</span>
                   <span className={styles.dot} data-selected={isSelected || undefined} aria-hidden="true" />
                   <button
                     type="button"
                     className={styles.card}
                     aria-pressed={isSelected}
-                    aria-label={`${eventTitle(event)}, ${yearLabel(event.year)}`}
+                    aria-label={`${eventTitle(event)}, ${label(event.year)}`}
                     aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
                     title="Arraste (ou Alt+↑ / Alt+↓) para mudar a ordem dentro do ano"
                     data-drop={drop?.id === event.id ? drop.place : undefined}
@@ -449,7 +471,7 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
                 <div className={styles.endButtons}>
                   <button type="button" className={styles.addAfter} onClick={() => void add(lastYear)}>
                     <PlusIcon size={14} />
-                    Adicionar evento no ano {lastYear}
+                    Adicionar evento em {label(lastYear)}
                   </button>
                   {storyStart === null && (
                     <button type="button" className={styles.addAfter} onClick={() => void addStart()}>
@@ -465,6 +487,7 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
 
       {selected && (
         <EventPanel
+          yearWord={yearWord}
           key={selected.id}
           event={selected}
           characters={characters}
@@ -481,6 +504,7 @@ export function TimelineScreen({ route }: { route: TimelineRoute }) {
       {!selected && startOpen && storyStart !== null && (
         <StartPanel
           year={storyStart}
+          yearWord={yearWord}
           status={startSaver.status}
           onOpenChapter={openFirstChapter}
           onChange={(year) => {

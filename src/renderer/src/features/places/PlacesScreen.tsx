@@ -49,13 +49,16 @@ export function PlacesScreen({ route }: { route: PlacesRoute }) {
 
   // Os eventos da linha do tempo, para "Eventos aqui" na ficha. null = ainda lendo.
   const [events, setEvents] = useState<TimelineEvent[] | null>(null)
+  const [yearWord, setYearWord] = useState('')
   useEffect(() => {
     let current = true
     void window.inkbound
       .listTimeline(folderName)
       .catch(() => null)
       .then((result) => {
-        if (current) setEvents(result?.status === 'ok' ? result.events : [])
+        if (!current) return
+        setEvents(result?.status === 'ok' ? result.events : [])
+        if (result?.status === 'ok') setYearWord(result.yearWord)
       })
     return () => {
       current = false
@@ -200,6 +203,7 @@ export function PlacesScreen({ route }: { route: PlacesRoute }) {
             status={saver.status}
             focusName={selected.id === created}
             events={events && eventsAt(events, selected.id)}
+            yearWord={yearWord}
             onChange={change}
             onOpenEvent={(eventId) => navigate({ name: 'book', folderName, view: 'timeline', eventId })}
             onTrash={() => void trash(selected)}

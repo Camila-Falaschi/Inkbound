@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
-import { MAX_YEAR, type TimelineEvent, type TimelineEventInput } from '../../shared/timeline'
+import { MAX_YEAR, MAX_YEAR_WORD, type TimelineEvent, type TimelineEventInput } from '../../shared/timeline'
 import { touchBook } from '../repositories/book-repo'
 import {
   activeChapterIds,
@@ -9,6 +9,7 @@ import {
   eventIdsIn,
   getEventRow,
   getStoryStartYear,
+  getYearWord,
   insertEvent,
   listEventRows,
   markEventDeleted,
@@ -16,6 +17,7 @@ import {
   setEventLinks,
   setEventPositions,
   setStoryStartYear,
+  setYearWordRow,
   undeleteEvent,
   updateEvent
 } from '../repositories/timeline-repo'
@@ -119,13 +121,31 @@ export function setStoryStart(db: DatabaseSync, year: unknown, now = new Date())
   return getStoryStartYear(db)
 }
 
+/** Troca a palavra do ano (uma linha, curta; vazia = "Ano"). Devolve como ficou. */
+export function setYearWord(db: DatabaseSync, word: unknown, now = new Date()): string {
+  const text = oneLine(word, 'A palavra do ano', MAX_YEAR_WORD)
+  transaction(db, () => {
+    setYearWordRow(db, text)
+    touchBook(db, now)
+  })
+  return getYearWord(db)
+}
+
 // --- Pedidos da tela (pelo IPC): abrem o livro pela pasta, conferem e fecham ----------
 
 export function listBookTimeline(
   libraryDir: string,
   folderName: unknown
-): { events: TimelineEvent[]; storyStart: number | null } {
-  return withBook(libraryDir, folderName, (db) => ({ events: listTimeline(db), storyStart: getStoryStart(db) }))
+): { events: TimelineEvent[]; storyStart: number | null; yearWord: string } {
+  return withBook(libraryDir, folderName, (db) => ({
+    events: listTimeline(db),
+    storyStart: getStoryStart(db),
+    yearWord: getYearWord(db)
+  }))
+}
+
+export function setBookYearWord(libraryDir: string, folderName: unknown, word: unknown): string {
+  return withBook(libraryDir, folderName, (db) => setYearWord(db, word))
 }
 
 export function reorderBookEvents(libraryDir: string, folderName: unknown, year: unknown, ids: unknown): TimelineEvent[] {

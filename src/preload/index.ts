@@ -92,6 +92,7 @@ const api: InkboundApi = {
   listTimeline: (folderName) => ipcRenderer.invoke('timeline:list', folderName),
   reorderTimeline: (folderName, year, ids) => ipcRenderer.invoke('timeline:reorder', folderName, year, ids),
   setStoryStart: (folderName, year) => ipcRenderer.invoke('timeline:set-start', folderName, year),
+  setYearWord: (folderName, word) => ipcRenderer.invoke('timeline:set-year-word', folderName, word),
   addTimelineEvent: (folderName, year) => ipcRenderer.invoke('timeline:add', folderName, year),
   saveTimelineEvent: (folderName, id, input) => ipcRenderer.invoke('timeline:save', folderName, id, input),
   trashTimelineEvent: (folderName, id) => ipcRenderer.invoke('timeline:trash', folderName, id),
