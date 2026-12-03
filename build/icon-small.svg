@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-100 -100 200 200">
+  <title>Inkbound (tamanhos pequenos)</title>
+  <!--
+    Versão simplificada de icon.svg, para 16, 24 e 32 px.
+    Mesmo desenho, mas sem os detalhes finos (linhas escritas, gravuras,
+    pontinhos, halo) e com as formas maiores e mais grossas.
+  -->
+
+  <rect x="-100" y="-100" width="200" height="200" rx="44" fill="#2a2622"/>
+
+  <g transform="translate(0,-15) scale(1.08)">
+    <!-- Faíscas: só duas estrelas, grandes -->
+    <path d="M 0,-6 L 1.5,-1.5 L 6,0 L 1.5,1.5 L 0,6 L -1.5,1.5 L -6,0 L -1.5,-1.5 Z" fill="#9fd0b0" transform="translate(-30,-18) scale(2.4)"/>
+    <path d="M 0,-6 L 1.5,-1.5 L 6,0 L 1.5,1.5 L 0,6 L -1.5,1.5 L -6,0 L -1.5,-1.5 Z" fill="#d9b26a" transform="translate(-4,-42) scale(1.5)"/>
+
+    <!-- Livro: capa verde um pouco mais clara, para aparecer no fundo escuro -->
+    <path d="M 0,30 C -20,16 -50,14 -80,22 L -80,70 C -50,62 -20,64 0,78 C 20,64 50,62 80,70 L 80,22 C 50,14 20,16 0,30 Z" fill="#2f4a3d"/>
+    <path d="M -77,66 C -50,58 -20,60 0,73 C 20,60 50,58 77,66" stroke="#d9b26a" stroke-width="3" fill="none"/>
+    <path d="M 0,24 C -18,10 -46,8 -74,16 L -74,62 C -46,54 -18,56 0,70 C 18,56 46,54 74,62 L 74,16 C 46,8 18,10 0,24 Z" fill="#c9bfae"/>
+    <path d="M 0,18 C -18,4 -44,2 -70,10 L -70,56 C -44,48 -18,50 0,64 Z" fill="#fbf9f4"/>
+    <path d="M 0,18 C 18,4 44,2 70,10 L 70,56 C 44,48 18,50 0,64 Z" fill="#ebe4d8"/>
+
+    <!-- Tinta fresca, mais grossa -->
+    <path d="M 2,44 C 10,30 18,52 26,40 C 29,36 31,37 34,39 C 31,42 28,44 26,46 C 18,58 10,38 2,48 Z" fill="#2a2622"/>
+
+    <!-- Caneta: corpo mais claro (o preto sumiria no fundo) e mais curto -->
+    <g transform="translate(34,39) rotate(34)">
+      <rect x="-12" y="-76" width="24" height="26" rx="6" fill="#6b6359"/>
+      <rect x="-14" y="-58" width="28" height="10" rx="2" fill="#d9b26a"/>
+      <path d="M 0,0 C -5,-12 -15,-26 -15,-38 L -12,-50 L 12,-50 L 15,-38 C 15,-26 5,-12 0,0 Z" fill="#d9b26a"/>
+      <line x1="0" y1="-3" x2="0" y2="-24" stroke="#2a2622" stroke-width="2.5"/>
+      <circle cx="0" cy="-28" r="4" fill="#2a2622"/>
+    </g>
+  </g>
+</svg>

@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { app, BrowserWindow, Menu } from 'electron'
+import appIcon from '../../build/icon.ico?asset'
 import { guardWindowClose } from './close-guard'
 import { GrammarServer, realServerDeps } from './grammar/grammar-server'
 import { checkerPaths } from './grammar/language-tool'
@@ -82,6 +83,8 @@ function createWindow(): void {
     show: false, // só aparece quando a tela estiver pronta, sem piscar em branco
     backgroundColor: windowBackground(theme),
     title: 'Inkbound',
+    // Ícone da janela e da barra de tarefas (gerado por "npm run icones").
+    icon: appIcon,
     // Esconde a barra de título padrão do Windows: a nossa (TitleBar.tsx) ocupa o lugar.
     // Os botões minimizar/maximizar/fechar continuam nativos, desenhados por cima
     // do canto direito, com as cores do tema.

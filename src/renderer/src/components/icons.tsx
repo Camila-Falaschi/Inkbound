@@ -27,12 +27,24 @@ function Svg({
   )
 }
 
-/** Logo: livro aberto. */
+/** Logo: versão em linha do ícone do app (build/icon.svg) — caneta escrevendo no livro, com faísca. */
 export function LogoIcon({ size }: IconProps) {
   return (
     <Svg size={size}>
-      <path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5z" />
-      <path d="M12 6v14" />
+      {/* Faísca no alto, à esquerda */}
+      <path d="M6 2.2v4.2M3.9 4.3h4.2" />
+      {/* Livro aberto e a dobra no meio */}
+      <path d="M12 10c-2-1.3-5.5-1.7-9-1v10c3.5-.7 7-.3 9 1 2-1.3 5.5-1.7 9-1v-10c-3.5-.7-7-.3-9 1z" />
+      <path d="M12 10v10" />
+      {/* Tracinho de tinta na página esquerda */}
+      <path d="M6.5 15.2c1-.9 1.8.9 2.9 0" />
+      {/* Pena: desenhada em pé, com a ponta em (0,0), depois levada até a
+          página direita e inclinada 34 graus, como na mão de quem escreve. */}
+      <g transform="translate(15.6 14.6) rotate(34)">
+        <path d="M0 0C-1-2-2.6-4-2.6-6L-2-8H2L2.6-6C2.6-4 1-2 0 0Z" />
+        <path d="M0-1.2V-4.6" />
+        <path d="M-1.6-8.6V-11.2M1.6-8.6V-11.2" />
+      </g>
     </Svg>
   )
 }

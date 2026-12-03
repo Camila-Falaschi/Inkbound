@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-100 -100 200 200">
+  <title>Inkbound</title>
+
+  <!-- Fundo noturno: quadrado arredondado, halo e pontinhos dourados -->
+  <rect x="-100" y="-100" width="200" height="200" rx="44" fill="#2a2622"/>
+  <circle cx="0" cy="4" r="80" fill="#332e2a"/>
+  <g fill="#d9b26a" opacity="0.7">
+    <circle cx="-72" cy="-62" r="1.5"/>
+    <circle cx="66" cy="-72" r="1.5"/>
+    <circle cx="80" cy="-34" r="1.2"/>
+    <circle cx="-82" cy="-18" r="1.2"/>
+  </g>
+
+  <g transform="translate(0,-6)">
+    <!-- Faíscas: rastro de estrelinhas que sobe da tinta fresca -->
+    <path d="M 12,36 C 4,16 -18,8 -24,-12 C -28,-28 -18,-42 -4,-50" stroke="#9fd0b0" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-dasharray="1 5" opacity="0.8"/>
+    <path d="M 0,-6 L 1.5,-1.5 L 6,0 L 1.5,1.5 L 0,6 L -1.5,1.5 L -6,0 L -1.5,-1.5 Z" fill="#9fd0b0" transform="translate(6,22) scale(0.6)"/>
+    <path d="M 0,-6 L 1.5,-1.5 L 6,0 L 1.5,1.5 L 0,6 L -1.5,1.5 L -6,0 L -1.5,-1.5 Z" fill="#d9b26a" transform="translate(-12,4) scale(0.9)"/>
+    <path d="M 0,-6 L 1.5,-1.5 L 6,0 L 1.5,1.5 L 0,6 L -1.5,1.5 L -6,0 L -1.5,-1.5 Z" fill="#9fd0b0" transform="translate(-25,-16) scale(1.3)"/>
+    <path d="M 0,-6 L 1.5,-1.5 L 6,0 L 1.5,1.5 L 0,6 L -1.5,1.5 L -6,0 L -1.5,-1.5 Z" fill="#d9b26a" transform="translate(-17,-37) scale(0.9)"/>
+    <path d="M 0,-6 L 1.5,-1.5 L 6,0 L 1.5,1.5 L 0,6 L -1.5,1.5 L -6,0 L -1.5,-1.5 Z" fill="#9fd0b0" transform="translate(-3,-50) scale(0.6)" opacity="0.7"/>
+    <circle cx="-4" cy="12" r="1.2" fill="#d9b26a"/>
+    <circle cx="-30" cy="-2" r="1.1" fill="#9fd0b0"/>
+    <circle cx="-8" cy="-26" r="1" fill="#d9b26a"/>
+    <circle cx="-28" cy="-34" r="0.9" fill="#9fd0b0" opacity="0.7"/>
+
+    <!-- Livro: capa de couro com borda dourada e fita marcadora -->
+    <path d="M 0,30 C -20,16 -50,14 -80,22 L -80,70 C -50,62 -20,64 0,78 C 20,64 50,62 80,70 L 80,22 C 50,14 20,16 0,30 Z" fill="#23392f"/>
+    <path d="M -77,67 C -50,59 -20,61 0,74 C 20,61 50,59 77,67" stroke="#d9b26a" stroke-width="1.2" fill="none"/>
+    <path d="M -3,62 L -3,94 L 0,89 L 3,94 L 3,62 Z" fill="#a8402f"/>
+
+    <!-- Folhas empilhadas -->
+    <path d="M 0,26 C -18,12 -46,10 -74,18 L -74,64 C -46,56 -18,58 0,72 C 18,58 46,56 74,64 L 74,18 C 46,10 18,12 0,26 Z" fill="#c9bfae"/>
+    <path d="M 0,22 C -18,8 -46,6 -72,14 L -72,60 C -46,52 -18,54 0,68 C 18,54 46,52 72,60 L 72,14 C 46,6 18,8 0,22 Z" fill="#e6dfd2"/>
+    <g stroke="#b3a893" stroke-width="0.6" fill="none">
+      <path d="M -73,62 C -46,54 -18,56 0,70 C 18,56 46,54 73,62"/>
+      <path d="M -71,58 C -46,50 -18,52 0,66 C 18,52 46,50 71,58"/>
+    </g>
+
+    <!-- Páginas abertas, com sombra perto da dobra -->
+    <path d="M 0,18 C -18,4 -44,2 -70,10 L -70,56 C -44,48 -18,50 0,64 Z" fill="#fbf9f4"/>
+    <path d="M 0,18 C 18,4 44,2 70,10 L 70,56 C 44,48 18,50 0,64 Z" fill="#f6f1e7"/>
+    <path d="M 0,18 C -6,13 -12,10 -18,9 L -18,52 C -12,54 -6,58 0,64 Z" fill="#e3dccf" opacity="0.7"/>
+    <path d="M 0,18 C 6,13 12,10 18,9 L 18,52 C 12,54 6,58 0,64 Z" fill="#e3dccf" opacity="0.7"/>
+
+    <!-- Linhas já escritas -->
+    <g stroke="#8a8176" stroke-width="1.1" fill="none" stroke-linecap="round">
+      <path d="M -60,20 c 2,-2 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0"/>
+      <path d="M -60,29 c 2,-2 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0"/>
+      <path d="M -60,38 c 2,-2 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0"/>
+      <path d="M -60,47 c 2,-2 4,2 6,0 s 4,2 6,0 s 4,2 6,0"/>
+      <path d="M 14,20 c 2,-2 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0"/>
+      <path d="M 14,29 c 2,-2 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0 s 4,2 6,0"/>
+    </g>
+
+    <!-- Tinta fresca da linha nova, com gotinhas -->
+    <path d="M 8,42 C 14,34 18,48 24,40 C 27,36 30,38 34,39 C 30,40 27,40 24,43 C 18,51 14,38 8,44 Z" fill="#2a2622"/>
+    <circle cx="38" cy="44" r="1.4" fill="#2a2622"/>
+    <circle cx="41" cy="41" r="0.9" fill="#2a2622"/>
+
+    <!-- Caneta-tinteiro inclinada: corpo preto, anel e pena dourados -->
+    <g transform="translate(34,39) rotate(34)">
+      <rect x="-10" y="-88" width="20" height="34" rx="5" fill="#1f1c19"/>
+      <rect x="-6" y="-84" width="3" height="26" rx="1.5" fill="#4a443d"/>
+      <rect x="-12" y="-58" width="24" height="10" rx="2" fill="#d9b26a"/>
+      <line x1="-12" y1="-55" x2="12" y2="-55" stroke="#b7791f" stroke-width="1"/>
+      <line x1="-12" y1="-51" x2="12" y2="-51" stroke="#b7791f" stroke-width="1"/>
+      <path d="M 0,0 C -4,-10 -13,-24 -13,-36 L -10,-49 L 10,-49 L 13,-36 C 13,-24 4,-10 0,0 Z" fill="#d9b26a"/>
+      <path d="M -8,-38 Q 0,-34 8,-38" stroke="#b7791f" stroke-width="0.9" fill="none"/>
+      <path d="M -7,-44 q 3.5,3 7,0 q 3.5,-3 7,0" stroke="#b7791f" stroke-width="0.8" fill="none"/>
+      <path d="M -8,-40 C -8,-28 -4,-16 -1,-6" stroke="#f3dfa8" stroke-width="1" fill="none" opacity="0.8"/>
+      <line x1="0" y1="-2" x2="0" y2="-22" stroke="#2a2622" stroke-width="1.2"/>
+      <path d="M 0,-26 C -3,-30 -7,-27 -4,-24 L 0,-20 L 4,-24 C 7,-27 3,-30 0,-26 Z" fill="#2a2622"/>
+    </g>
+  </g>
+</svg>

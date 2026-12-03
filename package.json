@@ -11,7 +11,8 @@
     "package": "electron-vite build && electron-builder --dir",
     "typecheck": "tsc --noEmit --composite false -p tsconfig.node.json && tsc --noEmit --composite false -p tsconfig.web.json",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "icones": "electron scripts/gerar-icones.cjs"
   },
   "build": {
     "appId": "com.camilafalaschi.inkbound",
@@ -33,7 +34,8 @@
     },
     "win": {
       "target": "dir",
-      "signAndEditExecutable": false
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true
     }
   },
   "devDependencies": {
