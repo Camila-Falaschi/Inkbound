@@ -13,6 +13,9 @@ import { useNameClicks, useNameHighlights } from '../characters/useCharacterName
 import { useCommenting, useTextComments } from '../comments/useComments'
 import { useReferencing } from '../references/useReferencing'
 import { PageIllustrations, usePageIllustrations } from '../illustrations/PageIllustrations'
+import { GrammarCount, GrammarMenu } from '../grammar/GrammarControls'
+import { useGrammarChecking, useGrammarMarks } from '../grammar/useGrammar'
+import toolbar from './EditorToolbar.module.css'
 import { AlignSpacing, alignmentPads, currentPads, naturalTops, setPads } from './align-paragraphs'
 import { useStructure } from './StructureProvider'
 import { useFindInText } from './useFindInText'
@@ -121,6 +124,9 @@ export function SplitView({ path }: { path: StructureNode[] }) {
           </>
         }
         right={
+          <>
+          {/* O corretor (G2): um botão só para as duas colunas. */}
+          <GrammarMenu className={toolbar.button} />
           <label className={styles.align}>
             <input
               type="checkbox"
@@ -129,6 +135,7 @@ export function SplitView({ path }: { path: StructureNode[] }) {
             />
             Alinhar parágrafos
           </label>
+          </>
         }
       />
       <p className={styles.notice}>Duas versões independentes: editar uma nunca muda a outra. Nada é traduzido.</p>
@@ -175,7 +182,8 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
   // Cada coluna tem os comentários do idioma dela (os textos são independentes).
   const comments = useTextComments(language, path[path.length - 1]!.id)
   const names = useNameHighlights()
-  const [extensions] = useState(() => [...comments.extensions, names.extension, AlignSpacing])
+  const grammarMarks = useGrammarMarks(language)
+  const [extensions] = useState(() => [...comments.extensions, names.extension, grammarMarks.extension, AlignSpacing])
   const { editor, status, words, isEmpty } = useTextEditor({
     sceneId: path[path.length - 1]!.id,
     language,
@@ -191,6 +199,7 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
   const paper = useRef<HTMLElement>(null)
   const commenting = useCommenting(editor, comments, paper)
   const referencing = useReferencing(editor, language, paper)
+  const grammar = useGrammarChecking(editor, grammarMarks, paper)
   const illustrations = usePageIllustrations(path)
 
   useEffect(() => {
@@ -201,6 +210,7 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
   return (
     <section className={styles.column} aria-label={LANGUAGE_NAMES[language]}>
       <ColumnHeader language={language}>
+        <GrammarCount summary={grammar.summary} onNext={grammar.next} />
         <WordCount words={words} />
         <SaveStatusLabel status={status} />
       </ColumnHeader>
@@ -211,6 +221,7 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
         <PageIllustrations illustrations={illustrations.bottom} language={language} where="bottom" />
         {commenting.layer}
         {referencing.layer}
+        {grammar.layer}
       </article>
     </section>
   )

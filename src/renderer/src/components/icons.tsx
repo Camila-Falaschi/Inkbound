@@ -376,3 +376,13 @@ export function RedoIcon({ size = 15 }: IconProps) {
     </Svg>
   )
 }
+
+/** Um "A" com um traço ondulado embaixo: "Revisar", o corretor gramatical (G2). */
+export function SpellCheckIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="m6 15 4.5-11L15 15M7.6 11h5.8" />
+      <path d="M4 19.5c1.3-1.3 2.7-1.3 4 0s2.7 1.3 4 0 2.7-1.3 4 0 2.7 1.3 4 0" />
+    </Svg>
+  )
+}

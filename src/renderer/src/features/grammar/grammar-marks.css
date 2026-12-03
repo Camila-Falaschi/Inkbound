@@ -1,0 +1,29 @@
+/* Os erros do corretor no manuscrito (G2; design: Bilingual.dc.html e States.dc.html):
+   sublinhado ondulado com um fundo leve. Ortografia em terracota (a cor do design),
+   gramática em azul; no escuro, versões mais claras das duas (o tema escuro chega
+   pelo prefers-color-scheme, como no resto do app). CSS comum (não de módulo): as
+   classes vêm de uma decoração. */
+
+.ink-grammar {
+  --grammar-color: #b5493a;
+  text-decoration: underline wavy var(--grammar-color);
+  text-decoration-thickness: 1.5px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 5px;
+  background: color-mix(in srgb, var(--grammar-color) 8%, transparent);
+  cursor: pointer;
+}
+
+.ink-grammar-grammar {
+  --grammar-color: #3d6fb5;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ink-grammar {
+    --grammar-color: #e08a77;
+  }
+
+  .ink-grammar-grammar {
+    --grammar-color: #86aee6;
+  }
+}

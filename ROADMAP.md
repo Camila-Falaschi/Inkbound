@@ -56,6 +56,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | D7 | Imagem no retrato do personagem: "Escolher imagem…" embaixo do retrato abre a janela do Windows; a imagem é reduzida (no máximo 512 px) e guardada dentro do livro; aparece centralizada no círculo em todo lugar (lista, ficha, painel, relações, linha do tempo); "Trocar a imagem" e "Tirar a imagem" (com Desfazer) |
 | D8  | Ilustrações: item na sidebar; grade na ordem do livro (o começo, depois cada capítulo ou cena) com miniatura, nome, jeito e lugar; "Adicionar ilustração" (janela do Windows pelo campo de arquivo da tela; reduzida no main a 2400 px, com miniatura de 480 px, dentro do livro); painel com nome, Mostrar (Página inteira, Centralizada, Com legenda), legenda em cada idioma, Colocar (no começo ou depois de um capítulo ou cena) e prévia da página; arrastar no mesmo lugar; excluir com Desfazer; na Lixeira, com o filtro Ilustrações; no manuscrito, só para ver: as do começo em cima da primeira cena, as de uma cena embaixo dela e as de um capítulo embaixo da última cena dele, com a legenda do idioma da folha (também no lado a lado, com os parágrafos alinhados); clicar numa abre a tela Ilustrações com ela escolhida (Alt+← volta); no Markdown do backup, "[Ilustração: nome]" no lugar dela, com a legenda embaixo |
 | G1 | Corretor gramatical, a base: o Java (Temurin 21) e a LanguageTool 6.6 em D:\Inkbound\Corretor, fora do app (downloads conferidos); o main liga a LanguageTool na primeira revisão, numa porta livre só de 127.0.0.1, e desliga ao fechar o app (se cair ou não ligar, a próxima revisão tenta de novo); canais grammar:status e grammar:check (no inglês, avisa que a língua materna é o português); seção "Corretor gramatical" no fim de Meus livros com o estado e "Testar" |
+| G2 | Corretor no manuscrito: sublinhado ondulado (terracota na ortografia, azul na gramática; no escuro, mais claros) no idioma de cada texto, também no lado a lado; revisa o parágrafo depois de uma pausa (lotes de parágrafos; o resultado fica guardado pelo texto); botão "Revisar" na barra de formatação (no lado a lado, na barra de cima) com "Revisar enquanto escrevo" (lembrado) e "Revisar tudo"; "N sugestões" perto das palavras leva ao próximo erro; clicar no sublinhado abre o quadrinho com a explicação, a sugestão e as outras ("Aceitar" troca, com Ctrl+Z) |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -113,7 +114,7 @@ Código das etapas: **G**.
 | G2 | No manuscrito: sublinhado ondulado (ortografia e gramática em cores diferentes) no idioma de cada texto, também no lado a lado; clicar mostra a explicação e as sugestões (clicar numa troca o texto, com Ctrl+Z); ligar e desligar a revisão enquanto escreve (lembrado); "Revisar tudo" revisa o texto aberto na hora |
 | G3 | O que não é erro: "Ignorar" lembrado no livro; "Adicionar ao dicionário do livro"; os nomes de personagens, apelidos e lugares nunca são marcados; "Desligar esta regra"; uma lista para desfazer cada um |
 
-Ordem: ~~G1~~ → G2 → G3.
+Ordem: ~~G1~~ → ~~G2~~ → G3.
 
 ---
 

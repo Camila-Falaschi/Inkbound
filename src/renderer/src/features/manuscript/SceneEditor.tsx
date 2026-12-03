@@ -11,6 +11,8 @@ import { CharactersToggle } from '../characters/CharactersPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
 import { useNameClicks, useNameHighlights } from '../characters/useCharacterNames'
 import { useCommenting, useTextComments } from '../comments/useComments'
+import { GrammarCount } from '../grammar/GrammarControls'
+import { useGrammarChecking, useGrammarMarks } from '../grammar/useGrammar'
 import { PageIllustrations, usePageIllustrations } from '../illustrations/PageIllustrations'
 import { useReferencing } from '../references/useReferencing'
 import { EditorToolbar } from './EditorToolbar'
@@ -48,8 +50,10 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   const sceneHidden = visiblePath(path).length < path.length
   const comments = useTextComments(language, scene.id)
   const names = useNameHighlights()
-  // Criadas uma vez: o destaque dos comentários deste texto e dos nomes dos personagens.
-  const [extensions] = useState(() => [...comments.extensions, names.extension])
+  const grammarMarks = useGrammarMarks(language)
+  // Criadas uma vez: o destaque dos comentários deste texto, dos nomes dos personagens
+  // e dos erros achados pelo corretor (G2).
+  const [extensions] = useState(() => [...comments.extensions, names.extension, grammarMarks.extension])
   const { editor, status, words, isEmpty } = useTextEditor({
     sceneId: scene.id,
     language,
@@ -95,6 +99,8 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   }, [editor, focusMode, setFocusMode])
   // Ligar um trecho a outro capítulo ou cena (Ctrl+L ou o botão) e abrir a referência.
   const referencing = useReferencing(editor, language, paper)
+  // O corretor (G2): quando revisar, a contagem e o quadrinho de um erro.
+  const grammar = useGrammarChecking(editor, grammarMarks, paper)
   // As ilustrações desta folha (D8b), só para ver.
   const illustrations = usePageIllustrations(path)
 
@@ -133,6 +139,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
         }
         right={
           <>
+            <GrammarCount summary={grammar.summary} onNext={grammar.next} />
             <WordCount words={words} />
             <SaveStatusLabel status={status} />
             {!focusMode && (
@@ -164,7 +171,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
       <div className={styles.textArea}>
         {!focusMode && (
           <div className={styles.toolbarRow}>
-            <EditorToolbar editor={editor} onComment={commenting.start} onReference={referencing.start} />
+            <EditorToolbar editor={editor} onComment={commenting.start} onReference={referencing.start} grammar />
           </div>
         )}
 
@@ -176,6 +183,7 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
             <PageIllustrations illustrations={illustrations.bottom} language={language} where="bottom" />
             {commenting.layer}
             {referencing.layer}
+            {grammar.layer}
             {focusMode && (
               <SelectionBar editor={editor} paper={paper} onComment={commenting.start} onReference={referencing.start} />
             )}

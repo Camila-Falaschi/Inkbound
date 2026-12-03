@@ -1,0 +1,92 @@
+/* O botão "Revisar" com o menu, e a contagem de sugestões (G2). */
+
+.menuBox {
+  position: relative;
+  display: flex;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-paper);
+  box-shadow: 0 10px 28px rgba(40, 30, 20, 0.16);
+  font-family: var(--font-ui);
+}
+
+.option,
+.action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.option:hover,
+.action:hover {
+  background: var(--color-hover);
+}
+
+.option input {
+  accent-color: var(--color-accent);
+}
+
+.action {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.actionHint {
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+.note {
+  padding: 4px 8px 2px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--color-error);
+}
+
+/* "3 sugestões", ao lado da contagem de palavras. */
+.count {
+  white-space: nowrap;
+}
+
+.count[data-tone='problem'] {
+  color: var(--color-error);
+}
+
+.countButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  white-space: nowrap;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  text-underline-offset: 3px;
+}
+
+.countButton:hover {
+  text-decoration-color: var(--color-accent);
+}

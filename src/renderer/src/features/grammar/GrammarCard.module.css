@@ -1,0 +1,70 @@
+/* O quadrinho de um erro do corretor (G2; design: Bilingual.dc.html). A caixa, o título
+   e os botões vêm do CommentPopover.module.css, como os outros quadrinhos do texto. */
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.language {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* "Ela foram → Ela foi": o trecho riscado e a sugestão, na fonte do texto. */
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.wrong {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.right {
+  font-weight: 600;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.message {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.othersLabel {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.other {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 13.5px;
+  color: var(--color-text);
+}
+
+.other:hover {
+  border-color: var(--color-accent);
+  background: var(--color-hover);
+}

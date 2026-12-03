@@ -1,5 +1,6 @@
 import { useEditorState, type Editor } from '@tiptap/react'
 import { CommentIcon, LinkIcon, RedoIcon, UndoIcon } from '../../components/icons'
+import { GrammarMenu } from '../grammar/GrammarControls'
 import styles from './EditorToolbar.module.css'
 
 // Barra discreta de formatação, acima da folha (design: Main.dc.html).
@@ -8,15 +9,18 @@ import styles from './EditorToolbar.module.css'
 // "onMouseDown + preventDefault" impede o botão de roubar o foco do texto:
 // a seleção continua visível e dá para seguir digitando depois do clique.
 // Com onComment, a barra ganha "Comentar" (Ctrl+M), e com onReference, "Referência"
-// (Ctrl+L); os dois ligados com um trecho selecionado.
+// (Ctrl+L); os dois ligados com um trecho selecionado. Com grammar, o botão "Revisar"
+// do corretor (G2), com o menu dele.
 export function EditorToolbar({
   editor,
   onComment,
-  onReference
+  onReference,
+  grammar
 }: {
   editor: Editor
   onComment?: () => void
   onReference?: () => void
+  grammar?: boolean
 }) {
   // Lido de novo a cada mudança no editor (texto ou cursor). A barra só
   // redesenha quando algum destes valores muda.
@@ -84,6 +88,12 @@ export function EditorToolbar({
         >
           <LinkIcon size={15} />
         </ToolButton>
+      )}
+      {grammar && (
+        <>
+          <span className={styles.divider} />
+          <GrammarMenu className={styles.button} />
+        </>
       )}
     </div>
   )
