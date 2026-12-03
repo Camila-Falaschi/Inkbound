@@ -55,6 +55,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | D6 | Aparência no fim de Meus livros: Tema (Claro \| Escuro; o Ctrl+Shift+D continua) e Cor de destaque (Verde, Terracota, Azul, Ocre, cada uma com a sua versão no tema escuro); vale para o app inteiro, fica nas configurações e muda na hora |
 | D7 | Imagem no retrato do personagem: "Escolher imagem…" embaixo do retrato abre a janela do Windows; a imagem é reduzida (no máximo 512 px) e guardada dentro do livro; aparece centralizada no círculo em todo lugar (lista, ficha, painel, relações, linha do tempo); "Trocar a imagem" e "Tirar a imagem" (com Desfazer) |
 | D8  | Ilustrações: item na sidebar; grade na ordem do livro (o começo, depois cada capítulo ou cena) com miniatura, nome, jeito e lugar; "Adicionar ilustração" (janela do Windows pelo campo de arquivo da tela; reduzida no main a 2400 px, com miniatura de 480 px, dentro do livro); painel com nome, Mostrar (Página inteira, Centralizada, Com legenda), legenda em cada idioma, Colocar (no começo ou depois de um capítulo ou cena) e prévia da página; arrastar no mesmo lugar; excluir com Desfazer; na Lixeira, com o filtro Ilustrações; no manuscrito, só para ver: as do começo em cima da primeira cena, as de uma cena embaixo dela e as de um capítulo embaixo da última cena dele, com a legenda do idioma da folha (também no lado a lado, com os parágrafos alinhados); clicar numa abre a tela Ilustrações com ela escolhida (Alt+← volta); no Markdown do backup, "[Ilustração: nome]" no lugar dela, com a legenda embaixo |
+| G1 | Corretor gramatical, a base: o Java (Temurin 21) e a LanguageTool 6.6 em D:\Inkbound\Corretor, fora do app (downloads conferidos); o main liga a LanguageTool na primeira revisão, numa porta livre só de 127.0.0.1, e desliga ao fechar o app (se cair ou não ligar, a próxima revisão tenta de novo); canais grammar:status e grammar:check (no inglês, avisa que a língua materna é o português); seção "Corretor gramatical" no fim de Meus livros com o estado e "Testar" |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -68,6 +69,7 @@ O MVP ficou completo em 2026-10-06.
 6. ~~Personagens, linha do tempo, lugares e notas~~ (concluído; detalhado abaixo)
 7. ~~Referências~~ (concluído; detalhado abaixo)
 8. ~~O resto do design~~ (concluído; detalhado abaixo)
+9. **Corretor gramatical** (detalhado abaixo)
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
 editor, o histórico é o que protege a escrita. Pelo mesmo motivo, a lixeira vem logo no começo.
@@ -78,6 +80,40 @@ altura do parágrafo 3 do outro) e recolher a sidebar para ganhar espaço. Entra
 Fora por enquanto: "Mover para…" (levar um capítulo para dentro de uma parte, ou uma cena para
 outro capítulo). O livro deve ter só capítulos, e "Mover para cima/baixo" já reordena.
 Se fizer falta, entra junto com o arrastar e soltar na árvore.
+
+---
+
+## Corretor gramatical
+
+Decidido com a Camila em 2026-12-02: ela precisa de gramática, não só de ortografia, nos dois
+idiomas (não é fluente em inglês, e em português também escapa erro). Os erros propositais
+existem, mas são poucos: basta ignorá-los.
+
+Como funciona: a LanguageTool (aberta, LGPL), rodando no próprio computador. Ela corrige
+ortografia e gramática em português e inglês (concordância, crase, vírgula, preposição,
+palavras confundidas). Nada sai do computador: o app conversa com ela por uma porta que só
+o próprio computador enxerga (127.0.0.1). No inglês, ela sabe que a língua materna é o
+português e avisa dos falsos cognatos ("pretend", "actually"...).
+
+Decisões dela (2026-12-02):
+- Instalação: o Java (Temurin, do Adoptium) e a LanguageTool ficam em D:\Inkbound\Corretor,
+  fora do app (uns 300 MB). Eu baixo, pedindo autorização antes de cada download.
+- Revisa enquanto ela escreve: o parágrafo, um pouco depois de parar de digitar. Dá para
+  desligar isso (tem dias em que ela não quer); a escolha fica lembrada.
+- Botão "Revisar tudo": revisa o texto aberto (o capítulo ou a cena da tela) na hora, mesmo
+  com a revisão enquanto escreve desligada.
+- "Ignorar" fica lembrado no livro. Também há o "dicionário do livro" (palavras que não são
+  erro) e "desligar esta regra" no livro.
+
+Código das etapas: **G**.
+
+| Etapa | O que faz |
+|---|---|
+| G1 | Instalação e ligação: a pasta do corretor; o main liga a LanguageTool só quando precisa (só em 127.0.0.1) e desliga ao fechar o app; o canal que manda um parágrafo e recebe os erros; o estado (pronto, ligando, não instalado) |
+| G2 | No manuscrito: sublinhado ondulado (ortografia e gramática em cores diferentes) no idioma de cada texto, também no lado a lado; clicar mostra a explicação e as sugestões (clicar numa troca o texto, com Ctrl+Z); ligar e desligar a revisão enquanto escreve (lembrado); "Revisar tudo" revisa o texto aberto na hora |
+| G3 | O que não é erro: "Ignorar" lembrado no livro; "Adicionar ao dicionário do livro"; os nomes de personagens, apelidos e lugares nunca são marcados; "Desligar esta regra"; uma lista para desfazer cada um |
+
+Ordem: ~~G1~~ → G2 → G3.
 
 ---
 
@@ -104,7 +140,7 @@ Ordem: ~~D1~~ → ~~D2~~ → ~~D3~~ → ~~D4~~ → ~~D5~~ → ~~D6~~ → ~~D7~~ 
 o retrato e as ilustrações usam a mesma base de copiar imagens para a pasta do livro).
 
 Fica de fora: o corretor gramatical do design (precisaria de dicionário e regras de gramática
-offline para os dois idiomas).
+offline para os dois idiomas). Depois voltou, como etapa própria: ver "Corretor gramatical".
 
 Decisões de 2026-12-01:
 - Lixeira (D1): os comentários excluídos também entram; uma lista só, a mais recente primeiro, com filtros por tipo. Nada é apagado para sempre.

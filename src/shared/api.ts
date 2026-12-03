@@ -42,6 +42,7 @@ import type {
   SaveIllustrationResult,
   TrashIllustrationResult
 } from './illustrations'
+import type { GrammarCheckResult, GrammarStatus } from './grammar'
 import type { TextSearchResult } from './quick-jump'
 import type { BookReferencesResult } from './references'
 import type { RecordKind, RestoreRecordResult, TrashedRecordsResult } from './trash'
@@ -280,6 +281,13 @@ export interface InkboundApi {
   trashPlace(folderName: string, id: string): Promise<TrashPlaceResult>
   /** Desfaz a exclusão de um lugar. */
   restorePlace(folderName: string, id: string, deletedAt: string): Promise<RestorePlaceResult>
+
+  // Corretor gramatical (G1): a LanguageTool neste computador (nada sai dele).
+
+  /** Se o corretor está instalado, ligando, pronto... */
+  grammarStatus(): Promise<GrammarStatus>
+  /** Revisa um texto (um parágrafo) num idioma do livro. Liga o corretor antes, se preciso. */
+  checkGrammar(text: string, language: Language): Promise<GrammarCheckResult>
 
   // Ilustrações do livro (D8a): a imagem é a mesma nos dois idiomas; a legenda, uma por idioma.
 

@@ -174,6 +174,8 @@ import { StorageError } from './storage/errors'
 import { currentTheme, setTheme, toggleTheme } from './theme'
 import { PORTRAIT_EXTENSIONS, readPortrait } from './portrait-image'
 import { prepareIllustration } from './illustration-image'
+import type { GrammarServer } from './grammar/grammar-server'
+import type { GrammarCheckResult, GrammarStatus } from '../shared/grammar'
 import type {
   IllustrationImageResult,
   IllustrationListResult,
@@ -200,6 +202,8 @@ export interface IpcContext {
   libraryDir: string
   settingsPath: string
   settings: Settings
+  /** O corretor gramatical (LanguageTool neste computador; etapa G). */
+  grammar: GrammarServer
 }
 
 // Livros que já ganharam a cópia de segurança "de abertura" nesta sessão do app.
@@ -712,6 +716,16 @@ export function registerIpcHandlers(context: IpcContext): void {
       status: 'ok',
       references: listBookReferences(libraryDir, folderName, language)
     }))
+  )
+
+  // --- Corretor gramatical (G1) -------------------------------------------------------
+  // A tela manda um texto e o idioma dele; o main liga a LanguageTool (se preciso) e
+  // devolve os problemas achados. Nada sai do computador.
+
+  ipcMain.handle('grammar:status', (): GrammarStatus => context.grammar.status())
+
+  ipcMain.handle('grammar:check', (_event, text: unknown, language: unknown): Promise<GrammarCheckResult> =>
+    context.grammar.check(text, language)
   )
 
   // --- Ilustrações do livro (D8a) ---------------------------------------------------

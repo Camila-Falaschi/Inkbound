@@ -79,3 +79,21 @@
 .swatch[aria-checked='true'] {
   box-shadow: 0 0 0 2px var(--swatch);
 }
+
+/* "Testar" do corretor gramatical (G1): um botão de texto, na cor de destaque. */
+.textButton {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.textButton:disabled {
+  color: var(--color-text-muted);
+}
+
+.hint[data-tone='error'] {
+  color: var(--color-error);
+}

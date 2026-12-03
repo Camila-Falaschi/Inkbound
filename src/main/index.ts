@@ -1,8 +1,10 @@
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { app, BrowserWindow, Menu } from 'electron'
 import { guardWindowClose } from './close-guard'
+import { GrammarServer, realServerDeps } from './grammar/grammar-server'
+import { checkerPaths } from './grammar/language-tool'
 import { registerIpcHandlers } from './ipc'
 import { resolveLibraryDir } from './library-location'
 import { applySecurity } from './security'
@@ -58,7 +60,13 @@ function start(): void {
   // fica, porque dá acesso às ferramentas de desenvolvedor (Ctrl+Shift+I).
   if (app.isPackaged) Menu.setApplicationMenu(null)
 
-  registerIpcHandlers({ libraryDir, settingsPath, settings })
+  // O corretor gramatical fica ao lado da biblioteca (D:\Inkbound\Corretor), fora do app.
+  // Ele só liga na primeira revisão e é desligado quando o app fecha.
+  const grammarDir = join(dirname(libraryDir), 'Corretor')
+  const grammar = new GrammarServer(grammarDir, realServerDeps(checkerPaths(grammarDir)))
+  app.on('will-quit', () => grammar.stop())
+
+  registerIpcHandlers({ libraryDir, settingsPath, settings, grammar })
 
   createWindow()
 }
