@@ -175,7 +175,18 @@ import { currentTheme, setTheme, toggleTheme } from './theme'
 import { PORTRAIT_EXTENSIONS, readPortrait } from './portrait-image'
 import { prepareIllustration } from './illustration-image'
 import type { GrammarServer } from './grammar/grammar-server'
-import type { GrammarCheckResult, GrammarStatus } from '../shared/grammar'
+import type {
+  AddGrammarExceptionResult,
+  GrammarCheckResult,
+  GrammarStatus,
+  GrammarWordsResult,
+  RemoveGrammarExceptionResult
+} from '../shared/grammar'
+import {
+  addBookGrammarException,
+  bookGrammarWords,
+  removeBookGrammarException
+} from './services/grammar-exception-service'
 import type {
   IllustrationImageResult,
   IllustrationListResult,
@@ -726,6 +737,25 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('grammar:check', (_event, text: unknown, language: unknown): Promise<GrammarCheckResult> =>
     context.grammar.check(text, language)
+  )
+
+  // O que não é erro neste livro (G3): ignorados, dicionário, regras desligadas e os nomes.
+  ipcMain.handle('grammar:words', (_event, folderName: unknown): GrammarWordsResult =>
+    failSafe('ler o dicionário do livro', () => ({ status: 'ok', ...bookGrammarWords(libraryDir, folderName) }))
+  )
+
+  ipcMain.handle('grammar:add-exception', (_event, folderName: unknown, input: unknown): AddGrammarExceptionResult =>
+    failSafe('guardar no dicionário do livro', () => ({
+      status: 'ok',
+      exception: addBookGrammarException(libraryDir, folderName, input)
+    }))
+  )
+
+  ipcMain.handle('grammar:remove-exception', (_event, folderName: unknown, id: unknown): RemoveGrammarExceptionResult =>
+    failSafe('tirar do dicionário do livro', () => {
+      removeBookGrammarException(libraryDir, folderName, id)
+      return { status: 'removed' }
+    })
   )
 
   // --- Ilustrações do livro (D8a) ---------------------------------------------------

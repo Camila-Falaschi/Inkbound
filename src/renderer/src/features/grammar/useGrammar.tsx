@@ -1,9 +1,11 @@
 import type { Editor } from '@tiptap/react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Language } from '../../../../shared/book'
 import type { GrammarIssue } from '../../../../shared/grammar'
 import { MAX_GRAMMAR_TEXT } from '../../../../shared/grammar'
+import { useToast } from '../../components/Toast'
 import { LANGUAGE_NAMES } from '../../lib/format'
+import { useOpenBook } from '../book/OpenBookProvider'
 import { GrammarCard } from './GrammarCard'
 import {
   batchParagraphs,
@@ -16,6 +18,15 @@ import {
   type GrammarRange
 } from './grammar-marks'
 import { onReviewAll, useGrammarAuto } from './grammar-settings'
+import {
+  addGrammarException,
+  exceptionFor,
+  filterFor,
+  keepAll,
+  loadGrammarWords,
+  removeGrammarException,
+  useGrammarWords
+} from './grammar-words'
 
 // O corretor numa folha do manuscrito (G2). Em duas partes, como os nomes dos personagens:
 // - useGrammarMarks, ANTES de criar o editor: a extensão que desenha os sublinhados;
@@ -61,12 +72,24 @@ export function useGrammarMarks(language: Language) {
   const auto = useGrammarAuto()
   // Aparecem? Começa como "revisar enquanto escrevo"; o "Revisar tudo" liga.
   const visible = useRef(auto)
+  // O que não é erro neste livro (G3): lido de novo a cada folha aberta (os nomes mudam).
+  const { folderName } = useOpenBook()
+  const words = useGrammarWords(folderName)
+  useEffect(() => {
+    void loadGrammarWords(folderName)
+  }, [folderName])
+  const filter = useMemo(() => (words ? filterFor(words, language) : keepAll), [words, language])
+  const latestFilter = useRef(filter)
+  latestFilter.current = filter
   const [lookup] = useState(() => (): GrammarLookup => ({
     visible: visible.current,
-    issuesOf: (text) => cacheOf(language).get(text)
+    issuesOf: (text) => {
+      const issues = cacheOf(language).get(text)
+      return issues && latestFilter.current(text, issues)
+    }
   }))
   const [extension] = useState(() => GrammarMarks.configure({ lookup }))
-  return { extension, visible, lookup, language }
+  return { extension, visible, lookup, language, folderName, filter }
 }
 
 export type GrammarMarksHandle = ReturnType<typeof useGrammarMarks>
@@ -84,8 +107,9 @@ export type GrammarSummary =
  * ("layer") vai dentro da folha (position: relative).
  */
 export function useGrammarChecking(editor: Editor, marks: GrammarMarksHandle, paper: React.RefObject<HTMLElement | null>) {
-  const { visible, lookup, language } = marks
+  const { visible, lookup, language, folderName, filter } = marks
   const auto = useGrammarAuto()
+  const showToast = useToast()
   const [checking, setChecking] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [count, setCount] = useState(0)
@@ -163,6 +187,12 @@ export function useGrammarChecking(editor: Editor, marks: GrammarMarksHandle, pa
       editor.off('update', recount)
     }
   }, [editor, recount])
+
+  // Mudou o que não é erro (aqui ou na outra coluna): redesenha, sem revisar de novo.
+  useEffect(() => {
+    refreshGrammar(editor)
+    recount()
+  }, [editor, filter, recount])
 
   // "Revisar tudo": mostra e revisa agora, mesmo com a revisão enquanto escreve desligada.
   useEffect(
@@ -269,6 +299,32 @@ export function useGrammarChecking(editor: Editor, marks: GrammarMarksHandle, pa
     void review()
   }
 
+  /** Os botões do quadrinho que dizem "isto não é erro" (G3). Desfazer pelo aviso. */
+  async function except({ range }: Open, action: 'ignore' | 'word' | 'rule') {
+    setOpen(null)
+    editor.commands.focus()
+    const paragraph = paragraphsIn(editor.state.doc).find(
+      (item) => item.start <= range.from && range.to <= item.start + item.text.length
+    )
+    if (!paragraph) return
+    const issue = { ...range.issue, offset: range.from - paragraph.start }
+    const input = exceptionFor(action, paragraph.text, issue, language)
+    const added = await addGrammarException(folderName, input)
+    if (typeof added === 'string') {
+      showToast(`Não foi possível guardar. ${added}`, { tone: 'error' })
+      return
+    }
+    const done =
+      action === 'ignore'
+        ? 'Ignorado aqui'
+        : action === 'word'
+          ? `“${input.value}” no dicionário do livro`
+          : 'Regra desligada neste livro'
+    showToast(done, {
+      action: { label: 'Desfazer', onClick: () => void removeGrammarException(folderName, added.id) }
+    })
+  }
+
   const layer = open && (
     <div
       style={
@@ -283,6 +339,9 @@ export function useGrammarChecking(editor: Editor, marks: GrammarMarksHandle, pa
         languageName={LANGUAGE_NAMES[language]}
         width={POPOVER_WIDTH}
         onAccept={(replacement) => accept(open, replacement)}
+        onIgnore={() => void except(open, 'ignore')}
+        onAddWord={() => void except(open, 'word')}
+        onDisableRule={() => void except(open, 'rule')}
         onClose={() => {
           setOpen(null)
           editor.commands.focus()

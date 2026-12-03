@@ -42,7 +42,14 @@ import type {
   SaveIllustrationResult,
   TrashIllustrationResult
 } from './illustrations'
-import type { GrammarCheckResult, GrammarStatus } from './grammar'
+import type {
+  AddGrammarExceptionResult,
+  GrammarCheckResult,
+  GrammarExceptionInput,
+  GrammarStatus,
+  GrammarWordsResult,
+  RemoveGrammarExceptionResult
+} from './grammar'
 import type { TextSearchResult } from './quick-jump'
 import type { BookReferencesResult } from './references'
 import type { RecordKind, RestoreRecordResult, TrashedRecordsResult } from './trash'
@@ -288,6 +295,12 @@ export interface InkboundApi {
   grammarStatus(): Promise<GrammarStatus>
   /** Revisa um texto (um parágrafo) num idioma do livro. Liga o corretor antes, se preciso. */
   checkGrammar(text: string, language: Language): Promise<GrammarCheckResult>
+  /** O que não é erro neste livro (G3): ignorados, dicionário, regras desligadas e os nomes. */
+  getGrammarWords(folderName: string): Promise<GrammarWordsResult>
+  /** Guarda um "Ignorar", uma palavra do dicionário ou uma regra desligada. */
+  addGrammarException(folderName: string, input: GrammarExceptionInput): Promise<AddGrammarExceptionResult>
+  /** Tira da lista (o erro volta a aparecer). */
+  removeGrammarException(folderName: string, id: string): Promise<RemoveGrammarExceptionResult>
 
   // Ilustrações do livro (D8a): a imagem é a mesma nos dois idiomas; a legenda, uma por idioma.
 

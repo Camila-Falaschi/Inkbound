@@ -8,7 +8,8 @@ import styles from './GrammarCard.module.css'
 // ORTOGRAFIA ou GRAMÁTICA e o idioma; o trecho riscado → a primeira sugestão; a
 // explicação; as outras sugestões; "Aceitar" troca pelo que está em destaque.
 // Clicar numa das outras sugestões troca por ela. Esc ou clicar fora fecha.
-// ("Ignorar" e "Adicionar ao dicionário" chegam no G3.)
+// O que não é erro (G3): "Ignorar" (só aqui), "Adicionar ao dicionário" (na ortografia) e
+// "Desligar esta regra" (na gramática), os dois últimos valendo no livro todo.
 
 interface GrammarCardProps {
   issue: GrammarIssue
@@ -17,10 +18,23 @@ interface GrammarCardProps {
   languageName: string
   width: number
   onAccept(replacement: string): void
+  onIgnore(): void
+  onAddWord(): void
+  onDisableRule(): void
   onClose(): void
 }
 
-export function GrammarCard({ issue, original, languageName, width, onAccept, onClose }: GrammarCardProps) {
+export function GrammarCard({
+  issue,
+  original,
+  languageName,
+  width,
+  onAccept,
+  onIgnore,
+  onAddWord,
+  onDisableRule,
+  onClose
+}: GrammarCardProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [best, ...others] = issue.replacements
 
@@ -88,13 +102,22 @@ export function GrammarCard({ issue, original, languageName, width, onAccept, on
         </div>
       )}
 
-      <div className={popover.actions}>
-        <button type="button" className={popover.secondary} onClick={onClose}>
-          Fechar
-        </button>
+      <div className={styles.actions}>
         {best !== undefined && (
           <button type="button" className={popover.primary} onClick={() => onAccept(best)}>
             Aceitar
+          </button>
+        )}
+        <button type="button" className={popover.secondary} onClick={onIgnore} title="Só neste lugar">
+          Ignorar
+        </button>
+        {issue.kind === 'spelling' ? (
+          <button type="button" className={popover.secondary} onClick={onAddWord} title="Não é erro em nenhum lugar do livro">
+            Adicionar ao dicionário
+          </button>
+        ) : (
+          <button type="button" className={styles.quiet} onClick={onDisableRule} title="Nenhum erro deste tipo aparece neste livro">
+            Desligar esta regra
           </button>
         )}
       </div>

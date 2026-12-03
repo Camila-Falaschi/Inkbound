@@ -1,0 +1,106 @@
+/* "O que não é erro neste livro" (G3). A caixa vem do ConfirmDialog.module.css. */
+
+.dialog {
+  width: min(520px, calc(100vw - 48px));
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+.count {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.empty {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.list {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.item:first-child {
+  border-top: 0;
+}
+
+.what {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.word,
+.place {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.place {
+  color: var(--color-text-muted);
+}
+
+.mark {
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.rule {
+  font-size: 13.5px;
+  color: var(--color-text);
+}
+
+.language {
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+.remove {
+  flex: none;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+.remove:hover:not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-text);
+}

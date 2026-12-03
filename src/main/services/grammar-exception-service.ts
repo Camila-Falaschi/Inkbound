@@ -1,0 +1,111 @@
+import { randomUUID } from 'node:crypto'
+import type { DatabaseSync } from 'node:sqlite'
+import type { Language } from '../../shared/book'
+import {
+  GRAMMAR_CONTEXT,
+  GRAMMAR_EXCEPTION_KINDS,
+  type BookGrammarWords,
+  type GrammarException,
+  type GrammarExceptionInput
+} from '../../shared/grammar'
+import { withBook } from './library-service'
+import { StructureError } from './manuscript-service'
+import { asRecordId } from './text-input'
+
+// O que não é erro para o corretor, neste livro (etapa G3; ver a migração 019 e
+// shared/grammar.ts). As poucas consultas ficam aqui mesmo (não precisam de um repo).
+// A tela filtra os erros com isto: tirar ou pôr algo muda os sublinhados na hora, sem
+// revisar de novo.
+
+/** O maior trecho, palavra ou id de regra aceito (um erro de verdade é bem menor). */
+const MAX_VALUE = 200
+/** A maior explicação guardada de uma regra desligada. */
+const MAX_LABEL = 500
+
+const COLUMNS = `id, kind, language, value, rule_id AS ruleId, before, after, label, created_at AS createdAt`
+
+// --- Regras, com o livro já aberto -----------------------------------------------------
+
+/** Tudo o que não é erro, na ordem em que foi guardado, e os nomes do livro. */
+export function grammarWords(db: DatabaseSync): BookGrammarWords {
+  const exceptions = db
+    .prepare(`SELECT ${COLUMNS} FROM grammar_exception ORDER BY created_at, rowid`)
+    .all() as unknown as GrammarException[]
+  const names = db
+    .prepare(
+      `SELECT name FROM character WHERE deleted_at IS NULL AND trim(name) <> ''
+       UNION SELECT a.alias FROM character_alias a JOIN character c ON c.id = a.character_id WHERE c.deleted_at IS NULL
+       UNION SELECT name FROM place WHERE deleted_at IS NULL AND trim(name) <> ''`
+    )
+    .all() as unknown as { name: string }[]
+  return { exceptions, names: names.map((row) => row.name.trim()) }
+}
+
+/** Guarda uma exceção. Se a mesma já existe, devolve a que já estava. */
+export function addGrammarException(db: DatabaseSync, input: GrammarExceptionInput, now = new Date()): GrammarException {
+  const same = db
+    .prepare(
+      `SELECT ${COLUMNS} FROM grammar_exception
+       WHERE kind = ? AND language = ? AND value = ? AND rule_id = ? AND before = ? AND after = ?`
+    )
+    .get(input.kind, input.language, input.value, input.ruleId, input.before, input.after) as GrammarException | undefined
+  if (same) return same
+  const id = randomUUID()
+  db.prepare(
+    `INSERT INTO grammar_exception (id, kind, language, value, rule_id, before, after, label, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).run(id, input.kind, input.language, input.value, input.ruleId, input.before, input.after, input.label, now.toISOString())
+  return { ...input, id, createdAt: now.toISOString() }
+}
+
+/** Tira da lista (o erro volta a aparecer). Já tirada: nada acontece. */
+export function removeGrammarException(db: DatabaseSync, id: string): void {
+  db.prepare('DELETE FROM grammar_exception WHERE id = ?').run(id)
+}
+
+// --- No livro (abre, faz, fecha) -------------------------------------------------------
+
+export function bookGrammarWords(libraryDir: string, folderName: unknown): BookGrammarWords {
+  return withBook(libraryDir, folderName, (db) => grammarWords(db))
+}
+
+export function addBookGrammarException(libraryDir: string, folderName: unknown, input: unknown): GrammarException {
+  return withBook(libraryDir, folderName, (db, book) =>
+    addGrammarException(db, asGrammarExceptionInput(input, book.languages))
+  )
+}
+
+export function removeBookGrammarException(libraryDir: string, folderName: unknown, id: unknown): void {
+  const exceptionId = asRecordId(id, 'exceção')
+  withBook(libraryDir, folderName, (db) => removeGrammarException(db, exceptionId))
+}
+
+// --- Conferências -------------------------------------------------------------------
+
+/** O que a tela mandou, conferido: tipo conhecido, idioma do livro, tamanhos dentro do limite. */
+export function asGrammarExceptionInput(value: unknown, languages: Language[]): GrammarExceptionInput {
+  const raw = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
+  const kind = GRAMMAR_EXCEPTION_KINDS.find((item) => item === raw['kind'])
+  if (!kind) throw new StructureError('Tipo de exceção desconhecido.')
+  const language = languages.find((item) => item === raw['language'])
+  if (!language) throw new StructureError('Idioma que o livro não tem.')
+  const text = (key: string, max: number) => {
+    const item = raw[key]
+    if (item === undefined || item === null) return ''
+    if (typeof item !== 'string' || item.length > max) throw new StructureError('Exceção do corretor inválida.')
+    return item
+  }
+  const input: GrammarExceptionInput = {
+    kind,
+    language,
+    value: text('value', MAX_VALUE),
+    ruleId: kind === 'ignore' ? text('ruleId', MAX_VALUE) : '',
+    before: kind === 'ignore' ? text('before', GRAMMAR_CONTEXT) : '',
+    after: kind === 'ignore' ? text('after', GRAMMAR_CONTEXT) : '',
+    label: kind === 'rule' ? text('label', MAX_LABEL) : ''
+  }
+  // A palavra do dicionário vale sem os espaços das pontas; os outros, exatamente como vieram.
+  if (kind === 'word') input.value = input.value.trim()
+  if (input.value === '') throw new StructureError('Exceção do corretor vazia.')
+  return input
+}

@@ -53,3 +53,50 @@ export const MAX_GRAMMAR_TEXT = 50_000
 
 /** Os idiomas do livro com os códigos da LanguageTool (os mesmos). */
 export const GRAMMAR_LANGUAGE: Record<Language, string> = { 'pt-BR': 'pt-BR', 'en-US': 'en-US' }
+
+// --- O que não é erro (G3) ---------------------------------------------------------------
+//
+// Guardado dentro do livro (migração 019), cada um num idioma:
+// - 'ignore': "Ignorar" um erro SÓ naquele lugar: o trecho, a regra e um pedacinho do
+//   texto antes e depois (GRAMMAR_CONTEXT letras). O mesmo erro em outra frase continua.
+// - 'word': uma palavra do dicionário do livro (não é erro em lugar nenhum do livro).
+// - 'rule': uma regra desligada no livro (nenhum erro dela aparece).
+// Os nomes dos personagens (e apelidos) e dos lugares nunca são erro: vêm do livro, sozinhos.
+
+export const GRAMMAR_EXCEPTION_KINDS = ['ignore', 'word', 'rule'] as const
+export type GrammarExceptionKind = (typeof GRAMMAR_EXCEPTION_KINDS)[number]
+
+/** Quantas letras antes e depois do trecho marcam "aquele lugar" num "Ignorar". */
+export const GRAMMAR_CONTEXT = 24
+
+export interface GrammarExceptionInput {
+  kind: GrammarExceptionKind
+  language: Language
+  /** ignore: o trecho marcado; word: a palavra; rule: o id da regra. */
+  value: string
+  /** ignore: a regra que marcou o trecho (nos outros, vazio). */
+  ruleId: string
+  /** ignore: o texto logo antes e logo depois do trecho, no mesmo parágrafo. */
+  before: string
+  after: string
+  /** rule: a explicação do erro, para a lista mostrar o que foi desligado. */
+  label: string
+}
+
+export interface GrammarException extends GrammarExceptionInput {
+  id: string
+  createdAt: string
+}
+
+/** O que o livro diz que não é erro: as exceções guardadas e os nomes. */
+export interface BookGrammarWords {
+  exceptions: GrammarException[]
+  /** Os nomes dos personagens, apelidos e lugares (fora da lixeira). */
+  names: string[]
+}
+
+export type GrammarWordsResult = ({ status: 'ok' } & BookGrammarWords) | { status: 'failed'; message: string }
+
+export type AddGrammarExceptionResult = { status: 'ok'; exception: GrammarException } | { status: 'failed'; message: string }
+
+export type RemoveGrammarExceptionResult = { status: 'removed' } | { status: 'failed'; message: string }

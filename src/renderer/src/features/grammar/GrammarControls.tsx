@@ -2,19 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import type { GrammarStatus } from '../../../../shared/grammar'
 import { SpellCheckIcon } from '../../components/icons'
 import { formatNumber, plural } from '../../lib/format'
+import { useOpenBook } from '../book/OpenBookProvider'
 import { requestReviewAll, setGrammarAuto, useGrammarAuto } from './grammar-settings'
 import type { GrammarSummary } from './useGrammar'
+import { GrammarWordsDialog } from './GrammarWordsDialog'
 import styles from './GrammarControls.module.css'
 
 // Os controles do corretor (G2):
 // - GrammarMenu: o botão "Revisar" (na barra de formatação; no lado a lado, na barra de
-//   cima) com um menu pequeno: "Revisar enquanto escrevo" e "Revisar tudo";
+//   cima) com um menu pequeno: "Revisar enquanto escrevo", "Revisar tudo" e (G3) "O que
+//   não é erro…", a janela com o dicionário do livro, os ignorados e as regras desligadas;
 // - GrammarCount: "3 sugestões" perto da contagem de palavras; clicar leva ao próximo erro.
 
 export function GrammarMenu({ className }: { className?: string }) {
   const auto = useGrammarAuto()
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<GrammarStatus | null>(null)
+  const [listing, setListing] = useState(false)
+  const { folderName } = useOpenBook()
   const box = useRef<HTMLDivElement>(null)
 
   // Ao abrir, lê o estado do corretor (para avisar se não estiver instalado).
@@ -83,6 +88,19 @@ export function GrammarMenu({ className }: { className?: string }) {
             Revisar tudo
             <span className={styles.actionHint}>o texto desta página, agora</span>
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={styles.action}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              setOpen(false)
+              setListing(true)
+            }}
+          >
+            O que não é erro…
+            <span className={styles.actionHint}>dicionário do livro, ignorados, regras desligadas</span>
+          </button>
           {status?.state === 'not-installed' && (
             <p className={styles.note}>O corretor não está instalado: o Java e a LanguageTool vão em {status.dir}.</p>
           )}
@@ -90,6 +108,7 @@ export function GrammarMenu({ className }: { className?: string }) {
           {status?.state === 'starting' && <p className={styles.note}>Ligando o corretor…</p>}
         </div>
       )}
+      {listing && <GrammarWordsDialog folderName={folderName} onClose={() => setListing(false)} />}
     </div>
   )
 }
