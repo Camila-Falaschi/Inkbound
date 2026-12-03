@@ -71,7 +71,7 @@ O MVP ficou completo em 2026-10-06.
 6. ~~Personagens, linha do tempo, lugares e notas~~ (concluído; detalhado abaixo)
 7. ~~Referências~~ (concluído; detalhado abaixo)
 8. ~~O resto do design~~ (concluído; detalhado abaixo)
-9. **Corretor gramatical** (detalhado abaixo)
+9. ~~Corretor gramatical~~ (concluído; detalhado abaixo)
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
 editor, o histórico é o que protege a escrita. Pelo mesmo motivo, a lixeira vem logo no começo.
@@ -387,11 +387,11 @@ Personagens, linha do tempo e notas (quando existirem) ficam ligados ao livro.
 ### Ordem de implementação dentro do bloco
 
 1. ~~**B1** banco da biblioteca + sidebar~~ (concluído)
-2. **C1 → C2 → C3** fragmentos, humores, leitura e fragmento do dia
-3. **S1 → S2 → S3** quadro, fragmentos nas seeds, sortear
-4. **BR1 → BR2 → BR3** Brainstorm, lado a lado, ações na seleção
-5. **S4 → S5** editor de conto e promover a livro
-6. **C4** gaveta do Commonplace nos editores
+2. ~~**C1 → C2 → C3** fragmentos, humores, leitura e fragmento do dia~~ (concluído)
+3. ~~**S1 → S2 → S3** quadro, fragmentos nas seeds, sortear~~ (concluído)
+4. ~~**BR1 → BR2 → BR3** Brainstorm, lado a lado, ações na seleção~~ (concluído)
+5. ~~**S4 → S5** editor de conto e promover a livro~~ (concluído)
+6. ~~**C4** gaveta do Commonplace nos editores~~ (concluído)
 
 ### Dúvidas que ainda faltam
 
