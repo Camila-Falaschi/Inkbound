@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo } from '../../shared/book'
+import { getBook } from '../repositories/book-repo'
 import { getIllustrationImage } from '../repositories/illustration-repo'
 import { createBookFile } from '../storage/book-file'
 import { MIGRATIONS } from '../storage/migrations'
@@ -11,6 +12,7 @@ import { removeTempDir } from '../test-helpers'
 import {
   addIllustration,
   asIllustrationInput,
+  illustrationImage,
   listIllustrations,
   reorderIllustrations,
   restoreIllustration,
@@ -18,7 +20,8 @@ import {
   trashIllustration,
   type PreparedImage
 } from './illustration-service'
-import { addChapter, addPart, StructureError } from './manuscript-service'
+import { addChapter, addPart, addScene, StructureError } from './manuscript-service'
+import { exportBookMarkdown } from './markdown-export'
 import { listTrashedRecords, restoreRecord } from './record-trash-service'
 
 const info: BookInfo = {
@@ -113,5 +116,30 @@ describe('ilustrações', () => {
     const again = trashIllustration(db, map.id, new Date('2026-12-01T11:00:00.000Z'))
     restoreRecord(db, 'illustration', map.id, again)
     expect(listIllustrations(db).map((item) => item.name)).toEqual(['Mapa'])
+  })
+
+  it('a imagem inteira sai pronta para a tela; uma excluída, não', () => {
+    const map = addIllustration(db, prepared, 'Mapa', now)
+    expect(illustrationImage(db, map.id)).toBe('data:image/jpeg;base64,AQIDBA==')
+    trashIllustration(db, map.id, now)
+    expect(() => illustrationImage(db, map.id)).toThrow(StructureError)
+  })
+
+  it('no Markdown: no começo, depois da cena e depois do capítulo, com a legenda só "Com legenda"', () => {
+    const chapter = addChapter(db, null)
+    const scene2 = addScene(db, chapter.chapterId)
+    const opening = addIllustration(db, prepared, 'Abertura', now)
+    const lanterns = addIllustration(db, prepared, 'Lanternas', now)
+    const map = addIllustration(db, prepared, '', now)
+    saveIllustration(db, opening.id, input({ name: 'Abertura', display: 'centered', captions: { 'pt-BR': 'não aparece' } }), languages, now)
+    const night = { 'pt-BR': 'Naquela\nnoite', 'en-US': 'That night' }
+    saveIllustration(db, lanterns.id, input({ name: 'Lanternas', display: 'caption', afterId: scene2, captions: night }), languages, now)
+    saveIllustration(db, map.id, input({ name: '', afterId: chapter.chapterId }), languages, now)
+
+    const [pt, en] = exportBookMarkdown(db, getBook(db)!)
+    expect(pt?.markdown).toBe(
+      ['# O Último Dragão', '*Camila*', '\\[Ilustração: Abertura\\]', '## Capítulo 1', '### Cena 1', '### Cena 2', '\\[Ilustração: Lanternas\\]', '*Naquela noite*', '\\[Ilustração\\]'].join('\n\n') + '\n'
+    )
+    expect(en?.markdown).toContain('\\[Illustration: Lanternas\\]\n\n*That night*\n\n\\[Illustration\\]')
   })
 })

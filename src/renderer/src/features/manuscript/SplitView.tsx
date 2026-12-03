@@ -12,6 +12,7 @@ import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
 import { useNameClicks, useNameHighlights } from '../characters/useCharacterNames'
 import { useCommenting, useTextComments } from '../comments/useComments'
 import { useReferencing } from '../references/useReferencing'
+import { PageIllustrations, usePageIllustrations } from '../illustrations/PageIllustrations'
 import { AlignSpacing, alignmentPads, currentPads, naturalTops, setPads } from './align-paragraphs'
 import { useStructure } from './StructureProvider'
 import { useFindInText } from './useFindInText'
@@ -63,6 +64,9 @@ export function SplitView({ path }: { path: StructureNode[] }) {
       observer.disconnect()
       for (const editor of [first, second]) {
         for (const element of Array.from(editor.view.dom.children)) observer.observe(element)
+        // As ilustrações em cima do texto (D8b): quando chegam, empurram os parágrafos.
+        const top = editor.view.dom.closest('article')?.querySelector('[data-illustrations="top"]')
+        if (top) observer.observe(top)
       }
     }
     const realign = () => {
@@ -187,6 +191,7 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
   const paper = useRef<HTMLElement>(null)
   const commenting = useCommenting(editor, comments, paper)
   const referencing = useReferencing(editor, language, paper)
+  const illustrations = usePageIllustrations(path)
 
   useEffect(() => {
     onEditor(language, editor)
@@ -201,7 +206,9 @@ function ColumnEditor({ path, language, initialDoc, onEditor }: ColumnProps & { 
       </ColumnHeader>
       <article ref={paper} className={`${paperClass} ${styles.columnPaper} ${styles.numbered}`}>
         <PaperHeading path={path} language={language} />
+        <PageIllustrations illustrations={illustrations.top} language={language} where="top" />
         <TextBody editor={editor} isEmpty={isEmpty} />
+        <PageIllustrations illustrations={illustrations.bottom} language={language} where="bottom" />
         {commenting.layer}
         {referencing.layer}
       </article>

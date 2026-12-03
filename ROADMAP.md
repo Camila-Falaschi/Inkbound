@@ -54,7 +54,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | D5 | A palavra do ano por livro: "Contar o tempo em [Ano]" no topo da linha do tempo (salva sozinha; vazio = "Ano"); vale nos cartões, no botão ("Adicionar evento em Era 21"), nos painéis do evento e do marco, na ficha do lugar, na busca rápida, na Lixeira e no Markdown |
 | D6 | Aparência no fim de Meus livros: Tema (Claro \| Escuro; o Ctrl+Shift+D continua) e Cor de destaque (Verde, Terracota, Azul, Ocre, cada uma com a sua versão no tema escuro); vale para o app inteiro, fica nas configurações e muda na hora |
 | D7 | Imagem no retrato do personagem: "Escolher imagem…" embaixo do retrato abre a janela do Windows; a imagem é reduzida (no máximo 512 px) e guardada dentro do livro; aparece centralizada no círculo em todo lugar (lista, ficha, painel, relações, linha do tempo); "Trocar a imagem" e "Tirar a imagem" (com Desfazer) |
-| D8a | Ilustrações: item na sidebar; grade na ordem do livro (o começo, depois cada capítulo ou cena) com miniatura, nome, jeito e lugar; "Adicionar ilustração" (janela do Windows pelo campo de arquivo da tela; reduzida no main a 2400 px, com miniatura de 480 px, dentro do livro); painel com nome, Mostrar (Página inteira, Centralizada, Com legenda), legenda em cada idioma, Colocar (no começo ou depois de um capítulo ou cena) e prévia da página; arrastar no mesmo lugar; excluir com Desfazer; na Lixeira, com o filtro Ilustrações |
+| D8  | Ilustrações: item na sidebar; grade na ordem do livro (o começo, depois cada capítulo ou cena) com miniatura, nome, jeito e lugar; "Adicionar ilustração" (janela do Windows pelo campo de arquivo da tela; reduzida no main a 2400 px, com miniatura de 480 px, dentro do livro); painel com nome, Mostrar (Página inteira, Centralizada, Com legenda), legenda em cada idioma, Colocar (no começo ou depois de um capítulo ou cena) e prévia da página; arrastar no mesmo lugar; excluir com Desfazer; na Lixeira, com o filtro Ilustrações; no manuscrito, só para ver: as do começo em cima da primeira cena, as de uma cena embaixo dela e as de um capítulo embaixo da última cena dele, com a legenda do idioma da folha (também no lado a lado, com os parágrafos alinhados); clicar numa abre a tela Ilustrações com ela escolhida (Alt+← volta); no Markdown do backup, "[Ilustração: nome]" no lugar dela, com a legenda embaixo |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -67,7 +67,7 @@ O MVP ficou completo em 2026-10-06.
 5. ~~Comentários~~ (concluído: CM1 no manuscrito e CM2 a tela "Comentários" do livro)
 6. ~~Personagens, linha do tempo, lugares e notas~~ (concluído; detalhado abaixo)
 7. ~~Referências~~ (concluído; detalhado abaixo)
-8. **O resto do design** (detalhado abaixo)
+8. ~~O resto do design~~ (concluído; detalhado abaixo)
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
 editor, o histórico é o que protege a escrita. Pelo mesmo motivo, a lixeira vem logo no começo.
@@ -100,7 +100,7 @@ Código das etapas: **D**.
 | D8a | Ilustrações (Illustrations.dc.html): item na sidebar; grade com as imagens (nome e lugar); "Adicionar ilustração" (janela do Windows; reduzida a 2400 px e guardada dentro do livro); painel com nome, jeito de mostrar (Página inteira, Centralizada, Com legenda), legenda por idioma, "Colocar depois de" (capítulo ou cena, ou o começo do livro) e prévia; arrastar para reordenar no mesmo lugar; excluir com Desfazer (e na Lixeira) |
 | D8b | Ilustrações no manuscrito (no fim da cena ou capítulo escolhido, só para ver, com a legenda do idioma aberto) e "[Ilustração: nome]" no Markdown do backup |
 
-Ordem: ~~D1~~ → ~~D2~~ → ~~D3~~ → ~~D4~~ → ~~D5~~ → ~~D6~~ → ~~D7~~ → ~~D8a~~ → D8b (proteção primeiro; as imagens no fim, porque
+Ordem: ~~D1~~ → ~~D2~~ → ~~D3~~ → ~~D4~~ → ~~D5~~ → ~~D6~~ → ~~D7~~ → ~~D8a~~ → ~~D8b~~ (proteção primeiro; as imagens no fim, porque
 o retrato e as ilustrações usam a mesma base de copiar imagens para a pasta do livro).
 
 Fica de fora: o corretor gramatical do design (precisaria de dicionário e regras de gramática

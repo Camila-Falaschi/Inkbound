@@ -4,6 +4,7 @@ import type { Language } from '../../shared/book'
 import { ILLUSTRATION_DISPLAYS, type Illustration, type IllustrationInput } from '../../shared/illustrations'
 import { touchBook } from '../repositories/book-repo'
 import {
+  getIllustrationImage,
   getIllustrationRow,
   illustrationIdsAt,
   insertIllustration,
@@ -89,6 +90,13 @@ export function reorderIllustrations(db: DatabaseSync, afterId: unknown, ids: un
   return listIllustrationRows(db)
 }
 
+/** A imagem inteira, pronta para a tela ("data:image/jpeg;base64,..."): o manuscrito mostra esta (D8b). */
+export function illustrationImage(db: DatabaseSync, id: string): string {
+  const image = getIllustrationImage(db, id)
+  if (!image) throw new StructureError(NOT_FOUND)
+  return `data:${image.type};base64,${Buffer.from(image.data).toString('base64')}`
+}
+
 export function trashIllustration(db: DatabaseSync, id: string, now = new Date()): string {
   const deletedAt = now.toISOString()
   if (!markIllustrationDeleted(db, id, deletedAt)) throw new StructureError(NOT_FOUND)
@@ -117,6 +125,11 @@ export function saveBookIllustration(libraryDir: string, folderName: unknown, id
 
 export function reorderBookIllustrations(libraryDir: string, folderName: unknown, afterId: unknown, ids: unknown): Illustration[] {
   return withBook(libraryDir, folderName, (db) => reorderIllustrations(db, afterId, ids))
+}
+
+export function bookIllustrationImage(libraryDir: string, folderName: unknown, id: unknown): string {
+  const illustrationId = asRecordId(id, 'ilustração')
+  return withBook(libraryDir, folderName, (db) => illustrationImage(db, illustrationId))
 }
 
 export function trashBookIllustration(libraryDir: string, folderName: unknown, id: unknown): string {

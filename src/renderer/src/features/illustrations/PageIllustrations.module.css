@@ -1,0 +1,68 @@
+/* As ilustrações na folha do manuscrito (D8b), do jeito escolhido na tela Ilustrações
+   (o mesmo da prévia de lá): página inteira, centralizada ou com legenda. */
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.block[data-illustrations='top']:not(:empty) {
+  margin-top: 36px;
+}
+
+.block[data-illustrations='bottom']:not(:empty) {
+  margin-top: 40px;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+}
+
+/* A imagem é um botão (abre a tela Ilustrações), sem cara de botão. */
+.open {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.image {
+  display: block;
+  max-width: 70%;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Página inteira: a largura toda do texto. */
+.figure[data-display='full'] .image {
+  max-width: 100%;
+  max-height: none;
+}
+
+.figure[data-display='caption'] .image {
+  max-width: 85%;
+}
+
+.open:hover .image {
+  opacity: 0.92;
+}
+
+.caption {
+  max-width: 85%;
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-text-muted);
+}

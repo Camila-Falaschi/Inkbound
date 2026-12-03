@@ -54,3 +54,19 @@ export type TrashIllustrationResult = { status: 'trashed'; deletedAt: string } |
 export type RestoreIllustrationResult = { status: 'restored' } | { status: 'failed'; message: string }
 
 export type ReorderIllustrationsResult = { status: 'ok'; illustrations: Illustration[] } | { status: 'failed'; message: string }
+
+/** A imagem inteira de uma ilustração (para o manuscrito), pronta para a tela. */
+export type IllustrationImageResult = { status: 'ok'; dataUrl: string } | { status: 'failed'; message: string }
+
+/**
+ * As ilustrações de um lugar (null = o começo do livro), na ordem em que aparecem:
+ * pela posição e, no empate, pela criação. Serve ao manuscrito e ao Markdown (D8b).
+ */
+export function illustrationsAt<T extends Pick<Illustration, 'afterId' | 'position' | 'createdAt'>>(
+  illustrations: T[],
+  afterId: string | null
+): T[] {
+  return illustrations
+    .filter((illustration) => illustration.afterId === afterId)
+    .sort((a, b) => a.position - b.position || a.createdAt.localeCompare(b.createdAt))
+}

@@ -175,6 +175,7 @@ import { currentTheme, setTheme, toggleTheme } from './theme'
 import { PORTRAIT_EXTENSIONS, readPortrait } from './portrait-image'
 import { prepareIllustration } from './illustration-image'
 import type {
+  IllustrationImageResult,
   IllustrationListResult,
   ReorderIllustrationsResult,
   RestoreIllustrationResult,
@@ -183,6 +184,7 @@ import type {
 } from '../shared/illustrations'
 import {
   addBookIllustration,
+  bookIllustrationImage,
   listBookIllustrations,
   reorderBookIllustrations,
   restoreBookIllustration,
@@ -716,6 +718,11 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('illustrations:list', (_event, folderName: unknown): IllustrationListResult =>
     failSafe('ler as ilustrações', () => ({ status: 'ok', illustrations: listBookIllustrations(libraryDir, folderName) }))
+  )
+
+  // A imagem inteira de uma ilustração, para o manuscrito (D8b).
+  ipcMain.handle('illustrations:image', (_event, folderName: unknown, id: unknown): IllustrationImageResult =>
+    failSafe('ler a imagem da ilustração', () => ({ status: 'ok', dataUrl: bookIllustrationImage(libraryDir, folderName, id) }))
   )
 
   // A imagem chega da tela como data URL (o campo de arquivo leu o arquivo escolhido) e

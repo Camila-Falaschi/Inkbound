@@ -90,6 +90,7 @@ const api: InkboundApi = {
   trashPlace: (folderName, id) => ipcRenderer.invoke('places:trash', folderName, id),
   restorePlace: (folderName, id, deletedAt) => ipcRenderer.invoke('places:restore', folderName, id, deletedAt),
   listIllustrations: (folderName) => ipcRenderer.invoke('illustrations:list', folderName),
+  getIllustrationImage: (folderName, id) => ipcRenderer.invoke('illustrations:image', folderName, id),
   addIllustration: (folderName, dataUrl, name) => ipcRenderer.invoke('illustrations:add', folderName, dataUrl, name),
   saveIllustration: (folderName, id, input) => ipcRenderer.invoke('illustrations:save', folderName, id, input),
   reorderIllustrations: (folderName, afterId, ids) => ipcRenderer.invoke('illustrations:reorder', folderName, afterId, ids),

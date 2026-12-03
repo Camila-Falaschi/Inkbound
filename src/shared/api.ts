@@ -34,6 +34,7 @@ import type {
   TrashCharacterResult
 } from './characters'
 import type {
+  IllustrationImageResult,
   IllustrationInput,
   IllustrationListResult,
   ReorderIllustrationsResult,
@@ -284,6 +285,8 @@ export interface InkboundApi {
 
   /** As ilustrações do livro (fora da lixeira), com a miniatura. */
   listIllustrations(folderName: string): Promise<IllustrationListResult>
+  /** A imagem inteira de uma ilustração (a lista só traz a miniatura), para o manuscrito. */
+  getIllustrationImage(folderName: string, id: string): Promise<IllustrationImageResult>
   /** Guarda uma imagem nova (data URL do arquivo escolhido; reduzida no main), no começo do livro. */
   addIllustration(folderName: string, dataUrl: string, name: string): Promise<SaveIllustrationResult>
   /** Grava o nome, o jeito de mostrar, o lugar e as legendas. */

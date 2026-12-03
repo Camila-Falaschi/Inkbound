@@ -1,12 +1,14 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Book, Language } from '../../shared/book'
 import { characterName, compareCharacters } from '../../shared/characters'
+import { illustrationsAt } from '../../shared/illustrations'
 import { comparePlaces, placeName } from '../../shared/places'
 import { eventTitle, yearText } from '../../shared/timeline'
 import { paperLabel, seedName } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
 import { isRichTextDoc, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import { listCharacterRows } from '../repositories/character-repo'
+import { listIllustrationRows } from '../repositories/illustration-repo'
 import { listSeedsOnBoard } from '../repositories/library-data-repo'
 import { listNoteRows } from '../repositories/note-repo'
 import { listPlaceRows } from '../repositories/place-repo'
@@ -27,6 +29,8 @@ import { getSceneText, getStructure } from './manuscript-service'
 // Os rótulos seguem o idioma do texto ("Capítulo 1" / "Chapter 1"), como na folha.
 // Cenas só aparecem quando o capítulo tem mais de uma (como na árvore).
 // Partes, capítulos e cenas na lixeira ficam de fora.
+// As ilustrações viram "\[Ilustração: Mapa de Arken\]" no lugar delas (no começo do livro,
+// ou depois do capítulo ou da cena), com a legenda do idioma embaixo quando aparece.
 // O Brainstorm (sem idioma) vira um arquivo à parte: "# O Último Dragão — Brainstorm".
 // Os contos das Story Seeds também (ver exportSeedStoriesMarkdown, no fim).
 
@@ -39,7 +43,20 @@ export interface BookForExport {
   language: Language
   nodes: StructureNode[]
   textOf(sceneId: string): SceneTextForExport
+  /** As ilustrações do livro (fora da lixeira); sem elas, nenhuma aparece. */
+  illustrations?: IllustrationForExport[]
 }
+
+/** Uma ilustração para o Markdown: o lugar, a ordem, o nome e a legenda que aparece ('' = nenhuma). */
+export interface IllustrationForExport {
+  name: string
+  afterId: string | null
+  position: number
+  createdAt: string
+  caption: string
+}
+
+const ILLUSTRATION_WORD: Record<Language, string> = { 'pt-BR': 'Ilustração', 'en-US': 'Illustration' }
 
 const UNREADABLE = '\\[Este texto não pôde ser lido.\\]'
 
@@ -48,12 +65,25 @@ export function bookToMarkdown(book: BookForExport): string {
   const blocks: string[] = [`# ${escapeHeading(book.title)}`]
   if (book.author.trim()) blocks.push(`*${escapeInline(book.author.trim())}*`)
 
+  // "\[Ilustração: nome\]" e, embaixo, a legenda em itálico, para cada uma daquele lugar.
+  function addIllustrations(afterId: string | null) {
+    for (const illustration of illustrationsAt(book.illustrations ?? [], afterId)) {
+      const name = illustration.name.trim()
+      const word = ILLUSTRATION_WORD[book.language]
+      blocks.push(name ? `\\[${word}: ${escapeInline(name)}\\]` : `\\[${word}\\]`)
+      const caption = illustration.caption.replace(/\s+/g, ' ').trim()
+      if (caption) blocks.push(`*${escapeInline(caption)}*`)
+    }
+  }
+  addIllustrations(null)
+
   // Nível do título: partes e capítulos soltos são "##"; o que está dentro ganha um "#" a mais.
   function addItem(node: StructureNode, level: number) {
     if (node.kind === 'scene') {
       const text = book.textOf(node.id)
       if (text === 'unreadable') blocks.push(UNREADABLE)
       else if (text) blocks.push(...docToBlocks(text))
+      addIllustrations(node.id)
       return
     }
     blocks.push(`${'#'.repeat(level)} ${heading(node, book.language)}`)
@@ -67,6 +97,7 @@ export function bookToMarkdown(book: BookForExport): string {
     } else {
       for (const child of node.children) addItem(child, level + 1)
     }
+    addIllustrations(node.id)
   }
 
   for (const node of book.nodes) addItem(node, 2)
@@ -168,6 +199,7 @@ function protectLineStart(line: string): string {
  * pode ser lido vira um aviso no lugar dele: o resto do livro sai normalmente.
  */
 export function exportBookMarkdown(db: DatabaseSync, book: Book): { language: Language; markdown: string }[] {
+  const illustrations = listIllustrationRows(db)
   return book.languages.map((language) => ({
     language,
     markdown: bookToMarkdown({
@@ -181,7 +213,12 @@ export function exportBookMarkdown(db: DatabaseSync, book: Book): { language: La
         } catch {
           return 'unreadable'
         }
-      }
+      },
+      // A legenda só aparece no jeito "Com legenda", como no livro.
+      illustrations: illustrations.map((illustration) => ({
+        ...illustration,
+        caption: illustration.display === 'caption' ? (illustration.captions[language] ?? '') : ''
+      }))
     })
   }))
 }

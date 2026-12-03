@@ -1,4 +1,5 @@
-import type { Illustration, IllustrationDisplay } from '../../../../shared/illustrations'
+import { illustrationsAt, type Illustration, type IllustrationDisplay } from '../../../../shared/illustrations'
+import type { StructureNode } from '../../../../shared/manuscript'
 import type { ReferenceTarget } from '../references/targets'
 
 // A tela de Ilustrações (D8a): a ordem em que aparecem no livro, os rótulos e o arrastar.
@@ -58,4 +59,27 @@ export function moveBefore(
   const ids = before.filter((id) => id !== draggedId)
   ids.splice(ids.indexOf(targetId), 0, draggedId)
   return ids.join() === before.join() ? null : { afterId: dragged.afterId, ids }
+}
+
+/**
+ * As ilustrações da folha de uma cena (D8b), em cima e embaixo do texto:
+ * - em cima: as do começo do livro, só na primeira cena dele;
+ * - embaixo: as da própria cena e, se ela é a última do capítulo, as do capítulo.
+ */
+export function illustrationsOnPage(
+  illustrations: Illustration[],
+  path: StructureNode[],
+  firstSceneId: string | null
+): { top: Illustration[]; bottom: Illustration[] } {
+  const scene = path[path.length - 1]
+  if (!scene) return { top: [], bottom: [] }
+  const chapter = path.findLast((node) => node.kind === 'chapter')
+  const lastOfChapter = chapter !== undefined && chapter.children[chapter.children.length - 1]?.id === scene.id
+  return {
+    top: scene.id === firstSceneId ? illustrationsAt(illustrations, null) : [],
+    bottom: [
+      ...illustrationsAt(illustrations, scene.id),
+      ...(lastOfChapter ? illustrationsAt(illustrations, chapter.id) : [])
+    ]
+  }
 }

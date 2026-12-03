@@ -11,6 +11,7 @@ import { CharactersToggle } from '../characters/CharactersPanel'
 import { CommonplaceToggle } from '../commonplace/CommonplaceDrawer'
 import { useNameClicks, useNameHighlights } from '../characters/useCharacterNames'
 import { useCommenting, useTextComments } from '../comments/useComments'
+import { PageIllustrations, usePageIllustrations } from '../illustrations/PageIllustrations'
 import { useReferencing } from '../references/useReferencing'
 import { EditorToolbar } from './EditorToolbar'
 import { SelectionBar } from './SelectionBar'
@@ -94,6 +95,8 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
   }, [editor, focusMode, setFocusMode])
   // Ligar um trecho a outro capítulo ou cena (Ctrl+L ou o botão) e abrir a referência.
   const referencing = useReferencing(editor, language, paper)
+  // As ilustrações desta folha (D8b), só para ver.
+  const illustrations = usePageIllustrations(path)
 
   return (
     <div
@@ -168,7 +171,9 @@ export function SceneEditor({ path, language, initialDoc }: SceneEditorProps) {
         <div className={styles.paperArea}>
           <article ref={paper} className={`${paperClass} ${styles.page}`}>
             <PaperHeading path={path} language={language} />
+            <PageIllustrations illustrations={illustrations.top} language={language} where="top" />
             <TextBody editor={editor} isEmpty={isEmpty} />
+            <PageIllustrations illustrations={illustrations.bottom} language={language} where="bottom" />
             {commenting.layer}
             {referencing.layer}
             {focusMode && (
