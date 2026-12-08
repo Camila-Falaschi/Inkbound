@@ -66,11 +66,19 @@
   color: var(--color-text-muted);
 }
 
+/*
+  Os dois cartões tracejados (livro ilegível e "Começar um novo livro") têm o
+  tamanho da capa desenhada em BookCover: a capa ocupa 136 × 200 de um desenho
+  de 150 × 236. A margem de baixo completa a altura do desenho. Margem em %
+  conta pela largura de quem contém, então 24% = 36 de 150.
+*/
+
 /* Livro ilegível */
 
 .unreadableCover {
-  width: 100%;
-  aspect-ratio: 2 / 3;
+  width: 90.67%;
+  aspect-ratio: 136 / 200;
+  margin-bottom: 24%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,8 +96,9 @@
 /* Cartão "Começar um novo livro" */
 
 .newCard {
-  width: 100%;
-  aspect-ratio: 2 / 3;
+  width: 90.67%;
+  aspect-ratio: 136 / 200;
+  margin-bottom: 24%;
   display: flex;
   flex-direction: column;
   align-items: center;

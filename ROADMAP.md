@@ -63,6 +63,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | CL3 | "Salvar uma cópia para ler…": no cartão do backup (todos os livros: "Inkbound para ler 2026-12-08 14h30" com uma pasta por livro e o Stories Board e Commonplace) e na Visão geral (só aquele livro: "O Último Dragão 2026-12-08 14h30" com os arquivos direto); o mesmo exportador do backup, lido direto da biblioteca; a janela do Windows pergunta a pasta (lembra a última; nunca começa em Documentos, que fica no OneDrive); recusa a pasta dos livros e o OneDrive; livro danificado fica de fora e o aviso diz qual; aviso com "Abrir a pasta" (abre só a pasta que acabou de ser salva) |
 | SB | Nome novo do quadro, decidido em 2026-12-08: "Story Seeds" virou Stories Board na interface (sidebar, título, caminho, "← Stories Board", avisos, backup: "Stories Board e Commonplace", "Contos do Stories Board"), e cada papel virou "quest", como no design ("Nova quest", "Sortear uma quest", "Pregar uma quest nova", "Guardar como quest" no Commonplace, "Quest na lixeira.", mensagens de erro); no código, no banco e nas rotas continua "seed" (nada muda nos dados); o estilo "Fragmented" não existia no código |
 | V1 | Visual novo, cores e detalhes: tinta azul-marinho no papel creme (os tokens do HANDOFF, claro e escuro: noite azul-marinho com dourado), fio dourado embaixo da barra de título (também atrás dos botões nativos), botão principal com anel dourado, item ativo da sidebar com fundo dourado claro e marcador dourado de 3 px, rótulos em maiúsculas em dourado ("BIBLIOTECA", "CAPÍTULO 1"), borda dourada fina nos cartões creme (Commonplace, comentários, linha do tempo, aparições do personagem), textura de papel no fundo (menos no Manuscrito e no Brainstorm) e o losango dourado embaixo do título do capítulo; cores de destaque Azul-marinho (padrão), Terracota, Verde-petróleo e Violeta, com as antigas convertidas ao abrir |
+| V2 | Livros desenhados em SVG: a "capa dourada" do design (contracapa, bloco de páginas com as linhas das folhas, fita marcadora, lombada, moldura dupla dourada, arco com losango e estrela) em todos os livros, nas 5 cores de capa de sempre, com brilho em volta da cor da fita; título por cima em HTML, quebrando em linhas (título com mais de 24 letras usa letra menor, até 5 linhas); os cartões tracejados da estante (novo livro e livro ilegível) com o tamanho da capa nova |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -111,7 +112,7 @@ do que está na tabela.
 | V5 | Stories Board com o visual novo: veludo azul com moldura dourada, avisos pregados (alfinete, fita, clipe), selo de cera pela cor do tamanho, caderno da quest escolhida; número da quest ("Nº 07") guardado em cada uma |
 | V6 | Início, a tela que abre o app: céu em aquarela, a semana como constelação (dias em que escreveu, contando a partir de agora), "Continuar escrevendo" (livro, cena e frase onde parou), a estante, a quest do dia e um fragmento do Commonplace |
 
-Ordem: ~~V1~~ → V2 → V3 → V4 → V5 → V6.
+Ordem: ~~V1~~ → ~~V2~~ → V3 → V4 → V5 → V6.
 
 Decisões:
 
@@ -122,6 +123,10 @@ Decisões:
 - Arrastar um livro de uma estante para outra fica para depois, se fizer falta.
 - Cores de destaque antigas: Verde (a padrão antiga) e Azul viram Azul-marinho, Ocre vira
   Terracota (decidido em 2026-12-08).
+- Livros (decidido em 2026-12-08): ficam as 5 cores de capa (Argila, Verde biblioteca, Azul noite,
+  Ocre, Papel), sem mudar os dados; todas usam a "capa dourada" do NewBook. Argila, Verde e Azul
+  noite seguem as cores de "mundo" do design; Ocre e Papel têm cores derivadas. As capas de
+  arquivado (prata) e de concluído (selo "FIM") entram no V4.
 
 ---
 

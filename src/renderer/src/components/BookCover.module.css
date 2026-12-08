@@ -1,43 +1,45 @@
 /*
   A capa ocupa a largura de quem a contém (cartão da estante, prévia, Visão geral).
-  Tudo dentro dela é proporcional a essa largura, em unidades "cqw"
-  (1cqw = 1% da largura do container). Assim, a capa pequena da Visão geral
-  e a grande da prévia têm a mesma aparência, só em escala diferente.
-  Valores de referência: numa capa de 240 px, o título tem 26 px (26/240 = 10,8cqw).
+  O desenho é um SVG de 150 × 236 unidades que estica até essa largura.
+  O título, por cima dele, usa unidades "cqw" (1cqw = 1% da largura do container),
+  e assim acompanha o desenho em qualquer tamanho.
+  Conta de conversão: 150 unidades = 100cqw, então 1 unidade = 0,667cqw.
 */
 .container {
   container-type: inline-size;
+  position: relative;
   width: 100%;
 }
 
-.cover {
-  position: relative;
+/* O livro desenhado, com o brilho da cor da fita em volta e uma sombra embaixo
+   (no design, 16 px e 10 px num livro de 140 px de largura). */
+.book {
+  display: block;
   width: 100%;
-  aspect-ratio: 2 / 3;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 11cqw var(--cover-glow)) drop-shadow(0 7cqw 7cqw rgba(22, 32, 59, 0.25));
+}
+
+/* Área do título, entre o arco e a estrela, por dentro da moldura:
+   x de 28 a 116 e y de 42 a 154 nas unidades do desenho. */
+.titleArea {
+  position: absolute;
+  left: 18.67cqw;
+  top: 28cqw;
+  width: 58.67cqw;
+  height: 74.67cqw;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7.5cqw;
-  padding: 13cqw 10cqw;
-  /* Lombada mais escura à esquerda e cantos de livro. */
-  border-radius: 3px 6px 6px 3px;
-  background: var(--cover-bg);
-  color: var(--cover-ink);
-  box-shadow:
-    inset 2.5cqw 0 0 rgba(0, 0, 0, 0.18),
-    0 18px 34px rgba(50, 38, 25, 0.18);
+  gap: 6cqw;
 }
 
-/* Moldura fina por dentro da capa. */
-.frame {
-  position: absolute;
-  inset: 5.8cqw 5cqw 5.8cqw 7.5cqw;
-  border: 1px solid color-mix(in srgb, var(--cover-ink) 32%, transparent);
-}
-
+/* Filete acima e abaixo do título (40 unidades de largura). */
 .rule {
-  width: 13cqw;
+  flex: none;
+  width: 26.67cqw;
   height: 1px;
   background: var(--cover-ink);
 }
@@ -45,15 +47,24 @@
 .title {
   max-width: 100%;
   font-family: var(--font-serif);
-  font-size: 10.8cqw;
+  font-size: 11.33cqw; /* 17 unidades, como no design */
   line-height: 1.15;
   text-align: center;
+  color: var(--cover-title);
   overflow-wrap: break-word;
-  /* Título muito longo: no máximo 6 linhas, terminando com "…". */
+  /* Linhas de tamanhos parecidos, em vez de uma cheia e uma com uma palavra só. */
+  text-wrap: balance;
+  /* Título muito longo: no máximo 4 linhas, terminando com "…". */
   display: -webkit-box;
-  -webkit-line-clamp: 6;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Título longo: 14 unidades e até 5 linhas. */
+.long {
+  font-size: 9.33cqw;
+  -webkit-line-clamp: 5;
 }
 
 .untitled {
