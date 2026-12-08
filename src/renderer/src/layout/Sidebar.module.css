@@ -83,24 +83,6 @@
   color: var(--color-text-muted);
 }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 10px;
-}
-
-.brandLogo {
-  display: flex;
-  color: var(--color-accent);
-}
-
-.brandName {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-weight: 500;
-}
-
 .nav {
   display: flex;
   flex-direction: column;
@@ -153,109 +135,8 @@
   font-weight: 600;
 }
 
-/* Seção HUMORES (design: Commonplace.dc.html): itens um pouco mais baixos, sem ícone. */
-.moodItem {
-  height: 28px;
-}
-
-/* Nome comprido não empurra a contagem para fora: corta com "…". */
-.moodItem .itemLabel {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.moodCount {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-}
-
-/* Humor do filtro ativo. aria-current="true" (e não "page"): a tela continua sendo o Commonplace. */
-.moodItem[aria-current='true'] {
-  color: var(--color-accent);
-  background: var(--color-nav-active);
-  box-shadow: inset 3px 0 0 var(--color-gold);
-  font-weight: 600;
-}
-
 .spacer {
   flex: 1;
-}
-
-.localCard {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 10px;
-  background: var(--color-card);
-}
-
-.localTitle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.localText {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--color-text-muted);
-}
-
-/* Backup, dentro do cartão "Só neste computador" */
-.backup {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-border);
-}
-
-.backupWarning {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--color-warning-text);
-}
-
-/* Ação em forma de link, na cor de destaque (design: "Backup settings"). */
-.linkButton {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--color-accent);
-}
-
-.linkButton:hover {
-  text-decoration: underline;
-}
-
-.linkButton:disabled {
-  color: var(--color-text-secondary);
-  cursor: default;
-  text-decoration: none;
-}
-
-.inlineLink {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: inherit;
-  color: var(--color-accent);
-  text-decoration: underline;
-}
-
-.localPath {
-  margin-top: -6px;
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  overflow-wrap: anywhere; /* caminhos longos quebram em qualquer ponto */
-  user-select: text; /* permite copiar o caminho */
 }
 
 /* O rodapé da sidebar do livro: "Guardado neste computador" e o botão de recolher (D4). */

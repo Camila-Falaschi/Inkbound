@@ -1,5 +1,4 @@
 import { FRAGMENT_KINDS, type Fragment, type FragmentInput, type FragmentKind } from '../../../../shared/library-data'
-import { CloseIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useLibraryData } from '../library/LibraryDataProvider'
@@ -15,12 +14,12 @@ import styles from './CommonplaceScreen.module.css'
 // fragmento, os filtros por tipo e os papéis em grade, os mais novos primeiro.
 // Fica dentro da LibraryDataScreen, que só mostra o mural quando o banco abriu bem.
 //
-// Dois filtros que se somam: o tipo (os botões em cima do mural) e o humor (seção
-// HUMORES da sidebar). Os dois vêm da rota (ver filters.ts); mudar um filtro troca
-// a rota sem criar um passo no Alt+←.
+// Dois filtros que se somam: o tipo (os botões em cima do mural) e o humor (a fileira
+// HUMORES logo abaixo; até o V3 ficava na sidebar). Os dois vêm da rota (ver filters.ts);
+// mudar um filtro troca a rota sem criar um passo no Alt+←.
 
 export function CommonplaceScreen({ filters }: { filters: CommonplaceFilters }) {
-  const { reload } = useLibraryData()
+  const { state, reload } = useLibraryData()
   const { navigate, replace } = useNavigation()
   const showToast = useToast()
   const { list, load, change } = useFragments()
@@ -29,9 +28,18 @@ export function CommonplaceScreen({ filters }: { filters: CommonplaceFilters }) 
     replace(wallRoute({ ...filters, kind }))
   }
 
-  function clearMood() {
-    replace(wallRoute({ ...filters, mood: null }))
+  // Clicar num humor filtra por ele; clicar de novo no humor escolhido tira o filtro.
+  function toggleMood(mood: string) {
+    replace(wallRoute({ ...filters, mood: mood === filters.mood ? null : mood }))
   }
+
+  // Os humores em uso, os mais usados primeiro, com quantos fragmentos têm cada um.
+  // Se o humor escolhido não está mais em uso, ele continua na fileira para poder sair dele.
+  const moods = state.status === 'ok' ? state.counts.moods : []
+  const moodChips =
+    filters.mood && !moods.some(({ name }) => name === filters.mood)
+      ? [...moods, { name: filters.mood, count: 0 }]
+      : moods
 
   // Se um filtro esconderia o fragmento, sai dele: guardar e não ver nada confunde.
   function keepVisible(fragment: Fragment) {
@@ -112,19 +120,25 @@ export function CommonplaceScreen({ filters }: { filters: CommonplaceFilters }) 
               onClick={() => setKind(kind)}
             />
           ))}
-          {filters.mood && (
-            <span className={styles.moodFilter}>
-              Humor: {filters.mood}
-              <button
-                type="button"
-                className={styles.moodClear}
-                aria-label="Tirar o filtro de humor"
-                onClick={clearMood}
-              >
-                <CloseIcon />
-              </button>
-            </span>
-          )}
+        </div>
+      )}
+
+      {/* Os humores (só quando há fragmentos com humor). */}
+      {fragments.length > 0 && moodChips.length > 0 && (
+        <div role="group" aria-label="Filtrar por humor" className={styles.moods}>
+          <span className={styles.moodsLabel}>Humores</span>
+          {moodChips.map(({ name, count }) => (
+            <button
+              key={name}
+              type="button"
+              className={styles.mood}
+              aria-pressed={name === filters.mood}
+              onClick={() => toggleMood(name)}
+            >
+              {name}
+              {count > 0 && <span className={styles.moodCount}>{count}</span>}
+            </button>
+          ))}
         </div>
       )}
 

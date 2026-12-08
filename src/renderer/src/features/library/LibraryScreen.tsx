@@ -3,8 +3,6 @@ import { Button } from '../../components/Button'
 import { PlusIcon } from '../../components/icons'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { FragmentOfTheDay } from '../commonplace/FragmentOfTheDay'
-import { AppearanceSection } from './AppearanceSection'
-import { GrammarSection } from './GrammarSection'
 import { BookCard, NewBookCard, UnreadableBookCard } from './BookCard'
 import { useLibrary } from './LibraryProvider'
 import styles from './LibraryScreen.module.css'
@@ -87,11 +85,6 @@ export function LibraryScreen() {
           <NewBookCard onClick={openNewBook} />
         </section>
       )}
-
-      {/* O tema e a cor de destaque do app (D6). */}
-      <AppearanceSection />
-      {/* O corretor gramatical (G1): instalado? ligado? e um teste. */}
-      <GrammarSection />
     </div>
   )
 }

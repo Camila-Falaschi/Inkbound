@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { ACCENTS, type Accent } from '../../../../shared/api'
 import { useToast } from '../../components/Toast'
 import { applyAccent, useCurrentTheme } from '../../lib/appearance'
-import styles from './AppearanceSection.module.css'
+import styles from './Settings.module.css'
 
-// "Aparência" no fim da tela Meus livros (D6): o tema (Claro | Escuro; o Ctrl+Shift+D
-// continua valendo) e a cor de destaque (as quatro do design de dezembro). Vale para o app inteiro
-// e fica nas configurações. A cor muda na hora, antes de a configuração ser gravada.
+// "Aparência" na tela Configurações (D6; até o V3 ficava no fim de Meus livros): o tema
+// (Claro | Escuro; o Ctrl+Shift+D continua valendo) e a cor de destaque (as quatro do design
+// de dezembro). Vale para o app inteiro e fica nas configurações. A cor muda na hora, antes
+// de a configuração ser gravada.
 
 const ACCENT_NAMES: Record<Accent, string> = {
   navy: 'Azul-marinho',

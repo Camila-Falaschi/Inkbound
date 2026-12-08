@@ -233,7 +233,7 @@ export function registerIpcHandlers(context: IpcContext): void {
     return theme
   })
 
-  // Aparência (D6): o tema e a cor de destaque, escolhidos em Meus livros.
+  // Aparência (D6): o tema e a cor de destaque, escolhidos na tela Configurações.
   ipcMain.handle('appearance:get', (): Appearance => ({ theme: currentTheme(), accent: context.settings.accent }))
 
   ipcMain.handle('theme:set', (_event, theme: unknown): Theme => {

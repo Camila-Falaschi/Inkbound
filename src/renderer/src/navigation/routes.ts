@@ -9,13 +9,16 @@ import type { NoteFilter } from '../features/notes/notes'
 export type Route =
   | { name: 'library' }
   | { name: 'new-book' }
+  // Backup e Configurações (Aparência e Corretor): telas do trilho, fora de qualquer livro.
+  | { name: 'backup' }
+  | { name: 'settings' }
   // Stories Board e Commonplace: seções da biblioteca, fora de qualquer livro.
   // fromFragment: "Guardar como quest" — abre o formulário de seed nova a partir desse fragmento.
   | { name: 'seeds'; fromFragment?: string }
   // O conto de uma seed ("Pegue essa quest"): ocupa a janela toda, sem sidebar.
   | { name: 'seed-story'; seedId: string }
   // Commonplace. Os filtros ficam na rota (assim a leitura usa os mesmos do mural):
-  // kind = só um tipo (sem = Tudo); mood = só um humor (seção HUMORES da sidebar).
+  // kind = só um tipo (sem = Tudo); mood = só um humor (fileira HUMORES do mural).
   | { name: 'commonplace'; kind?: FragmentKind; mood?: string }
   // Leitura: um fragmento por vez, com os filtros do mural. fragmentId: por onde começar.
   | { name: 'commonplace-reading'; kind?: FragmentKind; mood?: string; fragmentId?: string }

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { GrammarStatus } from '../../../../shared/grammar'
-import styles from './AppearanceSection.module.css'
+import styles from './Settings.module.css'
 
-// "Corretor gramatical" no fim de Meus livros (G1): se ele está instalado e ligado, e um
-// botão para testar. O corretor em si aparece no manuscrito (G2). Ele fica em
+// "Corretor gramatical" na tela Configurações (G1; até o V3 ficava no fim de Meus livros):
+// se ele está instalado e ligado, e um botão para testar. O corretor em si aparece no manuscrito (G2). Ele fica em
 // D:\Inkbound\Corretor, fora do app, e só liga na primeira revisão.
 
 /** Uma frase com erro de propósito, para o teste achar alguma coisa. */

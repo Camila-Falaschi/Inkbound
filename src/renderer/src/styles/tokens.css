@@ -53,6 +53,15 @@
   --gradient-gold: linear-gradient(135deg, #7a5a22, #ebd08c 30%, #a97d2f 55%, #f5e3ae 75%, #8c6626);
   --gradient-silver: linear-gradient(135deg, #6b7889, #eef2f7 30%, #97a6b8 55%, #f8fafc 75%, #7c8a9c);
 
+  /* Trilho das telas de navegação (Meus livros, Stories Board...): azul-marinho fixo,
+     não muda com a cor de destaque, com aros dourados nos botões. */
+  --color-rail: #1e2a4a;
+  --color-rail-icon: #c9cfdd;
+  --color-rail-ring: rgba(217, 178, 102, 0.35); /* aro dos botões e borda do trilho */
+  --color-rail-active: #d9b266; /* aro do botão da tela atual */
+  --color-rail-active-icon: #f2dfa6;
+  --gradient-rail-monogram: linear-gradient(100deg, #9c722a 0%, #f2dfa6 40%, #b88a3a 70%, #fff1c9 100%);
+
   /* Cartão creme com a borda dourada fina por dentro (Commonplace, comentários...). */
   --shadow-gold-edge:
     inset 0 0 0 4px var(--color-paper), inset 0 0 0 5px var(--color-gold-edge), 0 6px 16px rgba(60, 45, 30, 0.06);
@@ -138,6 +147,7 @@
     --color-gold: #c9a55c;
     --color-label: #d9b266;
     --texture-paper: none; /* a textura é só dos fundos claros */
+    --color-rail: #0e1527; /* derivado: um pouco mais escuro que o fundo, como a barra de título */
     --shadow-gold-edge:
       inset 0 0 0 4px var(--color-paper), inset 0 0 0 5px rgba(217, 178, 102, 0.22), 0 6px 16px rgba(0, 0, 0, 0.2);
 

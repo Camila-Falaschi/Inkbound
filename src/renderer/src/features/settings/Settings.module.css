@@ -1,4 +1,7 @@
-/* "Aparência" (D6), no fim de Meus livros: discreta, separada da estante por uma linha. */
+/*
+  Seções das telas Configurações e Backup (Aparência, Corretor, Backup...): um rótulo
+  em maiúsculas e linhas de "nome  valor", separadas umas das outras por uma linha.
+*/
 
 .section {
   display: flex;
@@ -96,4 +99,55 @@
 
 .hint[data-tone='error'] {
   color: var(--color-error);
+}
+
+/* A página (Configurações e Backup): título e frase como os de Meus livros. */
+.screen {
+  max-width: 820px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 56px 72px 40px;
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pageTitle {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.tagline {
+  max-width: 600px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* Uma pasta (D:\Inkbound\Livros): caminhos longos quebram em qualquer ponto e dá para copiar. */
+.path {
+  font-size: 13.5px;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.warning {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--color-warning-text);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }

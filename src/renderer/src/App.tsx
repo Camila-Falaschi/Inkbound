@@ -27,9 +27,11 @@ import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
 import { SeedsScreen } from './features/seeds/SeedsScreen'
 import { StoryScreen } from './features/seeds/StoryScreen'
+import { BackupScreen } from './features/settings/BackupScreen'
+import { SettingsScreen } from './features/settings/SettingsScreen'
 import { AppShell } from './layout/AppShell'
 import { BookSidebar } from './layout/BookSidebar'
-import { LibrarySidebar } from './layout/LibrarySidebar'
+import { Rail } from './layout/Rail'
 import { defaultLabel, findPath } from './lib/structure'
 import { useSavedAccent } from './lib/appearance'
 import { useThemeShortcut } from './lib/useThemeShortcut'
@@ -55,25 +57,38 @@ export function App() {
 }
 
 // Escolhe a tela de acordo com a rota atual.
+// As telas de navegação (fora de um livro) têm o trilho azul à esquerda (V3).
 function CurrentScreen() {
   const { route } = useNavigation()
 
   switch (route.name) {
     case 'library':
       return (
-        <AppShell title="Biblioteca" sidebar={<LibrarySidebar />}>
+        <AppShell title="Biblioteca" sidebar={<Rail />}>
           <LibraryScreen />
         </AppShell>
       )
     case 'new-book':
       return (
-        <AppShell title="Novo livro" sidebar={<LibrarySidebar />}>
+        <AppShell title="Novo livro" sidebar={<Rail />}>
           <NewBookScreen />
+        </AppShell>
+      )
+    case 'backup':
+      return (
+        <AppShell title="Backup" sidebar={<Rail />}>
+          <BackupScreen />
+        </AppShell>
+      )
+    case 'settings':
+      return (
+        <AppShell title="Configurações" sidebar={<Rail />}>
+          <SettingsScreen />
         </AppShell>
       )
     case 'seeds':
       return (
-        <AppShell title="Stories Board" sidebar={<LibrarySidebar />}>
+        <AppShell title="Stories Board" sidebar={<Rail />}>
           <SeedsScreen fromFragment={route.fromFragment ?? null} />
         </AppShell>
       )
@@ -88,7 +103,7 @@ function CurrentScreen() {
     case 'commonplace': {
       const filters = { kind: route.kind ?? null, mood: route.mood ?? null }
       return (
-        <AppShell title="Commonplace" sidebar={<LibrarySidebar />}>
+        <AppShell title="Commonplace" sidebar={<Rail />}>
           <LibraryDataScreen
             title="Commonplace"
             tagline="Fragmentos que ainda não pertencem a lugar nenhum."

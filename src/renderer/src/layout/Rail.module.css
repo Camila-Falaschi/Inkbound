@@ -1,0 +1,71 @@
+/* Trilho azul das telas de navegação, com as medidas do design (Library.dc.html). */
+.rail {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 0;
+  background: var(--color-rail);
+  /* Fio dourado na borda da direita. */
+  box-shadow: inset -1px 0 0 var(--color-rail-ring);
+  overflow-y: auto;
+  user-select: none;
+}
+
+/* O "I" de Inkbound: letra itálica com o dourado em degradê. */
+.monogram {
+  margin-bottom: 18px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 30px;
+  line-height: 1;
+  background: var(--gradient-rail-monogram);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Botão redondo de 48 px com aro dourado fino. */
+.button {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--color-rail-ring);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-rail-icon);
+  transition:
+    color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+
+.button:hover {
+  border-color: var(--color-rail-active);
+  color: var(--color-rail-active-icon);
+}
+
+/* Botão da tela atual: aro mais forte e um brilho dourado. */
+.button[aria-current='page'] {
+  border: 1.5px solid var(--color-rail-active);
+  box-shadow:
+    0 0 14px rgba(217, 178, 102, 0.55),
+    inset 0 0 10px rgba(217, 178, 102, 0.25);
+  color: var(--color-rail-active-icon);
+}
+
+/* O contorno do teclado padrão é da cor de destaque, que some no azul do trilho. */
+.button:focus-visible {
+  outline: 2px solid var(--color-rail-active-icon);
+  outline-offset: 3px;
+}
+
+.spacer {
+  flex: 1;
+}
