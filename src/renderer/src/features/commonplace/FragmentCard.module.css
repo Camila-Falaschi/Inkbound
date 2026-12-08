@@ -8,6 +8,8 @@
   background: var(--color-paper);
   border: 1px solid var(--color-border-subtle);
   border-radius: 4px;
+  /* Borda dourada fina por dentro (design de dezembro). */
+  box-shadow: var(--shadow-gold-edge);
 }
 
 /* Escondido pelo filtro ("display: flex" acima venceria o atributo hidden). */
@@ -20,7 +22,8 @@
 .card:focus-within,
 .card[data-editing] {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+  box-shadow: var(--shadow-gold-edge),
+    0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
 /* A borda verde já mostra a seleção: sem o contorno de foco geral. */

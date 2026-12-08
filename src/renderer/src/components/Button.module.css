@@ -12,6 +12,8 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-weight: 600;
+  /* O anel dourado fino por dentro (design de dezembro). */
+  box-shadow: inset 0 0 0 1px var(--color-gold-ring);
 }
 
 /* Misturar o destaque com a cor do texto escurece o botão no tema claro

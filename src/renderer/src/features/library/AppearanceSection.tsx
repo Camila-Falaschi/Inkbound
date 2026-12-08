@@ -5,13 +5,18 @@ import { applyAccent, useCurrentTheme } from '../../lib/appearance'
 import styles from './AppearanceSection.module.css'
 
 // "Aparência" no fim da tela Meus livros (D6): o tema (Claro | Escuro; o Ctrl+Shift+D
-// continua valendo) e a cor de destaque (as quatro do design). Vale para o app inteiro
+// continua valendo) e a cor de destaque (as quatro do design de dezembro). Vale para o app inteiro
 // e fica nas configurações. A cor muda na hora, antes de a configuração ser gravada.
 
-const ACCENT_NAMES: Record<Accent, string> = { green: 'Verde', clay: 'Terracota', blue: 'Azul', ochre: 'Ocre' }
+const ACCENT_NAMES: Record<Accent, string> = {
+  navy: 'Azul-marinho',
+  clay: 'Terracota',
+  teal: 'Verde-petróleo',
+  violet: 'Violeta'
+}
 
 // As cores das bolinhas (as do tema claro do design, para mostrar a cor em si).
-const SWATCHES: Record<Accent, string> = { green: '#3f6b5b', clay: '#8a4b3c', blue: '#3d5a80', ochre: '#6b5b2e' }
+const SWATCHES: Record<Accent, string> = { navy: '#1e2a4a', clay: '#7a3e2e', teal: '#2f4a43', violet: '#5b4a8a' }
 
 export function AppearanceSection() {
   const showToast = useToast()
@@ -22,7 +27,7 @@ export function AppearanceSection() {
     void window.inkbound
       .getAppearance()
       .then((appearance) => setAccent(appearance.accent))
-      .catch(() => setAccent('green'))
+      .catch(() => setAccent('navy'))
   }, [])
 
   async function chooseAccent(next: Accent) {

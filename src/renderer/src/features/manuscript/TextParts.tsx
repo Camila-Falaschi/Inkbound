@@ -72,7 +72,7 @@ export const proseClass = styles.prose ?? ''
 
 /**
  * Começo da folha, no idioma do texto: "CAPÍTULO 1" ou "CHAPTER 1", o título do
- * capítulo e, quando as cenas aparecem, a linha da cena.
+ * capítulo, o losango dourado e, quando as cenas aparecem, a linha da cena.
  */
 export function PaperHeading({ path, language }: { path: StructureNode[]; language: Language }) {
   const chapter = path.find((node) => node.kind === 'chapter')
@@ -82,12 +82,28 @@ export function PaperHeading({ path, language }: { path: StructureNode[]; langua
     <>
       {chapter && <div className={styles.chapterLabel}>{paperLabel(chapter, language).toUpperCase()}</div>}
       {chapter?.title && <h1 className={styles.chapterTitle}>{chapter.title}</h1>}
+      {chapter && <ChapterOrnament />}
       {!sceneHidden && (
         <p className={styles.sceneTitle}>
           {scene.title ? `${paperLabel(scene, language)} · ${scene.title}` : paperLabel(scene, language)}
         </p>
       )}
     </>
+  )
+}
+
+/**
+ * O losango dourado embaixo do título do capítulo (design de dezembro: é o único
+ * enfeite da área de escrita). Dois fios finos, duas bolinhas e o losango no meio.
+ */
+function ChapterOrnament() {
+  return (
+    <svg className={styles.chapterOrnament} width="120" height="14" viewBox="0 0 120 14" aria-hidden="true">
+      <path d="M4 7 L50 6.5 L50 7.5 Z M116 7 L70 6.5 L70 7.5 Z" />
+      <path d="M60 1 L66 7 L60 13 L54 7 Z" />
+      <circle cx="46" cy="7" r="1.4" />
+      <circle cx="74" cy="7" r="1.4" />
+    </svg>
   )
 }
 

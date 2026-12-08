@@ -113,7 +113,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.09em;
-  color: var(--color-text-secondary);
+  color: var(--color-label);
 }
 
 .item {
@@ -144,10 +144,12 @@
   font-weight: 500;
 }
 
-/* Item da tela atual: texto e fundo na cor de destaque. */
+/* Item da tela atual: texto na cor de destaque, fundo dourado claro e o marcador
+   dourado de 3 px à esquerda (design de dezembro). */
 .item[aria-current='page'] {
   color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 11%, var(--color-surface));
+  background: var(--color-nav-active);
+  box-shadow: inset 3px 0 0 var(--color-gold);
   font-weight: 600;
 }
 
@@ -171,7 +173,8 @@
 /* Humor do filtro ativo. aria-current="true" (e não "page"): a tela continua sendo o Commonplace. */
 .moodItem[aria-current='true'] {
   color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 11%, var(--color-surface));
+  background: var(--color-nav-active);
+  box-shadow: inset 3px 0 0 var(--color-gold);
   font-weight: 600;
 }
 

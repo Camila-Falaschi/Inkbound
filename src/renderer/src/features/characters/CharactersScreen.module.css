@@ -95,7 +95,7 @@
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: var(--color-label);
 }
 
 .groupLabel:first-child {

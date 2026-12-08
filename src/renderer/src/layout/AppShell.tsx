@@ -10,17 +10,19 @@ interface AppShellProps {
   panel?: React.ReactNode
   /** Conteúdo da área central. */
   children: React.ReactNode
+  /** Tela de escrita (Manuscrito, Brainstorm): sem a textura de papel no fundo. */
+  writing?: boolean
 }
 
 // Esqueleto comum a todas as telas do design:
 // barra de título em cima; sidebar, área central e painel lado a lado.
-export function AppShell({ title, sidebar, panel, children }: AppShellProps) {
+export function AppShell({ title, sidebar, panel, children, writing = false }: AppShellProps) {
   return (
     <div className={styles.shell}>
       <TitleBar subtitle={title} />
       <div className={styles.body}>
         {sidebar}
-        <main className={styles.main}>{children}</main>
+        <main className={writing ? styles.main : `${styles.main} ${styles.textured}`}>{children}</main>
         {panel && (
           <aside aria-label="Contexto" className={styles.panel}>
             {panel}

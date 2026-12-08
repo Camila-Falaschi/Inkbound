@@ -9,14 +9,15 @@ import type { Theme } from '../shared/api'
 export const TITLE_BAR_HEIGHT = 36
 
 // Cores da área dos botões nativos (minimizar, maximizar, fechar), iguais ao design.
-// A altura é 1 px menor que a barra para não cobrir a linha de borda de baixo.
+// A altura é 2 px menor que a barra para não cobrir as linhas de baixo: o fio dourado
+// e a borda (ver TitleBar.module.css).
 const TITLE_BAR_OVERLAY = {
-  light: { color: '#EDE7DC', symbolColor: '#4A443D', height: TITLE_BAR_HEIGHT - 1 },
-  dark: { color: '#171512', symbolColor: '#CFC7BA', height: TITLE_BAR_HEIGHT - 1 }
+  light: { color: '#EAE2D0', symbolColor: '#3A4360', height: TITLE_BAR_HEIGHT - 2 },
+  dark: { color: '#0E1527', symbolColor: '#CDD3E0', height: TITLE_BAR_HEIGHT - 2 }
 } as const
 
 // Fundo da janela antes de a tela desenhar (evita um clarão branco ao abrir).
-const WINDOW_BACKGROUND = { light: '#F4F0E8', dark: '#1E1C19' } as const
+const WINDOW_BACKGROUND = { light: '#F3EDE1', dark: '#121A2E' } as const
 
 export function currentTheme(): Theme {
   return nativeTheme.shouldUseDarkColors ? 'dark' : 'light'

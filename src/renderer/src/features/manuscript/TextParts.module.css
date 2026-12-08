@@ -86,7 +86,7 @@
   font-size: 11.5px;
   font-weight: 600;
   letter-spacing: 0.16em;
-  color: var(--color-accent);
+  color: var(--color-label);
 }
 
 /* H1 do capítulo: Literata 34 / 500 */
@@ -97,6 +97,13 @@
   line-height: 1.2;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+}
+
+/* O losango dourado embaixo do título do capítulo (o desenho fica no TextParts.tsx). */
+.chapterOrnament {
+  display: block;
+  margin-top: 14px;
+  fill: var(--color-gold);
 }
 
 .sceneTitle {

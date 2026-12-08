@@ -14,31 +14,54 @@
   --font-serif: 'Literata Variable', Georgia, serif;
   --font-ui: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
 
-  /* Superfícies */
-  --color-bg: #f4f0e8; /* fundo geral */
-  --color-surface: #ede7dc; /* sidebar */
-  --color-titlebar: #ede7dc; /* barra de título */
-  --color-paper: #fbf9f4; /* página do manuscrito, cartões */
-  --color-paper-reference: #f1ece2; /* folha só para consultar: o Brainstorm ao lado do manuscrito */
-  --color-panel: #f8f5ef; /* painel contextual */
-  --color-card: #e6dfd2; /* cartão discreto dentro da sidebar */
-  --color-input: #fffdf8; /* campos de formulário */
-  --color-hover: #e3dccf; /* item sob o mouse */
-  --color-chip: #eae3d6; /* abas, etiquetas */
+  /* Superfícies (visual de dezembro: papel creme) */
+  --color-bg: #f3ede1; /* fundo geral */
+  --color-surface: #eae2d0; /* sidebar */
+  --color-titlebar: #eae2d0; /* barra de título */
+  --color-paper: #fcf9f2; /* página do manuscrito, cartões */
+  --color-paper-reference: #efe7d8; /* folha só para consultar: o Brainstorm ao lado do manuscrito */
+  --color-panel: #f8f3e8; /* painel contextual */
+  --color-card: #e6dcc6; /* cartão discreto dentro da sidebar */
+  --color-input: #fffcf5; /* campos de formulário */
+  --color-hover: #e4dbc9; /* item sob o mouse */
+  --color-chip: #ece3cf; /* abas, etiquetas */
 
-  /* Texto */
-  --color-text: #2a2622;
-  --color-text-muted: #4a443d; /* itens de navegação */
-  --color-text-secondary: #6b6359; /* legendas, rótulos */
+  /* Texto: tinta azul-marinho */
+  --color-text: #1e2a4a;
+  --color-text-muted: #3a4360; /* itens de navegação */
+  --color-text-secondary: #5a6078; /* legendas, rótulos */
 
   /* Bordas */
-  --color-border: #ddd5c7;
-  --color-border-subtle: #e4dcce;
-  --color-border-strong: #c9bfae; /* bordas tracejadas */
+  --color-border: #ddd0b6;
+  --color-border-subtle: #e6dcc6;
+  --color-border-strong: #c9b990; /* bordas tracejadas */
 
-  /* Cor de destaque (personalizável no futuro) */
-  --color-accent: #3f6b5b;
+  /* Cor de destaque (escolhida em Aparência; sem escolha, azul-marinho) */
+  --color-accent: #1e2a4a;
   --color-on-accent: #ffffff; /* texto sobre o destaque */
+
+  /*
+    Dourado e prata (HANDOFF, "Visual direction"): dourado = vivo, escolhido, ativo;
+    prata = arquivado. Só em detalhes: nunca no texto que está sendo escrito.
+  */
+  --color-gold: #b08a3e; /* marcador do item ativo, losango do capítulo */
+  --color-label: #8e6420; /* rótulos em maiúsculas ("CAPÍTULO 1", "BIBLIOTECA") */
+  --color-gold-ring: rgba(217, 178, 102, 0.75); /* anel fino do botão principal */
+  --color-gold-line: rgba(176, 138, 62, 0.55); /* fio embaixo da barra de título */
+  --color-gold-edge: rgba(201, 165, 92, 0.38); /* borda dourada de dentro dos cartões */
+  --color-nav-active: color-mix(in srgb, #c9a55c 16%, var(--color-surface)); /* fundo do item ativo */
+  --gradient-gold: linear-gradient(135deg, #7a5a22, #ebd08c 30%, #a97d2f 55%, #f5e3ae 75%, #8c6626);
+  --gradient-silver: linear-gradient(135deg, #6b7889, #eef2f7 30%, #97a6b8 55%, #f8fafc 75%, #7c8a9c);
+
+  /* Cartão creme com a borda dourada fina por dentro (Commonplace, comentários...). */
+  --shadow-gold-edge:
+    inset 0 0 0 4px var(--color-paper), inset 0 0 0 5px var(--color-gold-edge), 0 6px 16px rgba(60, 45, 30, 0.06);
+
+  /*
+    Textura de papel nos fundos claros (o mesmo ruído do design: feTurbulence num SVG
+    de 240 px, repetido). Não entra na área de escrita (ver AppShell, "writing").
+  */
+  --texture-paper: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .34  0 0 0 0 .22  .13 0 0 0 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* Estados */
   --color-warning: #b7791f;
@@ -60,8 +83,8 @@
   --color-backdrop: rgba(50, 38, 25, 0.35);
 
   /* Stories Board: a cortiça e o alfinete dos papéis (StorySeeds.dc.html) */
-  --color-board: #e9e2d5;
-  --color-pin: #9c8a6e;
+  --color-board: #e8dfcc;
+  --color-pin: #a08550;
 
   /* Tipos de comentário (HANDOFF.md, "Comment types") */
   --color-comment-general: #9c9182;
@@ -89,41 +112,48 @@
   :root {
     color-scheme: dark;
 
-    --color-bg: #1e1c19;
-    --color-surface: #1a1815;
-    --color-titlebar: #171512;
-    --color-paper: #27241f;
-    --color-paper-reference: #23201c; /* derivado: entre o fundo e a folha */
-    --color-panel: #211f1b;
-    --color-card: #221f1b;
-    --color-input: #221f1b; /* derivado: o design não mostra campos no escuro */
-    --color-hover: #2a2723;
-    --color-chip: #262320;
+    /* Noite azul-marinho com dourado (HANDOFF; "derivado" = o design não mostra) */
+    --color-bg: #121a2e;
+    --color-surface: #0e1527;
+    --color-titlebar: #0e1527;
+    --color-paper: #1a2440;
+    --color-paper-reference: #16203a; /* derivado: entre o fundo e a folha */
+    --color-panel: #16203a;
+    --color-card: #16203a;
+    --color-input: #16203a; /* derivado */
+    --color-hover: #1f2a48; /* derivado */
+    --color-chip: #1c2643; /* derivado */
 
-    --color-text: #e9e3d7;
-    --color-text-muted: #cfc7ba;
-    --color-text-secondary: #aba294;
+    --color-text: #ece7dc;
+    --color-text-muted: #cdd3e0; /* derivado */
+    --color-text-secondary: #a9b2c8;
 
-    --color-border: #2e2b26;
-    --color-border-subtle: #33302b;
-    --color-border-strong: #4a453e; /* derivado */
+    --color-border: #2a3555;
+    --color-border-subtle: #243050; /* derivado */
+    --color-border-strong: #3b4870; /* derivado */
 
-    --color-accent: #8fbba8;
-    --color-on-accent: #142019;
+    --color-accent: #d9b266;
+    --color-on-accent: #121a2e;
+
+    --color-gold: #c9a55c;
+    --color-label: #d9b266;
+    --texture-paper: none; /* a textura é só dos fundos claros */
+    --shadow-gold-edge:
+      inset 0 0 0 4px var(--color-paper), inset 0 0 0 5px rgba(217, 178, 102, 0.22), 0 6px 16px rgba(0, 0, 0, 0.2);
 
     --color-warning: #d9a55a;
     --color-warning-text: #d9a55a;
     --color-error: #e08a78;
     --color-success: #8cc29a;
 
-    --color-toast-bg: #36322d; /* derivado: um pouco mais claro que o fundo escuro */
-    --color-toast-action: #57504a; /* derivado */
+    --color-toast-bg: #26314f; /* derivado: um pouco mais claro que o fundo escuro */
+    --color-toast-action: #3a4670; /* derivado */
 
     --color-danger: #c0503d; /* derivado: o design não mostra este botão no escuro */
     --color-backdrop: rgba(0, 0, 0, 0.5);
 
-    --color-board: #171512; /* derivado: mais escuro que o fundo, para os papéis se destacarem */
-    --color-pin: #7d6f5a; /* derivado */
+    --color-board: #0e1527; /* derivado: mais escuro que o fundo, para os papéis se destacarem */
+    --color-pin: #8e7a4e; /* derivado */
 
     /* derivados: as mesmas cores, mais claras, para aparecer no fundo escuro */
     --color-comment-general: #b3a999;
@@ -133,50 +163,52 @@
     --color-comment-research: #8aa6cc;
 
     /* derivados: a lista entre a sidebar e o fundo; círculos escuros com a letra clara */
-    --color-list: #1c1a17;
-    --color-avatar-1-bg: #463e31;
+    --color-list: #101830;
+    --color-avatar-1-bg: #3a3a3c;
     --color-avatar-1-text: #e3d2b2;
-    --color-avatar-2-bg: #383e33;
+    --color-avatar-2-bg: #2e3a3e;
     --color-avatar-2-text: #c9d4bd;
-    --color-avatar-3-bg: #463733;
+    --color-avatar-3-bg: #3a3140;
     --color-avatar-3-text: #e6c8be;
-    --color-avatar-4-bg: #333944;
+    --color-avatar-4-bg: #2a3550;
     --color-avatar-4-text: #c3cde3;
-    --color-avatar-5-bg: #413641;
+    --color-avatar-5-bg: #363252;
     --color-avatar-5-text: #dccbd8;
   }
 }
 
 /*
-  Cor de destaque escolhida (D6; as quatro do design, com a versão de cada uma para o
-  tema escuro). Sem escolha (ou "green"), valem as de cima. A escolha vem do processo
-  principal (configurações) e fica no atributo data-accent da página (lib/appearance.ts).
+  Cor de destaque escolhida (D6, com as quatro do design de dezembro e a versão de cada
+  uma para o tema escuro). Sem escolha (ou "navy"), valem as de cima: azul-marinho no
+  claro, dourado no escuro. A escolha vem do processo principal (configurações) e fica
+  no atributo data-accent da página (lib/appearance.ts).
 */
 :root[data-accent='clay'] {
-  --color-accent: #8a4b3c;
+  --color-accent: #7a3e2e;
 }
 
-:root[data-accent='blue'] {
-  --color-accent: #3d5a80;
+:root[data-accent='teal'] {
+  --color-accent: #2f4a43;
 }
 
-:root[data-accent='ochre'] {
-  --color-accent: #6b5b2e;
+:root[data-accent='violet'] {
+  --color-accent: #5b4a8a;
 }
 
+/* No escuro, as mesmas cores mais claras (derivadas: o design só mostra o dourado). */
 @media (prefers-color-scheme: dark) {
   :root[data-accent='clay'] {
-    --color-accent: #d49a86;
+    --color-accent: #e3a48f;
     --color-on-accent: #2a1712;
   }
 
-  :root[data-accent='blue'] {
-    --color-accent: #93aed1;
-    --color-on-accent: #111a26;
+  :root[data-accent='teal'] {
+    --color-accent: #8fc9bb;
+    --color-on-accent: #10201c;
   }
 
-  :root[data-accent='ochre'] {
-    --color-accent: #c9b27a;
-    --color-on-accent: #221c0c;
+  :root[data-accent='violet'] {
+    --color-accent: #b9a6ff;
+    --color-on-accent: #1c1533;
   }
 }

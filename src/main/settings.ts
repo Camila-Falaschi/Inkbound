@@ -30,7 +30,7 @@ export interface FragmentOfTheDay {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'light',
-  accent: 'green',
+  accent: 'navy',
   backupDir: null,
   lastBackupAt: null,
   readableCopyDir: null,
@@ -67,11 +67,25 @@ export function loadSettings(filePath: string): Settings {
 
 // Confere campo a campo. Um valor inválido não derruba os outros:
 // só aquele campo volta ao padrão.
+/**
+ * As cores de destaque de antes do design de dezembro viram a nova mais parecida. O
+ * verde era a padrão antiga e vira a padrão nova (decidido com a Camila em 2026-12-08).
+ */
+const OLD_ACCENTS: Record<string, Accent> = { green: 'navy', blue: 'navy', ochre: 'clay' }
+
+function parseAccent(value: unknown): Accent {
+  const current = ACCENTS.find((accent) => accent === value)
+  if (current) return current
+  // Object.hasOwn: só as chaves do próprio objeto ("toString" não conta).
+  if (typeof value === 'string' && Object.hasOwn(OLD_ACCENTS, value)) return OLD_ACCENTS[value]!
+  return DEFAULT_SETTINGS.accent
+}
+
 export function parseSettings(data: unknown): Settings {
   const raw = (typeof data === 'object' && data !== null ? data : {}) as Record<string, unknown>
   return {
     theme: raw['theme'] === 'light' || raw['theme'] === 'dark' ? raw['theme'] : DEFAULT_SETTINGS.theme,
-    accent: ACCENTS.find((accent) => accent === raw['accent']) ?? DEFAULT_SETTINGS.accent,
+    accent: parseAccent(raw['accent']),
     backupDir: nonEmptyString(raw['backupDir']),
     lastBackupAt: nonEmptyString(raw['lastBackupAt']),
     readableCopyDir: nonEmptyString(raw['readableCopyDir']),

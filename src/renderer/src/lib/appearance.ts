@@ -7,7 +7,7 @@ import type { Accent, Theme } from '../../../shared/api'
 
 /** Aplica a cor de destaque na página toda. */
 export function applyAccent(accent: Accent): void {
-  if (accent === 'green') delete document.documentElement.dataset['accent']
+  if (accent === 'navy') delete document.documentElement.dataset['accent']
   else document.documentElement.dataset['accent'] = accent
 }
 

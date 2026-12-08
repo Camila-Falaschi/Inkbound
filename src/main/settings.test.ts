@@ -49,7 +49,7 @@ describe('loadSettings', () => {
     writeFileSync(file, '{ "theme": "dark" }', 'utf8')
     expect(loadSettings(file)).toEqual({
       theme: 'dark',
-      accent: 'green',
+      accent: 'navy',
       backupDir: null,
       lastBackupAt: null,
       readableCopyDir: null,
@@ -76,20 +76,29 @@ describe('parseSettings', () => {
   it('valor desconhecido volta ao padrão, sem afetar o resto', () => {
     expect(parseSettings({ theme: 'roxo', accent: 'roxo', backupDir: 'E:\\Backups' })).toEqual({
       theme: 'light',
-      accent: 'green',
+      accent: 'navy',
       backupDir: 'E:\\Backups',
       lastBackupAt: null,
       readableCopyDir: null,
       fragmentOfTheDay: null
     })
-    expect(parseSettings({ theme: 'dark', accent: 'ochre', backupDir: 42, lastBackupAt: '' })).toEqual({
+    expect(parseSettings({ theme: 'dark', accent: 'violet', backupDir: 42, lastBackupAt: '' })).toEqual({
       theme: 'dark',
-      accent: 'ochre',
+      accent: 'violet',
       backupDir: null,
       lastBackupAt: null,
       readableCopyDir: null,
       fragmentOfTheDay: null
     })
+  })
+
+  it('as cores de destaque de antes do design de dezembro viram a nova mais parecida', () => {
+    expect(parseSettings({ accent: 'green' }).accent).toBe('navy') // a padrão antiga vira a padrão nova
+    expect(parseSettings({ accent: 'blue' }).accent).toBe('navy')
+    expect(parseSettings({ accent: 'ochre' }).accent).toBe('clay')
+    expect(parseSettings({ accent: 'clay' }).accent).toBe('clay')
+    expect(parseSettings({ accent: 'teal' }).accent).toBe('teal')
+    expect(parseSettings({ accent: 'toString' }).accent).toBe('navy') // nome de função não vale
   })
 
   it('fragmento do dia: só com data "AAAA-MM-DD" e id', () => {

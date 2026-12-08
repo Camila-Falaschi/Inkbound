@@ -133,6 +133,8 @@ function BookArea({ route }: { route: BookRoute }) {
   useLanguageShortcut()
   const title = state.status === 'ok' ? state.overview.book.title : folderName
   const { viewTitle, screen } = bookView(route, structure.state)
+  // As telas de escrita ficam sem a textura de papel no fundo.
+  const writing = route.view === 'manuscript' || route.view === 'brainstorm'
   // Modo foco (D3): só vale no Manuscrito; saindo dele (Alt+←, Ctrl+K...), desliga.
   const { focusMode, setFocusMode } = structure
   const focusing = focusMode && route.view === 'manuscript'
@@ -141,7 +143,7 @@ function BookArea({ route }: { route: BookRoute }) {
   }, [focusMode, route.view, setFocusMode])
 
   return (
-    <AppShell title={`${title} — ${viewTitle}`} sidebar={focusing ? null : <BookSidebar />}>
+    <AppShell title={`${title} — ${viewTitle}`} sidebar={focusing ? null : <BookSidebar />} writing={writing}>
       {screen}
       {/* Ctrl+K: a busca rápida, em qualquer tela do livro. */}
       <QuickJump />

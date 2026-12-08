@@ -17,6 +17,12 @@
   overflow-y: auto;
 }
 
+/* Textura de papel no fundo (só no tema claro: no escuro, --texture-paper é "none").
+   As telas de escrita ficam lisas: ornamentos nunca entram na área de escrita. */
+.textured {
+  background-image: var(--texture-paper);
+}
+
 .panel {
   flex: 0 0 300px;
   padding: 18px 20px;

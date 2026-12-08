@@ -107,10 +107,10 @@ import type { RichTextDoc } from './rich-text'
 
 export type Theme = 'light' | 'dark'
 
-/** A cor de destaque do app (D6; as quatro do design). */
-export type Accent = 'green' | 'clay' | 'blue' | 'ochre'
+/** A cor de destaque do app (D6, com as quatro do design de dezembro; a primeira é a padrão). */
+export type Accent = 'navy' | 'clay' | 'teal' | 'violet'
 
-export const ACCENTS: readonly Accent[] = ['green', 'clay', 'blue', 'ochre']
+export const ACCENTS: readonly Accent[] = ['navy', 'clay', 'teal', 'violet']
 
 /** O jeito do app: tema e cor de destaque (valem para tudo, ficam nas configurações). */
 export interface Appearance {

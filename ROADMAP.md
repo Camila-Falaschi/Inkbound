@@ -62,6 +62,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | CL2 | Cópia legível no backup, em PDF: um PDF por livro e idioma em "Para ler" ("O Último Dragão (PT).pdf"), montado como livro em A5: folha de rosto, cada parte numa página, cada capítulo começando em página nova com o losango dourado, texto justificado com recuo, negrito/itálico/sublinhado, ilustrações no lugar (com legenda; a que não abre fica escrita) e o número da página; feito no computador pelo pdfkit, com a Literata embutida (src/main/fonts); as linhas são quebradas pelo Inkbound (o pdfkit perdia os espaços em volta do itálico); o build copia o data.trie do unicode-properties para out/main; testes leem o texto do PDF de volta com o unpdf |
 | CL3 | "Salvar uma cópia para ler…": no cartão do backup (todos os livros: "Inkbound para ler 2026-12-08 14h30" com uma pasta por livro e o Stories Board e Commonplace) e na Visão geral (só aquele livro: "O Último Dragão 2026-12-08 14h30" com os arquivos direto); o mesmo exportador do backup, lido direto da biblioteca; a janela do Windows pergunta a pasta (lembra a última; nunca começa em Documentos, que fica no OneDrive); recusa a pasta dos livros e o OneDrive; livro danificado fica de fora e o aviso diz qual; aviso com "Abrir a pasta" (abre só a pasta que acabou de ser salva) |
 | SB | Nome novo do quadro, decidido em 2026-12-08: "Story Seeds" virou Stories Board na interface (sidebar, título, caminho, "← Stories Board", avisos, backup: "Stories Board e Commonplace", "Contos do Stories Board"), e cada papel virou "quest", como no design ("Nova quest", "Sortear uma quest", "Pregar uma quest nova", "Guardar como quest" no Commonplace, "Quest na lixeira.", mensagens de erro); no código, no banco e nas rotas continua "seed" (nada muda nos dados); o estilo "Fragmented" não existia no código |
+| V1 | Visual novo, cores e detalhes: tinta azul-marinho no papel creme (os tokens do HANDOFF, claro e escuro: noite azul-marinho com dourado), fio dourado embaixo da barra de título (também atrás dos botões nativos), botão principal com anel dourado, item ativo da sidebar com fundo dourado claro e marcador dourado de 3 px, rótulos em maiúsculas em dourado ("BIBLIOTECA", "CAPÍTULO 1"), borda dourada fina nos cartões creme (Commonplace, comentários, linha do tempo, aparições do personagem), textura de papel no fundo (menos no Manuscrito e no Brainstorm) e o losango dourado embaixo do título do capítulo; cores de destaque Azul-marinho (padrão), Terracota, Verde-petróleo e Violeta, com as antigas convertidas ao abrir |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -78,7 +79,7 @@ O MVP ficou completo em 2026-10-06.
 9. ~~Corretor gramatical~~ (concluído; detalhado abaixo)
 10. ~~Cópia legível no backup~~ (concluído; detalhado abaixo)
 11. ~~Nome novo do quadro: Stories Board~~ (concluído; o estilo "Fragmented" não chegou a existir no código, nada a tirar)
-12. Visual novo do design de dezembro (cores, trilho de navegação, livros desenhados, ornamentos; telas Início, Estantes, Stories Board, Ornamentos)
+12. Visual novo do design de dezembro (detalhado abaixo)
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
 editor, o histórico é o que protege a escrita. Pelo mesmo motivo, a lixeira vem logo no começo.
@@ -89,6 +90,38 @@ altura do parágrafo 3 do outro) e recolher a sidebar para ganhar espaço. Entra
 Fora por enquanto: "Mover para…" (levar um capítulo para dentro de uma parte, ou uma cena para
 outro capítulo). O livro deve ter só capítulos, e "Mover para cima/baixo" já reordena.
 Se fizer falta, entra junto com o arrastar e soltar na árvore.
+
+---
+
+## Visual novo (design de dezembro)
+
+Decidido com a Camila em 2026-12-08 (HANDOFF.md, "Visual direction (December 2026)"). O claro é
+o tema principal; o escuro continua opcional. Creme com tinta azul-marinho; dourado = vivo,
+escolhido, ativo; prata = arquivado. Céu, selos e ornamentos só nas telas de navegação (Início,
+Estantes, Stories Board, Commonplace, páginas do livro), nunca na área de escrita: o manuscrito
+só ganha um losango dourado embaixo do título de cada capítulo. Nada muda no comportamento além
+do que está na tabela.
+
+| Etapa | O que entra |
+|---|---|
+| V1 | Cores e detalhes no app inteiro: os tokens do HANDOFF (claro e escuro), dourado e prata, textura de papel nos fundos claros, fio dourado embaixo da barra de título, botão principal azul-marinho com anel dourado, marcador dourado no item ativo da navegação, rótulos em maiúsculas dourados, borda dourada fina nos cartões creme; cores de destaque azul-marinho (nova padrão), terracota, verde-petróleo e violeta (quem tinha outra fica com a mais parecida); losango dourado embaixo do título do capítulo |
+| V2 | Livros desenhados em SVG (capa, bloco de páginas, contracapa e fita, com as distâncias fixas do HANDOFF) nas cores de "mundo" do design |
+| V3 | Trilho azul de 84px nas telas de navegação (Início, Estantes, Stories Board, Commonplace, Novo livro · Backup, Configurações); Backup e Configurações viram telas próprias, só com o que já existe; as telas do livro mantêm a sidebar de 256px, com um link "Início" no topo |
+| V4 | Estantes em Meus livros: Em andamento, Concluídos (selo dourado "FIM") e Arquivados (prateleira de prata); a estante fica guardada no arquivo de cada livro (migração nova, vai junto no backup); todos começam em "Em andamento"; mudar pelo menu do livro (botão direito) |
+| V5 | Stories Board com o visual novo: veludo azul com moldura dourada, avisos pregados (alfinete, fita, clipe), selo de cera pela cor do tamanho, caderno da quest escolhida; número da quest ("Nº 07") guardado em cada uma |
+| V6 | Início, a tela que abre o app: céu em aquarela, a semana como constelação (dias em que escreveu, contando a partir de agora), "Continuar escrevendo" (livro, cena e frase onde parou), a estante, a quest do dia e um fragmento do Commonplace |
+
+Ordem: ~~V1~~ → V2 → V3 → V4 → V5 → V6.
+
+Decisões:
+
+- "Ornaments.dc.html" é um kit de enfeites usado nas outras telas, não uma tela do app.
+- Nada a baixar: Literata e Hanken Grotesk já estão no app.
+- Continua fora (decidido em 2026-10-04 e confirmado em 2026-12-08): abas de estado das quests
+  (On the board / Taken / Written / Released) e juntar quests arrastando uma sobre a outra.
+- Arrastar um livro de uma estante para outra fica para depois, se fizer falta.
+- Cores de destaque antigas: Verde (a padrão antiga) e Azul viram Azul-marinho, Ocre vira
+  Terracota (decidido em 2026-12-08).
 
 ---
 

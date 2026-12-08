@@ -243,7 +243,7 @@ export function registerIpcHandlers(context: IpcContext): void {
   })
 
   ipcMain.handle('appearance:set-accent', (_event, accent: unknown): Accent => {
-    const chosen = ACCENTS.find((item) => item === accent) ?? 'green'
+    const chosen = ACCENTS.find((item) => item === accent) ?? 'navy'
     updateSettings(context, { accent: chosen })
     return chosen
   })

@@ -176,7 +176,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-text-secondary);
+  color: var(--color-label);
 }
 
 .row {
@@ -189,6 +189,8 @@
   background: var(--color-paper);
   text-align: left;
   color: var(--color-text);
+  /* Borda dourada fina por dentro (design de dezembro). */
+  box-shadow: var(--shadow-gold-edge);
 }
 
 .row:hover {
@@ -197,7 +199,8 @@
 
 .row[aria-pressed='true'] {
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+  box-shadow: var(--shadow-gold-edge),
+    0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
 .row .dot {
@@ -261,7 +264,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.12em;
-  color: var(--color-text-secondary);
+  color: var(--color-label);
 }
 
 .close {
