@@ -104,7 +104,7 @@ export async function createBackup(
     )
   }
 
-  const { folderName, finalPath } = pickBackupFolder(backupDir, `Inkbound ${localStamp(now)}`)
+  const { folderName, finalPath } = pickNewFolder(backupDir, `Inkbound ${localStamp(now)}`)
   const partialPath = `${finalPath} (incompleto)`
   mkdirSync(partialPath)
 
@@ -299,7 +299,7 @@ async function writeReadableFromCopy(
       const book = getBook(db)
       if (!book) throw new Error('o arquivo não tem as informações do livro')
       // "await" aqui dentro: o banco só fecha (no finally) depois dos PDFs prontos.
-      return { readable: await writeReadableBook(db, book, folderName, readableDir, fonts) }
+      return { readable: await writeReadableBook(db, book, folderName, join(readableDir, folderName), fonts) }
     } finally {
       db.close()
     }
@@ -425,16 +425,17 @@ function writeLibraryText(libraryCopy: string, readableDir: string): { error?: s
 }
 
 // "Inkbound 2026-10-03 16h45"; se já existir (dois backups no mesmo minuto), "(2)", "(3)"...
-function pickBackupFolder(backupDir: string, baseName: string): { folderName: string; finalPath: string } {
+// Também usada pela cópia para ler (readable-copy-service.ts).
+export function pickNewFolder(parentDir: string, baseName: string): { folderName: string; finalPath: string } {
   for (let attempt = 1; ; attempt++) {
     const folderName = attempt === 1 ? baseName : `${baseName} (${attempt})`
-    const finalPath = join(backupDir, folderName)
+    const finalPath = join(parentDir, folderName)
     if (!existsSync(finalPath) && !existsSync(`${finalPath} (incompleto)`)) return { folderName, finalPath }
   }
 }
 
 // Data e hora do computador, fáceis de ler no Explorer e em ordem alfabética = cronológica.
-function localStamp(date: Date): string {
+export function localStamp(date: Date): string {
   const two = (n: number) => String(n).padStart(2, '0')
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${two(date.getHours())}h${two(date.getMinutes())}`
 }
@@ -563,22 +564,32 @@ export function checkBackupDir(
 ): BackupDirCheck {
   const backup = normalize(backupDir)
 
-  if (isInside(backup, normalize(libraryDir))) {
+  if (isInsideLibrary(backup, libraryDir)) {
     return { status: 'invalid', message: 'A pasta de backup não pode ficar dentro da biblioteca de livros.' }
   }
 
-  // O Windows informa as pastas do OneDrive nestas variáveis de ambiente.
-  for (const name of ['OneDrive', 'OneDriveConsumer', 'OneDriveCommercial']) {
-    const oneDrive = env[name]
-    if (oneDrive && isInside(backup, normalize(oneDrive))) {
-      return {
-        status: 'invalid',
-        message: 'Essa pasta é sincronizada com o OneDrive: o backup iria para a nuvem. Escolha outra (de preferência no HD externo).'
-      }
+  if (isInsideOneDrive(backup, env)) {
+    return {
+      status: 'invalid',
+      message: 'Essa pasta é sincronizada com o OneDrive: o backup iria para a nuvem. Escolha outra (de preferência no HD externo).'
     }
   }
 
   return { status: 'ok', sameDiskAsLibrary: parse(backup).root === parse(normalize(libraryDir)).root }
+}
+
+/** A pasta fica dentro da biblioteca de livros (ou é ela mesma)? */
+export function isInsideLibrary(dir: string, libraryDir: string): boolean {
+  return isInside(normalize(dir), normalize(libraryDir))
+}
+
+/** A pasta é sincronizada com o OneDrive (o que for gravado nela vai para a nuvem)? */
+export function isInsideOneDrive(dir: string, env: Record<string, string | undefined> = process.env): boolean {
+  // O Windows informa as pastas do OneDrive nestas variáveis de ambiente.
+  return ['OneDrive', 'OneDriveConsumer', 'OneDriveCommercial'].some((name) => {
+    const oneDrive = env[name]
+    return oneDrive !== undefined && oneDrive !== '' && isInside(normalize(dir), normalize(oneDrive))
+  })
 }
 
 // Caminho absoluto e em minúsculas: no Windows, "D:\Livros" e "d:\livros" são a mesma pasta.

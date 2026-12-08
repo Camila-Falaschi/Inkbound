@@ -16,6 +16,8 @@ export interface Settings {
   backupDir: string | null
   /** Quando foi o último backup que deu certo (ISO 8601), ou null. */
   lastBackupAt: string | null
+  /** A última pasta escolhida no "Salvar uma cópia para ler…" (a janela começa nela), ou null. */
+  readableCopyDir: string | null
   /** Fragmento do Commonplace sorteado para a estante, e em que dia; ou null. */
   fragmentOfTheDay: FragmentOfTheDay | null
 }
@@ -31,6 +33,7 @@ export const DEFAULT_SETTINGS: Settings = {
   accent: 'green',
   backupDir: null,
   lastBackupAt: null,
+  readableCopyDir: null,
   fragmentOfTheDay: null
 }
 
@@ -71,6 +74,7 @@ export function parseSettings(data: unknown): Settings {
     accent: ACCENTS.find((accent) => accent === raw['accent']) ?? DEFAULT_SETTINGS.accent,
     backupDir: nonEmptyString(raw['backupDir']),
     lastBackupAt: nonEmptyString(raw['lastBackupAt']),
+    readableCopyDir: nonEmptyString(raw['readableCopyDir']),
     fragmentOfTheDay: parseFragmentOfTheDay(raw['fragmentOfTheDay'])
   }
 }

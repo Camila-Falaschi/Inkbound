@@ -11,6 +11,7 @@ import {
   LANGUAGE_NAMES,
   plural
 } from '../../lib/format'
+import { useReadableCopy } from '../../lib/useReadableCopy'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useLibrary } from '../library/LibraryProvider'
 import { useOpenBook } from './OpenBookProvider'
@@ -98,6 +99,7 @@ export function BookUnavailable({ message }: { message: string }) {
 
 function Overview({ overview }: { overview: BookOverview }) {
   const { navigate } = useNavigation()
+  const readableCopy = useReadableCopy()
   const { folderName, book, stats } = overview
   const label = [book.genre, formatLanguageNames(book.languages)].filter(Boolean).join(' · ')
 
@@ -115,6 +117,9 @@ function Overview({ overview }: { overview: BookOverview }) {
           <div className={styles.heroActions}>
             <Button variant="secondary" onClick={() => navigate({ name: 'book', folderName, view: 'edit' })}>
               Editar informações
+            </Button>
+            <Button variant="secondary" onClick={() => void readableCopy.save(folderName)} disabled={readableCopy.saving}>
+              {readableCopy.saving ? 'Salvando a cópia…' : 'Salvar uma cópia para ler…'}
             </Button>
           </div>
         </div>

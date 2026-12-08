@@ -36,3 +36,20 @@ export type RunBackupResult =
   | { status: 'no-folder' } // ainda não foi escolhida uma pasta
   | { status: 'unavailable'; message: string } // pasta/HD inacessível
   | { status: 'failed'; message: string }
+
+/** O que o "Salvar uma cópia para ler…" fez (ver readable-copy-service.ts). */
+export interface ReadableCopyReport {
+  /** Nome da pasta criada, ex.: "Inkbound para ler 2026-12-08 14h30". */
+  folderName: string
+  path: string
+  /** Quantos livros foram copiados. */
+  books: number
+  /** O que ficou de fora porque deu erro (livros e "Stories Board e Commonplace"). */
+  failed: string[]
+}
+
+export type SaveReadableCopyResult =
+  | { status: 'saved'; report: ReadableCopyReport }
+  | { status: 'cancelled' } // ela fechou a janela sem escolher a pasta
+  | { status: 'invalid'; message: string } // a pasta não serve (dentro da biblioteca)
+  | { status: 'failed'; message: string }

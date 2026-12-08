@@ -171,19 +171,19 @@ export function illustrationFiles(db: DatabaseSync): { fileName: string; data: U
 const IMAGE_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png' }
 
 /**
- * Grava a cópia legível de um livro em <pasta>\<nome do livro>\ e devolve os arquivos
- * gravados (com "Ilustrações\" na frente das imagens). Usada pelo backup; o
- * "Salvar uma cópia legível agora…" vai usar a mesma.
+ * Grava a cópia legível de um livro na pasta "bookDir" e devolve os arquivos gravados
+ * (com "Ilustrações\" na frente das imagens). "folderName" dá o nome dos arquivos
+ * ("O Último Dragão (PT).pdf"). Usada pelo backup (em "Para ler\O Último Dragão") e
+ * pelo "Salvar uma cópia para ler…" (readable-copy-service.ts).
  * Os PDFs vêm por último: se um deles falhar, os .txt e as imagens já estão lá.
  */
 export async function writeReadableBook(
   db: DatabaseSync,
   book: Book,
   folderName: string,
-  readableDir: string,
+  bookDir: string,
   fonts: PdfFonts
 ): Promise<string[]> {
-  const bookDir = join(readableDir, folderName)
   mkdirSync(bookDir, { recursive: true })
   const written: string[] = []
   const writeText = (fileName: string, text: string) => {

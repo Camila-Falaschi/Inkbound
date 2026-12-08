@@ -3,13 +3,16 @@ import type { BackupStatus } from '../../../shared/backup'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { useToast } from '../components/Toast'
 import { formatBytes, formatRelativeDateTime, plural } from '../lib/format'
+import { useReadableCopy } from '../lib/useReadableCopy'
 import styles from './Sidebar.module.css'
 
 // Backup manual, dentro do cartão "Só neste computador" da sidebar
 // (design: Library.dc.html — "Last backup today, 18:32"; States.dc.html — "Backup didn't run").
 // Na primeira vez, "Fazer backup agora" pede para escolher a pasta (no HD externo).
+// "Salvar uma cópia para ler…" salva todos os livros em PDF e .txt numa pasta que ela escolhe (CL3).
 export function BackupSection() {
   const showToast = useToast()
+  const readableCopy = useReadableCopy()
   const [status, setStatus] = useState<BackupStatus | null>(null)
   const [running, setRunning] = useState(false)
   // Mensagem do aviso "HD desconectado"; null = aviso fechado.
@@ -81,6 +84,14 @@ export function BackupSection() {
         )}
         <button type="button" className={styles.linkButton} onClick={() => void runBackup()} disabled={running}>
           {running ? 'Fazendo backup…' : 'Fazer backup agora'}
+        </button>
+        <button
+          type="button"
+          className={styles.linkButton}
+          onClick={() => void readableCopy.save(null)}
+          disabled={readableCopy.saving}
+        >
+          {readableCopy.saving ? 'Salvando a cópia…' : 'Salvar uma cópia para ler…'}
         </button>
         {status.backupDir && (
           <span className={styles.localPath}>

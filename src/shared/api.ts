@@ -2,7 +2,7 @@
 // Tudo o que as telas podem pedir ao main aparece aqui, com tipos.
 // O preload implementa esta interface; o renderer a enxerga em window.inkbound.
 
-import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from './backup'
+import type { BackupStatus, ChooseBackupDirResult, RunBackupResult, SaveReadableCopyResult } from './backup'
 import type {
   BookCommentsResult,
   CommentEditInput,
@@ -196,6 +196,13 @@ export interface InkboundApi {
   chooseBackupFolder(): Promise<ChooseBackupDirResult>
   /** Faz um backup da biblioteca inteira na pasta escolhida. */
   runBackup(): Promise<RunBackupResult>
+  /**
+   * "Salvar uma cópia para ler…": pergunta a pasta (janela do Windows) e salva lá os
+   * livros em PDF e .txt. null = todos os livros; o nome da pasta do livro = só ele.
+   */
+  saveReadableCopy(folderName: string | null): Promise<SaveReadableCopyResult>
+  /** Abre no Explorer a pasta da última cópia para ler salva. */
+  openReadableCopyFolder(): Promise<void>
 
   // Estrutura do livro (árvore ESTRUTURA): partes, capítulos e cenas.
   // Títulos e textos são de um idioma (um dos idiomas do livro): as versões são independentes.

@@ -38,6 +38,7 @@ describe('loadSettings', () => {
       accent: 'clay',
       backupDir: 'E:\\Backups Inkbound',
       lastBackupAt: '2026-10-03T19:45:00.000Z',
+      readableCopyDir: 'E:\\Cópias para ler',
       fragmentOfTheDay: { date: '2026-10-08', fragmentId: 'f1' }
     } as const
     saveSettings(file, settings)
@@ -51,6 +52,7 @@ describe('loadSettings', () => {
       accent: 'green',
       backupDir: null,
       lastBackupAt: null,
+      readableCopyDir: null,
       fragmentOfTheDay: null
     })
   })
@@ -77,6 +79,7 @@ describe('parseSettings', () => {
       accent: 'green',
       backupDir: 'E:\\Backups',
       lastBackupAt: null,
+      readableCopyDir: null,
       fragmentOfTheDay: null
     })
     expect(parseSettings({ theme: 'dark', accent: 'ochre', backupDir: 42, lastBackupAt: '' })).toEqual({
@@ -84,6 +87,7 @@ describe('parseSettings', () => {
       accent: 'ochre',
       backupDir: null,
       lastBackupAt: null,
+      readableCopyDir: null,
       fragmentOfTheDay: null
     })
   })

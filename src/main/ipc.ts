@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs'
-import { BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from 'electron'
+import { dirname } from 'node:path'
+import { BrowserWindow, dialog, ipcMain, shell, type OpenDialogOptions } from 'electron'
 import { ACCENTS, type Accent, type Appearance, type Theme } from '../shared/api'
-import type { BackupStatus, ChooseBackupDirResult, RunBackupResult } from '../shared/backup'
+import type { BackupStatus, ChooseBackupDirResult, RunBackupResult, SaveReadableCopyResult } from '../shared/backup'
 import type {
   ReorderTimelineResult,
   RestoreTimelineEventResult,
@@ -85,6 +86,7 @@ import {
   updateBookInfo
 } from './services/library-service'
 import { checkBackupDir, createBackup } from './services/backup-service'
+import { checkReadableCopyDir, saveReadableCopy } from './services/readable-copy-service'
 import { PDF_FONTS } from './pdf-fonts'
 import { bookAppearances } from './services/appearances'
 import {
@@ -391,6 +393,48 @@ export function registerIpcHandlers(context: IpcContext): void {
       }
       return { status: 'failed', message: describeError(error) }
     }
+  })
+
+  // --- Cópia para ler ("Salvar uma cópia para ler…") -----------------------------
+
+  // A pasta da última cópia salva: o "Abrir a pasta" do aviso abre só ela (as telas
+  // não mandam caminho nenhum para abrir).
+  let lastReadableCopy: string | null = null
+
+  // null = todos os livros (cartão do backup); o nome da pasta do livro = só ele (Visão geral).
+  ipcMain.handle('readable:save', async (event, folderName: unknown): Promise<SaveReadableCopyResult> => {
+    if (folderName !== null && typeof folderName !== 'string') return { status: 'failed', message: 'Livro inválido.' }
+
+    // Janela do Windows para escolher a pasta. Começa na última usada; senão, na do
+    // backup; senão, na pasta acima da biblioteca (D:\Inkbound). Nunca em Documentos:
+    // neste computador, Documentos fica no OneDrive.
+    const window = BrowserWindow.fromWebContents(event.sender)
+    const options: OpenDialogOptions = {
+      title: folderName === null ? 'Onde salvar a cópia para ler de todos os livros' : 'Onde salvar a cópia para ler deste livro',
+      buttonLabel: 'Salvar aqui',
+      properties: ['openDirectory', 'createDirectory'],
+      defaultPath: context.settings.readableCopyDir ?? context.settings.backupDir ?? dirname(context.libraryDir)
+    }
+    const choice = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
+    const chosen = choice.filePaths[0]
+    if (choice.canceled || !chosen) return { status: 'cancelled' }
+
+    const check = checkReadableCopyDir(chosen, context.libraryDir)
+    if (check.status === 'invalid') return check
+    updateSettings(context, { readableCopyDir: chosen })
+
+    try {
+      const report = await saveReadableCopy(context.libraryDir, chosen, PDF_FONTS, folderName)
+      lastReadableCopy = report.path
+      return { status: 'saved', report }
+    } catch (error) {
+      console.error('[inkbound] erro na cópia para ler:', error)
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
+  ipcMain.handle('readable:open-folder', async (): Promise<void> => {
+    if (lastReadableCopy && existsSync(lastReadableCopy)) await shell.openPath(lastReadableCopy)
   })
 
   ipcMain.handle('books:list', (): ListBooksResult => {
