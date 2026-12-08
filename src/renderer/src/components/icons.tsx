@@ -50,6 +50,15 @@ export function LogoIcon({ size }: IconProps) {
 }
 
 /** Livros na estante (Meus livros). */
+/** Início: uma casinha (design: Home.dc.html). */
+export function HomeIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" />
+    </Svg>
+  )
+}
+
 export function LibraryIcon({ size }: IconProps) {
   return (
     <Svg size={size}>

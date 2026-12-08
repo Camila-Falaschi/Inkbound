@@ -346,3 +346,18 @@ export function undeleteSeed(db: DatabaseSync, id: string, deletedAt: string, no
     .run({ id, deletedAt, now: now.toISOString() })
   return Number(result.changes) > 0
 }
+
+// --- Dias de escrita (a constelação da semana no Início) ---------------------------
+
+/** Marca um dia ("2026-12-08") como dia de escrita. Marcar de novo não muda nada. */
+export function insertWritingDay(db: DatabaseSync, day: string): void {
+  db.prepare('INSERT OR IGNORE INTO writing_day (day) VALUES (?)').run(day)
+}
+
+/** Os dias de escrita a partir de um dia (inclusive), do mais antigo ao mais novo. */
+export function writingDaysFrom(db: DatabaseSync, firstDay: string): string[] {
+  const rows = db.prepare('SELECT day FROM writing_day WHERE day >= ? ORDER BY day').all(firstDay) as {
+    day: string
+  }[]
+  return rows.map((row) => row.day)
+}

@@ -41,32 +41,42 @@ export function Shelf({ shelf, entries, perRow, onOpen, onMenu, onNewBook }: She
       </div>
 
       {splitIntoRows(items, perRow).map((row, index) => (
-        <div key={index} className={styles.row}>
-          {row.map((item) => {
-            if (item === 'new-book') return <NewBookCard key="new-book" onClick={onNewBook!} />
-            const open = () => onOpen(item)
-            return item.status === 'ok' ? (
-              <BookCard
-                key={item.folderName}
-                folderName={item.folderName}
-                book={item.book}
-                onOpen={open}
-                onMenu={(at) => onMenu(item.folderName, item.book, at)}
-              />
-            ) : (
-              <UnreadableBookCard
-                key={item.folderName}
-                folderName={item.folderName}
-                reason={item.reason}
-                onOpen={open}
-              />
-            )
-          })}
-          {/* A tábua da fileira: passa por cima do pé dos livros, de ponta a ponta. */}
-          <div aria-hidden="true" className={styles.plank} />
-        </div>
+        <ShelfRow key={index} items={row} onOpen={onOpen} onMenu={onMenu} onNewBook={onNewBook} />
       ))}
     </section>
+  )
+}
+
+interface ShelfRowProps {
+  items: (LibraryEntry | 'new-book')[]
+  onOpen(entry: LibraryEntry): void
+  /** Sem: os livros não têm menu (a estante do Início). */
+  onMenu?(folderName: string, book: Book, at: { x: number; y: number }): void
+  onNewBook?: () => void
+}
+
+/** Uma fileira de livros em pé na tábua (nas estantes e no Início). */
+export function ShelfRow({ items, onOpen, onMenu, onNewBook }: ShelfRowProps) {
+  return (
+    <div className={styles.row}>
+      {items.map((item) => {
+        if (item === 'new-book') return <NewBookCard key="new-book" onClick={onNewBook!} />
+        const open = () => onOpen(item)
+        return item.status === 'ok' ? (
+          <BookCard
+            key={item.folderName}
+            folderName={item.folderName}
+            book={item.book}
+            onOpen={open}
+            onMenu={onMenu ? (at) => onMenu(item.folderName, item.book, at) : undefined}
+          />
+        ) : (
+          <UnreadableBookCard key={item.folderName} folderName={item.folderName} reason={item.reason} onOpen={open} />
+        )
+      })}
+      {/* A tábua da fileira: passa por cima do pé dos livros, de ponta a ponta. */}
+      <div aria-hidden="true" className={styles.plank} />
+    </div>
   )
 }
 

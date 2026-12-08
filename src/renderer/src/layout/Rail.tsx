@@ -1,4 +1,4 @@
-import { CommonplaceIcon, LibraryIcon, LockIcon, PlusIcon, SeedIcon, SettingsIcon } from '../components/icons'
+import { CommonplaceIcon, HomeIcon, LibraryIcon, LockIcon, PlusIcon, SeedIcon, SettingsIcon } from '../components/icons'
 import { useLibraryData } from '../features/library/LibraryDataProvider'
 import { useLibrary } from '../features/library/LibraryProvider'
 import { useNavigation } from '../navigation/NavigationProvider'
@@ -8,7 +8,6 @@ import styles from './Rail.module.css'
 // Trilho azul de 84 px das telas de navegação (design: Library.dc.html, QuestBoard.dc.html,
 // Commonplace.dc.html, NewBook.dc.html). Os botões são só ícones num aro dourado; o nome,
 // com a contagem quando há, aparece ao passar o mouse e é o que o leitor de tela lê.
-// O botão Início entra no V6, junto com a tela Início.
 export function Rail() {
   const { state } = useLibrary()
   const { state: data } = useLibraryData()
@@ -21,6 +20,9 @@ export function Rail() {
       <span aria-hidden="true" className={styles.monogram}>
         I
       </span>
+      <RailButton to={{ name: 'home' }} label="Início">
+        <HomeIcon size={19} />
+      </RailButton>
       <RailButton to={{ name: 'library' }} label="Meus livros" count={bookCount}>
         <LibraryIcon size={19} />
       </RailButton>

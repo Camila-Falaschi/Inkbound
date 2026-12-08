@@ -44,8 +44,11 @@ interface NewSeed {
 
 const EMPTY_NEW_SEED: NewSeed = { input: EMPTY_SEED, attached: [] }
 
-/** fromFragment: o fragmento do "Guardar como quest" (ou null). */
-export function SeedsScreen({ fromFragment }: { fromFragment: string | null }) {
+/**
+ * fromFragment: o fragmento do "Guardar como quest" (ou null).
+ * seedId: a quest que já vem escolhida (a quest do dia, no Início), ou null.
+ */
+export function SeedsScreen({ fromFragment, seedId }: { fromFragment: string | null; seedId: string | null }) {
   const { replace } = useNavigation()
   const showToast = useToast()
   // null = formulário fechado.
@@ -53,7 +56,7 @@ export function SeedsScreen({ fromFragment }: { fromFragment: string | null }) {
   // A quest sendo editada no pergaminho (null = nenhuma).
   const [editingId, setEditingId] = useState<string | null>(null)
   // A quest escolhida (null, ou uma que saiu do quadro = a primeira).
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(seedId)
   const { list, load } = useSeeds()
   // A sorteada da vez anterior: sortear de novo não repete. Uma ref (e não um estado)
   // porque muda na hora, sem esperar a tela ser redesenhada: cliques em sequência
@@ -90,6 +93,16 @@ export function SeedsScreen({ fromFragment }: { fromFragment: string | null }) {
     // Só fromFragment: "replace" muda a cada passo do histórico, e o efeito não pode
     // recomeçar (e ignorar a busca) por causa disso.
   }, [fromFragment])
+
+  // A quest do dia, vinda do Início: quando o quadro chega, rola até ela e põe o foco
+  // nela, como no sorteio. Depois o pedido sai da rota (voltar não rola de novo).
+  const loaded = list.status === 'ok'
+  useEffect(() => {
+    if (!seedId || !loaded) return
+    showDrawn(seedId)
+    replace({ name: 'seeds' })
+    // Só quando o quadro chega: "replace" muda a cada passo do histórico.
+  }, [seedId, loaded])
 
   return (
     <LibraryDataScreen

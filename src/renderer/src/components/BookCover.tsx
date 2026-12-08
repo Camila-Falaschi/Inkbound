@@ -12,7 +12,7 @@ import { WAX_SEAL_PATH } from './waxSeal'
 // A estante muda a capa (V4, design: Library.dc.html): um livro concluído ganha o
 // selo dourado "FIM"; um arquivado fica em couro, com prata no lugar do dourado.
 
-interface CoverPalette {
+export interface CoverPalette {
   label: string
   background: string // a capa
   back: string // contracapa, que aparece atrás das páginas

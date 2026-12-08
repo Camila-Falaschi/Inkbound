@@ -50,6 +50,7 @@ import type {
   GrammarWordsResult,
   RemoveGrammarExceptionResult
 } from './grammar'
+import type { HomeResult } from './home'
 import type { TextSearchResult } from './quick-jump'
 import type { BookReferencesResult } from './references'
 import type { RecordKind, RestoreRecordResult, TrashedRecordsResult } from './trash'
@@ -159,6 +160,8 @@ export interface InkboundApi {
   getFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
   /** "Outro →": sorteia outro fragmento, que passa a ser o do dia. */
   drawAnotherFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
+  /** O Início: a semana em estrelas, onde ela parou e a quest do dia. */
+  getHome(): Promise<HomeResult>
   /** As seeds do quadro: as que mais puxam primeiro. */
   listSeeds(): Promise<SeedListResult>
   /** Prega uma seed nova no quadro. Os dados são conferidos no processo principal. */

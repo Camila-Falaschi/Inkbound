@@ -11,8 +11,8 @@ interface BookCardProps {
   folderName: string
   book: Book
   onOpen: () => void
-  /** Abre o menu do livro (Abrir, Mover para a estante) neste ponto da janela. */
-  onMenu: (at: { x: number; y: number }) => void
+  /** Abre o menu do livro (Abrir, Mover para a estante) neste ponto da janela. Sem: sem menu (Início). */
+  onMenu?: (at: { x: number; y: number }) => void
 }
 
 export function BookCard({ folderName, book, onOpen, onMenu }: BookCardProps) {
@@ -24,6 +24,7 @@ export function BookCard({ folderName, book, onOpen, onMenu }: BookCardProps) {
       data-folder={folderName}
       // Botão direito do mouse, ou a tecla de menu (ou Shift+F10) com o livro em foco.
       onContextMenu={(event) => {
+        if (!onMenu) return
         event.preventDefault()
         // Pelo teclado, o navegador dá um ponto perto do título em foco; se o
         // evento vier sem posição (0, 0), o menu abre sobre a capa.

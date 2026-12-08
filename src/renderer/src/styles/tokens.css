@@ -111,6 +111,23 @@
   --notice-taken: #2f6b66; /* quest aceita (o conto já começou): o verde-petróleo do design */
   --color-stamp: #2f6b66; /* o carimbo "QUEST pronta" no caderno da quest */
 
+  /* Início (V6, Home.dc.html): o céu em aquarela, a semana em estrelas e o cartucho
+     azul-marinho do "Continuar escrevendo". As nuvens têm a cor do fundo, para o céu
+     se desfazer na página. */
+  --home-sky-top: #86abdd;
+  --home-sky-mid: #bfd6ef;
+  --home-sky-bottom: #eaf2fa;
+  --home-cloud: var(--color-bg);
+  --home-cloud-line: #9db9e2;
+  --home-sky-ink: #2b3f6e; /* data e rótulos em cima do céu */
+  --home-sky-dot: #ffffff; /* estrelinhas e os dias sem escrita */
+  --home-star: #f2dfa6; /* os dias escritos */
+  --home-star-line: #c9a55c;
+  --home-cartouche: #1e2a4a;
+  --home-cartouche-ink: #f3ede1;
+  --home-cartouche-soft: #c9cfdd;
+  --home-cartouche-label: #d9b266;
+
   /* Estantes de Meus livros (Library.dc.html). A faixa com o nome é igual nos dois temas:
      azul-marinho com dourado, ou prata nos Arquivados. A tábua é de madeira com um fio
      dourado, ou de prata nos Arquivados. */
@@ -200,6 +217,15 @@
 
     --board-shadow: 0 26px 50px rgba(0, 0, 0, 0.5); /* derivado: sombra mais forte no fundo escuro */
     --color-stamp: #8fc9bb; /* derivado: o verde-petróleo mais claro, para aparecer na folha escura */
+
+    /* Início no escuro (derivado): céu de noite, com as nuvens na cor do fundo. */
+    --home-sky-top: #0b1222;
+    --home-sky-mid: #16203b;
+    --home-sky-bottom: #233559;
+    --home-cloud-line: rgba(201, 165, 92, 0.35);
+    --home-sky-ink: #c9cfdd;
+    --home-sky-dot: #c9cfdd;
+    --home-cartouche: #0e1527;
 
     /* derivados: as pontas da faixa mais claras (no fundo escuro, as do design somem);
        a tábua em madeira escura e em prata escura, com o fio mais apagado */

@@ -1,6 +1,7 @@
 import type { FragmentOfTheDay } from '../settings'
 
-// O fragmento do dia, mostrado na estante ("Do seu Commonplace").
+// O fragmento do dia, mostrado na estante e no Início ("Do seu Commonplace"); o mesmo
+// sorteio escolhe a quest do dia do Início (chooseOfTheDay).
 // Fica guardado nas configurações com a data: abrir o app de novo no mesmo dia
 // mostra o mesmo fragmento. Funções puras: recebem o dia e o sorteio de fora,
 // para os testes não dependerem do relógio nem do acaso.
@@ -30,12 +31,22 @@ export function chooseFragmentOfTheDay(
   fragmentIds: readonly string[],
   saved: FragmentOfTheDay | null,
   today: string,
+  options: ChooseOptions = {}
+): string | null {
+  return chooseOfTheDay(fragmentIds, saved && { date: saved.date, id: saved.fragmentId }, today, options)
+}
+
+/** O mesmo sorteio para qualquer coisa "do dia" (o fragmento, a quest): ver acima. */
+export function chooseOfTheDay(
+  ids: readonly string[],
+  saved: { date: string; id: string } | null,
+  today: string,
   { another = false, random = Math.random }: ChooseOptions = {}
 ): string | null {
-  if (fragmentIds.length === 0) return null
-  if (!another && saved?.date === today && fragmentIds.includes(saved.fragmentId)) return saved.fragmentId
+  if (ids.length === 0) return null
+  if (!another && saved?.date === today && ids.includes(saved.id)) return saved.id
 
-  const others = fragmentIds.filter((id) => id !== saved?.fragmentId)
-  const candidates = others.length > 0 ? others : fragmentIds
+  const others = ids.filter((id) => id !== saved?.id)
+  const candidates = others.length > 0 ? others : ids
   return candidates[Math.floor(random() * candidates.length)] ?? candidates[0]!
 }

@@ -221,3 +221,9 @@ export type SaveSeedStoryDetailsResult = { status: 'saved' } | { status: 'failed
 export type PromoteSeedResult =
   | { status: 'promoted'; folderName: string; title: string }
   | { status: 'failed'; message: string }
+
+/** Um dia da constelação da semana no Início: "2026-12-08" e se ela escreveu nele. */
+export interface WritingDay {
+  date: string
+  wrote: boolean
+}

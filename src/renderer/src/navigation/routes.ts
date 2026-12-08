@@ -1,3 +1,4 @@
+import type { Language } from '../../../shared/book'
 import type { CommentKind } from '../../../shared/comments'
 import type { FragmentKind } from '../../../shared/library-data'
 import type { NoteFilter } from '../features/notes/notes'
@@ -7,6 +8,8 @@ import type { NoteFilter } from '../features/notes/notes'
 // (ex.: qual livro está aberto) ganham outros campos quando existirem.
 // Se uma tela nova for criada e esquecida em algum switch, o TypeScript avisa.
 export type Route =
+  // Início (V6): a tela que abre o app.
+  | { name: 'home' }
   | { name: 'library' }
   | { name: 'new-book' }
   // Backup e Configurações (Aparência e Corretor): telas do trilho, fora de qualquer livro.
@@ -14,7 +17,8 @@ export type Route =
   | { name: 'settings' }
   // Stories Board e Commonplace: seções da biblioteca, fora de qualquer livro.
   // fromFragment: "Guardar como quest" — abre o formulário de seed nova a partir desse fragmento.
-  | { name: 'seeds'; fromFragment?: string }
+  // seedId: a quest que já vem escolhida (a quest do dia, no Início).
+  | { name: 'seeds'; fromFragment?: string; seedId?: string }
   // O conto de uma seed ("Pegue essa quest"): ocupa a janela toda, sem sidebar.
   | { name: 'seed-story'; seedId: string }
   // Commonplace. Os filtros ficam na rota (assim a leitura usa os mesmos do mural):
@@ -35,6 +39,8 @@ export type BookRoute =
   // referência) — a folha rola até o trecho e abre o comentário (ou a referência).
   // findText / findParagraph: um trecho achado pela busca rápida (Ctrl+K) — a folha
   // rola até ele e ele fica selecionado.
+  // language / writeAtEnd: "Continuar" do Início — abre no idioma em que ela escreveu
+  // por último, com o cursor no fim do texto.
   | {
       name: 'book'
       folderName: string
@@ -44,6 +50,8 @@ export type BookRoute =
       referenceId?: string
       findText?: string
       findParagraph?: number
+      language?: Language
+      writeAtEnd?: boolean
     }
   // Histórico de versões do texto de uma cena (no idioma escolhido no Manuscrito).
   | { name: 'book'; folderName: string; view: 'history'; sceneId: string }

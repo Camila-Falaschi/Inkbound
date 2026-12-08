@@ -20,6 +20,8 @@ export interface Settings {
   readableCopyDir: string | null
   /** Fragmento do Commonplace sorteado para a estante, e em que dia; ou null. */
   fragmentOfTheDay: FragmentOfTheDay | null
+  /** A quest do dia no Início (sorteada como o fragmento do dia). */
+  questOfTheDay: QuestOfTheDay | null
 }
 
 /** O fragmento do dia: date é o dia do calendário ("2026-10-08"), no relógio do computador. */
@@ -28,13 +30,20 @@ export interface FragmentOfTheDay {
   fragmentId: string
 }
 
+/** A quest do dia: date é o dia do calendário, como no fragmento do dia. */
+export interface QuestOfTheDay {
+  date: string
+  seedId: string
+}
+
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'light',
   accent: 'navy',
   backupDir: null,
   lastBackupAt: null,
   readableCopyDir: null,
-  fragmentOfTheDay: null
+  fragmentOfTheDay: null,
+  questOfTheDay: null
 }
 
 export function loadSettings(filePath: string): Settings {
@@ -89,17 +98,20 @@ export function parseSettings(data: unknown): Settings {
     backupDir: nonEmptyString(raw['backupDir']),
     lastBackupAt: nonEmptyString(raw['lastBackupAt']),
     readableCopyDir: nonEmptyString(raw['readableCopyDir']),
-    fragmentOfTheDay: parseFragmentOfTheDay(raw['fragmentOfTheDay'])
+    fragmentOfTheDay: parseOfTheDay(raw['fragmentOfTheDay'], 'fragmentId'),
+    questOfTheDay: parseOfTheDay(raw['questOfTheDay'], 'seedId')
   }
 }
 
-// O fragmento do dia só vale com uma data no formato "2026-10-08" e um id.
-function parseFragmentOfTheDay(value: unknown): FragmentOfTheDay | null {
+// O fragmento e a quest do dia só valem com uma data no formato "2026-10-08" e um id.
+function parseOfTheDay(value: unknown, idKey: 'fragmentId'): FragmentOfTheDay | null
+function parseOfTheDay(value: unknown, idKey: 'seedId'): QuestOfTheDay | null
+function parseOfTheDay(value: unknown, idKey: 'fragmentId' | 'seedId'): FragmentOfTheDay | QuestOfTheDay | null {
   const raw = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
   const date = nonEmptyString(raw['date'])
-  const fragmentId = nonEmptyString(raw['fragmentId'])
-  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !fragmentId) return null
-  return { date, fragmentId }
+  const id = nonEmptyString(raw[idKey])
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !id) return null
+  return idKey === 'fragmentId' ? { date, fragmentId: id } : { date, seedId: id }
 }
 
 function nonEmptyString(value: unknown): string | null {

@@ -155,6 +155,23 @@ export function getText(db: DatabaseSync, id: string, language: string): TextRow
   return row ?? null
 }
 
+/** O texto de cena salvo por último no livro (em qualquer idioma), com palavras e fora da lixeira. */
+export function latestSceneText(
+  db: DatabaseSync
+): { item_id: string; language: string; body: string; updated_at: string } | null {
+  const row = db
+    .prepare(
+      `SELECT text.item_id, text.language, text.body, text.updated_at
+       FROM item_text text
+       JOIN manuscript_item item ON item.id = text.item_id
+       WHERE item.kind = 'scene' AND item.deleted_at IS NULL AND text.body IS NOT NULL AND text.word_count > 0
+       ORDER BY text.updated_at DESC
+       LIMIT 1`
+    )
+    .get() as { item_id: string; language: string; body: string; updated_at: string } | undefined
+  return row ?? null
+}
+
 /** Grava o texto (JSON do editor) e as palavras de um idioma. Cria a linha se ainda não existe. */
 export function upsertBody(
   db: DatabaseSync,

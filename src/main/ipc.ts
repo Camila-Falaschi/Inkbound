@@ -49,10 +49,12 @@ import type {
   RestoreSeedResult,
   SaveSeedStoryDetailsResult,
   SaveSeedStoryTextResult,
+  Seed,
   SeedListResult,
   TrashFragmentResult,
   TrashSeedResult
 } from '../shared/library-data'
+import type { HomeResult } from '../shared/home'
 import type {
   BookOverviewResult,
   CreateBookResult,
@@ -162,6 +164,7 @@ import {
   LibraryDataError,
   listCommonplace,
   listSeedBoard,
+  noteWritingDay,
   openSeedStory,
   promoteSeedToBook,
   restoreFragment,
@@ -170,9 +173,11 @@ import {
   saveSeedStoryDetails,
   saveSeedStoryText,
   trashFragment,
-  trashSeed
+  trashSeed,
+  writingWeek
 } from './services/library-data-service'
-import { chooseFragmentOfTheDay, localDateKey } from './services/fragment-of-the-day'
+import { chooseFragmentOfTheDay, chooseOfTheDay, localDateKey } from './services/fragment-of-the-day'
+import { findContinueWriting } from './services/home-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
@@ -303,6 +308,17 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('fragments:another-of-the-day', (): FragmentOfTheDayResult =>
     failSafe('sortear outro fragmento', () => ({ status: 'ok', fragment: fragmentOfTheDay(context, true) }))
+  )
+
+  // --- Início ------------------------------------------------------------------------
+
+  ipcMain.handle('home:get', (): HomeResult =>
+    failSafe('montar o Início', () => ({
+      status: 'ok',
+      week: writingWeek(context.libraryDir),
+      continueWriting: findContinueWriting(context.libraryDir),
+      quest: questOfTheDay(context)
+    }))
   )
 
   ipcMain.handle('fragments:restore', (_event, id: unknown, deletedAt: unknown): RestoreFragmentResult =>
@@ -952,10 +968,11 @@ export function registerIpcHandlers(context: IpcContext): void {
   ipcMain.handle(
     'text:save',
     (_event, folderName: unknown, language: unknown, sceneId: unknown, doc: unknown): SaveSceneTextResult =>
-      failSafe('salvar o texto da cena', () => ({
-        status: 'saved',
-        wordCount: saveBookSceneText(libraryDir, folderName, language, sceneId, doc)
-      }))
+      failSafe('salvar o texto da cena', () => {
+        const wordCount = saveBookSceneText(libraryDir, folderName, language, sceneId, doc)
+        noteWritingDay(libraryDir) // a constelação da semana no Início (nunca dá erro)
+        return { status: 'saved', wordCount }
+      })
   )
 
   // --- Histórico de versões ---------------------------------------------------------
@@ -1021,6 +1038,23 @@ function updateSettings(context: IpcContext, changes: Partial<Settings>): void {
 
 // Escolhe o fragmento do dia (regras em fragment-of-the-day.ts) e guarda a escolha
 // nas configurações, se ela mudou: assim reabrir o app no mesmo dia mostra o mesmo.
+// A quest do dia no Início: só as ainda não aceitas (sem conto), a mesma o dia todo.
+function questOfTheDay(context: IpcContext): Seed | null {
+  const today = localDateKey(new Date())
+  const ready = listSeedBoard(context.libraryDir).filter((seed) => seed.story === null)
+  const saved = context.settings.questOfTheDay
+  const id = chooseOfTheDay(
+    ready.map((seed) => seed.id),
+    saved && { date: saved.date, id: saved.seedId },
+    today
+  )
+  const next = id ? { date: today, seedId: id } : null
+  if (next?.date !== saved?.date || next?.seedId !== saved?.seedId) {
+    updateSettings(context, { questOfTheDay: next })
+  }
+  return ready.find((seed) => seed.id === id) ?? null
+}
+
 function fragmentOfTheDay(context: IpcContext, another: boolean): Fragment | null {
   const today = localDateKey(new Date())
   const fragments = listCommonplace(context.libraryDir)

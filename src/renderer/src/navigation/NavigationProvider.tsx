@@ -19,7 +19,7 @@ const NavigationContext = createContext<Navigation | null>(null)
 // Não usa a URL nem o histórico do navegador: num app desktop não existe barra de
 // endereço, e a navegação do Chromium fica bloqueada por segurança (security.ts).
 export function NavigationProvider({ children }: { children: React.ReactNode }) {
-  const [history, dispatch] = useReducer(historyReducer, { name: 'library' }, initialHistory)
+  const [history, dispatch] = useReducer(historyReducer, { name: 'home' }, initialHistory)
 
   // Alt+← volta para a tela anterior (atalho do design).
   useEffect(() => {

@@ -16,6 +16,11 @@
 }
 
 /* Cartão do livro atual, no topo da sidebar do livro. */
+/* "Início" no alto da sidebar do livro, acima do livro aberto. */
+.homeLink {
+  margin-bottom: 4px;
+}
+
 .bookSwitcher {
   display: flex;
   align-items: center;

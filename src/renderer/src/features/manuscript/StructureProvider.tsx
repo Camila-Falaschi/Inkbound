@@ -116,7 +116,13 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   // Idioma: o escolhido nas abas, se ainda for um idioma do livro; senão (ou antes
   // de escolher), o primeiro idioma do livro. Vale enquanto o livro está aberto.
   const languages = bookState.status === 'ok' ? bookState.overview.book.languages : []
-  const [chosenLanguage, setChosenLanguage] = useState<Language | null>(null)
+  // "Continuar" do Início traz o idioma em que ela escreveu por último.
+  const { route: openRoute } = useNavigation()
+  const routeLanguage = openRoute.name === 'book' && openRoute.view === 'manuscript' ? openRoute.language : undefined
+  const [chosenLanguage, setChosenLanguage] = useState<Language | null>(routeLanguage ?? null)
+  useEffect(() => {
+    if (routeLanguage) setChosenLanguage(routeLanguage)
+  }, [routeLanguage])
   const language = chosenLanguage && languages.includes(chosenLanguage) ? chosenLanguage : (languages[0] ?? null)
   // O que fica ao lado do texto no Manuscrito: nada, o outro idioma (lado a lado),
   // o Brainstorm (só leitura) ou a gaveta do Commonplace. É um de cada vez: com

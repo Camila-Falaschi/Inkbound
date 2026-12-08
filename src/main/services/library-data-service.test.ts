@@ -1,7 +1,7 @@
 import { existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { StorageError } from '../storage/errors'
 import { libraryFilePath, LIBRARY_DIR_NAME, openLibraryFile } from '../storage/library-file'
 import { LIBRARY_MIGRATIONS } from '../storage/library-migrations'
@@ -15,10 +15,12 @@ import {
   editFragment,
   editSeed,
   getLibraryData,
+  lastSevenDays,
   latestLibraryCopyAt,
   LibraryDataError,
   listCommonplace,
   listSeedBoard,
+  noteWritingDay,
   openSeedStory,
   promoteSeedToBook,
   restoreFragment,
@@ -27,7 +29,8 @@ import {
   saveSeedStoryDetails,
   saveSeedStoryText,
   trashFragment,
-  trashSeed
+  trashSeed,
+  writingWeek
 } from './library-data-service'
 
 let libraryDir: string
@@ -693,6 +696,56 @@ describe('Stories Board: promover a livro', () => {
 function idea(premise: string, changes: Record<string, unknown> = {}) {
   return { title: '', premise, size: 'short', pull: 2, moods: [], fragmentIds: [], ...changes }
 }
+
+describe('dias de escrita (a semana do Início)', () => {
+  const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
+  // Datas no relógio do computador (como o app usa): 8 de dezembro de 2026, às 10h.
+  const today = new Date(2026, 11, 8, 10)
+
+  it('os últimos 7 dias terminam hoje e atravessam a virada do mês e do ano', () => {
+    expect(lastSevenDays(new Date(2027, 0, 3, 9))).toEqual([
+      '2026-12-28',
+      '2026-12-29',
+      '2026-12-30',
+      '2026-12-31',
+      '2027-01-01',
+      '2027-01-02',
+      '2027-01-03'
+    ])
+  })
+
+  it('começa vazia; salvar texto de livro ou de conto marca o dia, uma vez só', () => {
+    const empty = writingWeek(libraryDir, today)
+    expect(empty).toHaveLength(7)
+    expect(empty.at(-1)).toEqual({ date: '2026-12-08', wrote: false })
+    expect(empty.some((day) => day.wrote)).toBe(false)
+
+    // Texto de um livro, duas vezes no mesmo dia (o ipc chama depois de salvar).
+    noteWritingDay(libraryDir, new Date(2026, 11, 6, 22))
+    noteWritingDay(libraryDir, new Date(2026, 11, 6, 23, 30))
+    // Um dia antigo, fora da semana.
+    noteWritingDay(libraryDir, new Date(2026, 10, 30, 9))
+    // Texto de um conto do quadro.
+    const seed = addSeed(libraryDir, idea('Uma ideia.'))
+    openSeedStory(libraryDir, seed.id, today)
+    saveSeedStoryText(libraryDir, seed.id, doc('A primeira carta.'), today)
+
+    const week = writingWeek(libraryDir, today)
+    expect(week.filter((day) => day.wrote).map((day) => day.date)).toEqual(['2026-12-06', '2026-12-08'])
+  })
+
+  it('um problema no banco da biblioteca não vira erro ao salvar o texto do livro', () => {
+    noteWritingDay(libraryDir, today) // cria o banco
+    writeFileSync(libraryFilePath(libraryDir), 'isto não é um banco SQLite')
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      expect(() => noteWritingDay(libraryDir, today)).not.toThrow()
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('dia de escrita'))
+    } finally {
+      warn.mockRestore()
+    }
+  })
+})
 
 // Um pedido de frase, como a tela manda.
 function phrase(text: string) {

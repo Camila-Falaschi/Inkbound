@@ -6,6 +6,7 @@ import { OverviewScreen } from './features/book/OverviewScreen'
 import { BrainstormScreen } from './features/brainstorm/BrainstormScreen'
 import { CharactersScreen } from './features/characters/CharactersScreen'
 import { CommentsScreen } from './features/comments/CommentsScreen'
+import { HomeScreen } from './features/home/HomeScreen'
 import { IllustrationsScreen } from './features/illustrations/IllustrationsScreen'
 import { NotesScreen } from './features/notes/NotesScreen'
 import { QuickJump } from './features/quick-jump/QuickJump'
@@ -62,6 +63,12 @@ function CurrentScreen() {
   const { route } = useNavigation()
 
   switch (route.name) {
+    case 'home':
+      return (
+        <AppShell title="Início" sidebar={<Rail />}>
+          <HomeScreen />
+        </AppShell>
+      )
     case 'library':
       return (
         <AppShell title="Biblioteca" sidebar={<Rail />}>
@@ -89,7 +96,7 @@ function CurrentScreen() {
     case 'seeds':
       return (
         <AppShell title="Stories Board" sidebar={<Rail />}>
-          <SeedsScreen fromFragment={route.fromFragment ?? null} />
+          <SeedsScreen fromFragment={route.fromFragment ?? null} seedId={route.seedId ?? null} />
         </AppShell>
       )
     case 'seed-story':

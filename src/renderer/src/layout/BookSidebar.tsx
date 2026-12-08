@@ -3,6 +3,7 @@ import {
   BrainstormIcon,
   CharactersIcon,
   CommentIcon,
+  HomeIcon,
   ImageIcon,
   LockIcon,
   ManuscriptIcon,
@@ -102,6 +103,12 @@ export function BookSidebar() {
 
   return (
     <aside className={`${styles.sidebar} ${styles.bookSidebar}`}>
+      {/* Início (V6): a tela que abre o app, no alto da sidebar, como no design. */}
+      <button type="button" className={`${styles.item} ${styles.homeLink}`} onClick={() => navigate({ name: 'home' })}>
+        <HomeIcon />
+        <span className={styles.itemLabel}>Início</span>
+      </button>
+
       {/* Livro atual. Clicar volta para a estante, onde se escolhe outro livro. */}
       <button
         type="button"

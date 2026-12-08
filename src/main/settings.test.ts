@@ -39,7 +39,8 @@ describe('loadSettings', () => {
       backupDir: 'E:\\Backups Inkbound',
       lastBackupAt: '2026-10-03T19:45:00.000Z',
       readableCopyDir: 'E:\\Cópias para ler',
-      fragmentOfTheDay: { date: '2026-10-08', fragmentId: 'f1' }
+      fragmentOfTheDay: { date: '2026-10-08', fragmentId: 'f1' },
+      questOfTheDay: { date: '2026-10-08', seedId: 's1' }
     } as const
     saveSettings(file, settings)
     expect(loadSettings(file)).toEqual(settings)
@@ -53,7 +54,8 @@ describe('loadSettings', () => {
       backupDir: null,
       lastBackupAt: null,
       readableCopyDir: null,
-      fragmentOfTheDay: null
+      fragmentOfTheDay: null,
+      questOfTheDay: null
     })
   })
 
@@ -80,7 +82,8 @@ describe('parseSettings', () => {
       backupDir: 'E:\\Backups',
       lastBackupAt: null,
       readableCopyDir: null,
-      fragmentOfTheDay: null
+      fragmentOfTheDay: null,
+      questOfTheDay: null
     })
     expect(parseSettings({ theme: 'dark', accent: 'violet', backupDir: 42, lastBackupAt: '' })).toEqual({
       theme: 'dark',
@@ -88,7 +91,8 @@ describe('parseSettings', () => {
       backupDir: null,
       lastBackupAt: null,
       readableCopyDir: null,
-      fragmentOfTheDay: null
+      fragmentOfTheDay: null,
+      questOfTheDay: null
     })
   })
 
@@ -107,6 +111,12 @@ describe('parseSettings', () => {
     expect(parseSettings({ fragmentOfTheDay: { date: 'ontem', fragmentId: 'f1' } }).fragmentOfTheDay).toBeNull()
     expect(parseSettings({ fragmentOfTheDay: { date: '2026-10-08' } }).fragmentOfTheDay).toBeNull()
     expect(parseSettings({ fragmentOfTheDay: 'f1' }).fragmentOfTheDay).toBeNull()
+    // A quest do dia segue a mesma regra, com o id da quest.
+    expect(parseSettings({ questOfTheDay: { date: '2026-10-08', seedId: 's1' } }).questOfTheDay).toEqual({
+      date: '2026-10-08',
+      seedId: 's1'
+    })
+    expect(parseSettings({ questOfTheDay: { date: '2026-10-08', fragmentId: 's1' } }).questOfTheDay).toBeNull()
   })
 
   it('aceita qualquer formato estranho sem quebrar', () => {

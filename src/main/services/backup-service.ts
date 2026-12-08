@@ -535,12 +535,15 @@ function readme(libraryDir: string, now: Date): string {
     '- grammar_exception: o que o corretor não deve marcar.',
     '',
     '.biblioteca\\biblioteca.inkbound (o Stories Board e o Commonplace):',
-    '- seed: as quests do quadro (title, premise = a ideia, size = o tamanho,',
-    '  pull = o quanto puxa, de 1 a 3); seed_mood e seed_fragment: os humores e os',
-    '  fragmentos anexados; seed_story: o conto de cada uma, no formato do editor.',
+    '- seed: as quests do quadro (number = o Nº da quest, title, premise = a ideia,',
+    '  size = o tamanho, pull = o quanto puxa, de 1 a 3); seed_mood e seed_fragment:',
+    '  os humores e os fragmentos anexados; seed_story: o conto de cada uma, no',
+    '  formato do editor.',
     '- fragment: os fragmentos do Commonplace (kind = phrase, quote, word ou music;',
     '  source = de quem é a citação; meaning = o que a palavra quer dizer); mood e',
     '  fragment_mood: os humores.',
+    '- writing_day: os dias em que houve escrita (day = "2026-12-08"), para a',
+    '  semana do Início.',
     ''
   ].join('\n')
 }

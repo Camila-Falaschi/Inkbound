@@ -15,7 +15,8 @@ import {
   type MoodCount,
   type Seed,
   type SeedInput,
-  type SeedStory
+  type SeedStory,
+  type WritingDay
 } from '../../shared/library-data'
 import { docWordCount, isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
 import {
@@ -26,6 +27,7 @@ import {
   getSeed,
   insertFragment,
   insertSeed,
+  insertWritingDay,
   listFragments,
   listSeedsOnBoard,
   markFragmentDeleted,
@@ -41,7 +43,8 @@ import {
   undeleteFragment,
   undeleteSeed,
   updateFragment,
-  updateSeed
+  updateSeed,
+  writingDaysFrom
 } from '../repositories/library-data-repo'
 import {
   getSeedStoryRow,
@@ -55,6 +58,7 @@ import { transaction } from '../storage/database'
 import { libraryFilePath, openLibraryFile } from '../storage/library-file'
 import { createSafetyCopy, listSafetyCopies, needsSafetyCopy, restoreLatestSafetyCopy } from '../storage/safety-copy'
 import { saveBrainstorm } from './brainstorm-service'
+import { localDateKey } from './fragment-of-the-day'
 import { createBook, withBook } from './library-service'
 import { brainstormFromSeed, promotedBookTitle } from './seed-promotion'
 
@@ -365,6 +369,7 @@ export function saveSeedStoryText(libraryDir: string, id: unknown, doc: unknown,
     if (!updateSeedStoryText(db, seedId, JSON.stringify(doc), wordCount, now)) {
       throw new LibraryDataError(STORY_NOT_FOUND)
     }
+    insertWritingDay(db, localDateKey(now)) // escrever um conto também conta na semana
   })
   return wordCount
 }
@@ -464,6 +469,38 @@ function toSeedStory(row: SeedStoryRow): SeedStory {
     takenAt: row.created_at,
     updatedAt: row.updated_at
   }
+}
+
+// ---------------------------------------------------------------------------
+// Dias de escrita (a constelação da semana no Início)
+// ---------------------------------------------------------------------------
+
+/** Os 7 dias que terminam hoje, do mais antigo a hoje: "2026-12-02" … "2026-12-08". */
+export function lastSevenDays(today: Date): string[] {
+  // new Date(ano, mês, dia - n) acerta a virada do mês e do ano no relógio do computador.
+  return Array.from({ length: 7 }, (_, index) =>
+    localDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + index))
+  )
+}
+
+/**
+ * Marca hoje como dia de escrita, depois de salvar o texto de um livro. Nunca dá erro:
+ * o texto já foi salvo, e um problema no banco da biblioteca não pode parecer falha
+ * ao salvar (só fica no log).
+ */
+export function noteWritingDay(libraryDir: string, now = new Date()): void {
+  try {
+    withLibrary(libraryDir, (db) => insertWritingDay(db, localDateKey(now)))
+  } catch (error) {
+    console.warn(`[inkbound] não foi possível marcar o dia de escrita: ${String(error)}`)
+  }
+}
+
+/** A semana do Início: os últimos 7 dias, hoje no fim, cada um dizendo se ela escreveu. */
+export function writingWeek(libraryDir: string, now = new Date()): WritingDay[] {
+  const days = lastSevenDays(now)
+  const written = new Set(withLibrary(libraryDir, (db) => writingDaysFrom(db, days[0]!)))
+  return days.map((date) => ({ date, wrote: written.has(date) }))
 }
 
 // Abre o banco da biblioteca, faz o trabalho e fecha, mesmo se der erro.
