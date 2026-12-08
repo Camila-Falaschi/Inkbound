@@ -17,14 +17,17 @@ import {
   exportPlacesMarkdown,
   exportTimelineMarkdown
 } from './markdown-export'
+import { exportBookPdfs, type PdfFonts } from './pdf-export'
 
 // Cópia legível: os livros em arquivos comuns, para ler sem o Inkbound (no backup,
-// a pasta "Para ler"). Nesta etapa, texto simples (.txt); o PDF vem depois.
+// a pasta "Para ler"): texto simples (.txt) e PDF (ver pdf-export.ts).
 //
 //   Para ler\
 //     O Último Dragão\
 //       O Último Dragão (PT).txt
 //       O Último Dragão (EN).txt
+//       O Último Dragão (PT).pdf
+//       O Último Dragão (EN).pdf
 //       Notas, personagens e linha do tempo.txt
 //       Ilustrações\Mapa de Arken.jpg
 //     Stories Board e Commonplace.txt
@@ -171,8 +174,15 @@ const IMAGE_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/p
  * Grava a cópia legível de um livro em <pasta>\<nome do livro>\ e devolve os arquivos
  * gravados (com "Ilustrações\" na frente das imagens). Usada pelo backup; o
  * "Salvar uma cópia legível agora…" vai usar a mesma.
+ * Os PDFs vêm por último: se um deles falhar, os .txt e as imagens já estão lá.
  */
-export function writeReadableBook(db: DatabaseSync, book: Book, folderName: string, readableDir: string): string[] {
+export async function writeReadableBook(
+  db: DatabaseSync,
+  book: Book,
+  folderName: string,
+  readableDir: string,
+  fonts: PdfFonts
+): Promise<string[]> {
   const bookDir = join(readableDir, folderName)
   mkdirSync(bookDir, { recursive: true })
   const written: string[] = []
@@ -194,6 +204,12 @@ export function writeReadableBook(db: DatabaseSync, book: Book, folderName: stri
       writeFileSync(join(bookDir, ILLUSTRATIONS_DIR_NAME, fileName), data)
       written.push(`${ILLUSTRATIONS_DIR_NAME}\\${fileName}`)
     }
+  }
+
+  for (const { language, pdf } of await exportBookPdfs(db, book, fonts)) {
+    const fileName = `${folderName} (${LANGUAGE_CODES[language]}).pdf`
+    writeFileSync(join(bookDir, fileName), pdf)
+    written.push(fileName)
   }
   return written
 }

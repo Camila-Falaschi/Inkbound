@@ -85,6 +85,7 @@ import {
   updateBookInfo
 } from './services/library-service'
 import { checkBackupDir, createBackup } from './services/backup-service'
+import { PDF_FONTS } from './pdf-fonts'
 import { bookAppearances } from './services/appearances'
 import {
   addBookEvent,
@@ -376,11 +377,11 @@ export function registerIpcHandlers(context: IpcContext): void {
     return { status: 'chosen', backup: backupStatus(context) }
   })
 
-  ipcMain.handle('backup:run', (): RunBackupResult => {
+  ipcMain.handle('backup:run', async (): Promise<RunBackupResult> => {
     const backupDir = context.settings.backupDir
     if (!backupDir) return { status: 'no-folder' }
     try {
-      const report = createBackup(context.libraryDir, backupDir)
+      const report = await createBackup(context.libraryDir, backupDir, PDF_FONTS)
       updateSettings(context, { lastBackupAt: report.createdAt })
       return { status: 'done', report }
     } catch (error) {

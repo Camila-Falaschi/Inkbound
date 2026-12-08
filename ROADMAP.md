@@ -59,6 +59,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | G2 | Corretor no manuscrito: sublinhado ondulado (terracota na ortografia, azul na gramática; no escuro, mais claros) no idioma de cada texto, também no lado a lado; revisa o parágrafo depois de uma pausa (lotes de parágrafos; o resultado fica guardado pelo texto); botão "Revisar" na barra de formatação (no lado a lado, na barra de cima) com "Revisar enquanto escrevo" (lembrado) e "Revisar tudo"; "N sugestões" perto das palavras leva ao próximo erro; clicar no sublinhado abre o quadrinho com a explicação, a sugestão e as outras ("Aceitar" troca, com Ctrl+Z) |
 | G3 | O que não é erro, guardado no livro (migração 019): no quadrinho, "Ignorar" (só naquele lugar: o trecho, a regra e um pedacinho antes e depois), "Adicionar ao dicionário" (ortografia; vale no idioma dela) e "Desligar esta regra" (gramática), com Desfazer no aviso; os nomes dos personagens, apelidos e lugares nunca são marcados; no menu Revisar, "O que não é erro…" abre a lista com "Tirar" em cada um; tudo muda na hora, sem revisar de novo |
 | CL1 | Cópia legível no backup, em texto: cada backup ganha "LEIA PRIMEIRO.txt" (o que é cada pasta, como ler sem o Inkbound, como restaurar e as tabelas dos arquivos SQLite) e a pasta "Para ler", com um .txt por livro e idioma ("O Último Dragão (PT).txt"), "Notas, personagens e linha do tempo.txt" (também lugares e Brainstorm), as imagens em "Ilustrações" e "Stories Board e Commonplace.txt"; os .txt são o texto do Markdown sem as marcas, em UTF-8 com BOM e CRLF; "Livros" virou "Dados do Inkbound"; o Markdown continua; se a cópia legível falhar, o backup segue e o aviso diz qual livro |
+| CL2 | Cópia legível no backup, em PDF: um PDF por livro e idioma em "Para ler" ("O Último Dragão (PT).pdf"), montado como livro em A5: folha de rosto, cada parte numa página, cada capítulo começando em página nova com o losango dourado, texto justificado com recuo, negrito/itálico/sublinhado, ilustrações no lugar (com legenda; a que não abre fica escrita) e o número da página; feito no computador pelo pdfkit, com a Literata embutida (src/main/fonts); as linhas são quebradas pelo Inkbound (o pdfkit perdia os espaços em volta do itálico); o build copia o data.trie do unicode-properties para out/main; testes leem o texto do PDF de volta com o unpdf |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -97,8 +98,9 @@ com programas comuns (Bloco de Notas, leitor de PDF).
 
 Decisões dela (2026-12-08):
 - O PDF é feito no próprio computador com o pdfkit (aberto, MIT), com a fonte Literata embutida.
-  O pdfjs-dist entra só nos testes, para ler o texto do PDF de volta. Eu baixo, pedindo
-  autorização antes de cada download.
+  O unpdf (aberto, MIT, feito sobre o pdf.js) entra só nos testes, para ler o texto do PDF
+  de volta. Eu baixo, pedindo autorização antes de cada download.
+- O PDF sai em tamanho A5 (o de um livro); dá para trocar por A4 se ela pedir.
 - Nomes em português: `LEIA PRIMEIRO.txt`, `Para ler\`, `Dados do Inkbound\`, `(PT)` e `(EN)`.
 - O Markdown continua no backup, como hoje.
 - A cópia legível sai em todo backup (sem chave para desligar). Comentários e Word ficam de fora.
@@ -131,7 +133,7 @@ Código das etapas: **CL** (o L já é de Lugares).
 | CL2 | O PDF de cada idioma, como um livro: folha de rosto, capítulos, negrito e itálico, ilustrações no lugar; feito no próprio computador (pdfkit); testes leem o texto do PDF de volta |
 | CL3 | "Salvar uma cópia legível agora…": no cartão do backup (todos os livros) e na Visão geral (só aquele livro), com o mesmo exportador do backup |
 
-Ordem: ~~CL1~~ → CL2 → CL3.
+Ordem: ~~CL1~~ → ~~CL2~~ → CL3.
 
 ---
 

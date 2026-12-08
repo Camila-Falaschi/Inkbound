@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Book, Language } from '../../shared/book'
 import { characterName, compareCharacters } from '../../shared/characters'
-import { illustrationsAt } from '../../shared/illustrations'
+import { illustrationsAt, type IllustrationDisplay } from '../../shared/illustrations'
 import { comparePlaces, placeName } from '../../shared/places'
 import { eventTitle, yearText } from '../../shared/timeline'
 import { paperLabel, seedName } from '../../shared/labels'
@@ -47,8 +47,14 @@ export interface BookForExport {
   illustrations?: IllustrationForExport[]
 }
 
-/** Uma ilustração para o Markdown: o lugar, a ordem, o nome e a legenda que aparece ('' = nenhuma). */
+/**
+ * Uma ilustração para a cópia do livro: o lugar, a ordem, o nome e a legenda que aparece
+ * ('' = nenhuma). O id serve para o PDF buscar a imagem.
+ */
 export interface IllustrationForExport {
+  id?: string
+  /** O jeito escolhido na tela Ilustrações (no PDF: largura toda, ou menor e centralizada). */
+  display?: IllustrationDisplay
   name: string
   afterId: string | null
   position: number
@@ -56,42 +62,50 @@ export interface IllustrationForExport {
   caption: string
 }
 
-const ILLUSTRATION_WORD: Record<Language, string> = { 'pt-BR': 'Ilustração', 'en-US': 'Illustration' }
+/**
+ * Um pedaço do livro, na ordem em que aparece. O Markdown, o .txt e o PDF saem todos
+ * desta mesma lista (bookBlocks), então nunca contam o livro em ordens diferentes.
+ * - heading: o título de uma parte, capítulo ou cena ("Capítulo 1" + "O Começo"); level é
+ *   o nível no Markdown: partes e capítulos soltos são 2 ("##"), o que está dentro, um a mais.
+ * - text: o texto de uma cena, no formato do editor.
+ * - unreadable: o texto de uma cena que não pôde ser lido.
+ * - illustration: uma ilustração, no lugar dela.
+ */
+export type BookBlock =
+  | { kind: 'heading'; itemKind: StructureNode['kind']; level: number; label: string; title: string }
+  | { kind: 'text'; doc: RichTextDoc }
+  | { kind: 'unreadable' }
+  | { kind: 'illustration'; illustration: IllustrationForExport }
 
-const UNREADABLE = '\\[Este texto não pôde ser lido.\\]'
+/** O caminho pelo livro: títulos, textos e ilustrações, na ordem (sem o título do livro). */
+export function bookBlocks(book: BookForExport): BookBlock[] {
+  const blocks: BookBlock[] = []
 
-/** O livro inteiro, num idioma, em Markdown. */
-export function bookToMarkdown(book: BookForExport): string {
-  const blocks: string[] = [`# ${escapeHeading(book.title)}`]
-  if (book.author.trim()) blocks.push(`*${escapeInline(book.author.trim())}*`)
-
-  // "\[Ilustração: nome\]" e, embaixo, a legenda em itálico, para cada uma daquele lugar.
+  // As ilustrações de um lugar (null = começo do livro), na ordem delas.
   function addIllustrations(afterId: string | null) {
     for (const illustration of illustrationsAt(book.illustrations ?? [], afterId)) {
-      const name = illustration.name.trim()
-      const word = ILLUSTRATION_WORD[book.language]
-      blocks.push(name ? `\\[${word}: ${escapeInline(name)}\\]` : `\\[${word}\\]`)
-      const caption = illustration.caption.replace(/\s+/g, ' ').trim()
-      if (caption) blocks.push(`*${escapeInline(caption)}*`)
+      blocks.push({ kind: 'illustration', illustration })
     }
+  }
+  function addHeading(node: StructureNode, level: number) {
+    blocks.push({ kind: 'heading', itemKind: node.kind, level, label: paperLabel(node, book.language), title: node.title })
   }
   addIllustrations(null)
 
-  // Nível do título: partes e capítulos soltos são "##"; o que está dentro ganha um "#" a mais.
   function addItem(node: StructureNode, level: number) {
     if (node.kind === 'scene') {
       const text = book.textOf(node.id)
-      if (text === 'unreadable') blocks.push(UNREADABLE)
-      else if (text) blocks.push(...docToBlocks(text))
+      if (text === 'unreadable') blocks.push({ kind: 'unreadable' })
+      else if (text) blocks.push({ kind: 'text', doc: text })
       addIllustrations(node.id)
       return
     }
-    blocks.push(`${'#'.repeat(level)} ${heading(node, book.language)}`)
+    addHeading(node, level)
 
     if (node.kind === 'chapter' && node.children.length > 1) {
       // Capítulo dividido em cenas: cada cena com o próprio título.
       for (const scene of node.children) {
-        blocks.push(`${'#'.repeat(level + 1)} ${heading(scene, book.language)}`)
+        addHeading(scene, level + 1)
         addItem(scene, level + 1)
       }
     } else {
@@ -101,13 +115,45 @@ export function bookToMarkdown(book: BookForExport): string {
   }
 
   for (const node of book.nodes) addItem(node, 2)
-  return blocks.join('\n\n') + '\n'
+  return blocks
 }
 
-// "Capítulo 1 · O Começo", ou só "Capítulo 1" sem título.
-function heading(node: StructureNode, language: Language): string {
-  const label = paperLabel(node, language)
-  return node.title ? `${label} · ${escapeHeading(node.title)}` : label
+/** "Ilustração" no idioma do texto (no Markdown e no .txt: "[Ilustração: Mapa de Arken]"). */
+export const ILLUSTRATION_WORD: Record<Language, string> = { 'pt-BR': 'Ilustração', 'en-US': 'Illustration' }
+
+const UNREADABLE = '\\[Este texto não pôde ser lido.\\]'
+
+/** O livro inteiro, num idioma, em Markdown. */
+export function bookToMarkdown(book: BookForExport): string {
+  const out: string[] = [`# ${escapeHeading(book.title)}`]
+  if (book.author.trim()) out.push(`*${escapeInline(book.author.trim())}*`)
+
+  for (const block of bookBlocks(book)) {
+    switch (block.kind) {
+      case 'heading': {
+        // "## Capítulo 1 · O Começo", ou só "## Capítulo 1" sem título.
+        const text = block.title ? `${block.label} · ${escapeHeading(block.title)}` : block.label
+        out.push(`${'#'.repeat(block.level)} ${text}`)
+        break
+      }
+      case 'text':
+        out.push(...docToBlocks(block.doc))
+        break
+      case 'unreadable':
+        out.push(UNREADABLE)
+        break
+      case 'illustration': {
+        // "\[Ilustração: nome\]" e, embaixo, a legenda em itálico.
+        const name = block.illustration.name.trim()
+        const word = ILLUSTRATION_WORD[book.language]
+        out.push(name ? `\\[${word}: ${escapeInline(name)}\\]` : `\\[${word}\\]`)
+        const caption = block.illustration.caption.replace(/\s+/g, ' ').trim()
+        if (caption) out.push(`*${escapeInline(caption)}*`)
+        break
+      }
+    }
+  }
+  return out.join('\n\n') + '\n'
 }
 
 /** O texto do editor em Markdown: um bloco por parágrafo (parágrafos vazios ficam de fora). */
@@ -199,27 +245,40 @@ function protectLineStart(line: string): string {
  * pode ser lido vira um aviso no lugar dele: o resto do livro sai normalmente.
  */
 export function exportBookMarkdown(db: DatabaseSync, book: Book): { language: Language; markdown: string }[] {
+  return booksForExport(db, book).map((forExport) => ({
+    language: forExport.language,
+    markdown: bookToMarkdown(forExport)
+  }))
+}
+
+/**
+ * O livro aberto pronto para virar cópia (Markdown, .txt ou PDF), um por idioma do livro.
+ * Um texto que não pode ser lido vira "unreadable": o resto do livro sai normalmente.
+ */
+export function booksForExport(db: DatabaseSync, book: Book): BookForExport[] {
   const illustrations = listIllustrationRows(db)
   return book.languages.map((language) => ({
+    title: book.title,
+    author: book.author,
     language,
-    markdown: bookToMarkdown({
-      title: book.title,
-      author: book.author,
-      language,
-      nodes: getStructure(db, language),
-      textOf: (sceneId) => {
-        try {
-          return getSceneText(db, sceneId, language).doc
-        } catch {
-          return 'unreadable'
-        }
-      },
-      // A legenda só aparece no jeito "Com legenda", como no livro.
-      illustrations: illustrations.map((illustration) => ({
-        ...illustration,
-        caption: illustration.display === 'caption' ? (illustration.captions[language] ?? '') : ''
-      }))
-    })
+    nodes: getStructure(db, language),
+    textOf: (sceneId) => {
+      try {
+        return getSceneText(db, sceneId, language).doc
+      } catch {
+        return 'unreadable'
+      }
+    },
+    // A legenda só aparece no jeito "Com legenda", como no livro.
+    illustrations: illustrations.map((illustration) => ({
+      id: illustration.id,
+      display: illustration.display,
+      name: illustration.name,
+      afterId: illustration.afterId,
+      position: illustration.position,
+      createdAt: illustration.createdAt,
+      caption: illustration.display === 'caption' ? (illustration.captions[language] ?? '') : ''
+    }))
   }))
 }
 

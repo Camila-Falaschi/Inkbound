@@ -1,4 +1,16 @@
 import { rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { PdfFonts } from './services/pdf-export'
+
+// Só para os testes: as fontes do PDF direto da pasta do projeto (no app, elas
+// vêm de pdf-fonts.ts, que o electron-vite copia junto com o programa).
+const FONTS_DIR = join(process.cwd(), 'src', 'main', 'fonts')
+export const TEST_PDF_FONTS: PdfFonts = {
+  regular: join(FONTS_DIR, 'Literata-Regular.ttf'),
+  italic: join(FONTS_DIR, 'Literata-Italic.ttf'),
+  bold: join(FONTS_DIR, 'Literata-Bold.ttf'),
+  boldItalic: join(FONTS_DIR, 'Literata-BoldItalic.ttf')
+}
 
 // Só para os testes: apaga a pasta temporária usada por um teste.
 //

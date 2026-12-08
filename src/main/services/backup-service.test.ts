@@ -7,7 +7,7 @@ import type { BookInfo, CreateBookResult } from '../../shared/book'
 import { BOOK_FILE_NAME } from '../storage/book-file'
 import { libraryFilePath, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME } from '../storage/library-file'
 import { StorageError } from '../storage/errors'
-import { removeTempDir } from '../test-helpers'
+import { removeTempDir, TEST_PDF_FONTS } from '../test-helpers'
 import { checkBackupDir, createBackup, DATA_DIR_NAME, README_FILE_NAME } from './backup-service'
 import {
   addSeed,
@@ -60,12 +60,12 @@ function titleIn(path: string): string {
 }
 
 describe('createBackup', () => {
-  it('copia a biblioteca inteira para uma pasta com data, com os livros conferidos', () => {
+  it('copia a biblioteca inteira para uma pasta com data, com os livros conferidos', async () => {
     createBook(libraryDir, info)
     createBook(libraryDir, { ...info, title: 'Moonfall' })
     getBookOverview(libraryDir, 'Moonfall', { safetyCopy: true }) // gera uma cópia em .seguranca
 
-    const report = createBackup(libraryDir, backupDir, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
 
     expect(report.folderName).toBe('Inkbound 2026-10-03 16h45')
     expect(report.books).toBe(2)
@@ -80,7 +80,7 @@ describe('createBackup', () => {
     expect(readdirSync(join(backup, DATA_DIR_NAME, 'Moonfall', '.seguranca'))).toHaveLength(1)
   })
 
-  it('cópia em Markdown: um arquivo por livro e por idioma, com o texto', () => {
+  it('cópia em Markdown: um arquivo por livro e por idioma, com o texto', async () => {
     const { folderName } = created(createBook(libraryDir, info))
     withBook(libraryDir, folderName, (db) => {
       const { sceneId } = addChapter(db, null)
@@ -90,7 +90,7 @@ describe('createBackup', () => {
       })
     })
 
-    const report = createBackup(libraryDir, backupDir, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
 
     expect(report.markdownFailed).toEqual([])
     const markdownDir = join(backupDir, report.folderName, 'Markdown')
@@ -106,14 +106,14 @@ describe('createBackup', () => {
     expect(manifest.books[0].markdown).toEqual(['O Último Dragão (Português).md', 'O Último Dragão (English).md'])
   })
 
-  it('cópia em Markdown: o Brainstorm vira um arquivo à parte (só quando tem texto)', () => {
+  it('cópia em Markdown: o Brainstorm vira um arquivo à parte (só quando tem texto)', async () => {
     const { folderName } = created(createBook(libraryDir, info))
     saveBookBrainstorm(libraryDir, folderName, {
       type: 'doc',
       content: [{ type: 'paragraph', content: [{ type: 'text', text: 'No começo, ela era maga.' }] }]
     })
 
-    const report = createBackup(libraryDir, backupDir, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
 
     const markdownDir = join(backupDir, report.folderName, 'Markdown')
     expect(readdirSync(markdownDir).sort()).toEqual([
@@ -126,7 +126,7 @@ describe('createBackup', () => {
     )
   })
 
-  it('cópia em Markdown: cada conto com texto vira um arquivo em Contos (nomes repetidos ganham "(2)")', () => {
+  it('cópia em Markdown: cada conto com texto vira um arquivo em Contos (nomes repetidos ganham "(2)")', async () => {
     const story = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
     const seedIdea = (premise: string, title = '', pull = 2) => ({ title, premise, size: 'short', pull, moods: [], fragmentIds: [] })
 
@@ -142,7 +142,7 @@ describe('createBackup', () => {
     saveSeedStoryText(libraryDir, sameName.id, story('Outro começo.'))
     openSeedStory(libraryDir, addSeed(libraryDir, seedIdea('Uma ideia sem texto ainda.')).id)
 
-    const report = createBackup(libraryDir, backupDir, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
 
     const storiesDir = join(backupDir, report.folderName, 'Markdown', 'Contos')
     expect(readdirSync(storiesDir).sort()).toEqual(['O Faroleiro.md', 'o faroleiro (2).md'])
@@ -153,15 +153,15 @@ describe('createBackup', () => {
     expect(readFileSync(join(backupDir, report.folderName, README_FILE_NAME), 'utf8')).toContain('Contos')
   })
 
-  it('sem contos com texto, não há pasta Contos', () => {
+  it('sem contos com texto, não há pasta Contos', async () => {
     getLibraryData(libraryDir)
-    const report = createBackup(libraryDir, backupDir, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
     expect(existsSync(join(backupDir, report.folderName, 'Markdown', 'Contos'))).toBe(false)
   })
 
-  it('não mexe na biblioteca original', () => {
+  it('não mexe na biblioteca original', async () => {
     createBook(libraryDir, info)
-    createBackup(libraryDir, backupDir, now)
+    await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
     expect(readdirSync(join(libraryDir, 'O Último Dragão'))).toEqual([BOOK_FILE_NAME])
   })
 
@@ -170,17 +170,17 @@ describe('createBackup', () => {
     createBook(libraryDir, { ...info, title: 'Excluído' })
     await moveBookToTrash(libraryDir, 'Excluído')
 
-    const report = createBackup(libraryDir, backupDir, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
     expect(report.books).toBe(1)
     expect(readdirSync(join(backupDir, report.folderName, DATA_DIR_NAME))).toEqual(['O Último Dragão'])
   })
 
-  it('livro danificado é copiado como está (nada fica para trás) e aparece no relatório', () => {
+  it('livro danificado é copiado como está (nada fica para trás) e aparece no relatório', async () => {
     createBook(libraryDir, info)
     mkdirSync(join(libraryDir, 'Estragado'))
     writeFileSync(join(libraryDir, 'Estragado', BOOK_FILE_NAME), 'não é um banco de dados '.repeat(10))
 
-    const report = createBackup(libraryDir, backupDir, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
 
     expect(report.books).toBe(2)
     expect(report.copiedAsIs).toEqual(['Estragado'])
@@ -194,37 +194,36 @@ describe('createBackup', () => {
     expect(report.readableFailed).toEqual([])
   })
 
-  it('dois backups no mesmo minuto ganham pastas diferentes', () => {
+  it('dois backups no mesmo minuto ganham pastas diferentes', async () => {
     createBook(libraryDir, info)
-    createBackup(libraryDir, backupDir, now)
-    const second = createBackup(libraryDir, backupDir, now)
+    await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const second = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
     expect(second.folderName).toBe('Inkbound 2026-10-03 16h45 (2)')
   })
 
-  it('pasta de backup inacessível (HD desconectado): erro claro, nada criado', () => {
+  it('pasta de backup inacessível (HD desconectado): erro claro, nada criado', async () => {
     createBook(libraryDir, info)
     const missing = join(root, 'HD que não está conectado')
-    try {
-      createBackup(libraryDir, missing, now)
-      expect.unreachable('deveria ter falhado')
-    } catch (error) {
-      expect(error).toBeInstanceOf(StorageError)
-      expect((error as StorageError).code).toBe('unavailable')
-    }
+    const error = await createBackup(libraryDir, missing, TEST_PDF_FONTS, now).then(
+      () => expect.unreachable('deveria ter falhado'),
+      (caught: unknown) => caught
+    )
+    expect(error).toBeInstanceOf(StorageError)
+    expect((error as StorageError).code).toBe('unavailable')
     expect(existsSync(missing)).toBe(false)
   })
 
-  it('biblioteca ainda vazia também gera um backup válido', () => {
-    const report = createBackup(libraryDir, backupDir, now)
+  it('biblioteca ainda vazia também gera um backup válido', async () => {
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
     expect(report.books).toBe(0)
   })
 
-  it('copia também o banco da biblioteca (Story Seeds e Commonplace), conferido', () => {
+  it('copia também o banco da biblioteca (Story Seeds e Commonplace), conferido', async () => {
     createBook(libraryDir, info)
     getLibraryData(libraryDir) // cria o banco da biblioteca
     getLibraryData(libraryDir, { safetyCopy: true }) // e uma cópia de segurança dele
 
-    const report = createBackup(libraryDir, backupDir, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
 
     const copied = join(backupDir, report.folderName, DATA_DIR_NAME, LIBRARY_DIR_NAME)
     expect(readdirSync(copied).sort()).toEqual(['.seguranca', LIBRARY_FILE_NAME])
@@ -236,11 +235,11 @@ describe('createBackup', () => {
     expect(readFileSync(join(backupDir, report.folderName, README_FILE_NAME), 'utf8')).toContain('.biblioteca')
   })
 
-  it('banco da biblioteca danificado: copiado como está e avisado', () => {
+  it('banco da biblioteca danificado: copiado como está e avisado', async () => {
     getLibraryData(libraryDir)
     writeFileSync(libraryFilePath(libraryDir), 'não é um banco de dados '.repeat(10))
 
-    const report = createBackup(libraryDir, backupDir, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
 
     expect(report.copiedAsIs).toEqual(['Story Seeds e Commonplace'])
     const copied = readFileSync(join(backupDir, report.folderName, DATA_DIR_NAME, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME), 'utf8')

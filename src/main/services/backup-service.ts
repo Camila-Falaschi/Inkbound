@@ -26,6 +26,7 @@ import {
   exportSeedStoriesMarkdown,
   type StoryMarkdown
 } from './markdown-export'
+import type { PdfFonts } from './pdf-export'
 
 // Backup manual da biblioteca inteira para uma pasta escolhida (o HD externo).
 // Cada backup é uma pasta nova, com data:
@@ -85,8 +86,17 @@ export const READABLE_DIR_NAME = 'Para ler'
 /** O arquivo de instruções, na raiz de cada backup. */
 export const README_FILE_NAME = 'LEIA PRIMEIRO.txt'
 
-/** Faz o backup e devolve o relatório. Lança StorageError("unavailable") se a pasta não estiver acessível. */
-export function createBackup(libraryDir: string, backupDir: string, now = new Date()): BackupReport {
+/**
+ * Faz o backup e devolve o relatório. Lança StorageError("unavailable") se a pasta não
+ * estiver acessível. "fonts": a fonte embutida nos PDFs da cópia legível. Assíncrono por
+ * causa dos PDFs (o pdfkit entrega o arquivo aos pedaços).
+ */
+export async function createBackup(
+  libraryDir: string,
+  backupDir: string,
+  fonts: PdfFonts,
+  now = new Date()
+): Promise<BackupReport> {
   if (!existsSync(backupDir)) {
     throw new StorageError(
       'unavailable',
@@ -112,7 +122,9 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
         // Só pastas de livro; pastas que começam com "." (como .lixeira) ficam de fora.
         if (!item.isDirectory() || item.name.startsWith('.')) continue
         if (!existsSync(join(libraryDir, item.name, BOOK_FILE_NAME))) continue
-        books.push(backupBook(join(libraryDir, item.name), join(booksDir, item.name), markdownDir, readableDir, item.name))
+        books.push(
+          await backupBook(join(libraryDir, item.name), join(booksDir, item.name), markdownDir, readableDir, item.name, fonts)
+        )
       }
     }
 
@@ -184,13 +196,14 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
   }
 }
 
-function backupBook(
+async function backupBook(
   sourceDir: string,
   destDir: string,
   markdownDir: string,
   readableDir: string,
-  folderName: string
-): ManifestBook {
+  folderName: string,
+  fonts: PdfFonts
+): Promise<ManifestBook> {
   const sourceFile = join(sourceDir, BOOK_FILE_NAME)
   const destFile = join(destDir, BOOK_FILE_NAME)
   const databaseFiles = new Set([sourceFile, `${sourceFile}-wal`, `${sourceFile}-shm`])
@@ -248,7 +261,7 @@ function backupBook(
   }
 
   // 4. A cópia legível, lida da cópia que acabou de ser conferida: é o texto do backup.
-  const readable = writeReadableFromCopy(destFile, readableDir, folderName)
+  const readable = await writeReadableFromCopy(destFile, readableDir, folderName, fonts)
 
   // 5. Grava os arquivos .md: "O Último Dragão (Português).md", "O Último Dragão (Brainstorm).md".
   if ('error' in markdown) {
@@ -273,18 +286,20 @@ function backupBook(
  * Grava a cópia legível de um livro (Para ler\<livro>\) a partir da cópia conferida.
  * Como o Markdown, é um extra: se falhar, o backup segue e o relatório avisa.
  */
-function writeReadableFromCopy(
+async function writeReadableFromCopy(
   copyFile: string,
   readableDir: string,
-  folderName: string
-): Pick<ManifestBook, 'readable' | 'readableError'> {
+  folderName: string,
+  fonts: PdfFonts
+): Promise<Pick<ManifestBook, 'readable' | 'readableError'>> {
   try {
     // As cópias feitas com VACUUM INTO não usam WAL: abrir só para leitura não deixa arquivos extras.
     const db = new DatabaseSync(copyFile, { readOnly: true })
     try {
       const book = getBook(db)
       if (!book) throw new Error('o arquivo não tem as informações do livro')
-      return { readable: writeReadableBook(db, book, folderName, readableDir) }
+      // "await" aqui dentro: o banco só fecha (no finally) depois dos PDFs prontos.
+      return { readable: await writeReadableBook(db, book, folderName, readableDir, fonts) }
     } finally {
       db.close()
     }
@@ -456,7 +471,10 @@ function readme(libraryDir: string, now: Date): string {
     '',
     `"${READABLE_DIR_NAME}"`,
     '  Os livros em arquivos comuns, para ler sem o Inkbound. Uma pasta por livro:',
-    '  - "<livro> (PT).txt" e "<livro> (EN).txt": o texto inteiro de cada idioma.',
+    '  - "<livro> (PT).pdf" e "<livro> (EN).pdf": o livro de cada idioma montado',
+    '    como livro, com as ilustrações, pronto para ler ou imprimir (tamanho A5).',
+    '    Abrem no navegador ou em qualquer leitor de PDF.',
+    '  - "<livro> (PT).txt" e "<livro> (EN).txt": o mesmo texto, sem formatação.',
     '    Abrem no Bloco de Notas ou em qualquer editor de texto.',
     `  - "${NOTES_FILE_NAME}": os personagens, a linha`,
     '    do tempo, os lugares, as notas e o Brainstorm do livro (quando ele tem).',
