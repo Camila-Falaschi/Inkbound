@@ -99,9 +99,9 @@ function StoryEditor({ seed, story }: { seed: Seed; story: SeedStory }) {
       {promotion.dialog}
       <div className={styles.screen}>
         <div className={styles.top}>
-          {/* Como no design: o caminho aqui; o "← Story Seeds" fica no painel da seed. */}
+          {/* Como no design: o caminho aqui; o "← Stories Board" fica no painel da quest. */}
           <nav aria-label="Você está em" className={styles.path}>
-            <span>Story Seeds</span>
+            <span>Stories Board</span>
             <span aria-hidden="true">/</span>
             <span className={styles.here}>{seedName(seed)}</span>
           </nav>
@@ -222,10 +222,10 @@ function usePromotion(seed: Seed, typedTitle: string) {
       showToast(`Não foi possível promover a livro. ${result.message}`, { tone: 'error' })
       return
     }
-    void libraryData.reload() // a contagem de Story Seeds na sidebar
+    void libraryData.reload() // a contagem do Stories Board na sidebar
     await library.reload() // o livro novo na estante
     // replace: a tela do conto sai do histórico (a seed não está mais no quadro), e o
-    // "voltar" leva ao quadro de Story Seeds.
+    // "voltar" leva ao Stories Board.
     replace({ name: 'book', folderName: result.folderName, view: 'brainstorm', writeAtEnd: true })
     showToast(`“${result.title}” virou livro. O conto está no Brainstorm.`)
   }
@@ -243,7 +243,7 @@ function usePromotion(seed: Seed, typedTitle: string) {
       onConfirm={() => void promote()}
       onClose={() => !busy && setAsking(false)}
     >
-      O conto vai para o Brainstorm do livro novo, junto com a ideia e os fragmentos, e a seed sai do quadro.
+      O conto vai para o Brainstorm do livro novo, junto com a ideia e os fragmentos, e a quest sai do quadro.
       Nome, autor e capa ficam para depois, em Editar livro.
     </ConfirmDialog>
   )
@@ -251,12 +251,12 @@ function usePromotion(seed: Seed, typedTitle: string) {
   return { ask: () => setAsking(true), busy, dialog }
 }
 
-/** "← Story Seeds": volta ao quadro. Ao sair, o texto e o título pendentes são salvos. */
+/** "← Stories Board": volta ao quadro. Ao sair, o texto e o título pendentes são salvos. */
 function BackToBoard() {
   const { navigate } = useNavigation()
   return (
     <button type="button" className={styles.back} onClick={() => navigate({ name: 'seeds' })}>
-      ← Story Seeds
+      ← Stories Board
     </button>
   )
 }

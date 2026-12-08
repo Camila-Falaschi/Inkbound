@@ -218,7 +218,7 @@ describe('createBackup', () => {
     expect(report.books).toBe(0)
   })
 
-  it('copia também o banco da biblioteca (Story Seeds e Commonplace), conferido', async () => {
+  it('copia também o banco da biblioteca (Stories Board e Commonplace), conferido', async () => {
     createBook(libraryDir, info)
     getLibraryData(libraryDir) // cria o banco da biblioteca
     getLibraryData(libraryDir, { safetyCopy: true }) // e uma cópia de segurança dele
@@ -241,7 +241,7 @@ describe('createBackup', () => {
 
     const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
 
-    expect(report.copiedAsIs).toEqual(['Story Seeds e Commonplace'])
+    expect(report.copiedAsIs).toEqual(['Stories Board e Commonplace'])
     const copied = readFileSync(join(backupDir, report.folderName, DATA_DIR_NAME, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME), 'utf8')
     expect(copied).toContain('não é um banco de dados')
   })

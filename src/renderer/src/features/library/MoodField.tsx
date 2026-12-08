@@ -5,7 +5,7 @@ import { isSaveKey } from '../../lib/keyboard'
 import { useLibraryData } from './LibraryDataProvider'
 import styles from './MoodField.module.css'
 
-// Campo de humores, usado nos fragmentos do Commonplace e nas Story Seeds (a lista de
+// Campo de humores, usado nos fragmentos do Commonplace e no Stories Board (a lista de
 // humores é a mesma). Fica aqui, na biblioteca, porque é das duas seções.
 
 /** O que o campo precisa do formulário: os humores e o texto que ainda não virou etiqueta. */

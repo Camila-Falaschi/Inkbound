@@ -12,7 +12,7 @@ import styles from './FragmentCard.module.css'
 // Embaixo de todos: o tipo, os humores ("Frase · melancolia · mar") e a data.
 //
 // Selecionar = o cartão ter o foco. Clicar nele (ou chegar com Tab) seleciona e
-// mostra Guardar como seed · Editar · Excluir; clicar fora, Tab para longe ou Esc
+// mostra Guardar como quest · Editar · Excluir; clicar fora, Tab para longe ou Esc
 // tira a seleção.
 // Como só um elemento tem o foco por vez, só um cartão fica selecionado.
 // A aparência vem do CSS (:focus-within), sem estado no React.
@@ -24,7 +24,7 @@ interface FragmentCardProps {
   /** Salva a edição e devolve se deu certo. */
   onEdit(input: FragmentInput): Promise<boolean>
   onTrash(): void
-  /** "Guardar como seed": abre o quadro com uma seed nova a partir deste fragmento. */
+  /** "Guardar como quest": abre o quadro com uma quest nova a partir deste fragmento. */
   onPinAsSeed(): void
 }
 
@@ -66,7 +66,7 @@ export function FragmentCard({ fragment, hidden, onEdit, onTrash, onPinAsSeed }:
           <div className={styles.actions}>
             <button type="button" className={styles.pinAsSeed} onClick={onPinAsSeed}>
               <SeedIcon size={13} />
-              Guardar como seed
+              Guardar como quest
             </button>
             <button type="button" className={styles.action} onClick={() => setEditing(true)}>
               Editar

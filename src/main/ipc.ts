@@ -250,7 +250,7 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('library:location', () => context.libraryDir)
 
-  // --- Banco da biblioteca (Story Seeds e Commonplace) ---------------------------
+  // --- Banco da biblioteca (Stories Board e Commonplace) ---------------------------
 
   // Como nos livros: a cópia de segurança "de abertura" é feita uma vez por sessão.
   let libraryDataCopied = false
@@ -310,7 +310,7 @@ export function registerIpcHandlers(context: IpcContext): void {
     })
   )
 
-  // --- Story Seeds (o quadro de quests) ------------------------------------------------
+  // --- Stories Board (o quadro de quests) ----------------------------------------------
 
   ipcMain.handle('seeds:list', (): SeedListResult =>
     failSafe('ler o quadro de seeds', () => ({ status: 'ok', seeds: listSeedBoard(context.libraryDir) }))

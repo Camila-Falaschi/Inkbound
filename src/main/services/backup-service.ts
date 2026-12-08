@@ -45,11 +45,11 @@ import type { PdfFonts } from './pdf-export'
 //         O Último Dragão\
 //           livro.inkbound
 //           .seguranca\...
-//         .biblioteca\        ← Story Seeds e Commonplace (biblioteca.inkbound + .seguranca)
+//         .biblioteca\        ← Stories Board e Commonplace (biblioteca.inkbound + .seguranca)
 //       Markdown\             ← para ler em qualquer programa, sem o Inkbound
 //         O Último Dragão (Português).md
 //         O Último Dragão (English).md
-//         Contos\             ← os contos das Story Seeds (só os que têm texto)
+//         Contos\             ← os contos do Stories Board (só os que têm texto)
 //           O Faroleiro.md
 //
 // Cuidados:
@@ -128,12 +128,12 @@ export async function createBackup(
       }
     }
 
-    // O banco da biblioteca (Story Seeds e Commonplace), se já existir.
+    // O banco da biblioteca (Stories Board e Commonplace), se já existir.
     const library = existsSync(join(libraryDir, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME))
       ? backupLibraryData(libraryDir, booksDir)
       : 'none'
 
-    // Os contos das Story Seeds em Markdown, lidos da cópia que acabou de ser
+    // Os contos do Stories Board em Markdown, lidos da cópia que acabou de ser
     // conferida (como os livros: o Markdown é do mesmo momento da cópia).
     const stories =
       library === 'ok'
@@ -325,10 +325,10 @@ function isHealthy(db: DatabaseSync): boolean {
 }
 
 /** Nome do banco da biblioteca nos avisos (ex.: "1 danificado copiado como estava"). */
-const LIBRARY_DATA_NAME = 'Story Seeds e Commonplace'
+const LIBRARY_DATA_NAME = 'Stories Board e Commonplace'
 
 /**
- * Copia a pasta .biblioteca (Story Seeds e Commonplace) do mesmo jeito que um livro:
+ * Copia a pasta .biblioteca (Stories Board e Commonplace) do mesmo jeito que um livro:
  * as cópias de segurança como estão, o banco com VACUUM INTO, e depois confere.
  * Danificado: copia os arquivos como estão (nada fica para trás).
  */
@@ -365,8 +365,8 @@ function backupLibraryData(libraryDir: string, destLibraryDir: string): 'ok' | '
   return 'ok'
 }
 
-/** Nome dos contos nos avisos (ex.: "Markdown não gerado para: Contos das Story Seeds"). */
-const STORIES_NAME = 'Contos das Story Seeds'
+/** Nome dos contos nos avisos (ex.: "Markdown não gerado para: Contos do Stories Board"). */
+const STORIES_NAME = 'Contos do Stories Board'
 
 /**
  * Grava os contos com texto em Markdown\Contos\, um arquivo por conto, a partir da
@@ -535,7 +535,7 @@ function readme(libraryDir: string, now: Date): string {
     '- grammar_exception: o que o corretor não deve marcar.',
     '',
     '.biblioteca\\biblioteca.inkbound (o Stories Board e o Commonplace):',
-    '- seed: as ideias do quadro (title, premise = a ideia, size = o tamanho,',
+    '- seed: as quests do quadro (title, premise = a ideia, size = o tamanho,',
     '  pull = o quanto puxa, de 1 a 3); seed_mood e seed_fragment: os humores e os',
     '  fragmentos anexados; seed_story: o conto de cada uma, no formato do editor.',
     '- fragment: os fragmentos do Commonplace (kind = phrase, quote, word ou music;',

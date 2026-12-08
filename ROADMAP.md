@@ -61,6 +61,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | CL1 | Cópia legível no backup, em texto: cada backup ganha "LEIA PRIMEIRO.txt" (o que é cada pasta, como ler sem o Inkbound, como restaurar e as tabelas dos arquivos SQLite) e a pasta "Para ler", com um .txt por livro e idioma ("O Último Dragão (PT).txt"), "Notas, personagens e linha do tempo.txt" (também lugares e Brainstorm), as imagens em "Ilustrações" e "Stories Board e Commonplace.txt"; os .txt são o texto do Markdown sem as marcas, em UTF-8 com BOM e CRLF; "Livros" virou "Dados do Inkbound"; o Markdown continua; se a cópia legível falhar, o backup segue e o aviso diz qual livro |
 | CL2 | Cópia legível no backup, em PDF: um PDF por livro e idioma em "Para ler" ("O Último Dragão (PT).pdf"), montado como livro em A5: folha de rosto, cada parte numa página, cada capítulo começando em página nova com o losango dourado, texto justificado com recuo, negrito/itálico/sublinhado, ilustrações no lugar (com legenda; a que não abre fica escrita) e o número da página; feito no computador pelo pdfkit, com a Literata embutida (src/main/fonts); as linhas são quebradas pelo Inkbound (o pdfkit perdia os espaços em volta do itálico); o build copia o data.trie do unicode-properties para out/main; testes leem o texto do PDF de volta com o unpdf |
 | CL3 | "Salvar uma cópia para ler…": no cartão do backup (todos os livros: "Inkbound para ler 2026-12-08 14h30" com uma pasta por livro e o Stories Board e Commonplace) e na Visão geral (só aquele livro: "O Último Dragão 2026-12-08 14h30" com os arquivos direto); o mesmo exportador do backup, lido direto da biblioteca; a janela do Windows pergunta a pasta (lembra a última; nunca começa em Documentos, que fica no OneDrive); recusa a pasta dos livros e o OneDrive; livro danificado fica de fora e o aviso diz qual; aviso com "Abrir a pasta" (abre só a pasta que acabou de ser salva) |
+| SB | Nome novo do quadro, decidido em 2026-12-08: "Story Seeds" virou Stories Board na interface (sidebar, título, caminho, "← Stories Board", avisos, backup: "Stories Board e Commonplace", "Contos do Stories Board"), e cada papel virou "quest", como no design ("Nova quest", "Sortear uma quest", "Pregar uma quest nova", "Guardar como quest" no Commonplace, "Quest na lixeira.", mensagens de erro); no código, no banco e nas rotas continua "seed" (nada muda nos dados); o estilo "Fragmented" não existia no código |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -76,7 +77,7 @@ O MVP ficou completo em 2026-10-06.
 8. ~~O resto do design~~ (concluído; detalhado abaixo)
 9. ~~Corretor gramatical~~ (concluído; detalhado abaixo)
 10. ~~Cópia legível no backup~~ (concluído; detalhado abaixo)
-11. Nome novo do quadro: Stories Board (e tirar o estilo "Fragmented", que não chegou a existir no código)
+11. ~~Nome novo do quadro: Stories Board~~ (concluído; o estilo "Fragmented" não chegou a existir no código, nada a tirar)
 12. Visual novo do design de dezembro (cores, trilho de navegação, livros desenhados, ornamentos; telas Início, Estantes, Stories Board, Ornamentos)
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no

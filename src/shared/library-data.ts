@@ -1,4 +1,4 @@
-// Tipos do banco da biblioteca (Story Seeds e Commonplace), usados pelos dois lados.
+// Tipos do banco da biblioteca (Stories Board e Commonplace), usados pelos dois lados.
 
 import type { Language } from './book'
 import type { RichTextDoc } from './rich-text'
@@ -106,7 +106,7 @@ export type RestoreFragmentResult = { status: 'restored' } | { status: 'failed';
 /** Resposta ao pedido do fragmento do dia (null = ainda não há fragmentos). */
 export type FragmentOfTheDayResult = { status: 'ok'; fragment: Fragment | null } | { status: 'failed'; message: string }
 
-// --- Story Seeds -----------------------------------------------------------------------
+// --- Stories Board ---------------------------------------------------------------------
 
 /** Tamanhos de seed: flash, conto, novela, pode virar livro. */
 export const SEED_SIZES = ['flash', 'short', 'novella', 'book'] as const

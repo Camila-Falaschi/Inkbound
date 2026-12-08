@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import type { LibraryCounts } from '../../../../shared/library-data'
 
-// O banco da biblioteca (Story Seeds e Commonplace): as contagens da sidebar e,
+// O banco da biblioteca (Stories Board e Commonplace): as contagens da sidebar e,
 // se o arquivo estiver danificado, o que é preciso para restaurar.
 // É lido ao abrir o app; quem muda algo nele (C1, S1...) chama reload().
 

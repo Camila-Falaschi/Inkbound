@@ -139,7 +139,7 @@ export interface InkboundApi {
   getLibraryLocation(): Promise<string>
   /** Lista os livros da biblioteca (mais recentes primeiro). */
   listBooks(): Promise<ListBooksResult>
-  /** Abre o banco da biblioteca (Story Seeds e Commonplace), criando na primeira vez. */
+  /** Abre o banco da biblioteca (Stories Board e Commonplace), criando na primeira vez. */
   getLibraryData(): Promise<LibraryDataResult>
   /** Troca o banco da biblioteca danificado pela cópia de segurança íntegra mais recente. */
   restoreLibraryData(): Promise<RestoreLibraryDataResult>

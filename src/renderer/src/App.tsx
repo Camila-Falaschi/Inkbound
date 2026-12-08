@@ -73,7 +73,7 @@ function CurrentScreen() {
       )
     case 'seeds':
       return (
-        <AppShell title="Story Seeds" sidebar={<LibrarySidebar />}>
+        <AppShell title="Stories Board" sidebar={<LibrarySidebar />}>
           <SeedsScreen fromFragment={route.fromFragment ?? null} />
         </AppShell>
       )
@@ -81,7 +81,7 @@ function CurrentScreen() {
       // Como no design (SeedTaken.dc.html), o conto ocupa a janela toda, sem sidebar.
       // "key": cada seed ganha uma tela nova (texto carregado do zero, desfazer próprio).
       return (
-        <AppShell title="Story Seeds — conto" sidebar={null}>
+        <AppShell title="Stories Board — conto" sidebar={null}>
           <StoryScreen key={route.seedId} seedId={route.seedId} />
         </AppShell>
       )

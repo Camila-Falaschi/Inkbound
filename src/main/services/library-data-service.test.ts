@@ -297,7 +297,7 @@ describe('Commonplace: humores', () => {
   })
 })
 
-describe('Story Seeds: o quadro', () => {
+describe('Stories Board: o quadro', () => {
   it('prega uma seed e devolve como ficou gravada', () => {
     const now = new Date('2026-10-29T15:00:00.000Z')
     const seed = addSeed(
@@ -375,7 +375,7 @@ describe('Story Seeds: o quadro', () => {
   })
 })
 
-describe('Story Seeds: editar e excluir', () => {
+describe('Stories Board: editar e excluir', () => {
   it('editar muda ideia, título, tamanho, pull e humores; a data de criação fica', () => {
     const created = new Date('2026-10-01T10:00:00Z')
     const edited = new Date('2026-10-29T18:00:00Z')
@@ -409,10 +409,10 @@ describe('Story Seeds: editar e excluir', () => {
   it('editar recusa ideia vazia e seed que não está no quadro', () => {
     const seed = addSeed(libraryDir, idea('Uma ideia.'))
     expect(() => editSeed(libraryDir, seed.id, idea('  '))).toThrow('Escreva a ideia')
-    expect(() => editSeed(libraryDir, 'nao-existe', idea('Outra.'))).toThrow('Seed não encontrada')
+    expect(() => editSeed(libraryDir, 'nao-existe', idea('Outra.'))).toThrow('Quest não encontrada')
     expect(() => editSeed(libraryDir, '', idea('Outra.'))).toThrow(LibraryDataError)
     insertRows(`INSERT INTO seed (id, premise, created_at, updated_at, promoted_at) VALUES ('s-livro', 'Virou livro.', 'x', 'x', 'x')`)
-    expect(() => editSeed(libraryDir, 's-livro', idea('Outra.'))).toThrow('Seed não encontrada')
+    expect(() => editSeed(libraryDir, 's-livro', idea('Outra.'))).toThrow('Quest não encontrada')
   })
 
   it('excluir tira do quadro e da contagem; o Desfazer devolve (com os humores)', () => {
@@ -438,7 +438,7 @@ describe('Story Seeds: editar e excluir', () => {
   })
 })
 
-describe('Story Seeds: fragmentos anexados', () => {
+describe('Stories Board: fragmentos anexados', () => {
   it('a seed nasce com fragmentos anexados, na ordem, sem repetir', () => {
     const word = addFragment(libraryDir, { kind: 'word', text: 'petricor', source: '', meaning: 'cheiro de chuva', moods: [] })
     const quote = addFragment(libraryDir, { kind: 'quote', text: 'Mapas mentem.', source: 'Anônimo', meaning: '', moods: [] })
@@ -484,7 +484,7 @@ describe('Story Seeds: fragmentos anexados', () => {
 })
 
 // Um pedido de seed, como a tela manda (pull 2 e tamanho "conto", se não disser outra coisa).
-describe('Story Seeds: o conto ("Pegue essa quest")', () => {
+describe('Stories Board: o conto ("Pegue essa quest")', () => {
   const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
 
   it('a primeira vez aceita a quest: conto vazio, em português, com a data de agora', () => {
@@ -568,7 +568,7 @@ describe('Story Seeds: o conto ("Pegue essa quest")', () => {
   })
 })
 
-describe('Story Seeds: promover a livro', () => {
+describe('Stories Board: promover a livro', () => {
   const doc = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
   const italic = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text, marks: [{ type: 'italic' }] }] })
 

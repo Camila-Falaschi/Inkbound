@@ -57,7 +57,7 @@ import { saveBrainstorm } from './brainstorm-service'
 import { createBook, withBook } from './library-service'
 import { brainstormFromSeed, promotedBookTitle } from './seed-promotion'
 
-// Regras do banco da biblioteca (Story Seeds e Commonplace): o que não pertence
+// Regras do banco da biblioteca (Stories Board e Commonplace): o que não pertence
 // a nenhum livro. Cada função abre o banco, faz o que precisa e fecha.
 
 /** Erro de regra: um pedido que o banco da biblioteca não aceita (ex.: fragmento vazio). */
@@ -191,7 +191,7 @@ function readBack(db: DatabaseSync, id: string): Fragment {
 }
 
 // Um identificador (de fragmento ou de seed) precisa ser um texto não vazio.
-function asId(value: unknown, what: 'fragmento' | 'seed'): string {
+function asId(value: unknown, what: 'fragmento' | 'quest'): string {
   if (typeof value !== 'string' || value === '') {
     throw new LibraryDataError(`Pedido inválido: ${what} sem identificador.`)
   }
@@ -233,7 +233,7 @@ function asTrimmedString(value: unknown): string {
 }
 
 // ---------------------------------------------------------------------------
-// Story Seeds: o quadro de quests
+// Stories Board: o quadro de quests
 // ---------------------------------------------------------------------------
 
 /** As seeds do quadro: as que mais puxam primeiro; no mesmo pull, as mais novas primeiro. */
@@ -256,7 +256,7 @@ export function addSeed(libraryDir: string, input: unknown, now = new Date()): S
 
 /** Muda uma seed do quadro (ideia, título, tamanho, pull, humores, fragmentos) e devolve como ficou gravada. */
 export function editSeed(libraryDir: string, id: unknown, input: unknown, now = new Date()): Seed {
-  const seed = { id: asId(id, 'seed'), ...asSeedInput(input) }
+  const seed = { id: asId(id, 'quest'), ...asSeedInput(input) }
   return withLibrary(libraryDir, (db) => {
     transaction(db, () => {
       if (!updateSeed(db, seed, now)) throw new LibraryDataError(SEED_NOT_FOUND)
@@ -268,7 +268,7 @@ export function editSeed(libraryDir: string, id: unknown, input: unknown, now = 
 
 /** Tira uma seed do quadro (lixeira). Devolve a data da exclusão, que o Desfazer usa. */
 export function trashSeed(libraryDir: string, id: unknown, now = new Date()): string {
-  const seedId = asId(id, 'seed')
+  const seedId = asId(id, 'quest')
   const deletedAt = now.toISOString()
   withLibrary(libraryDir, (db) => {
     if (!markSeedDeleted(db, seedId, deletedAt)) throw new LibraryDataError(SEED_NOT_FOUND)
@@ -278,16 +278,16 @@ export function trashSeed(libraryDir: string, id: unknown, now = new Date()): st
 
 /** Desfaz uma exclusão: a seed volta ao quadro, se a data for a daquela exclusão. */
 export function restoreSeed(libraryDir: string, id: unknown, deletedAt: unknown, now = new Date()): void {
-  const seedId = asId(id, 'seed')
+  const seedId = asId(id, 'quest')
   if (typeof deletedAt !== 'string') throw new LibraryDataError('Pedido inválido: exclusão sem data.')
   withLibrary(libraryDir, (db) => {
     if (!undeleteSeed(db, seedId, deletedAt, now)) {
-      throw new LibraryDataError('Esta seed não está mais na lixeira.')
+      throw new LibraryDataError('Esta quest não está mais na lixeira.')
     }
   })
 }
 
-const SEED_NOT_FOUND = 'Seed não encontrada no quadro (talvez já tenha sido excluída).'
+const SEED_NOT_FOUND = 'Quest não encontrada no quadro (talvez já tenha sido excluída).'
 
 // Liga a seed aos humores (criando os novos) e aos fragmentos anexados. Um fragmento
 // que não existe mais (ou foi para a lixeira enquanto o formulário estava aberto) é recusado.
@@ -302,7 +302,7 @@ function saveSeedLinks(db: DatabaseSync, seed: SeedInput & { id: string }, now: 
 
 function readBackSeed(db: DatabaseSync, id: string): Seed {
   const saved = getSeed(db, id)
-  if (!saved) throw new Error('A seed foi gravada, mas não pôde ser lida de volta.')
+  if (!saved) throw new Error('A quest foi gravada, mas não pôde ser lida de volta.')
   return saved
 }
 
@@ -312,12 +312,12 @@ function readBackSeed(db: DatabaseSync, id: string): Seed {
 function asSeedInput(input: unknown): SeedInput {
   const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
   const premise = asTrimmedString(raw['premise'])
-  if (premise === '') throw new LibraryDataError('Escreva a ideia da seed antes de pregar no quadro.')
+  if (premise === '') throw new LibraryDataError('Escreva a ideia da quest antes de pregar no quadro.')
 
   let size: SeedInput['size'] = null
   if (raw['size'] !== null && raw['size'] !== undefined) {
     size = SEED_SIZES.find((candidate) => candidate === raw['size']) ?? null
-    if (!size) throw new LibraryDataError('Pedido inválido: tamanho de seed desconhecido.')
+    if (!size) throw new LibraryDataError('Pedido inválido: tamanho de quest desconhecido.')
   }
 
   const pull = raw['pull']
@@ -342,7 +342,7 @@ function asSeedInput(input: unknown): SeedInput {
  * vazio, com a data de agora. Devolve a seed (para o painel ao lado) e o conto.
  */
 export function openSeedStory(libraryDir: string, id: unknown, now = new Date()): { seed: Seed; story: SeedStory } {
-  const seedId = asId(id, 'seed')
+  const seedId = asId(id, 'quest')
   return withLibrary(libraryDir, (db) => {
     if (!seedOnBoard(db, seedId)) throw new LibraryDataError(SEED_NOT_FOUND)
     insertSeedStory(db, seedId, now) // se o conto já existe, nada muda
@@ -354,7 +354,7 @@ export function openSeedStory(libraryDir: string, id: unknown, now = new Date())
 
 /** Grava o texto do conto. As palavras são contadas aqui. Devolve as palavras. */
 export function saveSeedStoryText(libraryDir: string, id: unknown, doc: unknown, now = new Date()): number {
-  const seedId = asId(id, 'seed')
+  const seedId = asId(id, 'quest')
   if (!isRichTextDoc(doc)) throw new LibraryDataError('Pedido inválido: o texto não está no formato do editor.')
   const wordCount = docWordCount(doc)
   withLibrary(libraryDir, (db) => {
@@ -367,7 +367,7 @@ export function saveSeedStoryText(libraryDir: string, id: unknown, doc: unknown,
 
 /** Grava o título (sem os espaços das pontas; pode ficar vazio) e o idioma do conto. */
 export function saveSeedStoryDetails(libraryDir: string, id: unknown, details: unknown, now = new Date()): void {
-  const seedId = asId(id, 'seed')
+  const seedId = asId(id, 'quest')
   const raw = (typeof details === 'object' && details !== null ? details : {}) as Record<string, unknown>
   const language = LANGUAGES.find((candidate) => candidate === raw['language'])
   if (!language) throw new LibraryDataError('Pedido inválido: idioma desconhecido.')
@@ -377,7 +377,7 @@ export function saveSeedStoryDetails(libraryDir: string, id: unknown, details: u
   })
 }
 
-const STORY_NOT_FOUND = 'O conto desta seed não foi encontrado.'
+const STORY_NOT_FOUND = 'O conto desta quest não foi encontrado.'
 
 /**
  * "Promover a livro" (S5): cria um livro com todo o conteúdo da seed no Brainstorm
@@ -392,7 +392,7 @@ const STORY_NOT_FOUND = 'O conto desta seed não foi encontrado.'
  * sai do quadro. Se um passo do meio falhar, o conto continua inteiro na seed.
  */
 export function promoteSeedToBook(libraryDir: string, id: unknown, now = new Date()): { folderName: string; title: string } {
-  const seedId = asId(id, 'seed')
+  const seedId = asId(id, 'quest')
 
   // 1. Lê e confere. Um conto danificado é recusado aqui (toSeedStory), antes de criar o livro.
   const { seed, story } = withLibrary(libraryDir, (db) => {
@@ -416,7 +416,7 @@ export function promoteSeedToBook(libraryDir: string, id: unknown, now = new Dat
     withBook(libraryDir, folderName, (db) => saveBrainstorm(db, brainstormFromSeed(seed, story), now))
   } catch (error) {
     throw new LibraryDataError(
-      `O livro “${title}” foi criado, mas o conto não pôde ser gravado no Brainstorm dele. A seed continua no quadro, com o conto. (${String(error)})`
+      `O livro “${title}” foi criado, mas o conto não pôde ser gravado no Brainstorm dele. A quest continua no quadro, com o conto. (${String(error)})`
     )
   }
 
@@ -430,7 +430,7 @@ export function promoteSeedToBook(libraryDir: string, id: unknown, now = new Dat
     )
   } catch (error) {
     throw new LibraryDataError(
-      `O livro “${title}” foi criado com o conto, mas a seed não pôde sair do quadro. (${String(error)})`
+      `O livro “${title}” foi criado com o conto, mas a quest não pôde sair do quadro. (${String(error)})`
     )
   }
   return { folderName, title }
@@ -447,7 +447,7 @@ function toSeedStory(row: SeedStoryRow): SeedStory {
     } catch {
       parsed = undefined
     }
-    if (!isRichTextDoc(parsed)) throw new LibraryDataError('O conto desta seed está danificado e não pôde ser lido.')
+    if (!isRichTextDoc(parsed)) throw new LibraryDataError('O conto desta quest está danificado e não pôde ser lido.')
     doc = parsed
   }
   const language = LANGUAGES.find((candidate) => candidate === row.language) ?? 'pt-BR'

@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import type { Fragment, FragmentInput, MoodCount, Seed, SeedFragment, SeedInput } from '../../shared/library-data'
 
-// SQL do banco da biblioteca (Story Seeds e Commonplace). Sem regras: quem
+// SQL do banco da biblioteca (Stories Board e Commonplace). Sem regras: quem
 // decide o que pode é o library-data-service.
 
 /** Fragmentos do Commonplace fora da lixeira. */
@@ -165,7 +165,7 @@ export function moodUses(db: DatabaseSync): { name: string; uses: number }[] {
     .all() as { name: string; uses: number }[]
 }
 
-// --- Story Seeds ------------------------------------------------------------------------
+// --- Stories Board ----------------------------------------------------------------------
 
 // Colunas do banco (snake_case) com os nomes que as telas usam (camelCase). A seed
 // vem junto com o resumo do conto, se a quest já foi aceita (LEFT JOIN: sem conto, NULL).

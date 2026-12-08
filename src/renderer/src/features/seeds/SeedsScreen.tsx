@@ -16,18 +16,19 @@ import { SeedPaper } from './SeedPaper'
 import { useSeeds, type SeedListState } from './useSeeds'
 import styles from './SeedsScreen.module.css'
 
-// Story Seeds (design: StorySeeds.dc.html): um quadro de quests, com os papéis
+// Stories Board (design: StorySeeds.dc.html): um quadro de quests, com os papéis
 // pregados, as que mais puxam primeiro. Não é um kanban: não há colunas nem estados.
-// Pregar uma seed nova: pelo botão "Nova seed" ou pelo papel tracejado no fim do
+// Na interface cada papel é uma "quest"; no código e no banco continua "seed".
+// Pregar uma quest nova: pelo botão "Nova quest" ou pelo papel tracejado no fim do
 // quadro; o formulário aparece ali mesmo, num papel reto. Pegar a quest (o conto),
 // editar e excluir: pelo papel selecionado (SeedPaper). Excluir não pergunta (o
 // aviso oferece Desfazer), a não ser que a seed tenha um conto com texto.
 //
-// "Guardar como seed" (no Commonplace) chega aqui com o id do fragmento na rota: o
+// "Guardar como quest" (no Commonplace) chega aqui com o id do fragmento na rota: o
 // formulário de seed nova abre com a ideia igual ao texto do fragmento, os humores
 // dele e ele anexado.
 //
-// "Sortear uma seed": escolhe um papel (mais chance para quem puxa mais, ver draw.ts);
+// "Sortear uma quest": escolhe um papel (mais chance para quem puxa mais, ver draw.ts);
 // o quadro rola até ele, que fica selecionado e dá uma balançadinha.
 
 /** O formulário de seed nova: os dados iniciais e o texto dos fragmentos já anexados. */
@@ -38,7 +39,7 @@ interface NewSeed {
 
 const EMPTY_NEW_SEED: NewSeed = { input: EMPTY_SEED, attached: [] }
 
-/** fromFragment: o fragmento do "Guardar como seed" (ou null). */
+/** fromFragment: o fragmento do "Guardar como quest" (ou null). */
 export function SeedsScreen({ fromFragment }: { fromFragment: string | null }) {
   const { replace } = useNavigation()
   const showToast = useToast()
@@ -58,7 +59,7 @@ export function SeedsScreen({ fromFragment }: { fromFragment: string | null }) {
     showDrawn(id)
   }
 
-  // "Guardar como seed": busca o fragmento e abre o formulário a partir dele. Depois
+  // "Guardar como quest": busca o fragmento e abre o formulário a partir dele. Depois
   // tira o pedido da rota, para o formulário não abrir de novo ao voltar ao quadro.
   useEffect(() => {
     if (!fromFragment) return
@@ -82,21 +83,21 @@ export function SeedsScreen({ fromFragment }: { fromFragment: string | null }) {
 
   return (
     <LibraryDataScreen
-      title="Story Seeds"
+      title="Stories Board"
       tagline="Pequenas histórias esperando alguém pegar."
       actions={
         <div className={styles.headerButtons}>
           <Button variant="secondary" onClick={draw} disabled={seeds.length === 0}>
             <span className={styles.buttonContent}>
               <ShuffleIcon />
-              Sortear uma seed
+              Sortear uma quest
             </span>
           </Button>
           {/* Desligado enquanto o formulário está aberto: um botão principal por vez. */}
           <Button onClick={() => setNewSeed(EMPTY_NEW_SEED)} disabled={newSeed !== null}>
             <span className={styles.buttonContent}>
               <PlusIcon size={15} />
-              Nova seed
+              Nova quest
             </span>
           </Button>
         </div>
@@ -156,7 +157,7 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
       .addSeed(input)
       .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
     if (result.status === 'failed') {
-      showToast(`Não foi possível pregar a seed. ${result.message}`, { tone: 'error' })
+      showToast(`Não foi possível pregar a quest.${result.message}`, { tone: 'error' })
       return false
     }
     // Lê o quadro de novo: a seed nova entra no lugar do pull dela.
@@ -208,7 +209,7 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
     }
     await load()
     void reload()
-    showToast('Seed na lixeira.', {
+    showToast('Quest na lixeira.', {
       action: { label: 'Desfazer', onClick: () => void restore(seed.id, result.deletedAt) }
     })
   }
@@ -225,7 +226,7 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
     }
     await load()
     void reload()
-    showToast('A seed voltou para o quadro.')
+    showToast('A quest voltou para o quadro.')
   }
 
   if (list.status === 'loading') return null
@@ -264,15 +265,15 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
         ) : (
           <button type="button" className={styles.slip} onClick={() => onNewSeedChange(EMPTY_NEW_SEED)}>
             <PlusIcon size={18} />
-            {seeds.length === 0 ? 'Pregar a primeira seed' : 'Pregar uma seed nova'}
+            {seeds.length === 0 ? 'Pregar a primeira quest' : 'Pregar uma quest nova'}
           </button>
         )}
       </div>
       {confirming?.story && (
         <ConfirmDialog
           open
-          title={`Excluir a seed “${seedName(confirming)}”?`}
-          secondaryLabel="Manter seed"
+          title={`Excluir a quest “${seedName(confirming)}”?`}
+          secondaryLabel="Manter quest"
           onSecondary={() => setConfirming(null)}
           confirmLabel="Mover para a lixeira"
           busyLabel="Movendo…"
@@ -281,7 +282,7 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange }: SeedBoardProps) {
           onClose={() => setConfirming(null)}
         >
           Ela tem um conto com {formatNumber(confirming.story.wordCount)}{' '}
-          {plural(confirming.story.wordCount, 'palavra', 'palavras')}. Nada é apagado: a seed e o conto vão para a
+          {plural(confirming.story.wordCount, 'palavra', 'palavras')}. Nada é apagado: a quest e o conto vão para a
           lixeira, e logo depois aparece a opção Desfazer.
         </ConfirmDialog>
       )}

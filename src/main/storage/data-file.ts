@@ -8,7 +8,7 @@ import { createSafetyCopy } from './safety-copy'
 // Arquivos de dados do Inkbound: cada um é um banco SQLite com as próprias
 // migrações. Hoje são dois tipos:
 //   - o arquivo de cada livro (livro.inkbound, ver book-file.ts);
-//   - o banco da biblioteca, com Story Seeds e Commonplace (ver library-file.ts).
+//   - o banco da biblioteca, com o Stories Board e o Commonplace (ver library-file.ts).
 // Os dois são criados e abertos com as mesmas proteções, que moram aqui.
 // Quem recebe a conexão aberta é responsável por fechá-la (db.close()).
 

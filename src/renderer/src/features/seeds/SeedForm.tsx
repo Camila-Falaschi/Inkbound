@@ -85,7 +85,7 @@ export function SeedForm({ initial, attached, submitLabel, onSave, onCancel }: S
         className={styles.premise}
         value={draft.premise}
         placeholder="A ideia da história, em uma ou duas linhas…"
-        aria-label="Ideia da seed"
+        aria-label="Ideia da quest"
         onChange={(event) => update({ premise: event.target.value })}
         onKeyDown={saveOnEnter}
       />
@@ -93,7 +93,7 @@ export function SeedForm({ initial, attached, submitLabel, onSave, onCancel }: S
         className={styles.title}
         value={draft.title}
         placeholder="Título (opcional)"
-        aria-label="Título da seed"
+        aria-label="Título da quest"
         onChange={(event) => update({ title: event.target.value })}
         onKeyDown={saveOnEnter}
       />

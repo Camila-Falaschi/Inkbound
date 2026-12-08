@@ -32,7 +32,7 @@ import { getSceneText, getStructure } from './manuscript-service'
 // As ilustrações viram "\[Ilustração: Mapa de Arken\]" no lugar delas (no começo do livro,
 // ou depois do capítulo ou da cena), com a legenda do idioma embaixo quando aparece.
 // O Brainstorm (sem idioma) vira um arquivo à parte: "# O Último Dragão — Brainstorm".
-// Os contos das Story Seeds também (ver exportSeedStoriesMarkdown, no fim).
+// Os contos do Stories Board também (ver exportSeedStoriesMarkdown, no fim).
 
 /** Texto de uma cena: o documento, null (ainda sem texto) ou "unreadable" (não deu para ler). */
 export type SceneTextForExport = RichTextDoc | null | 'unreadable'
@@ -468,7 +468,7 @@ function plainTextToBlocks(text: string): string[] {
 }
 
 // ---------------------------------------------------------------------------
-// Contos das Story Seeds ("Pegue essa quest")
+// Contos do Stories Board ("Pegue essa quest")
 // ---------------------------------------------------------------------------
 
 /** Um conto para o backup: o nome (vira o nome do arquivo, sem ".md") e o Markdown. */

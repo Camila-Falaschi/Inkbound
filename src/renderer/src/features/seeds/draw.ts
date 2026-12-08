@@ -1,7 +1,7 @@
 import type { Seed } from '../../../../shared/library-data'
 
 /**
- * "Sortear uma seed": escolhe um papel do quadro ao acaso, com mais chance para quem
+ * "Sortear uma quest": escolhe um papel do quadro ao acaso, com mais chance para quem
  * puxa mais. O peso de cada seed é o próprio pull: uma forte (3) tem 3 vezes a chance
  * de uma leve (1). Havendo mais de uma, nunca repete a sorteada da vez anterior.
  * Devolve o id sorteado, ou null com o quadro vazio.

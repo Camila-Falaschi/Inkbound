@@ -146,7 +146,7 @@ export function LockIcon({ size }: IconProps) {
   )
 }
 
-/** Story Seeds (um broto), como no design. */
+/** Stories Board (um broto), como no design antigo das Story Seeds. */
 export function SeedIcon({ size }: IconProps) {
   return (
     <Svg size={size}>

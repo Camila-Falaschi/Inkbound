@@ -5,7 +5,7 @@ import { createDataFile, openDataFile } from './data-file'
 import type { Migration } from './migrate'
 import { LIBRARY_MIGRATIONS } from './library-migrations'
 
-// O banco da biblioteca: o que não pertence a nenhum livro (Story Seeds e Commonplace).
+// O banco da biblioteca: o que não pertence a nenhum livro (Stories Board e Commonplace).
 //
 //   D:\Inkbound\Livros\
 //     .biblioteca\

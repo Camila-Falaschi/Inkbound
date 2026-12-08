@@ -9,8 +9,8 @@ import type { NoteFilter } from '../features/notes/notes'
 export type Route =
   | { name: 'library' }
   | { name: 'new-book' }
-  // Story Seeds e Commonplace: seções da biblioteca, fora de qualquer livro.
-  // fromFragment: "Guardar como seed" — abre o formulário de seed nova a partir desse fragmento.
+  // Stories Board e Commonplace: seções da biblioteca, fora de qualquer livro.
+  // fromFragment: "Guardar como quest" — abre o formulário de seed nova a partir desse fragmento.
   | { name: 'seeds'; fromFragment?: string }
   // O conto de uma seed ("Pegue essa quest"): ocupa a janela toda, sem sidebar.
   | { name: 'seed-story'; seedId: string }

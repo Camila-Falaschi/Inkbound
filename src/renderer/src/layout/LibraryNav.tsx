@@ -5,7 +5,7 @@ import { useNavigation } from '../navigation/NavigationProvider'
 import styles from './Sidebar.module.css'
 
 // Seção BIBLIOTECA, igual nas duas sidebars (biblioteca e livro aberto), na ordem
-// do design: Meus livros · Story Seeds · Commonplace · Novo livro.
+// do design: Meus livros · Stories Board · Commonplace · Novo livro.
 // A contagem ao lado só aparece quando há alguma coisa.
 export function LibraryNav() {
   const { route, navigate } = useNavigation()
@@ -37,7 +37,7 @@ export function LibraryNav() {
         onClick={() => navigate({ name: 'seeds' })}
       >
         <SeedIcon />
-        <span className={styles.itemLabel}>Story Seeds</span>
+        <span className={styles.itemLabel}>Stories Board</span>
         {counts.seeds > 0 && <span className={styles.itemCount}>{counts.seeds}</span>}
       </button>
       <button

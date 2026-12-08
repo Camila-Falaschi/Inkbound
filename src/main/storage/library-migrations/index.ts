@@ -6,7 +6,7 @@ import seedMoods from './003_seed_moods.sql?raw'
 import seedFragments from './004_seed_fragments.sql?raw'
 import seedStory from './005_seed_story.sql?raw'
 
-// Migrações do banco da biblioteca (Story Seeds e Commonplace), em ordem.
+// Migrações do banco da biblioteca (Stories Board e Commonplace), em ordem.
 // São separadas das do livro: cada arquivo tem a própria versão.
 // Para mudar o banco: criar 005_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.

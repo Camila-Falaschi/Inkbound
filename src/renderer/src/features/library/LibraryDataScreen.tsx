@@ -5,7 +5,7 @@ import { formatDateTime } from '../../lib/format'
 import { useLibraryData } from './LibraryDataProvider'
 import styles from './LibraryDataScreen.module.css'
 
-// Moldura das telas que usam o banco da biblioteca (Story Seeds e Commonplace):
+// Moldura das telas que usam o banco da biblioteca (Stories Board e Commonplace):
 // título e frase do design e, embaixo, o conteúdo da tela (só quando o banco abriu
 // bem). Se o banco estiver danificado, mostra o problema e oferece restaurar a
 // cópia de segurança.
@@ -36,7 +36,7 @@ export function LibraryDataScreen({ title, tagline, actions, children }: Library
       {state.status === 'ok' && children}
       {state.status === 'failed' && (
         <p className={styles.failure} role="alert">
-          Não foi possível abrir as Story Seeds e o Commonplace. {state.message}
+          Não foi possível abrir o Stories Board e o Commonplace. {state.message}
         </p>
       )}
       {state.status === 'damaged' && <DamagedLibraryData message={state.message} latestCopyAt={state.latestCopyAt} />}
@@ -65,12 +65,12 @@ function DamagedLibraryData({ message, latestCopyAt }: { message: string; latest
       return
     }
     await reload()
-    showToast(`Story Seeds e Commonplace restaurados a partir da cópia de ${formatDateTime(result.copyCreatedAt)}.`)
+    showToast(`Stories Board e Commonplace restaurados a partir da cópia de ${formatDateTime(result.copyCreatedAt)}.`)
   }
 
   return (
     <section role="alert" className={styles.damaged}>
-      <h2 className={styles.damagedTitle}>O arquivo das Story Seeds e do Commonplace está danificado</h2>
+      <h2 className={styles.damagedTitle}>O arquivo do Stories Board e do Commonplace está danificado</h2>
       <p>{message}</p>
       {latestCopyAt ? (
         <>

@@ -25,10 +25,10 @@ export function SeedPanel({ seed, story, onPromote, promoting }: SeedPanelProps)
   const { navigate } = useNavigation()
 
   return (
-    <aside className={styles.panel} aria-label="A seed">
+    <aside className={styles.panel} aria-label="A quest">
       {/* Ao sair daqui, o texto e o título pendentes do conto são salvos. */}
       <button type="button" className={styles.back} onClick={() => navigate({ name: 'seeds' })}>
-        ← Story Seeds
+        ← Stories Board
       </button>
 
       <div className={styles.idea}>
@@ -55,7 +55,7 @@ export function SeedPanel({ seed, story, onPromote, promoting }: SeedPanelProps)
       {seed.fragments.length > 0 && (
         <section className={styles.fragments} aria-labelledby="seed-fragments">
           <h2 id="seed-fragments" className={styles.heading}>
-            Fragmentos desta seed
+            Fragmentos desta quest
           </h2>
           <ul>
             {seed.fragments.map((fragment) => (
