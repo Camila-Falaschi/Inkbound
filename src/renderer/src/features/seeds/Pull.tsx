@@ -18,10 +18,19 @@ export function PullDots({ pull }: { pull: number }) {
 }
 
 /** As bolinhas no formulário: clicar na 2ª deixa o pull em 2 (médio). */
-export function PullPicker({ pull, onChange }: { pull: number; onChange(pull: number): void }) {
+export function PullPicker({
+  pull,
+  onChange,
+  labelClassName
+}: {
+  pull: number
+  onChange(pull: number): void
+  /** Outro estilo para o rótulo "Pull". */
+  labelClassName?: string
+}) {
   return (
     <div className={styles.picker}>
-      <span className={styles.label}>Pull</span>
+      <span className={labelClassName ?? styles.label}>Pull</span>
       <div role="group" aria-label="Pull: o quanto a ideia puxa você" className={styles.choices}>
         {LEVELS.map((level) => (
           <button

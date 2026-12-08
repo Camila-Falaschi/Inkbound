@@ -307,6 +307,7 @@ describe('Stories Board: o quadro', () => {
     )
     expect(seed).toEqual({
       id: expect.any(String),
+      number: 1,
       title: 'O Faroleiro',
       premise: 'Um faroleiro recebe cartas endereçadas ao mar.',
       size: 'short',
@@ -321,6 +322,47 @@ describe('Stories Board: o quadro', () => {
     expect(getLibraryData(libraryDir).seeds).toBe(1)
   })
 
+  it('cada quest nova ganha o próximo número; um número nunca é reaproveitado', () => {
+    const first = addSeed(libraryDir, idea('Primeira.'))
+    const second = addSeed(libraryDir, idea('Segunda.'))
+    const third = addSeed(libraryDir, idea('Terceira.'))
+    expect([first.number, second.number, third.number]).toEqual([1, 2, 3])
+
+    // A nº 3 vai para a lixeira: a próxima é a nº 4, e a 3 volta com o mesmo número.
+    const deletedAt = trashSeed(libraryDir, third.id)
+    expect(addSeed(libraryDir, idea('Quarta.')).number).toBe(4)
+    restoreSeed(libraryDir, third.id, deletedAt)
+    expect(listSeedBoard(libraryDir).map((item) => item.number).sort()).toEqual([1, 2, 3, 4])
+
+    // Editar não muda o número.
+    expect(editSeed(libraryDir, first.id, idea('Primeira, editada.')).number).toBe(1)
+  })
+
+  it('banco da versão 5 numera as quests que já existem pela data em que foram pregadas', () => {
+    const old = openLibraryFile(libraryDir, LIBRARY_MIGRATIONS.slice(0, 5))
+    old.exec(`
+      INSERT INTO seed (id, premise, created_at, updated_at) VALUES ('c', 'Terceira.', '2026-10-03T10:00:00.000Z', 'x');
+      INSERT INTO seed (id, premise, created_at, updated_at, deleted_at) VALUES ('a', 'Primeira, na lixeira.', '2026-10-01T10:00:00.000Z', 'x', 'x');
+      INSERT INTO seed (id, premise, created_at, updated_at) VALUES ('b', 'Segunda.', '2026-10-02T10:00:00.000Z', 'x');
+    `)
+    old.close()
+
+    expect(listSeedBoard(libraryDir).map((item) => [item.id, item.number])).toEqual([
+      ['c', 3],
+      ['b', 2]
+    ])
+    // A da lixeira guardou o nº 1: a próxima quest é a nº 4.
+    expect(addSeed(libraryDir, idea('Quarta.')).number).toBe(4)
+    const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
+    expect(safety.some((name) => name.endsWith(`antes-da-versao-${LIBRARY_MIGRATIONS.length}.inkbound`))).toBe(true)
+  })
+
+  it('a ideia pode ter até 1.500 letras (os espaços das pontas não contam)', () => {
+    expect(addSeed(libraryDir, idea(` ${'a'.repeat(1500)} `)).premise).toHaveLength(1500)
+    const seed = addSeed(libraryDir, idea('Curta.'))
+    expect(() => editSeed(libraryDir, seed.id, idea('b'.repeat(1501)))).toThrow(LibraryDataError)
+  })
+
   it('título é opcional e o tamanho pode ficar para depois ("ainda não sei")', () => {
     const seed = addSeed(libraryDir, idea('A última encadernadora.', { size: null }))
     expect([seed.title, seed.size]).toEqual(['', null])
@@ -328,6 +370,7 @@ describe('Stories Board: o quadro', () => {
 
   it('recusa ideia vazia, tamanho desconhecido e pull fora de 1 a 3', () => {
     expect(() => addSeed(libraryDir, idea('   '))).toThrow('Escreva a ideia')
+    expect(() => addSeed(libraryDir, idea('a'.repeat(1501)))).toThrow('passa de 1.500 letras')
     expect(() => addSeed(libraryDir, idea('Uma ideia.', { size: 'epic' }))).toThrow(LibraryDataError)
     expect(() => addSeed(libraryDir, idea('Uma ideia.', { pull: 0 }))).toThrow('o pull vai de 1 a 3')
     expect(() => addSeed(libraryDir, idea('Uma ideia.', { pull: 4 }))).toThrow(LibraryDataError)

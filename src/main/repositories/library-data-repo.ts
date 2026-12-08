@@ -169,7 +169,7 @@ export function moodUses(db: DatabaseSync): { name: string; uses: number }[] {
 
 // Colunas do banco (snake_case) com os nomes que as telas usam (camelCase). A seed
 // vem junto com o resumo do conto, se a quest já foi aceita (LEFT JOIN: sem conto, NULL).
-const SEED_COLUMNS = `s.id, s.title, s.premise, s.size, s.pull, s.created_at AS createdAt, s.updated_at AS updatedAt,
+const SEED_COLUMNS = `s.id, s.number, s.title, s.premise, s.size, s.pull, s.created_at AS createdAt, s.updated_at AS updatedAt,
   st.word_count AS storyWords, st.created_at AS storyTakenAt`
 const SEED_FROM = 'seed s LEFT JOIN seed_story st ON st.seed_id = s.id'
 
@@ -260,11 +260,15 @@ export function seedOnBoard(db: DatabaseSync, id: string): boolean {
   )
 }
 
+/**
+ * Prega uma seed nova. O número dela é o maior já usado mais 1, contando também as da
+ * lixeira e as que viraram livro: um número nunca é reaproveitado.
+ */
 export function insertSeed(db: DatabaseSync, seed: SeedFields, now: Date): void {
   const { id, title, premise, size, pull } = seed
   db.prepare(
-    `INSERT INTO seed (id, title, premise, size, pull, created_at, updated_at)
-     VALUES (:id, :title, :premise, :size, :pull, :now, :now)`
+    `INSERT INTO seed (id, number, title, premise, size, pull, created_at, updated_at)
+     VALUES (:id, (SELECT coalesce(max(number), 0) + 1 FROM seed), :title, :premise, :size, :pull, :now, :now)`
   ).run({ id, title, premise, size, pull, now: now.toISOString() })
 }
 

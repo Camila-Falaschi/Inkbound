@@ -68,6 +68,11 @@ export const SEED_SIZE_LABELS: Record<SeedSize, string> = {
   book: 'Pode virar livro'
 }
 
+/** O número da quest, como aparece no quadro e na cópia legível: 7 → "Nº 07". */
+export function questNumberLabel(number: number): string {
+  return `Nº ${String(number).padStart(2, '0')}`
+}
+
 /** O pull em palavras (para quem usa leitor de tela, ao lado das bolinhas e na cópia legível). */
 export function pullLabel(pull: number): string {
   return pull >= 3 ? 'forte' : pull === 2 ? 'médio' : 'leve'

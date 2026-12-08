@@ -6,6 +6,7 @@ import {
   cleanMoodList,
   FRAGMENT_KINDS,
   MAX_MOOD_LENGTH,
+  MAX_PREMISE_LENGTH,
   MAX_PULL,
   SEED_SIZES,
   type Fragment,
@@ -313,6 +314,9 @@ function asSeedInput(input: unknown): SeedInput {
   const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
   const premise = asTrimmedString(raw['premise'])
   if (premise === '') throw new LibraryDataError('Escreva a ideia da quest antes de pregar no quadro.')
+  if (premise.length > MAX_PREMISE_LENGTH) {
+    throw new LibraryDataError('A ideia passa de 1.500 letras. Encurte um pouco antes de pregar.')
+  }
 
   let size: SeedInput['size'] = null
   if (raw['size'] !== null && raw['size'] !== undefined) {

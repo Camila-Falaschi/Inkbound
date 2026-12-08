@@ -118,6 +118,15 @@ export function SwitchIcon({ size = 14 }: IconProps) {
   )
 }
 
+/** Brilho de quatro pontas (design de dezembro: "Sortear uma quest", "Pegue essa quest"). */
+export function SparkleIcon({ size = 13 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 1 Q12 12 23 12 Q12 12 12 23 Q12 12 1 12 Q12 12 12 1Z" />
+    </svg>
+  )
+}
+
 export function CheckIcon({ size }: IconProps) {
   return (
     <Svg size={size}>

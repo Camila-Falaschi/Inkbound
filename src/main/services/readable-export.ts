@@ -2,7 +2,14 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Book, Language } from '../../shared/book'
-import { fragmentLine, FRAGMENT_KIND_LABELS, pullLabel, SEED_SIZE_LABELS, seedName } from '../../shared/labels'
+import {
+  fragmentLine,
+  FRAGMENT_KIND_LABELS,
+  pullLabel,
+  questNumberLabel,
+  SEED_SIZE_LABELS,
+  seedName
+} from '../../shared/labels'
 import { isRichTextDoc } from '../../shared/rich-text'
 import { getIllustrationImage, listIllustrationRows } from '../repositories/illustration-repo'
 import { listFragments, listSeedsOnBoard } from '../repositories/library-data-repo'
@@ -231,7 +238,8 @@ export function exportLibraryText(db: DatabaseSync): string {
   const seeds = listSeedsOnBoard(db)
   if (seeds.length === 0) blocks.push({ text: 'O quadro está vazio.' })
   for (const seed of seeds) {
-    blocks.push({ text: seedName(seed), heading: true })
+    // "Nº 03 · O Mapa Mentiroso": o número da quest, como no aviso do quadro.
+    blocks.push({ text: `${questNumberLabel(seed.number)} · ${seedName(seed)}`, heading: true })
     // "Conto · pull forte · humores: mar, saudade"
     const about = [
       seed.size ? SEED_SIZE_LABELS[seed.size] : 'Tamanho ainda não decidido',

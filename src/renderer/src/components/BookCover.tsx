@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { CoverColor, Shelf } from '../../../shared/book'
 import styles from './BookCover.module.css'
+import { WAX_SEAL_PATH } from './waxSeal'
 
 // Capa tipográfica: quando o livro não tem imagem, a capa é feita com o título
 // sobre uma cor. O desenho é a "capa dourada" do design de dezembro
@@ -168,10 +169,7 @@ export function BookCover({ title, color, shelf = 'writing' }: BookCoverProps) {
         {/* Livro concluído: o selo dourado "FIM" no canto de baixo (o "THE END" do design). */}
         {shelf === 'completed' && (
           <g transform="translate(88 150) scale(0.52)">
-            <path
-              d="M74.2,35.4 Q76.9,40.0 74.8,44.8 Q72.8,49.6 72.4,55.1 Q72.0,60.6 67.1,63.1 Q62.2,65.6 58.8,69.7 Q55.4,73.7 50.1,73.8 Q44.9,73.9 39.9,74.9 Q34.8,75.9 30.4,73.4 Q25.9,71.0 20.7,69.6 Q15.6,68.2 13.2,63.5 Q10.8,58.8 8.1,54.5 Q5.4,50.1 6.0,45.1 Q6.5,40.0 6.0,34.9 Q5.4,29.9 8.1,25.5 Q10.8,21.2 13.1,16.5 Q15.5,11.7 20.9,10.9 Q26.3,10.1 30.5,6.2 Q34.6,2.2 39.8,3.7 Q45.0,5.2 50.3,5.6 Q55.5,6.0 59.0,10.1 Q62.4,14.1 66.4,17.3 Q70.4,20.4 71.0,25.6 Q71.5,30.7 74.2,35.4 Z"
-              fill={metalFill}
-            />
+            <path d={WAX_SEAL_PATH} fill={metalFill} />
             <circle cx="40" cy="40" r="24" fill="none" stroke="#7A5A22" strokeWidth="2" />
             <text x="40" y="45" textAnchor="middle" className={styles.seal}>
               FIM

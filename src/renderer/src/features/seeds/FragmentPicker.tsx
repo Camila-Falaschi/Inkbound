@@ -19,9 +19,11 @@ interface FragmentPickerProps {
   onChange(attached: SeedFragment[]): void
   /** Enter com a busca vazia: salva a seed, como no resto do formulário. */
   onSave(): void
+  /** Outro estilo para o rótulo "Fragmentos". */
+  labelClassName?: string
 }
 
-export function FragmentPicker({ attached, onChange, onSave }: FragmentPickerProps) {
+export function FragmentPicker({ attached, onChange, onSave, labelClassName }: FragmentPickerProps) {
   const [query, setQuery] = useState('')
   // Os fragmentos do Commonplace, lidos na primeira vez que o campo de busca recebe o foco.
   const [all, setAll] = useState<Fragment[] | null>(null)
@@ -62,7 +64,7 @@ export function FragmentPicker({ attached, onChange, onSave }: FragmentPickerPro
 
   return (
     <div className={styles.picker}>
-      <span className={styles.label}>Fragmentos</span>
+      <span className={labelClassName ?? styles.label}>Fragmentos</span>
       {attached.length > 0 && (
         <ul className={styles.attached}>
           {attached.map((fragment) => (
@@ -84,7 +86,7 @@ export function FragmentPicker({ attached, onChange, onSave }: FragmentPickerPro
         <input
           className={styles.input}
           value={query}
-          placeholder="Anexar um fragmento do Commonplace… (busque pelo texto)"
+          placeholder="Busque no Commonplace para anexar…"
           aria-label="Anexar um fragmento"
           onFocus={loadOnce}
           onChange={(event) => setQuery(event.target.value)}

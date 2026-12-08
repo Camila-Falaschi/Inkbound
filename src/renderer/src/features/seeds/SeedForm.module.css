@@ -1,84 +1,253 @@
-/* Formulário de seed: um papel reto pregado no quadro. */
-
+/*
+  Formulário de quest: o pergaminho com moldura dourada fina por dentro e arabescos
+  nos cantos de cima (design: StorySeeds.dc.html). Segue o tema claro ou escuro.
+*/
 .form {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 24px 22px 18px;
+  gap: 16px;
+  padding: 30px 26px 24px;
   background: var(--color-paper);
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
   box-shadow:
-    0 2px 3px rgba(60, 45, 30, 0.08),
-    0 14px 30px rgba(60, 45, 30, 0.16);
+    inset 0 0 0 6px var(--color-paper),
+    inset 0 0 0 7px color-mix(in srgb, var(--color-gold) 55%, transparent),
+    0 0 0 1px var(--color-border-subtle),
+    0 18px 34px rgba(60, 45, 30, 0.18);
 }
 
-/* Alfinete na cor de destaque: é o papel que está sendo escrito. */
-.pin {
+.cornerLeft,
+.cornerRight {
   position: absolute;
-  top: -7px;
-  left: 50%;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.2);
+  top: 6px;
+  width: 44px;
+  height: 44px;
 }
 
-/* A ideia: cresce com o texto (field-sizing), na fonte dos papéis. */
-.premise,
-.title {
+.cornerLeft {
+  left: 6px;
+}
+
+.cornerRight {
+  right: 6px;
+  transform: scaleX(-1);
+}
+
+.flourishLine {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 1.4;
+}
+
+.flourishLeaf {
+  fill: var(--color-gold);
+}
+
+/* "UM AVISO NOVO" / "Pregar uma quest nova" / o fio com o losango. */
+/* As laterais deixam lugar para o × (o título não encosta nele). */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.heading {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.divider {
+  width: 150px;
+  height: 12px;
+}
+
+.dividerLine {
+  fill: var(--color-gold);
+}
+
+.dividerDiamond {
+  fill: var(--color-gold);
+  stroke: #8c6626;
+  stroke-width: 0.8;
+}
+
+.close {
+  position: absolute;
+  top: 52px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.close:hover {
+  background: var(--color-hover);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.optional {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--color-text-secondary);
+}
+
+/* A ideia num papel pautado (uma linha a cada 24 px), com o contador embaixo. */
+.ideaBox {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--color-border);
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--color-input);
 }
 
+.ideaBox:focus-within {
+  border-color: var(--color-gold);
+  outline: 2px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+  outline-offset: 1px;
+}
+
 .premise {
-  min-height: 64px;
-  max-height: 240px;
+  min-height: 120px;
+  max-height: 264px;
   field-sizing: content;
-  padding: 8px 10px;
+  padding: 6px 14px 0;
+  border: 0;
   resize: none;
+  background-color: transparent;
+  background-image: linear-gradient(transparent 23px, color-mix(in srgb, var(--color-text) 12%, transparent) 24px);
+  background-size: 100% 24px;
+  background-position: 0 6px;
+  /* As linhas acompanham o texto quando ele rola. */
+  background-attachment: local;
   font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 1.45;
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.premise:focus-visible {
+  outline: none;
+}
+
+.premise::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* O contador: neutro, âmbar a partir de 80% e vermelho acima do limite. */
+.counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.counter[data-level='near'] {
+  font-weight: 600;
+  color: var(--color-warning-text);
+}
+
+.counter[data-level='over'] {
+  font-weight: 600;
+  color: var(--color-error);
+}
+
+/* O aviso fica numa linha só dele, em cima da barrinha e da conta. */
+.overNote {
+  flex-basis: 100%;
+}
+
+.count {
+  white-space: nowrap;
+}
+
+.meter {
+  width: 60px;
+  height: 4px;
+  display: flex;
+  border-radius: 2px;
+  background: var(--color-border-subtle);
+}
+
+.meter span {
+  border-radius: 2px;
+  background: linear-gradient(90deg, #b88a3a, #f2dfa6);
+}
+
+.counter[data-level='over'] .meter span {
+  background: var(--color-error);
 }
 
 .title {
   height: 34px;
   padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-input);
   font-family: var(--font-serif);
   font-size: 15px;
 }
 
-.premise:focus,
 .title:focus {
-  border-color: var(--color-accent);
+  border-color: var(--color-gold);
 }
 
-.premise:focus-visible,
 .title:focus-visible {
   outline: none;
 }
 
-.premise::placeholder,
-.title::placeholder {
-  color: var(--color-text-secondary);
-}
-
+/* Tamanho: etiquetas com a bolinha da cor do selo. */
 .sizes {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 6px;
 }
 
 .size {
-  height: 28px;
-  padding: 0 11px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: 15px;
   background: transparent;
   font-size: 12.5px;
   color: var(--color-text-muted);
@@ -89,10 +258,21 @@
 }
 
 .size[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
-  color: var(--color-accent);
+  border: 1.5px solid var(--color-gold);
+  background: color-mix(in srgb, var(--color-gold) 16%, transparent);
   font-weight: 600;
+  color: var(--color-text);
+}
+
+.sealDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+/* "Ainda não sei": sem selo, só o contorno tracejado. */
+.noSeal {
+  border: 1.5px dashed var(--color-text-secondary);
 }
 
 .actions {

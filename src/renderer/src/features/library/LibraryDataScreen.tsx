@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
+import { GOLD } from '../../components/BookCover'
 import { Button } from '../../components/Button'
 import { useToast } from '../../components/Toast'
 import { formatDateTime } from '../../lib/format'
@@ -12,24 +13,30 @@ import styles from './LibraryDataScreen.module.css'
 
 interface LibraryDataScreenProps {
   title: string
-  /** Frase em itálico embaixo do título, como no design. */
+  /** Frase em itálico embaixo do título, como no design. Não aparece com a faixa (ribbon). */
   tagline: string
+  /** O título dentro da faixa de fita azul-marinho com dourado (Stories Board, V5). */
+  ribbon?: boolean
   /** Controles à direita do título (ex.: as abas Mural | Leitura). Só com o banco aberto. */
   actions?: React.ReactNode
   /** O conteúdo da tela (ex.: o mural do Commonplace). */
   children: React.ReactNode
 }
 
-export function LibraryDataScreen({ title, tagline, actions, children }: LibraryDataScreenProps) {
+export function LibraryDataScreen({ title, tagline, ribbon = false, actions, children }: LibraryDataScreenProps) {
   const { state } = useLibraryData()
 
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <div className={styles.heading}>
-          <h1 className={styles.title}>{title}</h1>
-          <p className={styles.tagline}>{tagline}</p>
-        </div>
+        {ribbon ? (
+          <RibbonTitle title={title} />
+        ) : (
+          <div className={styles.heading}>
+            <h1 className={styles.title}>{title}</h1>
+            <p className={styles.tagline}>{tagline}</p>
+          </div>
+        )}
         {state.status === 'ok' && actions}
       </header>
 
@@ -40,6 +47,35 @@ export function LibraryDataScreen({ title, tagline, actions, children }: Library
         </p>
       )}
       {state.status === 'damaged' && <DamagedLibraryData message={state.message} latestCopyAt={state.latestCopyAt} />}
+    </div>
+  )
+}
+
+/**
+ * O título numa faixa de fita (design: QuestBoard.dc.html): as pontas recortadas, a
+ * faixa azul-marinho com fios dourados e um losango dourado em cima. O texto é HTML
+ * por cima do desenho (para o leitor de tela e para a fonte do app).
+ */
+function RibbonTitle({ title }: { title: string }) {
+  const goldId = `ribbon-title-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  return (
+    <div className={styles.ribbon}>
+      <svg className={styles.ribbonDrawing} viewBox="0 0 320 80" aria-hidden="true">
+        <defs>
+          <linearGradient id={goldId} x1="0" y1="0" x2="1" y2="1">
+            {GOLD.stops.map((stop, index) => (
+              <stop key={stop} offset={GOLD.offsets[index]} stopColor={stop} />
+            ))}
+          </linearGradient>
+        </defs>
+        <path className={styles.ribbonTail} d="M4 26 H52 V66 H4 L18 46 Z M316 26 H268 V66 H316 L302 46 Z" />
+        <path className={styles.ribbonFold} d="M40 58 L52 66 V58 Z M280 58 L268 66 V58 Z" />
+        <rect className={styles.ribbonBand} x="40" y="14" width="240" height="44" rx="2" />
+        <path d="M40 17 H280 M40 55 H280" stroke={`url(#${goldId})`} strokeWidth="2.2" />
+        <path className={styles.ribbonLine} d="M48 21 H272 M48 51 H272" strokeWidth="0.7" />
+        <path d="M160 1 L166 8 L160 15 L154 8 Z" fill={`url(#${goldId})`} />
+      </svg>
+      <h1 className={styles.ribbonText}>{title}</h1>
     </div>
   )
 }

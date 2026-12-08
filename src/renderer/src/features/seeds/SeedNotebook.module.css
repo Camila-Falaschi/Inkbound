@@ -1,0 +1,222 @@
+/*
+  Caderno da quest escolhida (design: QuestBoard.dc.html). A folha segue o tema
+  (creme no claro, azul-marinho no escuro), com o quadriculado bem fraquinho.
+*/
+.notebook {
+  --grid-line: color-mix(in srgb, var(--color-text) 7%, transparent);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 34px 28px 24px;
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 20px 20px;
+  box-shadow:
+    0 0 0 1px var(--color-border-subtle),
+    0 18px 34px rgba(60, 45, 30, 0.18);
+}
+
+/* O clipe de prata no alto, à direita, prendendo a folha. */
+.clip {
+  position: absolute;
+  top: -24px;
+  right: 30px;
+  width: 22px;
+  height: 58px;
+  fill: none;
+  stroke: #a9b7c8;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+/* A faixa dourada torta: "Nº 07  CONTO". */
+.banner {
+  align-self: flex-start;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 18px 6px 14px;
+  transform: rotate(-2deg);
+  background: linear-gradient(100deg, #b88a3a, #f2dfa6 60%, #c99a45);
+  box-shadow: 0 2px 0 #8c6626;
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  color: #3a2410;
+}
+
+.number {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.size {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* A ideia inteira, com as quebras de linha. */
+.premise {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  align-self: flex-end;
+  margin-top: -8px;
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+/* Pull e humores, lado a lado quando cabem. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+}
+
+.fact,
+.fragments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.pull {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.moods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mood {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-text) 9%, transparent);
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+}
+
+.fragments ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada fragmento num cartãozinho, como as referências do design. */
+.fragment {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-input);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.story {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+/* O carimbo à esquerda, o botão principal à direita. */
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.stamp {
+  flex: none;
+  width: 74px;
+  height: 74px;
+}
+
+.stampLine {
+  fill: none;
+  stroke: var(--color-stamp);
+}
+
+.stampTop {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  fill: var(--color-stamp);
+}
+
+.stampWord {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  fill: var(--color-stamp);
+}
+
+.take {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Editar · Excluir: discretos, embaixo de tudo. */
+.secondary {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--color-border);
+}
+
+.textButton {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.textButton:hover {
+  background: var(--color-hover);
+}

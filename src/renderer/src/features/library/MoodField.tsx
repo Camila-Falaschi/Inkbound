@@ -25,6 +25,8 @@ interface MoodFieldProps {
   onChange(changes: Partial<MoodDraft>): void
   /** Enter com o campo de humor vazio: salva, como no resto do formulário. */
   onSave(): void
+  /** Outro estilo para o rótulo "Humores" (o pergaminho das quests usa o seu). */
+  labelClassName?: string
 }
 
 /**
@@ -32,7 +34,7 @@ interface MoodFieldProps {
  * Enter ou vírgula transforma o texto em etiqueta. O campo sugere os humores que já
  * existem (datalist: a lista nativa do navegador); escolher uma sugestão já vira etiqueta.
  */
-export function MoodField({ draft, onChange, onSave }: MoodFieldProps) {
+export function MoodField({ draft, onChange, onSave, labelClassName }: MoodFieldProps) {
   const { state } = useLibraryData()
   const listId = useId()
   const suggestions =
@@ -63,7 +65,7 @@ export function MoodField({ draft, onChange, onSave }: MoodFieldProps) {
 
   return (
     <div className={styles.moods}>
-      <span className={styles.moodsLabel}>Humores</span>
+      <span className={labelClassName ?? styles.moodsLabel}>Humores</span>
       {draft.moods.map((name) => (
         <span key={name} className={styles.mood}>
           {name}

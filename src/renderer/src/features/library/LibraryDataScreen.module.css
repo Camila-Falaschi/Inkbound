@@ -36,6 +36,52 @@
   color: var(--color-text-secondary);
 }
 
+/* Título na faixa de fita (Stories Board): as cores são as da faixa das estantes. */
+.ribbon {
+  position: relative;
+  width: 340px;
+  height: 85px;
+  margin-left: -8px;
+}
+
+.ribbonDrawing {
+  position: absolute;
+  inset: 0;
+}
+
+.ribbonTail {
+  fill: var(--shelf-ribbon-tail);
+}
+
+.ribbonFold {
+  fill: var(--shelf-ribbon-fold);
+}
+
+.ribbonBand {
+  fill: var(--shelf-ribbon);
+}
+
+.ribbonLine {
+  stroke: var(--shelf-ribbon-line);
+}
+
+/* O texto fica no meio da faixa (a faixa vai de 14 a 58 no desenho de 80 de altura). */
+.ribbonText {
+  position: absolute;
+  top: calc(85px * 14 / 80);
+  left: 0;
+  right: 0;
+  height: calc(85px * 44 / 80);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--shelf-ribbon-name);
+}
+
 /* Estado vazio: um cartão tracejado discreto, como os vazios do design (States.dc.html). */
 .empty {
   max-width: 560px;

@@ -513,7 +513,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
     expectInOrder(content, [
       'Stories Board e Commonplace',
       'Stories Board',
-      'Um faroleiro recebe cartas endereçadas ao mar.',
+      'Nº 01 · Um faroleiro recebe cartas endereçadas ao mar.',
       'Conto · pull forte · humores: mar',
       'Um faroleiro recebe cartas endereçadas ao mar.',
       'Fragmentos anexados:',

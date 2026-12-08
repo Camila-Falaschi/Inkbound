@@ -1,4 +1,4 @@
-/* Stories Board (design: StorySeeds.dc.html). */
+/* Stories Board (design: QuestBoard.dc.html). */
 
 .headerButtons {
   display: flex;
@@ -23,44 +23,124 @@
   color: var(--color-text-secondary);
 }
 
-/* A cortiça: papéis em grade, quantos couberem (pelo menos 230 px cada). */
-.board {
+/* O quadro à esquerda e o caderno (ou o pergaminho) à direita, com 340 px.
+   Numa janela estreita, o caderno vai para baixo do quadro. */
+.layout {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 28px 26px;
-  align-content: start;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 34px;
   align-items: start;
-  padding: 32px 32px 28px;
-  border-radius: 14px;
-  background: var(--color-board);
 }
 
-/* O formulário ocupa a linha inteira (o papel precisa de espaço), até 680 px. */
-.formSlot {
-  grid-column: 1 / -1;
-  width: 100%;
-  max-width: 680px;
+.boardOnly {
+  grid-template-columns: minmax(0, 1fr);
 }
 
-/* Papel tracejado "Pregar uma seed nova", no fim do quadro. */
-.slip {
-  min-height: 150px;
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* O veludo azul-marinho com estrelinhas, na moldura dourada tripla (a margem dá lugar
+   à moldura, que é desenhada para fora com sombras). */
+.board {
+  position: relative;
+  margin: 9px;
+  padding: 52px 40px 48px;
+  border-radius: 18px;
+  background: var(--texture-velvet-stars), var(--board-velvet);
+  box-shadow: var(--board-frame), var(--board-shadow);
+}
+
+/* Os arabescos dourados nos quatro cantos. */
+.cornerTopLeft,
+.cornerTopRight,
+.cornerBottomLeft,
+.cornerBottomRight {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+}
+
+.cornerTopLeft {
+  top: 8px;
+  left: 8px;
+}
+
+.cornerTopRight {
+  top: 8px;
+  right: 8px;
+  transform: scaleX(-1);
+}
+
+.cornerBottomLeft {
+  bottom: 8px;
+  left: 8px;
+  transform: scaleY(-1);
+}
+
+.cornerBottomRight {
+  right: 8px;
+  bottom: 8px;
+  transform: scale(-1, -1);
+}
+
+.cornerLine {
+  fill: none;
+  stroke: var(--board-corner);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.cornerLeaf {
+  fill: var(--board-corner);
+}
+
+/* Os avisos em grade (pelo menos 200 px cada), na ordem do pull. */
+.notices {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 46px 34px;
+  align-items: start;
+}
+
+/* O aviso tracejado "Pregar uma quest nova", no fim do quadro. */
+.slot {
+  min-height: 170px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1.5px dashed var(--color-border-strong);
-  background: transparent;
+  border: 1.5px dashed var(--board-slot);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 15px;
-  color: var(--color-text-muted);
+  color: var(--board-slot-text);
 }
 
-.slip:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+.slot:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.slot:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.slot:focus-visible {
+  outline: 2px solid var(--board-slot-text);
+  outline-offset: 4px;
+}
+
+/* O caderno tem um clipe que sai por cima da folha: um respiro em cima. */
+.panel {
+  margin-top: 24px;
 }
 
 .failure {
