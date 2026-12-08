@@ -9,6 +9,14 @@ import { StorageError } from '../storage/errors'
 import { LIBRARY_DIR_NAME, LIBRARY_FILE_NAME, openLibraryFile } from '../storage/library-file'
 import { bookFolderName } from './library-service'
 import {
+  exportLibraryText,
+  ILLUSTRATIONS_DIR_NAME,
+  LIBRARY_TEXT_FILE_NAME,
+  NOTES_FILE_NAME,
+  windowsText,
+  writeReadableBook
+} from './readable-export'
+import {
   exportBookMarkdown,
   exportBrainstormMarkdown,
   exportCharactersMarkdown,
@@ -24,9 +32,15 @@ import {
 //
 //   E:\Backups Inkbound\
 //     Inkbound 2026-10-03 16h45\
-//       LEIA-ME.txt         ← como restaurar, em português
+//       LEIA PRIMEIRO.txt   ← cada pasta, como ler sem o Inkbound, como restaurar, o formato dos dados
 //       backup.json         ← o que foi copiado
-//       Livros\               ← para restaurar no Inkbound
+//       Para ler\            ← a cópia legível (ver readable-export.ts), lida da cópia conferida
+//         O Último Dragão\
+//           O Último Dragão (PT).txt, O Último Dragão (EN).txt
+//           Notas, personagens e linha do tempo.txt
+//           Ilustrações\...
+//         Stories Board e Commonplace.txt
+//       Dados do Inkbound\   ← para restaurar no Inkbound
 //         O Último Dragão\
 //           livro.inkbound
 //           .seguranca\...
@@ -45,8 +59,8 @@ import {
 // - Livro danificado é copiado como está: o backup nunca deixa nada para trás.
 // - A lixeira (.lixeira) fica de fora: é temporária, e um livro excluído
 //   já estava nos backups anteriores.
-// - O Markdown é um extra: se ele falhar, o backup segue (e o relatório avisa).
-//   O que vale para restaurar é o livro.inkbound.
+// - O Markdown e a cópia legível são extras: se falharem, o backup segue (e o
+//   relatório avisa). O que vale para restaurar é o livro.inkbound.
 
 interface ManifestBook {
   folderName: string
@@ -56,7 +70,20 @@ interface ManifestBook {
   markdown: string[]
   /** Por que o Markdown não foi gerado, quando falhou. */
   markdownError?: string
+  /** Arquivos da cópia legível, dentro de "Para ler\<livro>" (vazio se o livro está danificado ou ela falhou). */
+  readable: string[]
+  /** Por que a cópia legível não foi gerada, quando falhou. */
+  readableError?: string
 }
+
+/** A pasta com a cópia completa, usada para restaurar (antes se chamava "Livros"). */
+export const DATA_DIR_NAME = 'Dados do Inkbound'
+
+/** A pasta com a cópia legível: os livros em arquivos comuns. */
+export const READABLE_DIR_NAME = 'Para ler'
+
+/** O arquivo de instruções, na raiz de cada backup. */
+export const README_FILE_NAME = 'LEIA PRIMEIRO.txt'
 
 /** Faz o backup e devolve o relatório. Lança StorageError("unavailable") se a pasta não estiver acessível. */
 export function createBackup(libraryDir: string, backupDir: string, now = new Date()): BackupReport {
@@ -72,8 +99,10 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
   mkdirSync(partialPath)
 
   try {
-    const booksDir = join(partialPath, 'Livros')
+    const booksDir = join(partialPath, DATA_DIR_NAME)
     mkdirSync(booksDir)
+    const readableDir = join(partialPath, READABLE_DIR_NAME)
+    mkdirSync(readableDir)
     const markdownDir = join(partialPath, 'Markdown')
     mkdirSync(markdownDir)
 
@@ -83,7 +112,7 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
         // Só pastas de livro; pastas que começam com "." (como .lixeira) ficam de fora.
         if (!item.isDirectory() || item.name.startsWith('.')) continue
         if (!existsSync(join(libraryDir, item.name, BOOK_FILE_NAME))) continue
-        books.push(backupBook(join(libraryDir, item.name), join(booksDir, item.name), markdownDir, item.name))
+        books.push(backupBook(join(libraryDir, item.name), join(booksDir, item.name), markdownDir, readableDir, item.name))
       }
     }
 
@@ -98,6 +127,9 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
       library === 'ok'
         ? writeStoriesMarkdown(join(booksDir, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME), markdownDir)
         : { files: [] }
+    // E o Stories Board e o Commonplace em texto simples, para ler (também da cópia).
+    const libraryText =
+      library === 'ok' ? writeLibraryText(join(booksDir, LIBRARY_DIR_NAME, LIBRARY_FILE_NAME), readableDir) : {}
 
     writeFileSync(
       join(partialPath, 'backup.json'),
@@ -109,14 +141,15 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
           books,
           libraryData: library,
           stories: stories.files,
-          ...(stories.error ? { storiesError: stories.error } : {})
+          ...(stories.error ? { storiesError: stories.error } : {}),
+          ...(libraryText.error ? { libraryTextError: libraryText.error } : {})
         },
         null,
         2
       ),
       'utf8'
     )
-    writeFileSync(join(partialPath, 'LEIA-ME.txt'), readme(libraryDir), 'utf8')
+    writeFileSync(join(partialPath, README_FILE_NAME), windowsText(readme(libraryDir, now)), 'utf8')
 
     // Tudo copiado e conferido: agora sim o backup ganha o nome definitivo.
     renameSync(partialPath, finalPath)
@@ -133,6 +166,10 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
         ...books.filter((book) => book.markdownError).map((book) => book.folderName),
         ...(stories.error ? [STORIES_NAME] : [])
       ],
+      readableFailed: [
+        ...books.filter((book) => book.readableError).map((book) => book.folderName),
+        ...(libraryText.error ? [LIBRARY_DATA_NAME] : [])
+      ],
       bytes: folderSize(finalPath),
       createdAt: now.toISOString()
     }
@@ -147,7 +184,13 @@ export function createBackup(libraryDir: string, backupDir: string, now = new Da
   }
 }
 
-function backupBook(sourceDir: string, destDir: string, markdownDir: string, folderName: string): ManifestBook {
+function backupBook(
+  sourceDir: string,
+  destDir: string,
+  markdownDir: string,
+  readableDir: string,
+  folderName: string
+): ManifestBook {
   const sourceFile = join(sourceDir, BOOK_FILE_NAME)
   const destFile = join(destDir, BOOK_FILE_NAME)
   const databaseFiles = new Set([sourceFile, `${sourceFile}-wal`, `${sourceFile}-shm`])
@@ -164,7 +207,7 @@ function backupBook(sourceDir: string, destDir: string, markdownDir: string, fol
     for (const path of databaseFiles) {
       if (existsSync(path)) copyFileSync(path, join(destDir, basename(path)))
     }
-    return { folderName, title: null, status: 'copied-as-is', markdown: [] }
+    return { folderName, title: null, status: 'copied-as-is', markdown: [], readable: [] }
   }
 
   let title: string | null
@@ -204,10 +247,13 @@ function backupBook(sourceDir: string, destDir: string, markdownDir: string, fol
     throw new Error(`A cópia de "${folderName}" não passou na conferência.`)
   }
 
-  // 4. Grava os arquivos .md: "O Último Dragão (Português).md", "O Último Dragão (Brainstorm).md".
+  // 4. A cópia legível, lida da cópia que acabou de ser conferida: é o texto do backup.
+  const readable = writeReadableFromCopy(destFile, readableDir, folderName)
+
+  // 5. Grava os arquivos .md: "O Último Dragão (Português).md", "O Último Dragão (Brainstorm).md".
   if ('error' in markdown) {
     console.error(`[inkbound] Markdown de "${folderName}" não foi gerado:`, markdown.error)
-    return { folderName, title, status: 'ok', markdown: [], markdownError: markdown.error }
+    return { folderName, title, status: 'ok', markdown: [], markdownError: markdown.error, ...readable }
   }
   const written: string[] = []
   try {
@@ -218,9 +264,34 @@ function backupBook(sourceDir: string, destDir: string, markdownDir: string, fol
     }
   } catch (error) {
     console.error(`[inkbound] Markdown de "${folderName}" não foi gravado:`, error)
-    return { folderName, title, status: 'ok', markdown: written, markdownError: String(error) }
+    return { folderName, title, status: 'ok', markdown: written, markdownError: String(error), ...readable }
   }
-  return { folderName, title, status: 'ok', markdown: written }
+  return { folderName, title, status: 'ok', markdown: written, ...readable }
+}
+
+/**
+ * Grava a cópia legível de um livro (Para ler\<livro>\) a partir da cópia conferida.
+ * Como o Markdown, é um extra: se falhar, o backup segue e o relatório avisa.
+ */
+function writeReadableFromCopy(
+  copyFile: string,
+  readableDir: string,
+  folderName: string
+): Pick<ManifestBook, 'readable' | 'readableError'> {
+  try {
+    // As cópias feitas com VACUUM INTO não usam WAL: abrir só para leitura não deixa arquivos extras.
+    const db = new DatabaseSync(copyFile, { readOnly: true })
+    try {
+      const book = getBook(db)
+      if (!book) throw new Error('o arquivo não tem as informações do livro')
+      return { readable: writeReadableBook(db, book, folderName, readableDir) }
+    } finally {
+      db.close()
+    }
+  } catch (error) {
+    console.error(`[inkbound] Cópia legível de "${folderName}" não foi gerada:`, error)
+    return { readable: [], readableError: String(error) }
+  }
 }
 
 function copyIsGood(copyPath: string, expectedTitle: string | null): boolean {
@@ -319,6 +390,25 @@ function writeStoriesMarkdown(libraryCopy: string, markdownDir: string): { files
   }
 }
 
+/**
+ * Grava "Para ler\Stories Board e Commonplace.txt" a partir da cópia do banco da
+ * biblioteca. Também é um extra: se falhar, o backup segue e o relatório avisa.
+ */
+function writeLibraryText(libraryCopy: string, readableDir: string): { error?: string } {
+  try {
+    const db = new DatabaseSync(libraryCopy, { readOnly: true })
+    try {
+      writeFileSync(join(readableDir, LIBRARY_TEXT_FILE_NAME), windowsText(exportLibraryText(db)), 'utf8')
+    } finally {
+      db.close()
+    }
+    return {}
+  } catch (error) {
+    console.error('[inkbound] Stories Board e Commonplace em texto não foram gerados:', error)
+    return { error: String(error) }
+  }
+}
+
 // "Inkbound 2026-10-03 16h45"; se já existir (dois backups no mesmo minuto), "(2)", "(3)"...
 function pickBackupFolder(backupDir: string, baseName: string): { folderName: string; finalPath: string } {
   for (let attempt = 1; ; attempt++) {
@@ -343,32 +433,97 @@ function folderSize(path: string): number {
   return total
 }
 
-function readme(libraryDir: string): string {
+/**
+ * O "LEIA PRIMEIRO.txt": em palavras simples, o que é cada pasta, como ler os livros
+ * sem o Inkbound, como restaurar e como são os arquivos de dados (formato aberto).
+ * Linhas curtas, para caber na janela do Bloco de Notas.
+ */
+function readme(libraryDir: string, now: Date): string {
+  const madeAt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeStyle: 'short' }).format(now)
   return [
-    'Backup do Inkbound',
+    'LEIA PRIMEIRO — backup do Inkbound',
+    `Feito em ${madeAt}.`,
     '',
-    'Para restaurar um livro:',
+    'Este backup tem tudo o que estava no Inkbound: os livros nos dois idiomas, com',
+    'personagens, linha do tempo, lugares, notas, comentários, ilustrações e o',
+    'histórico de versões, e também o Stories Board e o Commonplace.',
+    '',
+    'Mesmo que o Inkbound nunca mais abra, as suas histórias continuam aqui, em',
+    'arquivos comuns.',
+    '',
+    '',
+    'O QUE TEM EM CADA PASTA',
+    '',
+    `"${READABLE_DIR_NAME}"`,
+    '  Os livros em arquivos comuns, para ler sem o Inkbound. Uma pasta por livro:',
+    '  - "<livro> (PT).txt" e "<livro> (EN).txt": o texto inteiro de cada idioma.',
+    '    Abrem no Bloco de Notas ou em qualquer editor de texto.',
+    `  - "${NOTES_FILE_NAME}": os personagens, a linha`,
+    '    do tempo, os lugares, as notas e o Brainstorm do livro (quando ele tem).',
+    `  - "${ILLUSTRATIONS_DIR_NAME}": as imagens das ilustrações do livro.`,
+    `  E "${LIBRARY_TEXT_FILE_NAME}": as ideias do quadro (com os`,
+    '  contos já começados) e os fragmentos do Commonplace.',
+    '',
+    '"Markdown"',
+    '  O mesmo texto em Markdown, com o negrito e o itálico marcados. Abre no Bloco',
+    '  de Notas, no Word, no Obsidian... Em "Markdown\\Contos", os contos do quadro.',
+    '',
+    `"${DATA_DIR_NAME}"`,
+    '  A cópia completa, usada para restaurar no Inkbound. Uma pasta por livro, com',
+    '  o arquivo livro.inkbound e, em ".seguranca", as cópias automáticas mais',
+    '  recentes dele. A pasta ".biblioteca" guarda o Stories Board e o Commonplace.',
+    '',
+    '"backup.json"',
+    '  A lista do que foi copiado, para conferência.',
+    '',
+    '',
+    'COMO RESTAURAR NO INKBOUND',
+    '',
     '1. Feche o Inkbound.',
-    `2. Copie a pasta do livro, que está em "Livros", para a biblioteca (${libraryDir}).`,
+    `2. Copie a pasta do livro, que está em "${DATA_DIR_NAME}", para a biblioteca:`,
+    `   ${libraryDir}`,
+    '   Para o Stories Board e o Commonplace, copie a pasta ".biblioteca".',
     '3. Abra o Inkbound.',
     '',
-    'Cada livro é uma pasta com o arquivo livro.inkbound (um banco SQLite) e,',
-    'em .seguranca, as cópias automáticas mais recentes daquele livro.',
     '',
-    'Na pasta "Markdown" está o texto de cada livro, um arquivo por idioma',
-    '(ex.: "O Último Dragão (Português).md"), mais o Brainstorm, os personagens, a',
-    'linha do tempo, os lugares e as notas de cada livro ("(Brainstorm).md",',
-    '"(Personagens).md", "(Linha do tempo).md", "(Lugares).md" e "(Notas).md"). Eles',
-    'abrem em qualquer programa (Bloco de Notas, Word, Obsidian...), mesmo sem o',
-    'Inkbound. Servem para ler; para restaurar no Inkbound, use a pasta "Livros".',
+    'O FORMATO DOS DADOS',
     '',
-    'A pasta "Livros\\.biblioteca" guarda as Story Seeds e o Commonplace. Para',
-    'restaurar, feche o Inkbound e copie a pasta .biblioteca para a biblioteca.',
+    'Os arquivos .inkbound são bancos de dados SQLite 3, um formato aberto, gratuito',
+    'e documentado (https://sqlite.org). Nada é criptografado. Qualquer programa que',
+    'leia SQLite abre esses arquivos (por exemplo, o DB Browser for SQLite).',
+    'As datas estão no formato ISO 8601, em UTC ("2026-12-08T17:30:00.000Z").',
     '',
-    'Em "Markdown\\Contos" está cada conto das Story Seeds que já tem texto, um',
-    'arquivo por conto, também só para ler.',
+    'livro.inkbound (um livro):',
+    '- book: título, autor, gênero, idiomas e cor da capa.',
+    '- manuscript_item: as partes, os capítulos e as cenas. parent_id diz dentro de',
+    '  quê cada um está; position, a ordem; deleted_at preenchido = na lixeira.',
+    '- item_text: o título e o texto de cada parte, capítulo e cena, um por idioma',
+    '  (language "pt-BR" ou "en-US"). O texto (body) está em JSON, no formato do',
+    '  editor (ProseMirror): um "doc" com parágrafos ("paragraph"); dentro deles,',
+    '  trechos de texto ("text") com marcas ("bold" = negrito, "italic" = itálico,',
+    '  "underline" = sublinhado) e quebras de linha ("hardBreak").',
+    '- text_version: o histórico de versões de cada texto, no mesmo formato.',
+    '- brainstorm: o Brainstorm do livro, no mesmo formato.',
+    '- comment: os comentários (o trecho comentado fica marcado no texto).',
+    '- character, character_field, character_alias, character_relation: os',
+    '  personagens (portrait = a imagem do retrato).',
+    '- timeline_event, event_character, event_chapter, event_place,',
+    '  timeline_settings: a linha do tempo.',
+    '- place, place_field: os lugares.',
+    '- note, note_chapter, note_character, note_event, note_place: as notas.',
+    '- illustration (image = a imagem; image_type = o tipo, como "image/jpeg") e',
+    '  illustration_caption: as ilustrações e as legendas.',
+    '- grammar_exception: o que o corretor não deve marcar.',
+    '',
+    '.biblioteca\\biblioteca.inkbound (o Stories Board e o Commonplace):',
+    '- seed: as ideias do quadro (title, premise = a ideia, size = o tamanho,',
+    '  pull = o quanto puxa, de 1 a 3); seed_mood e seed_fragment: os humores e os',
+    '  fragmentos anexados; seed_story: o conto de cada uma, no formato do editor.',
+    '- fragment: os fragmentos do Commonplace (kind = phrase, quote, word ou music;',
+    '  source = de quem é a citação; meaning = o que a palavra quer dizer); mood e',
+    '  fragment_mood: os humores.',
     ''
-  ].join('\r\n')
+  ].join('\n')
 }
 
 // ---------------------------------------------------------------------------

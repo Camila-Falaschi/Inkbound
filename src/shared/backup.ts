@@ -20,6 +20,8 @@ export interface BackupReport {
   copiedAsIs: string[]
   /** Livros copiados sem a cópia em Markdown, porque ela falhou (o livro em si foi copiado). */
   markdownFailed: string[]
+  /** Livros (e "Story Seeds e Commonplace") sem a cópia legível em "Para ler", porque ela falhou. */
+  readableFailed: string[]
   bytes: number
   createdAt: string
 }

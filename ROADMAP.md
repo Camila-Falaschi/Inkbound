@@ -58,6 +58,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | G1 | Corretor gramatical, a base: o Java (Temurin 21) e a LanguageTool 6.6 em D:\Inkbound\Corretor, fora do app (downloads conferidos); o main liga a LanguageTool na primeira revisão, numa porta livre só de 127.0.0.1, e desliga ao fechar o app (se cair ou não ligar, a próxima revisão tenta de novo); canais grammar:status e grammar:check (no inglês, avisa que a língua materna é o português); seção "Corretor gramatical" no fim de Meus livros com o estado e "Testar" |
 | G2 | Corretor no manuscrito: sublinhado ondulado (terracota na ortografia, azul na gramática; no escuro, mais claros) no idioma de cada texto, também no lado a lado; revisa o parágrafo depois de uma pausa (lotes de parágrafos; o resultado fica guardado pelo texto); botão "Revisar" na barra de formatação (no lado a lado, na barra de cima) com "Revisar enquanto escrevo" (lembrado) e "Revisar tudo"; "N sugestões" perto das palavras leva ao próximo erro; clicar no sublinhado abre o quadrinho com a explicação, a sugestão e as outras ("Aceitar" troca, com Ctrl+Z) |
 | G3 | O que não é erro, guardado no livro (migração 019): no quadrinho, "Ignorar" (só naquele lugar: o trecho, a regra e um pedacinho antes e depois), "Adicionar ao dicionário" (ortografia; vale no idioma dela) e "Desligar esta regra" (gramática), com Desfazer no aviso; os nomes dos personagens, apelidos e lugares nunca são marcados; no menu Revisar, "O que não é erro…" abre a lista com "Tirar" em cada um; tudo muda na hora, sem revisar de novo |
+| CL1 | Cópia legível no backup, em texto: cada backup ganha "LEIA PRIMEIRO.txt" (o que é cada pasta, como ler sem o Inkbound, como restaurar e as tabelas dos arquivos SQLite) e a pasta "Para ler", com um .txt por livro e idioma ("O Último Dragão (PT).txt"), "Notas, personagens e linha do tempo.txt" (também lugares e Brainstorm), as imagens em "Ilustrações" e "Stories Board e Commonplace.txt"; os .txt são o texto do Markdown sem as marcas, em UTF-8 com BOM e CRLF; "Livros" virou "Dados do Inkbound"; o Markdown continua; se a cópia legível falhar, o backup segue e o aviso diz qual livro |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -72,6 +73,9 @@ O MVP ficou completo em 2026-10-06.
 7. ~~Referências~~ (concluído; detalhado abaixo)
 8. ~~O resto do design~~ (concluído; detalhado abaixo)
 9. ~~Corretor gramatical~~ (concluído; detalhado abaixo)
+10. Cópia legível no backup (detalhado abaixo)
+11. Nome novo do quadro: Stories Board (e tirar o estilo "Fragmented", que não chegou a existir no código)
+12. Visual novo do design de dezembro (cores, trilho de navegação, livros desenhados, ornamentos; telas Início, Estantes, Stories Board, Ornamentos)
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
 editor, o histórico é o que protege a escrita. Pelo mesmo motivo, a lixeira vem logo no começo.
@@ -82,6 +86,52 @@ altura do parágrafo 3 do outro) e recolher a sidebar para ganhar espaço. Entra
 Fora por enquanto: "Mover para…" (levar um capítulo para dentro de uma parte, ou uma cena para
 outro capítulo). O livro deve ter só capítulos, e "Mover para cima/baixo" já reordena.
 Se fizer falta, entra junto com o arrastar e soltar na árvore.
+
+---
+
+## Cópia legível no backup
+
+Decidido com a Camila em 2026-12-08 (rodada de dezembro do design, "Backup — readable copy"):
+se um dia o Inkbound quebrar ou não abrir, ela ainda lê todos os livros pela pasta do backup,
+com programas comuns (Bloco de Notas, leitor de PDF).
+
+Decisões dela (2026-12-08):
+- O PDF é feito no próprio computador com o pdfkit (aberto, MIT), com a fonte Literata embutida.
+  O pdfjs-dist entra só nos testes, para ler o texto do PDF de volta. Eu baixo, pedindo
+  autorização antes de cada download.
+- Nomes em português: `LEIA PRIMEIRO.txt`, `Para ler\`, `Dados do Inkbound\`, `(PT)` e `(EN)`.
+- O Markdown continua no backup, como hoje.
+- A cópia legível sai em todo backup (sem chave para desligar). Comentários e Word ficam de fora.
+
+Cada backup:
+
+```
+Inkbound 2026-12-08 14h30\
+  LEIA PRIMEIRO.txt     ← o que é cada pasta, como ler sem o Inkbound, como restaurar, o formato dos dados
+  backup.json
+  Para ler\
+    O Último Dragão\
+      O Último Dragão (PT).txt e .pdf
+      O Último Dragão (EN).txt e .pdf
+      Notas, personagens e linha do tempo.txt   (também os lugares e o Brainstorm)
+      Ilustrações\
+    Stories Board e Commonplace.txt
+  Dados do Inkbound\    ← o que antes se chamava "Livros": é o que se usa para restaurar
+  Markdown\             ← como antes
+```
+
+Os .txt são UTF-8 com BOM e quebras de linha do Windows (abrem certo no Bloco de Notas), com
+os títulos dos capítulos em linhas simples e sem itálico.
+
+Código das etapas: **CL** (o L já é de Lugares).
+
+| Etapa | O que faz |
+|---|---|
+| CL1 | A pasta nova do backup e os .txt: LEIA PRIMEIRO (com o formato dos dados explicado), "Para ler" com um .txt por idioma, notas/personagens/linha do tempo, ilustrações, Stories Board e Commonplace; "Livros" vira "Dados do Inkbound"; testes que fazem um backup, abrem a pasta e comparam o texto com o manuscrito |
+| CL2 | O PDF de cada idioma, como um livro: folha de rosto, capítulos, negrito e itálico, ilustrações no lugar; feito no próprio computador (pdfkit); testes leem o texto do PDF de volta |
+| CL3 | "Salvar uma cópia legível agora…": no cartão do backup (todos os livros) e na Visão geral (só aquele livro), com o mesmo exportador do backup |
+
+Ordem: ~~CL1~~ → CL2 → CL3.
 
 ---
 

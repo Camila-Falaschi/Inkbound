@@ -1,0 +1,259 @@
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { DatabaseSync } from 'node:sqlite'
+import type { Book, Language } from '../../shared/book'
+import { fragmentLine, FRAGMENT_KIND_LABELS, pullLabel, SEED_SIZE_LABELS, seedName } from '../../shared/labels'
+import { isRichTextDoc } from '../../shared/rich-text'
+import { getIllustrationImage, listIllustrationRows } from '../repositories/illustration-repo'
+import { listFragments, listSeedsOnBoard } from '../repositories/library-data-repo'
+import { getSeedStoryRow } from '../repositories/seed-story-repo'
+import { bookFolderName } from './library-service'
+import {
+  docToMarkdown,
+  exportBookMarkdown,
+  exportBrainstormMarkdown,
+  exportCharactersMarkdown,
+  exportNotesMarkdown,
+  exportPlacesMarkdown,
+  exportTimelineMarkdown
+} from './markdown-export'
+
+// Cópia legível: os livros em arquivos comuns, para ler sem o Inkbound (no backup,
+// a pasta "Para ler"). Nesta etapa, texto simples (.txt); o PDF vem depois.
+//
+//   Para ler\
+//     O Último Dragão\
+//       O Último Dragão (PT).txt
+//       O Último Dragão (EN).txt
+//       Notas, personagens e linha do tempo.txt
+//       Ilustrações\Mapa de Arken.jpg
+//     Stories Board e Commonplace.txt
+//
+// O texto de cada .txt é o mesmo do Markdown do backup (mesma ordem, mesmos títulos,
+// mesmas regras), só que sem as marcas: markdownToText tira "#", "*", "<u>" e as barras
+// de proteção. Assim os dois nunca contam histórias diferentes.
+//
+// Os arquivos saem em UTF-8 com BOM e com as quebras de linha do Windows (CRLF): é o
+// jeito de abrir certo, com acentos, em qualquer Bloco de Notas.
+
+/** O código de cada idioma no nome do arquivo: "O Último Dragão (PT).txt". */
+export const LANGUAGE_CODES: Record<Language, string> = { 'pt-BR': 'PT', 'en-US': 'EN' }
+
+/** O arquivo com personagens, linha do tempo, lugares, notas e Brainstorm de um livro. */
+export const NOTES_FILE_NAME = 'Notas, personagens e linha do tempo.txt'
+
+/** A pasta com as imagens das ilustrações, dentro da pasta do livro. */
+export const ILLUSTRATIONS_DIR_NAME = 'Ilustrações'
+
+/** O arquivo com o Stories Board (as seeds e os contos) e o Commonplace. */
+export const LIBRARY_TEXT_FILE_NAME = 'Stories Board e Commonplace.txt'
+
+const UNREADABLE = '[Este texto não pôde ser lido.]'
+
+// ---------------------------------------------------------------------------
+// Do Markdown do Inkbound para texto simples
+// ---------------------------------------------------------------------------
+
+/**
+ * O Markdown que o próprio Inkbound escreve (markdown-export.ts), em texto simples:
+ * - "## Capítulo 1 · O Começo" vira só "Capítulo 1 · O Começo", com uma linha em
+ *   branco a mais antes (duas no total), para separar bem os capítulos;
+ * - "**", "*", "<u>" e "</u>" somem (o negrito e o itálico não existem num .txt);
+ * - "\*", "\[", "\#"... voltam a ser "*", "[", "#" (a barra só protegia o caractere);
+ * - a barra no fim da linha (quebra de linha feita com Shift+Enter) some, e a linha
+ *   continua quebrada.
+ * Funciona porque o Markdown do Inkbound sempre protege com a barra o "*", o "<" e o
+ * "#" escritos no texto: um "*" sem barra é sempre negrito ou itálico.
+ */
+export function markdownToText(markdown: string): string {
+  const lines: string[] = []
+  for (const line of markdown.split('\n')) {
+    const heading = /^#{1,6} (.*)$/.exec(line)
+    if (heading) {
+      if (lines.length > 0) lines.push('') // a linha em branco a mais antes do título
+      lines.push(plainLine(heading[1] ?? ''))
+    } else {
+      lines.push(plainLine(line))
+    }
+  }
+  return lines.join('\n').trim() + '\n'
+}
+
+/** Uma linha do Markdown sem as marcas e sem as barras de proteção. */
+function plainLine(line: string): string {
+  let out = ''
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i]
+    if (char === '\\') {
+      // Barra + caractere = o caractere. Barra no fim da linha = quebra de linha: some.
+      out += line[i + 1] ?? ''
+      i++
+    } else if (char === '*') {
+      // negrito ou itálico: some
+    } else if (line.startsWith('<u>', i)) {
+      i += '<u>'.length - 1
+    } else if (line.startsWith('</u>', i)) {
+      i += '</u>'.length - 1
+    } else {
+      out += char
+    }
+  }
+  return out
+}
+
+/**
+ * O texto como o Bloco de Notas gosta: o BOM do UTF-8 no começo (assim os acentos
+ * nunca viram "Ã©") e CRLF em cada quebra de linha.
+ */
+export function windowsText(text: string): string {
+  return '﻿' + text.replace(/\r\n?/g, '\n').replace(/\n/g, '\r\n')
+}
+
+// Blocos de texto, com o mesmo espaçamento do markdownToText: uma linha em branco
+// entre blocos e duas antes de cada título.
+interface TextBlock {
+  text: string
+  heading?: boolean
+}
+
+function joinBlocks(blocks: TextBlock[]): string {
+  return blocks.map((block, index) => (block.heading && index > 0 ? '\n' : '') + block.text).join('\n\n') + '\n'
+}
+
+// ---------------------------------------------------------------------------
+// Um livro
+// ---------------------------------------------------------------------------
+
+/** O livro inteiro em texto simples, um por idioma do livro (o texto que não pôde ser lido vira um aviso). */
+export function exportBookText(db: DatabaseSync, book: Book): { language: Language; text: string }[] {
+  return exportBookMarkdown(db, book).map(({ language, markdown }) => ({ language, text: markdownToText(markdown) }))
+}
+
+/**
+ * Personagens, linha do tempo, lugares, notas e Brainstorm do livro num texto só, cada
+ * parte com o seu título ("O Último Dragão — Personagens"); null se o livro não tem nada disso.
+ */
+export function exportBookNotesText(db: DatabaseSync, book: Book): string | null {
+  const parts = [
+    exportCharactersMarkdown(db, book),
+    exportTimelineMarkdown(db, book),
+    exportPlacesMarkdown(db, book),
+    exportNotesMarkdown(db, book),
+    exportBrainstormMarkdown(db, book)
+  ].filter((markdown): markdown is string => markdown !== null)
+  if (parts.length === 0) return null
+  // Duas linhas em branco entre as partes, como antes de um capítulo.
+  return parts.map((markdown) => markdownToText(markdown).trimEnd()).join('\n\n\n') + '\n'
+}
+
+/** As imagens das ilustrações (fora da lixeira), com um nome de arquivo para cada. */
+export function illustrationFiles(db: DatabaseSync): { fileName: string; data: Uint8Array }[] {
+  const files: { fileName: string; data: Uint8Array }[] = []
+  const used = new Set<string>()
+  for (const illustration of listIllustrationRows(db)) {
+    const image = getIllustrationImage(db, illustration.id)
+    if (!image) continue
+    // O nome da ilustração (o mesmo do "[Ilustração: Mapa de Arken]" no texto), sem os
+    // caracteres que o Windows recusa; nomes repetidos ganham "(2)", "(3)"...
+    const base = illustration.name.trim() ? bookFolderName(illustration.name) : 'Ilustração'
+    const extension = IMAGE_EXTENSIONS[image.type] ?? image.type.replace(/^image\//, '')
+    let fileName = `${base}.${extension}`
+    for (let attempt = 2; used.has(fileName.toLowerCase()); attempt++) fileName = `${base} (${attempt}).${extension}`
+    used.add(fileName.toLowerCase())
+    files.push({ fileName, data: image.data })
+  }
+  return files
+}
+
+const IMAGE_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png' }
+
+/**
+ * Grava a cópia legível de um livro em <pasta>\<nome do livro>\ e devolve os arquivos
+ * gravados (com "Ilustrações\" na frente das imagens). Usada pelo backup; o
+ * "Salvar uma cópia legível agora…" vai usar a mesma.
+ */
+export function writeReadableBook(db: DatabaseSync, book: Book, folderName: string, readableDir: string): string[] {
+  const bookDir = join(readableDir, folderName)
+  mkdirSync(bookDir, { recursive: true })
+  const written: string[] = []
+  const writeText = (fileName: string, text: string) => {
+    writeFileSync(join(bookDir, fileName), windowsText(text), 'utf8')
+    written.push(fileName)
+  }
+
+  for (const { language, text } of exportBookText(db, book)) {
+    writeText(`${folderName} (${LANGUAGE_CODES[language]}).txt`, text)
+  }
+  const notes = exportBookNotesText(db, book)
+  if (notes) writeText(NOTES_FILE_NAME, notes)
+
+  const images = illustrationFiles(db)
+  if (images.length > 0) {
+    mkdirSync(join(bookDir, ILLUSTRATIONS_DIR_NAME))
+    for (const { fileName, data } of images) {
+      writeFileSync(join(bookDir, ILLUSTRATIONS_DIR_NAME, fileName), data)
+      written.push(`${ILLUSTRATIONS_DIR_NAME}\\${fileName}`)
+    }
+  }
+  return written
+}
+
+// ---------------------------------------------------------------------------
+// Stories Board e Commonplace (o banco da biblioteca)
+// ---------------------------------------------------------------------------
+
+/**
+ * O quadro (as seeds, na ordem do quadro, cada uma com os fragmentos anexados e o conto,
+ * se já começou) e o Commonplace (os fragmentos, os mais novos primeiro) num texto só.
+ */
+export function exportLibraryText(db: DatabaseSync): string {
+  const blocks: TextBlock[] = [
+    { text: 'Stories Board e Commonplace', heading: true },
+    { text: 'Stories Board', heading: true }
+  ]
+
+  const seeds = listSeedsOnBoard(db)
+  if (seeds.length === 0) blocks.push({ text: 'O quadro está vazio.' })
+  for (const seed of seeds) {
+    blocks.push({ text: seedName(seed), heading: true })
+    // "Conto · pull forte · humores: mar, saudade"
+    const about = [
+      seed.size ? SEED_SIZE_LABELS[seed.size] : 'Tamanho ainda não decidido',
+      `pull ${pullLabel(seed.pull)}`,
+      ...(seed.moods.length > 0 ? [`humores: ${seed.moods.join(', ')}`] : [])
+    ]
+    blocks.push({ text: about.join(' · ') })
+    if (seed.premise.trim()) blocks.push({ text: seed.premise.trim() })
+    if (seed.fragments.length > 0) {
+      blocks.push({ text: ['Fragmentos anexados:', ...seed.fragments.map((f) => `- ${fragmentLine(f)}`)].join('\n') })
+    }
+    blocks.push(...storyBlocks(db, seed.id))
+  }
+
+  blocks.push({ text: 'Commonplace', heading: true })
+  const fragments = listFragments(db)
+  if (fragments.length === 0) blocks.push({ text: 'Ainda não há fragmentos.' })
+  for (const fragment of fragments) {
+    // "Citação · humores: esperança" e, embaixo, "A esperança… — Emily Dickinson"
+    const about = [FRAGMENT_KIND_LABELS[fragment.kind], ...(fragment.moods.length > 0 ? [`humores: ${fragment.moods.join(', ')}`] : [])]
+    blocks.push({ text: `${about.join(' · ')}\n${fragmentLine(fragment)}` })
+  }
+
+  return joinBlocks(blocks)
+}
+
+/** O conto de uma seed ("Conto: O Faroleiro" e o texto), se já tem texto. */
+function storyBlocks(db: DatabaseSync, seedId: string): TextBlock[] {
+  const row = getSeedStoryRow(db, seedId)
+  if (!row || row.body === null) return []
+  let doc: unknown
+  try {
+    doc = JSON.parse(row.body)
+  } catch {
+    doc = null
+  }
+  const label: TextBlock = { text: row.title ? `Conto: ${row.title}` : 'Conto:' }
+  if (!isRichTextDoc(doc)) return [label, { text: UNREADABLE }]
+  const text = markdownToText(docToMarkdown(doc)).trim()
+  return text ? [label, { text }] : []
+}

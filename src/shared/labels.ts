@@ -1,5 +1,5 @@
 import type { Language } from './book'
-import type { Fragment } from './library-data'
+import type { Fragment, FragmentKind, SeedSize } from './library-data'
 import type { ItemKind, StructureNode } from './manuscript'
 
 // Nomes e rótulos usados pelos dois lados: nas telas e nos arquivos que o
@@ -50,6 +50,27 @@ const PAPER_WORDS: Record<Language, Record<ItemKind, string>> = {
 export function paperLabel(node: StructureNode, language: Language): string {
   const number = node.kind === 'part' ? toRoman(node.number) : String(node.number)
   return `${PAPER_WORDS[language][node.kind]} ${number}`
+}
+
+/** Tipos de fragmento, no cartão e no campo de captura: "Frase", "Citação"... */
+export const FRAGMENT_KIND_LABELS: Record<FragmentKind, string> = {
+  phrase: 'Frase',
+  quote: 'Citação',
+  word: 'Palavra',
+  music: 'Música'
+}
+
+/** Tamanhos das seeds: no papel aparecem em maiúsculas ("CONTO"). */
+export const SEED_SIZE_LABELS: Record<SeedSize, string> = {
+  flash: 'Flash',
+  short: 'Conto',
+  novella: 'Novela',
+  book: 'Pode virar livro'
+}
+
+/** O pull em palavras (para quem usa leitor de tela, ao lado das bolinhas e na cópia legível). */
+export function pullLabel(pull: number): string {
+  return pull >= 3 ? 'forte' : pull === 2 ? 'médio' : 'leve'
 }
 
 /**
