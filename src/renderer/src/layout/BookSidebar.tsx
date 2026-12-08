@@ -1,4 +1,4 @@
-import { COVER_PALETTES } from '../components/BookCover'
+import { coverPalette } from '../components/BookCover'
 import {
   BrainstormIcon,
   CharactersIcon,
@@ -114,8 +114,8 @@ export function BookSidebar() {
           style={
             book
               ? ({
-                  '--cover-bg': COVER_PALETTES[book.coverColor].background,
-                  '--cover-ink': COVER_PALETTES[book.coverColor].ink
+                  '--cover-bg': coverPalette(book.coverColor, book.shelf).background,
+                  '--cover-ink': coverPalette(book.coverColor, book.shelf).ink
                 } as React.CSSProperties)
               : undefined
           }

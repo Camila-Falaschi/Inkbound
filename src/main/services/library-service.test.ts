@@ -14,6 +14,7 @@ import {
   getBookOverview,
   getSafetyCopyInfo,
   listBooks,
+  moveBookToShelf,
   updateBookInfo,
   validateBookInfo
 } from './library-service'
@@ -126,7 +127,12 @@ describe('createBook', () => {
     expect(result).toEqual({
       status: 'created',
       folderName: 'O Último Dragão',
-      book: { ...info, createdAt: '2026-10-03T12:00:00.000Z', updatedAt: '2026-10-03T12:00:00.000Z' }
+      book: {
+        ...info,
+        shelf: 'writing',
+        createdAt: '2026-10-03T12:00:00.000Z',
+        updatedAt: '2026-10-03T12:00:00.000Z'
+      }
     })
     expect(readdirSync(join(libraryDir, 'O Último Dragão'))).toEqual([BOOK_FILE_NAME])
 
@@ -279,6 +285,7 @@ describe('updateBookInfo', () => {
         title: 'O Último Dragão — edição revista',
         languages: ['pt-BR'],
         coverColor: 'ochre',
+        shelf: 'writing',
         createdAt: '2026-10-01T10:00:00.000Z',
         updatedAt: '2026-10-03T15:00:00.000Z'
       }
@@ -359,5 +366,43 @@ describe('listBooks', () => {
     createBook(libraryDir, info)
     listBooks(libraryDir)
     expect(readdirSync(join(libraryDir, 'O Último Dragão'))).toEqual([BOOK_FILE_NAME])
+  })
+})
+
+describe('moveBookToShelf', () => {
+  let libraryDir: string
+
+  beforeEach(() => {
+    libraryDir = join(mkdtempSync(join(tmpdir(), 'inkbound-teste-')), 'Livros')
+    createBook(libraryDir, info, new Date('2026-10-01T10:00:00.000Z'))
+  })
+
+  afterEach(async () => {
+    await removeTempDir(join(libraryDir, '..'))
+  })
+
+  it('muda a estante, e a estante lida depois é a nova', () => {
+    expect(moveBookToShelf(libraryDir, 'O Último Dragão', 'completed').shelf).toBe('completed')
+    const [entry] = listBooks(libraryDir)
+    expect(entry?.status === 'ok' && entry.book.shelf).toBe('completed')
+
+    moveBookToShelf(libraryDir, 'O Último Dragão', 'archived')
+    expect(getBookOverview(libraryDir, 'O Último Dragão').book.shelf).toBe('archived')
+  })
+
+  it('mudar de estante não conta como edição: a data de edição fica', () => {
+    const book = moveBookToShelf(libraryDir, 'O Último Dragão', 'archived')
+    expect(book.updatedAt).toBe('2026-10-01T10:00:00.000Z')
+  })
+
+  it('recusa uma estante desconhecida, sem mudar nada', () => {
+    for (const shelf of ['lixo', '', undefined, 3]) {
+      expect(() => moveBookToShelf(libraryDir, 'O Último Dragão', shelf)).toThrow(/Estante desconhecida/)
+    }
+    expect(getBookOverview(libraryDir, 'O Último Dragão').book.shelf).toBe('writing')
+  })
+
+  it('livro que não existe: erro "não encontrado"', () => {
+    expect(() => moveBookToShelf(libraryDir, 'Não existe', 'completed')).toThrow(StorageError)
   })
 })

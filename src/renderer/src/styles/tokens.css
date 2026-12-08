@@ -95,6 +95,26 @@
   --color-board: #e8dfcc;
   --color-pin: #a08550;
 
+  /* Estantes de Meus livros (Library.dc.html). A faixa com o nome é igual nos dois temas:
+     azul-marinho com dourado, ou prata nos Arquivados. A tábua é de madeira com um fio
+     dourado, ou de prata nos Arquivados. */
+  --shelf-ribbon: #1e2a4a;
+  --shelf-ribbon-tail: #16203b;
+  --shelf-ribbon-fold: #0b1226;
+  --shelf-ribbon-line: #c9a55c;
+  --shelf-ribbon-name: #f2dfa6;
+  --shelf-ribbon-count: #c9cfdd;
+  --shelf-ribbon-silver: #3e4a5c;
+  --shelf-ribbon-silver-tail: #5e6c80;
+  --shelf-ribbon-silver-line: #c9d3df;
+  --shelf-ribbon-silver-name: #eef2f7;
+  --shelf-plank: linear-gradient(180deg, #e8dcc2, #cdbb98);
+  --shelf-plank-edge: #c9a55c;
+  --shelf-plank-shadow: rgba(60, 45, 30, 0.18);
+  --shelf-plank-silver: linear-gradient(180deg, #e3e2dd, #bfc3c9);
+  --shelf-plank-silver-edge: #a9b7c8;
+  --shelf-plank-silver-shadow: rgba(40, 48, 60, 0.16);
+
   /* Tipos de comentário (HANDOFF.md, "Comment types") */
   --color-comment-general: #9c9182;
   --color-comment-later: #c08a2e;
@@ -164,6 +184,16 @@
 
     --color-board: #0e1527; /* derivado: mais escuro que o fundo, para os papéis se destacarem */
     --color-pin: #8e7a4e; /* derivado */
+
+    /* derivados: as pontas da faixa mais claras (no fundo escuro, as do design somem);
+       a tábua em madeira escura e em prata escura, com o fio mais apagado */
+    --shelf-ribbon-tail: #2c3b66;
+    --shelf-plank: linear-gradient(180deg, #3b3428, #2a251d);
+    --shelf-plank-edge: #9c7a36;
+    --shelf-plank-shadow: rgba(0, 0, 0, 0.4);
+    --shelf-plank-silver: linear-gradient(180deg, #3e4552, #2c323d);
+    --shelf-plank-silver-edge: #6b7889;
+    --shelf-plank-silver-shadow: rgba(0, 0, 0, 0.4);
 
     /* derivados: as mesmas cores, mais claras, para aparecer no fundo escuro */
     --color-comment-general: #b3a999;

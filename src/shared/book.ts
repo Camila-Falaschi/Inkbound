@@ -20,8 +20,17 @@ export interface BookInfo {
   coverColor: CoverColor
 }
 
-/** Um livro salvo: as informações mais as datas (ISO 8601, UTC). */
+/**
+ * As estantes de Meus livros (V4): Em andamento, Concluídos e Arquivados.
+ * O nome é o que fica salvo no arquivo do livro.
+ */
+export const SHELVES = ['writing', 'completed', 'archived'] as const
+export type Shelf = (typeof SHELVES)[number]
+
+/** Um livro salvo: as informações, a estante e as datas (ISO 8601, UTC). */
 export interface Book extends BookInfo {
+  /** Muda pelo menu do livro na estante, não pelo formulário. */
+  shelf: Shelf
   createdAt: string
   updatedAt: string
 }
@@ -82,6 +91,9 @@ export type UpdateBookResult =
   | { status: 'saved'; book: Book }
   | { status: 'invalid'; errors: BookInfoErrors }
   | { status: 'failed'; message: string }
+
+/** Resposta ao pedido de pôr um livro em outra estante (menu do livro em Meus livros). */
+export type MoveBookToShelfResult = { status: 'moved'; book: Book } | { status: 'failed'; message: string }
 
 /** Resposta ao pedido de mover um livro para a lixeira. "trashId" serve para desfazer. */
 export type TrashBookResult = { status: 'trashed'; trashId: string } | { status: 'failed'; message: string }

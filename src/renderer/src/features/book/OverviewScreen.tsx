@@ -107,7 +107,7 @@ function Overview({ overview }: { overview: BookOverview }) {
     <div className={styles.screen}>
       <section className={styles.hero}>
         <div className={styles.cover}>
-          <BookCover title={book.title} color={book.coverColor} />
+          <BookCover title={book.title} color={book.coverColor} shelf={book.shelf} />
         </div>
         <div className={styles.heroText}>
           <span className={styles.label}>{label.toUpperCase()}</span>

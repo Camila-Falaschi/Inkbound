@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
+import { CheckIcon } from './icons'
 import styles from './Menu.module.css'
 
 // Menu flutuante com ações (ex.: Renomear, Mover para cima, Excluir).
@@ -8,16 +9,21 @@ import styles from './Menu.module.css'
 //
 // Uso: {menu && <Menu label="Ações do capítulo" at={menu.at} items={[...]} onClose={() => setMenu(null)} />}
 // Quem abre guarda o estado; o menu avisa pelo onClose quando fechou.
+//
+// Um grupo tem um título e escolhas de uma só opção, com um tique na atual
+// (ex.: no menu do livro, "Mover para a estante" e as três estantes).
 
-export type MenuEntry =
-  | {
-      label: string
-      onSelect: () => void
-      disabled?: boolean
-      /** Vermelho, para ações destrutivas (ex.: Excluir). */
-      danger?: boolean
-    }
-  | 'separator'
+export interface MenuItem {
+  label: string
+  onSelect: () => void
+  disabled?: boolean
+  /** Vermelho, para ações destrutivas (ex.: Excluir). */
+  danger?: boolean
+  /** Para escolhas de uma opção só: true na escolhida (ganha o tique). */
+  checked?: boolean
+}
+
+export type MenuEntry = MenuItem | 'separator' | { group: string; items: MenuItem[] }
 
 interface MenuProps {
   /** Nome do menu para leitores de tela. */
@@ -82,25 +88,55 @@ export function Menu({ label, at, items, onClose }: MenuProps) {
         if (event.newState === 'closed') onClose()
       }}
     >
-      {items.map((item, index) =>
-        item === 'separator' ? (
-          <div key={`separator-${index}`} role="separator" className={styles.separator} />
-        ) : (
-          <button
-            key={item.label}
-            type="button"
-            role="menuitem"
-            disabled={item.disabled}
-            className={item.danger ? `${styles.item} ${styles.danger}` : styles.item}
-            onClick={() => {
-              onClose()
-              item.onSelect()
-            }}
-          >
-            {item.label}
-          </button>
-        )
-      )}
+      {items.map((item, index) => {
+        if (item === 'separator') {
+          return <div key={`separator-${index}`} role="separator" className={styles.separator} />
+        }
+        if ('group' in item) {
+          return <MenuGroup key={item.group} title={item.group} items={item.items} onClose={onClose} />
+        }
+        return <MenuButton key={item.label} item={item} onClose={onClose} />
+      })}
     </div>
+  )
+}
+
+/** Um grupo do menu: o título (que não é clicável) e as escolhas dele. */
+function MenuGroup({ title, items, onClose }: { title: string; items: MenuItem[]; onClose: () => void }) {
+  const titleId = useId()
+  return (
+    <div role="group" aria-labelledby={titleId}>
+      <div id={titleId} className={styles.groupTitle}>
+        {title}
+      </div>
+      {items.map((item) => (
+        <MenuButton key={item.label} item={item} onClose={onClose} />
+      ))}
+    </div>
+  )
+}
+
+function MenuButton({ item, onClose }: { item: MenuItem; onClose: () => void }) {
+  // Com "checked", o item é uma escolha de uma opção só (menuitemradio), e o leitor
+  // de tela diz se está marcada.
+  const isChoice = item.checked !== undefined
+  const className = [styles.item, item.danger ? styles.danger : '', item.checked ? styles.checked : '']
+    .filter(Boolean)
+    .join(' ')
+  return (
+    <button
+      type="button"
+      role={isChoice ? 'menuitemradio' : 'menuitem'}
+      aria-checked={isChoice ? item.checked : undefined}
+      disabled={item.disabled}
+      className={className}
+      onClick={() => {
+        onClose()
+        item.onSelect()
+      }}
+    >
+      <span className={styles.label}>{item.label}</span>
+      {item.checked && <CheckIcon size={13} />}
+    </button>
   )
 }

@@ -57,6 +57,7 @@ import type {
   BookOverviewResult,
   CreateBookResult,
   ListBooksResult,
+  MoveBookToShelfResult,
   RestoreBookResult,
   RestoreSafetyCopyResult,
   SafetyCopyInfoResult,
@@ -82,6 +83,7 @@ import {
   getBookOverview,
   getSafetyCopyInfo,
   listBooks,
+  moveBookToShelf,
   restoreFromSafetyCopy,
   updateBookInfo
 } from './services/library-service'
@@ -463,6 +465,16 @@ export function registerIpcHandlers(context: IpcContext): void {
       return updateBookInfo(context.libraryDir, folderName, input)
     } catch (error) {
       console.error('[inkbound] erro ao salvar livro:', error)
+      return { status: 'failed', message: describeError(error) }
+    }
+  })
+
+  // Mudar de estante (V4), pelo menu do livro em Meus livros.
+  ipcMain.handle('books:move-to-shelf', (_event, folderName: unknown, shelf: unknown): MoveBookToShelfResult => {
+    try {
+      return { status: 'moved', book: moveBookToShelf(context.libraryDir, folderName, shelf) }
+    } catch (error) {
+      console.error('[inkbound] erro ao mudar o livro de estante:', error)
       return { status: 'failed', message: describeError(error) }
     }
   })

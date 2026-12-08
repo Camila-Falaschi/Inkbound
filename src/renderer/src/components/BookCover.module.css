@@ -71,3 +71,12 @@
   opacity: 0.6;
   font-style: italic;
 }
+
+/* "FIM" no selo dourado dos livros concluídos (tamanho em unidades do desenho). */
+.seal {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  fill: #5a3e12;
+}

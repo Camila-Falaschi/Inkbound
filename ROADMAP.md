@@ -65,6 +65,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | V1 | Visual novo, cores e detalhes: tinta azul-marinho no papel creme (os tokens do HANDOFF, claro e escuro: noite azul-marinho com dourado), fio dourado embaixo da barra de título (também atrás dos botões nativos), botão principal com anel dourado, item ativo da sidebar com fundo dourado claro e marcador dourado de 3 px, rótulos em maiúsculas em dourado ("BIBLIOTECA", "CAPÍTULO 1"), borda dourada fina nos cartões creme (Commonplace, comentários, linha do tempo, aparições do personagem), textura de papel no fundo (menos no Manuscrito e no Brainstorm) e o losango dourado embaixo do título do capítulo; cores de destaque Azul-marinho (padrão), Terracota, Verde-petróleo e Violeta, com as antigas convertidas ao abrir |
 | V2 | Livros desenhados em SVG: a "capa dourada" do design (contracapa, bloco de páginas com as linhas das folhas, fita marcadora, lombada, moldura dupla dourada, arco com losango e estrela) em todos os livros, nas 5 cores de capa de sempre, com brilho em volta da cor da fita; título por cima em HTML, quebrando em linhas (título com mais de 24 letras usa letra menor, até 5 linhas); os cartões tracejados da estante (novo livro e livro ilegível) com o tamanho da capa nova |
 | V3 | Trilho azul-marinho de 84 px nas telas de navegação (Meus livros, Stories Board, Commonplace, Novo livro, Backup, Configurações), no lugar da sidebar da biblioteca: "I" dourado no alto, botões redondos só com ícone num aro dourado (o da tela atual com aro forte e brilho), Backup e Configurações embaixo; o nome e a contagem aparecem ao passar o mouse. Telas novas: Backup (o que ficava no cartão "Só neste computador": pasta dos livros, último backup, pasta de backup e "Trocar", "Fazer backup agora", "Salvar uma cópia para ler…") e Configurações (Aparência e Corretor, que saíram do fim de Meus livros). Os humores do Commonplace viraram uma fileira de etiquetas no mural. As telas do livro mantêm a sidebar de 256 px |
+| V4 | Estantes em Meus livros: Em andamento (sempre aparece, com os livros que não puderam ser lidos e o cartão de novo livro no fim), Concluídos e Arquivados (só quando têm livros); cada estante com a faixa azul-marinho com dourado (nome e quantidade) e os livros de 140 px em fileiras, cada fileira em pé numa tábua de madeira com fio dourado, título e detalhes embaixo da tábua; nos Arquivados, faixa e tábua de prata e a frase "Guardados, nunca apagados."; livro concluído ganha o selo dourado "FIM" na capa; arquivado fica em couro marrom com prata (também na Visão geral e na minicapa da sidebar); a estante fica no arquivo do livro (migração 020; todos começam em Em andamento; mudar de estante não muda o "Editado há…"); botão direito no livro (ou a tecla de menu) abre o menu com "Abrir" e "Mover para a estante" (a atual com tique), com aviso e Desfazer |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -113,7 +114,7 @@ do que está na tabela.
 | V5 | Stories Board com o visual novo: veludo azul com moldura dourada, avisos pregados (alfinete, fita, clipe), selo de cera pela cor do tamanho, caderno da quest escolhida; número da quest ("Nº 07") guardado em cada uma |
 | V6 | Início, a tela que abre o app: céu em aquarela, a semana como constelação (dias em que escreveu, contando a partir de agora), "Continuar escrevendo" (livro, cena e frase onde parou), a estante, a quest do dia e um fragmento do Commonplace |
 
-Ordem: ~~V1~~ → ~~V2~~ → ~~V3~~ → V4 → V5 → V6.
+Ordem: ~~V1~~ → ~~V2~~ → ~~V3~~ → ~~V4~~ → V5 → V6.
 
 Decisões:
 
@@ -132,6 +133,10 @@ Decisões:
   livro) só entram no V6, junto com a tela Início; os humores do Commonplace, que ficavam na
   sidebar da biblioteca, viram etiquetas no topo do mural; Backup e Configurações são telas com o
   trilho, sem a barra "Configurações" do design (hoje só existem Aparência, Corretor e Backup).
+- Estantes (decidido em 2026-12-08): os arquivados ficam todos iguais, em couro com prata, como
+  no design; Concluídos e Arquivados só aparecem quando têm livros; o menu do livro tem só "Abrir"
+  e "Mover para a estante" (sem o "Mudar capa…" do design: a cor da capa continua em Editar
+  informações).
 
 ---
 

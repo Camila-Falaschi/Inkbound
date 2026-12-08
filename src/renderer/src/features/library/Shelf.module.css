@@ -1,0 +1,127 @@
+/*
+  Uma estante (design: Library.dc.html). As cores vêm de tokens.css (--shelf-...);
+  aqui cada estante escolhe as dela: dourado nas duas primeiras, prata nos Arquivados.
+*/
+.shelf {
+  --ribbon: var(--shelf-ribbon);
+  --ribbon-tail: var(--shelf-ribbon-tail);
+  --ribbon-line: var(--shelf-ribbon-line);
+  --ribbon-name: var(--shelf-ribbon-name);
+  --ribbon-count: var(--shelf-ribbon-count);
+  --plank: var(--shelf-plank);
+  --plank-edge: var(--shelf-plank-edge);
+  --plank-shadow: var(--shelf-plank-shadow);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.silver {
+  --ribbon: var(--shelf-ribbon-silver);
+  --ribbon-tail: var(--shelf-ribbon-silver-tail);
+  --ribbon-line: var(--shelf-ribbon-silver-line);
+  --ribbon-name: var(--shelf-ribbon-silver-name);
+  --ribbon-count: var(--shelf-ribbon-silver-line);
+  --plank: var(--shelf-plank-silver);
+  --plank-edge: var(--shelf-plank-silver-edge);
+  --plank-shadow: var(--shelf-plank-silver-shadow);
+}
+
+/* A faixa com o nome (e, nos Arquivados, a frase ao lado). */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 22px;
+}
+
+.banner {
+  position: relative;
+  flex: none;
+  width: 260px;
+  height: 44px;
+  margin-left: -4px;
+}
+
+.ribbon {
+  position: absolute;
+  inset: 0;
+}
+
+.ribbonTail {
+  fill: var(--ribbon-tail);
+}
+
+.ribbonFold {
+  fill: var(--shelf-ribbon-fold);
+}
+
+.ribbonBand {
+  fill: var(--ribbon);
+}
+
+.ribbonLine {
+  stroke: var(--ribbon-line);
+}
+
+/* O nome fica no meio da faixa (a faixa tem 34 px de altura, mais as pontas embaixo). */
+.name {
+  position: relative;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ribbon-name);
+}
+
+.count {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ribbon-count);
+}
+
+.note {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+/*
+  Uma fileira de livros. Os números são os do design (e os de shelves.ts):
+  livros de 140 px, 40 px entre eles, 28 px nas pontas.
+*/
+.row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+  padding: 0 28px;
+}
+
+.row + .row {
+  margin-top: 36px;
+}
+
+/*
+  A tábua: começa 14 px acima do pé da capa (a capa de 140 px tem 140 × 236 / 150
+  de altura) e passa por cima dele, de uma ponta à outra da fileira. Não recebe
+  cliques, para que clicar perto do pé do livro ainda abra o livro.
+*/
+.plank {
+  position: absolute;
+  z-index: 1;
+  top: calc(140px * 236 / 150 - 14px);
+  left: 0;
+  right: 0;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--plank);
+  box-shadow:
+    inset 0 2px 0 var(--plank-edge),
+    0 10px 16px var(--plank-shadow);
+  pointer-events: none;
+}

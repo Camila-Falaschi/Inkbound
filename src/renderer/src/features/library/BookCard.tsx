@@ -4,13 +4,36 @@ import { AlertIcon, PlusIcon } from '../../components/icons'
 import { formatEditedAt, formatLanguages } from '../../lib/format'
 import styles from './BookCard.module.css'
 
-// Cartões da estante (design: Library.dc.html).
+// Cartões da estante (design: Library.dc.html). Cada cartão tem 140 px de largura:
+// a capa (ou o quadro tracejado) fica em pé na tábua, e o título e os detalhes, embaixo dela.
 
-export function BookCard({ book, onOpen }: { book: Book; onOpen: () => void }) {
+interface BookCardProps {
+  folderName: string
+  book: Book
+  onOpen: () => void
+  /** Abre o menu do livro (Abrir, Mover para a estante) neste ponto da janela. */
+  onMenu: (at: { x: number; y: number }) => void
+}
+
+export function BookCard({ folderName, book, onOpen, onMenu }: BookCardProps) {
   return (
-    <article className={`${styles.card} ${styles.clickable}`} aria-label={book.title}>
+    <article
+      className={`${styles.card} ${styles.clickable}`}
+      aria-label={book.title}
+      // Para Meus livros achar o cartão e pôr o foco nele (depois de mudar de estante).
+      data-folder={folderName}
+      // Botão direito do mouse, ou a tecla de menu (ou Shift+F10) com o livro em foco.
+      onContextMenu={(event) => {
+        event.preventDefault()
+        // Pelo teclado, o navegador dá um ponto perto do título em foco; se o
+        // evento vier sem posição (0, 0), o menu abre sobre a capa.
+        const fromKeyboard = event.clientX === 0 && event.clientY === 0
+        const card = event.currentTarget.getBoundingClientRect()
+        onMenu(fromKeyboard ? { x: card.left + 24, y: card.top + 120 } : { x: event.clientX, y: event.clientY })
+      }}
+    >
       <div className={styles.coverWrap}>
-        <BookCover title={book.title} color={book.coverColor} />
+        <BookCover title={book.title} color={book.coverColor} shelf={book.shelf} />
       </div>
       <div className={styles.meta}>
         {/* O título é um botão que cobre o cartão inteiro (ver .openButton no CSS):
@@ -18,13 +41,18 @@ export function BookCard({ book, onOpen }: { book: Book; onOpen: () => void }) {
         <button type="button" className={`${styles.title} ${styles.openButton}`} onClick={onOpen}>
           {book.title}
         </button>
-        {/* A contagem de palavras entra aqui quando existir o manuscrito. */}
-        {book.genre && <span className={styles.secondary}>{book.genre}</span>}
+        {/* O gênero e os idiomas numa linha; quando foi editado, na outra
+            (a 140 px de largura, tudo numa linha só não cabe). */}
         <span className={styles.secondary}>
-          {formatEditedAt(book.updatedAt)}
-          <span aria-hidden="true">·</span>
+          {book.genre && (
+            <>
+              {book.genre}
+              <span aria-hidden="true">·</span>
+            </>
+          )}
           <span className={styles.badge}>{formatLanguages(book.languages)}</span>
         </span>
+        <span className={styles.secondary}>{formatEditedAt(book.updatedAt)}</span>
       </div>
     </article>
   )
@@ -54,11 +82,13 @@ export function UnreadableBookCard(props: { folderName: string; reason: string; 
 /** Último cartão da estante: atalho para criar um livro. */
 export function NewBookCard({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" className={styles.newCard} onClick={onClick}>
-      <span className={styles.newCardIcon}>
-        <PlusIcon size={18} />
-      </span>
-      <span className={styles.newCardLabel}>Começar um novo livro</span>
-    </button>
+    <div className={styles.card}>
+      <button type="button" className={styles.newCard} onClick={onClick}>
+        <span className={styles.newCardIcon}>
+          <PlusIcon size={18} />
+        </span>
+        <span className={styles.newCardLabel}>Começar um novo livro</span>
+      </button>
+    </div>
   )
 }

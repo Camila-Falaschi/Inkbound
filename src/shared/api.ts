@@ -83,9 +83,11 @@ import type {
   BookOverviewResult,
   CreateBookResult,
   ListBooksResult,
+  MoveBookToShelfResult,
   RestoreBookResult,
   RestoreSafetyCopyResult,
   SafetyCopyInfoResult,
+  Shelf,
   TrashBookResult,
   UpdateBookResult
 } from './book'
@@ -181,6 +183,8 @@ export interface InkboundApi {
   createBook(info: BookInfo): Promise<CreateBookResult>
   /** Salva as informações de um livro (título, autor, gênero, idiomas, capa). */
   updateBook(folderName: string, info: BookInfo): Promise<UpdateBookResult>
+  /** Põe o livro em outra estante de Meus livros (Em andamento, Concluídos, Arquivados). */
+  moveBookToShelf(folderName: string, shelf: Shelf): Promise<MoveBookToShelfResult>
   /** Move o livro para a lixeira do Inkbound. Devolve um "trashId" para desfazer. */
   trashBook(folderName: string): Promise<TrashBookResult>
   /** Traz um livro de volta da lixeira. */

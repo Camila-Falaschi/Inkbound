@@ -4,6 +4,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import {
   COVER_COLORS,
   LANGUAGES,
+  SHELVES,
   type Book,
   type BookInfo,
   type BookOverview,
@@ -13,7 +14,7 @@ import {
   type LibraryEntry,
   type SafetyCopyInfo
 } from '../../shared/book'
-import { getBook, updateBook } from '../repositories/book-repo'
+import { getBook, setBookShelf, updateBook } from '../repositories/book-repo'
 import { getManuscriptStats } from './manuscript-service'
 import { BOOK_FILE_NAME, createBookFile, openBookFile } from '../storage/book-file'
 import { transaction } from '../storage/database'
@@ -283,6 +284,28 @@ export function updateBookInfo(
     const book = getBook(db)
     if (!book) throw new StorageError('corrupt', 'O arquivo não tem as informações do livro.')
     return { status: 'saved', book }
+  } finally {
+    db.close()
+  }
+}
+
+/**
+ * Põe o livro em outra estante de Meus livros (V4): Em andamento, Concluídos ou Arquivados.
+ * A estante vem da tela e é conferida aqui. A data de edição não muda (ver setBookShelf).
+ */
+export function moveBookToShelf(libraryDir: string, folderName: unknown, shelf: unknown): Book {
+  const target = SHELVES.find((name) => name === shelf)
+  if (!target) throw new Error(`Estante desconhecida: ${String(shelf)}`)
+
+  const filePath = bookFilePath(libraryDir, folderName)
+  if (!filePath) throw new StorageError('not-found', 'Livro não encontrado na biblioteca.')
+
+  const db = openBookFile(filePath)
+  try {
+    setBookShelf(db, target)
+    const book = getBook(db)
+    if (!book) throw new StorageError('corrupt', 'O arquivo não tem as informações do livro.')
+    return book
   } finally {
     db.close()
   }

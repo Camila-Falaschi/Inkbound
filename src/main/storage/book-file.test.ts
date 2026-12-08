@@ -60,6 +60,7 @@ describe('createBookFile', () => {
     const db = keep(openBookFile(file))
     expect(getBook(db)).toEqual({
       ...info,
+      shelf: 'writing', // todo livro começa em Em andamento
       createdAt: '2026-10-03T12:00:00.000Z',
       updatedAt: '2026-10-03T12:00:00.000Z'
     })
@@ -139,6 +140,18 @@ describe('openBookFile', () => {
     expect(listSafetyCopies(file).map((copy) => copy.fileName)).toEqual([
       expect.stringMatching(new RegExp(`antes-da-versao-${MIGRATIONS.length}\\.inkbound$`))
     ])
+  })
+
+  it('livro de antes das estantes (versão 19) abre em Em andamento', () => {
+    const old = openDatabase(file)
+    migrate(old, MIGRATIONS.slice(0, 19))
+    insertBook(old, info, createdAt)
+    old.close()
+
+    const db = keep(openBookFile(file))
+    expect(getBook(db)?.shelf).toBe('writing')
+    // O banco também recusa uma estante que não existe (a última linha de defesa).
+    expect(() => db.exec("UPDATE book SET shelf = 'lixo' WHERE id = 1")).toThrow(/CHECK/)
   })
 
   it('reconhece um livro gravado por uma versão mais nova do app', () => {

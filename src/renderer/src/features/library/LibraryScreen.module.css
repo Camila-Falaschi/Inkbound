@@ -25,11 +25,11 @@
   gap: 8px;
 }
 
-/* Estante: cartões de 220–240 px, quantos couberem por linha. */
-.shelf {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 240px));
-  gap: 48px 40px;
+/* As estantes, uma embaixo da outra (cada uma em Shelf.tsx). */
+.shelves {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
 }
 
 /* Falha ao ler a biblioteca */

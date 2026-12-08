@@ -46,6 +46,32 @@
   color: var(--color-error);
 }
 
+.label {
+  flex: 1;
+}
+
+/* A escolha atual de um grupo: fundo, letra mais forte e o tique dourado (Library.dc.html). */
+.checked {
+  gap: 10px;
+  background: var(--color-hover);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.checked svg {
+  color: var(--color-gold);
+}
+
+/* O título de um grupo: não é clicável, só diz do que são as escolhas embaixo. */
+.groupTitle {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
 .separator {
   height: 1px;
   margin: 4px 6px;
