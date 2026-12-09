@@ -62,7 +62,20 @@ export function SplitView({ path }: { path: StructureNode[] }) {
     let frame = 0
     // Observa cada parágrafo (a caixa do texto em si é esticada pela folha e não muda
     // de tamanho quando um parágrafo cresce); a lista é refeita a cada alinhamento.
-    const observer = new ResizeObserver(() => schedule())
+    // Começar a observar um elemento sempre manda um aviso com o tamanho atual dele.
+    // Por isso cada aviso é comparado com a última altura guardada, e só uma mudança
+    // de verdade pede outro alinhamento. Sem essa conferência, observar de novo a cada
+    // alinhamento pedia outro alinhamento, num ciclo a cada quadro, para sempre.
+    // (O espaço do alinhamento é padding, que fica fora dessa altura: não conta.)
+    const heights = new WeakMap<Element, number>()
+    const observer = new ResizeObserver((entries) => {
+      let changed = false
+      for (const { target, contentRect } of entries) {
+        if (heights.get(target) !== contentRect.height) changed = true
+        heights.set(target, contentRect.height)
+      }
+      if (changed) schedule()
+    })
     const observeParagraphs = () => {
       observer.disconnect()
       for (const editor of [first, second]) {

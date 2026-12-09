@@ -68,6 +68,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | V4 | Estantes em Meus livros: Em andamento (sempre aparece, com os livros que não puderam ser lidos e o cartão de novo livro no fim), Concluídos e Arquivados (só quando têm livros); cada estante com a faixa azul-marinho com dourado (nome e quantidade) e os livros de 140 px em fileiras, cada fileira em pé numa tábua de madeira com fio dourado, título e detalhes embaixo da tábua; nos Arquivados, faixa e tábua de prata e a frase "Guardados, nunca apagados."; livro concluído ganha o selo dourado "FIM" na capa; arquivado fica em couro marrom com prata (também na Visão geral e na minicapa da sidebar); a estante fica no arquivo do livro (migração 020; todos começam em Em andamento; mudar de estante não muda o "Editado há…"); botão direito no livro (ou a tecla de menu) abre o menu com "Abrir" e "Mover para a estante" (a atual com tique), com aviso e Desfazer |
 | V5 | Stories Board com o visual novo: o título na faixa azul-marinho com dourado; o quadro de veludo azul-marinho com estrelinhas, moldura dourada e arabescos nos cantos; avisos em papel creme numa grade levemente torta (a ordem continua pelo pull), cada um preso por alfinete dourado ou prateado, fita ou clipe (sempre o mesmo para cada quest), com o selo de cera na cor do tamanho (Flash verde-petróleo, Conto ocre, Novela violeta, Pode virar livro vermelho; sem selo em "Ainda não sei"), o número ("Nº 07"), o pull em bolinhas, o tamanho e as palavras do conto, se já começou; clicar (ou as setas, Home e End) escolhe o aviso, que fica dourado e um pouco levantado; "Sortear uma quest" escolhe um ao acaso; ao lado, o caderno quadriculado da quest escolhida (número e tamanho na faixa dourada, a ideia com a conta de letras, pull, humores, fragmentos, carimbo "QUEST pronta" ou "aceita", "Pegue essa quest" ou "Continuar o conto", Editar e Excluir; ao excluir, a escolha passa para o aviso vizinho); quest nova e edição num pergaminho no lugar do caderno, com a ideia em papel pautado e o contador (até 1.500 letras: âmbar a partir de 1.200, vermelho acima, e o botão espera encurtar) e o tamanho pela cor do selo; o número fica guardado em cada quest no banco da biblioteca (migração 006: as que já existiam foram numeradas pela data, contando as da lixeira e as que viraram livro; um número nunca é reaproveitado) e aparece também no painel do conto ("Quest Nº 04 aceita em…") e no texto do backup ("Nº 03 · O Mapa Mentiroso") |
 | V6 | Início, a tela que abre o app (botão no alto do trilho e link "Início" no alto da sidebar do livro): céu em aquarela (de noite, no tema escuro) com a data e "De volta às suas histórias"; a semana como constelação dos últimos 7 dias até hoje (o dia em que salvou texto de um livro ou do conto de uma quest vira estrela dourada, ligada às outras por um fio de ouro; os outros dias são pontinhos; hoje tem um aro tracejado), guardada no banco da biblioteca (migração 007, começa vazia); "Continuar escrevendo" no cartucho azul-marinho, com o livro, o capítulo (e a cena, quando há mais de uma) e a última frase da cena editada por último; "Continuar" abre essa cena no idioma dela com o cursor no fim do texto (sem texto nenhum ainda: começar um livro); a estante Em andamento numa fileira (o mais recente primeiro), com o cartão de novo livro e "Todas as estantes →"; ao lado, a quest do dia (só entre as que ainda não foram pegas, a mesma o dia todo; abre o Stories Board com ela escolhida) e o fragmento do dia do Commonplace com o selo vermelho (abre a leitura nele; continua também em Meus livros) |
+| AJ12 | O Lado a lado com "Alinhar parágrafos" não fica mais realinhando a cada quadro (o app ficava lento até parecer travado, desde o D4): o alinhamento só roda de novo quando a altura de um parágrafo (ou das ilustrações em cima do texto) muda de verdade |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -84,7 +85,8 @@ O MVP ficou completo em 2026-10-06.
 9. ~~Corretor gramatical~~ (concluído; detalhado abaixo)
 10. ~~Cópia legível no backup~~ (concluído; detalhado abaixo)
 11. ~~Nome novo do quadro: Stories Board~~ (concluído; o estilo "Fragmented" não chegou a existir no código, nada a tirar)
-12. Visual novo do design de dezembro (detalhado abaixo)
+12. ~~Visual novo do design de dezembro~~ (concluído; detalhado abaixo)
+13. Ajustes do uso (dezembro): o que a Camila notou ao usar a versão com o visual novo (detalhado abaixo)
 
 O bloco novo vem depois do histórico de versões porque, quando houver texto de verdade no
 editor, o histórico é o que protege a escrita. Pelo mesmo motivo, a lixeira vem logo no começo.
@@ -150,6 +152,48 @@ Decisões:
   a saudação é neutra ("De volta às suas histórias"); de noite no tema escuro.
 
 ---
+
+## Ajustes do uso (dezembro)
+
+Anotados pela Camila em 2026-12-08, ao usar a versão real com o visual novo (V1–V6). Ainda sem
+plano: cada um traz as decisões dele antes do código.
+
+1. O app abre mais de uma vez quando ela clica várias vezes no ícone. O código já pede a trava de
+   "uma instância só" (main/index.ts), mas na prática não segurou: descobrir por quê. Duas janelas
+   podem gravar uma por cima da outra no mesmo livro.
+2. A ideia da quest não pode ter limite de letras: tirar o limite de 1.500 do V5 (hoje ele impede
+   salvar a quest dela de 1.918 letras).
+3. Clicar numa quest deve abrir a quest numa tela própria, fácil de ler, e não no caderno ao lado.
+4. Pull e Humores: ela acha que não precisa. Decidir se saem das quests (e como o quadro passa a
+   ser ordenado sem o pull) e se os humores saem também dos fragmentos do Commonplace.
+5. Autor: o app é só dela, então o nome é um só para todos os livros, configurado em
+   Configurações; sai o campo Autor do Novo livro e do Editar informações. Junto: o campo Título do
+   Novo livro fica alto demais (BookForm.module.css, .field com flex 1 1 200px numa coluna).
+6. Corretor também no Stories Board (ideia e conto) e no Commonplace (fragmentos).
+7. A barra de rolagem cinza do Windows (com setas) aparece na sidebar do livro e destoa: trocar por
+   uma barra fina no estilo do app.
+8. A constelação do Início só conta a partir da atualização (decidido no V6). Dá para preencher os
+   dias passados com o histórico de versões (as fotografias de hora em hora guardam quando o texto
+   foi salvo): só se ela quiser.
+9. Desenho novo: o arco em cima da capa dos livros fica estranho (pensar outro, talvez com a opção
+   de escolher os enfeites da capa) e as nuvens do Início também (pensar outro desenho). Trazer
+   opções desenhadas para ela escolher.
+10. No manuscrito, a barra de cima (idiomas, Brainstorm, Commonplace, Personagens, Alinhar
+    parágrafos) e a barra de formatação rolam junto com o texto: no fim de um capítulo longo é
+    preciso subir tudo para usá-las. Devem ficar fixas no alto; no Lado a lado, também os títulos
+    das colunas (idioma, sugestões, palavras, Salvo). Anotado em 2026-12-09.
+11. URGENTE para ela: o travessão. Dois hífens seguidos ("--") viram "—" enquanto ela escreve,
+    como no design de dezembro (Configurações › Editor), e Ctrl+Z desfaz a troca. Muda a decisão
+    antiga de que nada muda sozinho no texto (o editor tem enableInputRules: false), só para o
+    travessão. Decidir: em que textos vale (manuscrito, Stories Board, Commonplace, notas…) e se
+    tem chave para desligar. Anotado em 2026-12-09.
+12. ~~URGENTE: o app fica lento até parecer travado no Lado a lado com "Alinhar parágrafos".~~
+    Corrigido em 2026-12-09 (AJ12 no Concluído). Defeito do D4: a cada alinhamento o SplitView
+    voltava a observar todos os parágrafos (ResizeObserver), e observar de novo sempre avisa o
+    tamanho inicial, que pedia outro alinhamento: um ciclo a cada quadro, para sempre.
+
+Ordem sugerida: 1, 2 e 11 primeiro (urgentes: protegem o trabalho dela, e o travessão ela usa ao
+escrever); depois 10 (atrapalha a escrita todo dia), 3 e 4 (o quadro), 5, 6, 7, 8 e 9.
 
 ## Cópia legível no backup
 
