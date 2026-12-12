@@ -66,9 +66,11 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | V2 | Livros desenhados em SVG: a "capa dourada" do design (contracapa, bloco de páginas com as linhas das folhas, fita marcadora, lombada, moldura dupla dourada, arco com losango e estrela) em todos os livros, nas 5 cores de capa de sempre, com brilho em volta da cor da fita; título por cima em HTML, quebrando em linhas (título com mais de 24 letras usa letra menor, até 5 linhas); os cartões tracejados da estante (novo livro e livro ilegível) com o tamanho da capa nova |
 | V3 | Trilho azul-marinho de 84 px nas telas de navegação (Meus livros, Stories Board, Commonplace, Novo livro, Backup, Configurações), no lugar da sidebar da biblioteca: "I" dourado no alto, botões redondos só com ícone num aro dourado (o da tela atual com aro forte e brilho), Backup e Configurações embaixo; o nome e a contagem aparecem ao passar o mouse. Telas novas: Backup (o que ficava no cartão "Só neste computador": pasta dos livros, último backup, pasta de backup e "Trocar", "Fazer backup agora", "Salvar uma cópia para ler…") e Configurações (Aparência e Corretor, que saíram do fim de Meus livros). Os humores do Commonplace viraram uma fileira de etiquetas no mural. As telas do livro mantêm a sidebar de 256 px |
 | V4 | Estantes em Meus livros: Em andamento (sempre aparece, com os livros que não puderam ser lidos e o cartão de novo livro no fim), Concluídos e Arquivados (só quando têm livros); cada estante com a faixa azul-marinho com dourado (nome e quantidade) e os livros de 140 px em fileiras, cada fileira em pé numa tábua de madeira com fio dourado, título e detalhes embaixo da tábua; nos Arquivados, faixa e tábua de prata e a frase "Guardados, nunca apagados."; livro concluído ganha o selo dourado "FIM" na capa; arquivado fica em couro marrom com prata (também na Visão geral e na minicapa da sidebar); a estante fica no arquivo do livro (migração 020; todos começam em Em andamento; mudar de estante não muda o "Editado há…"); botão direito no livro (ou a tecla de menu) abre o menu com "Abrir" e "Mover para a estante" (a atual com tique), com aviso e Desfazer |
-| V5 | Stories Board com o visual novo: o título na faixa azul-marinho com dourado; o quadro de veludo azul-marinho com estrelinhas, moldura dourada e arabescos nos cantos; avisos em papel creme numa grade levemente torta (a ordem continua pelo pull), cada um preso por alfinete dourado ou prateado, fita ou clipe (sempre o mesmo para cada quest), com o selo de cera na cor do tamanho (Flash verde-petróleo, Conto ocre, Novela violeta, Pode virar livro vermelho; sem selo em "Ainda não sei"), o número ("Nº 07"), o pull em bolinhas, o tamanho e as palavras do conto, se já começou; clicar (ou as setas, Home e End) escolhe o aviso, que fica dourado e um pouco levantado; "Sortear uma quest" escolhe um ao acaso; ao lado, o caderno quadriculado da quest escolhida (número e tamanho na faixa dourada, a ideia com a conta de letras, pull, humores, fragmentos, carimbo "QUEST pronta" ou "aceita", "Pegue essa quest" ou "Continuar o conto", Editar e Excluir; ao excluir, a escolha passa para o aviso vizinho); quest nova e edição num pergaminho no lugar do caderno, com a ideia em papel pautado e o contador (até 1.500 letras: âmbar a partir de 1.200, vermelho acima, e o botão espera encurtar) e o tamanho pela cor do selo; o número fica guardado em cada quest no banco da biblioteca (migração 006: as que já existiam foram numeradas pela data, contando as da lixeira e as que viraram livro; um número nunca é reaproveitado) e aparece também no painel do conto ("Quest Nº 04 aceita em…") e no texto do backup ("Nº 03 · O Mapa Mentiroso") |
+| V5 | Stories Board com o visual novo: o título na faixa azul-marinho com dourado; o quadro de veludo azul-marinho com estrelinhas, moldura dourada e arabescos nos cantos; avisos em papel creme numa grade levemente torta (a ordem continua pelo pull), cada um preso por alfinete dourado ou prateado, fita ou clipe (sempre o mesmo para cada quest), com o selo de cera na cor do tamanho (Flash verde-petróleo, Conto ocre, Novela violeta, Pode virar livro vermelho; sem selo em "Ainda não sei"), o número ("Nº 07"), o pull em bolinhas, o tamanho e as palavras do conto, se já começou; clicar (ou as setas, Home e End) escolhe o aviso, que fica dourado e um pouco levantado; "Sortear uma quest" escolhe um ao acaso; ao lado, o caderno quadriculado da quest escolhida (número e tamanho na faixa dourada, a ideia com a conta de letras, pull, humores, fragmentos, carimbo "QUEST pronta" ou "aceita", "Pegue essa quest" ou "Continuar o conto", Editar e Excluir; ao excluir, a escolha passa para o aviso vizinho); quest nova e edição num pergaminho no lugar do caderno, com a ideia em papel pautado e o contador (até 1.500 letras: âmbar a partir de 1.200, vermelho acima, e o botão espera encurtar; o limite e o contador saíram no AJ2) e o tamanho pela cor do selo; o número fica guardado em cada quest no banco da biblioteca (migração 006: as que já existiam foram numeradas pela data, contando as da lixeira e as que viraram livro; um número nunca é reaproveitado) e aparece também no painel do conto ("Quest Nº 04 aceita em…") e no texto do backup ("Nº 03 · O Mapa Mentiroso") |
 | V6 | Início, a tela que abre o app (botão no alto do trilho e link "Início" no alto da sidebar do livro): céu em aquarela (de noite, no tema escuro) com a data e "De volta às suas histórias"; a semana como constelação dos últimos 7 dias até hoje (o dia em que salvou texto de um livro ou do conto de uma quest vira estrela dourada, ligada às outras por um fio de ouro; os outros dias são pontinhos; hoje tem um aro tracejado), guardada no banco da biblioteca (migração 007, começa vazia); "Continuar escrevendo" no cartucho azul-marinho, com o livro, o capítulo (e a cena, quando há mais de uma) e a última frase da cena editada por último; "Continuar" abre essa cena no idioma dela com o cursor no fim do texto (sem texto nenhum ainda: começar um livro); a estante Em andamento numa fileira (o mais recente primeiro), com o cartão de novo livro e "Todas as estantes →"; ao lado, a quest do dia (só entre as que ainda não foram pegas, a mesma o dia todo; abre o Stories Board com ela escolhida) e o fragmento do dia do Commonplace com o selo vermelho (abre a leitura nele; continua também em Meus livros) |
 | AJ12 | O Lado a lado com "Alinhar parágrafos" não fica mais realinhando a cada quadro (o app ficava lento até parecer travado, desde o D4): o alinhamento só roda de novo quando a altura de um parágrafo (ou das ilustrações em cima do texto) muda de verdade |
+| AJ2 | A ideia da quest não tem mais limite de letras: saíram o limite de 1.500 do V5 (na tela e na gravação) e o contador com a barrinha, no pergaminho da quest e no caderno ao lado do quadro; o aviso no quadro continua mostrando só as primeiras linhas da ideia |
+| AJ11 | "--" vira travessão (—) enquanto se escreve, em todos os textos: nos editores (manuscrito, Lado a lado, Brainstorm, conto da quest) e nos campos simples (ideia e título da quest, fragmentos, notas, comentários, fichas, eventos, títulos e buscas); Ctrl+Z desfaz a troca e devolve o "--", com o cursor depois dele; o Backspace apaga o travessão; "---" fica "—-"; por enquanto sem chave para desligar |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -144,7 +146,8 @@ Decisões:
 - Stories Board (decidido em 2026-12-08): os avisos ficam numa grade levemente torta, na ordem do
   pull (sem lugar livre no quadro); o pull aparece no aviso e os humores só no caderno; a ideia
   ganha o limite de 1.500 letras com contador (uma ideia antiga mais longa não é cortada: o
-  contador avisa e o salvar espera encurtar); o número de cada quest fica guardado nela.
+  contador avisa e o salvar espera encurtar) — desfeito em 2026-12-12 (AJ2): a ideia não tem
+  limite nem contador; o número de cada quest fica guardado nela.
 - Início (decidido em 2026-12-08): "Continuar" vai para o fim da última cena editada (sem dado
   novo: vale o texto salvo por último); a constelação mostra os últimos 7 dias e conta o texto de
   livro e o de conto de quest (começa vazia, dado novo no banco da biblioteca); a quest do dia é
@@ -161,8 +164,9 @@ plano: cada um traz as decisões dele antes do código.
 1. O app abre mais de uma vez quando ela clica várias vezes no ícone. O código já pede a trava de
    "uma instância só" (main/index.ts), mas na prática não segurou: descobrir por quê. Duas janelas
    podem gravar uma por cima da outra no mesmo livro.
-2. A ideia da quest não pode ter limite de letras: tirar o limite de 1.500 do V5 (hoje ele impede
-   salvar a quest dela de 1.918 letras).
+2. ~~A ideia da quest não pode ter limite de letras: tirar o limite de 1.500 do V5 (hoje ele impede
+   salvar a quest dela de 1.918 letras).~~ Feito em 2026-12-12 (AJ2 no Concluído): saíram o limite
+   e o contador.
 3. Clicar numa quest deve abrir a quest numa tela própria, fácil de ler, e não no caderno ao lado.
 4. Pull e Humores: ela acha que não precisa. Decidir se saem das quests (e como o quadro passa a
    ser ordenado sem o pull) e se os humores saem também dos fragmentos do Commonplace.
@@ -182,18 +186,21 @@ plano: cada um traz as decisões dele antes do código.
     parágrafos) e a barra de formatação rolam junto com o texto: no fim de um capítulo longo é
     preciso subir tudo para usá-las. Devem ficar fixas no alto; no Lado a lado, também os títulos
     das colunas (idioma, sugestões, palavras, Salvo). Anotado em 2026-12-09.
-11. URGENTE para ela: o travessão. Dois hífens seguidos ("--") viram "—" enquanto ela escreve,
-    como no design de dezembro (Configurações › Editor), e Ctrl+Z desfaz a troca. Muda a decisão
-    antiga de que nada muda sozinho no texto (o editor tem enableInputRules: false), só para o
-    travessão. Decidir: em que textos vale (manuscrito, Stories Board, Commonplace, notas…) e se
-    tem chave para desligar. Anotado em 2026-12-09.
+11. ~~URGENTE para ela: o travessão. Dois hífens seguidos ("--") viram "—" enquanto ela escreve,
+    como no design de dezembro (Configurações › Editor), e Ctrl+Z desfaz a troca.~~ Feito em
+    2026-12-12 (AJ11 no Concluído). Decidido com ela: vale em todos os textos (por enquanto sem
+    chave para desligar; se fizer falta, entra em Configurações). Muda a decisão antiga de que
+    nada muda sozinho no texto só para o travessão: as regras de digitação do TipTap continuam
+    desligadas (a troca é uma extensão própria, manuscript/em-dash-extension.ts; nos campos
+    simples, lib/em-dash.ts).
 12. ~~URGENTE: o app fica lento até parecer travado no Lado a lado com "Alinhar parágrafos".~~
     Corrigido em 2026-12-09 (AJ12 no Concluído). Defeito do D4: a cada alinhamento o SplitView
     voltava a observar todos os parágrafos (ResizeObserver), e observar de novo sempre avisa o
     tamanho inicial, que pedia outro alinhamento: um ciclo a cada quadro, para sempre.
 
-Ordem sugerida: 1, 2 e 11 primeiro (urgentes: protegem o trabalho dela, e o travessão ela usa ao
-escrever); depois 10 (atrapalha a escrita todo dia), 3 e 4 (o quadro), 5, 6, 7, 8 e 9.
+Ordem sugerida: 1 primeiro (urgente: protege o trabalho dela; não se repetiu no app de teste, e
+ela vai observar de novo quando acontece); depois 10 (atrapalha a escrita todo dia), 3 e 4 (o
+quadro), 5, 6, 7, 8 e 9. Os urgentes 2, 11 e 12 já foram feitos.
 
 ## Cópia legível no backup
 

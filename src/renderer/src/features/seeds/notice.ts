@@ -1,4 +1,4 @@
-import { MAX_PREMISE_LENGTH, type SeedSize } from '../../../../shared/library-data'
+import type { SeedSize } from '../../../../shared/library-data'
 
 // O aviso de uma quest no quadro de veludo (V5, design: QuestBoard.dc.html).
 
@@ -27,13 +27,4 @@ export function fastenerFor(id: string): Fastener {
   let hash = 7
   for (const char of id) hash = (hash * 33 + char.charCodeAt(0)) % 104729
   return FASTENERS[hash % FASTENERS.length]!
-}
-
-/**
- * O contador de letras da ideia: normal até 80% do limite, "perto" a partir de 80%
- * (âmbar) e "passou" acima do limite (uma ideia antiga e longa: precisa encurtar).
- */
-export function counterLevel(length: number): 'normal' | 'near' | 'over' {
-  if (length > MAX_PREMISE_LENGTH) return 'over'
-  return length >= MAX_PREMISE_LENGTH * 0.8 ? 'near' : 'normal'
 }

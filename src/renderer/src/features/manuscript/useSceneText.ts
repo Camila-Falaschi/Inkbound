@@ -170,7 +170,8 @@ export function useAutosaveEditor({
     extensions,
     content: initialDoc ?? '',
     // Sem atalhos automáticos (ex.: "# " virar título, "*palavra*" virar itálico):
-    // nada muda sozinho enquanto se escreve.
+    // nada muda sozinho enquanto se escreve, a não ser o "--" que vira travessão
+    // (ver em-dash-extension.ts, que não depende destas regras).
     enableInputRules: false,
     enablePasteRules: false,
     editorProps: { attributes: { class: className, lang, 'aria-label': label } },

@@ -125,7 +125,7 @@
   color: var(--color-text-secondary);
 }
 
-/* A ideia num papel pautado (uma linha a cada 24 px), com o contador embaixo. */
+/* A ideia num papel pautado (uma linha a cada 24 px). */
 .ideaBox {
   display: flex;
   flex-direction: column;
@@ -144,7 +144,7 @@
   min-height: 120px;
   max-height: 264px;
   field-sizing: content;
-  padding: 6px 14px 0;
+  padding: 6px 14px;
   border: 0;
   resize: none;
   background-color: transparent;
@@ -164,55 +164,6 @@
 
 .premise::placeholder {
   color: var(--color-text-secondary);
-}
-
-/* O contador: neutro, âmbar a partir de 80% e vermelho acima do limite. */
-.counter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 4px 8px;
-  padding: 8px 12px;
-  border-top: 1px solid var(--color-border-subtle);
-  font-size: 12px;
-  color: var(--color-text-secondary);
-}
-
-.counter[data-level='near'] {
-  font-weight: 600;
-  color: var(--color-warning-text);
-}
-
-.counter[data-level='over'] {
-  font-weight: 600;
-  color: var(--color-error);
-}
-
-/* O aviso fica numa linha só dele, em cima da barrinha e da conta. */
-.overNote {
-  flex-basis: 100%;
-}
-
-.count {
-  white-space: nowrap;
-}
-
-.meter {
-  width: 60px;
-  height: 4px;
-  display: flex;
-  border-radius: 2px;
-  background: var(--color-border-subtle);
-}
-
-.meter span {
-  border-radius: 2px;
-  background: linear-gradient(90deg, #b88a3a, #f2dfa6);
-}
-
-.counter[data-level='over'] .meter span {
-  background: var(--color-error);
 }
 
 .title {

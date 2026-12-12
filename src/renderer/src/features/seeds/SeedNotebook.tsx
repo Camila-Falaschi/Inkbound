@@ -1,4 +1,4 @@
-import { MAX_PREMISE_LENGTH, type Seed } from '../../../../shared/library-data'
+import type { Seed } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { SparkleIcon, TrashIcon } from '../../components/icons'
 import { formatNumber, formatSince, plural } from '../../lib/format'
@@ -9,7 +9,7 @@ import styles from './SeedNotebook.module.css'
 
 // O caderno ao lado do quadro (design: QuestBoard.dc.html, "a notebook page"): uma
 // folha quadriculada presa com um clipe, com tudo da quest escolhida: a faixa dourada
-// com o número e o tamanho, a ideia inteira (com o contador de letras), o pull, os
+// com o número e o tamanho, a ideia inteira, o pull, os
 // humores e os fragmentos anexados. Embaixo, o carimbo ("pronta" ou "aceita") e
 // "Pegue essa quest" (ou "Continuar o conto"); depois, Editar e Excluir.
 
@@ -37,9 +37,6 @@ export function SeedNotebook({ seed, onTakeQuest, onEdit, onTrash }: SeedNoteboo
 
       {seed.title && <p className={styles.title}>{seed.title}</p>}
       <p className={styles.premise}>{seed.premise}</p>
-      <span className={styles.count}>
-        {formatNumber(seed.premise.length)} / {formatNumber(MAX_PREMISE_LENGTH)}
-      </span>
 
       <div className={styles.facts}>
         <section className={styles.fact} aria-label="Pull">

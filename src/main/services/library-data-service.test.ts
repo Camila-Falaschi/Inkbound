@@ -360,10 +360,10 @@ describe('Stories Board: o quadro', () => {
     expect(safety.some((name) => name.endsWith(`antes-da-versao-${LIBRARY_MIGRATIONS.length}.inkbound`))).toBe(true)
   })
 
-  it('a ideia pode ter até 1.500 letras (os espaços das pontas não contam)', () => {
-    expect(addSeed(libraryDir, idea(` ${'a'.repeat(1500)} `)).premise).toHaveLength(1500)
+  it('a ideia não tem limite de tamanho (os espaços das pontas saem)', () => {
+    expect(addSeed(libraryDir, idea(` ${'a'.repeat(5000)} `)).premise).toHaveLength(5000)
     const seed = addSeed(libraryDir, idea('Curta.'))
-    expect(() => editSeed(libraryDir, seed.id, idea('b'.repeat(1501)))).toThrow(LibraryDataError)
+    expect(editSeed(libraryDir, seed.id, idea('b'.repeat(5000))).premise).toHaveLength(5000)
   })
 
   it('título é opcional e o tamanho pode ficar para depois ("ainda não sei")', () => {
@@ -373,7 +373,6 @@ describe('Stories Board: o quadro', () => {
 
   it('recusa ideia vazia, tamanho desconhecido e pull fora de 1 a 3', () => {
     expect(() => addSeed(libraryDir, idea('   '))).toThrow('Escreva a ideia')
-    expect(() => addSeed(libraryDir, idea('a'.repeat(1501)))).toThrow('passa de 1.500 letras')
     expect(() => addSeed(libraryDir, idea('Uma ideia.', { size: 'epic' }))).toThrow(LibraryDataError)
     expect(() => addSeed(libraryDir, idea('Uma ideia.', { pull: 0 }))).toThrow('o pull vai de 1 a 3')
     expect(() => addSeed(libraryDir, idea('Uma ideia.', { pull: 4 }))).toThrow(LibraryDataError)

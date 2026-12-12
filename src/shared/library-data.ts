@@ -116,9 +116,6 @@ export type SeedSize = (typeof SEED_SIZES)[number]
 /** O pull vai de 1 (puxa pouco) a 3 (puxa muito): o quanto a ideia puxa você. */
 export const MAX_PULL = 3
 
-/** A ideia de uma quest tem no máximo 1.500 letras (HANDOFF, "Stories Board"). */
-export const MAX_PREMISE_LENGTH = 1500
-
 /** Um fragmento anexado a uma seed: o suficiente para mostrar o texto dele. */
 export interface SeedFragment {
   id: string

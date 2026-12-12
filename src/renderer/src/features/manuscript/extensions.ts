@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit'
 import type { RichTextDoc } from '../../../../shared/rich-text'
 import { CommentMark, type CommentLookup } from '../comments/comment-mark'
 import { ReferenceMark } from '../references/reference-mark'
+import { EmDash } from './em-dash-extension'
 
 // O que os editores de texto sabem fazer, e a conferência de que um texto gravado
 // cabe neles antes de abrir o editor.
@@ -33,11 +34,13 @@ const STARTER_KIT = StarterKit.configure({
 // comentário não desenha destaque nenhum.
 // Vale para o manuscrito, o conto e o histórico de versões; o Brainstorm usa estas
 // mais a marca "usado no Cap. N" (ver brainstorm/reused-mark.ts).
-export const EXTENSIONS: AnyExtension[] = [STARTER_KIT, CommentMark, ReferenceMark]
+// E o "--" que vira travessão (ver em-dash-extension.ts), que não muda o que pode
+// aparecer no texto: só o que acontece ao digitar.
+export const EXTENSIONS: AnyExtension[] = [STARTER_KIT, CommentMark, ReferenceMark, EmDash]
 
 /** As extensões do manuscrito com os comentários do texto aberto (destaque na cor do tipo). */
 export function extensionsWithComments(lookup: CommentLookup): AnyExtension[] {
-  return [STARTER_KIT, CommentMark.configure({ lookup }), ReferenceMark]
+  return [STARTER_KIT, CommentMark.configure({ lookup }), ReferenceMark, EmDash]
 }
 
 /** As regras do texto do manuscrito (o que pode aparecer nele), tiradas das extensões. */

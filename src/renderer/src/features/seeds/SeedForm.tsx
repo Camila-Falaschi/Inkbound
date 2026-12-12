@@ -1,27 +1,20 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import {
-  MAX_PREMISE_LENGTH,
-  SEED_SIZES,
-  type SeedFragment,
-  type SeedInput,
-  type SeedSize
-} from '../../../../shared/library-data'
+import { SEED_SIZES, type SeedFragment, type SeedInput, type SeedSize } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { CloseIcon } from '../../components/icons'
-import { formatNumber } from '../../lib/format'
 import { isSaveKey } from '../../lib/keyboard'
 import { MoodField, withPendingMood } from '../library/MoodField'
 import { FragmentPicker } from './FragmentPicker'
 import { SIZE_LABELS } from './labels'
-import { counterLevel, SEALS } from './notice'
+import { SEALS } from './notice'
 import { PullPicker } from './Pull'
 import styles from './SeedForm.module.css'
 
 // Formulário de uma quest, num pergaminho com moldura dourada ao lado do quadro
-// (design: StorySeeds.dc.html, "Pin a new quest"). Campos: a ideia (obrigatória, até
-// 1.500 letras, com o contador), o título (opcional), o tamanho pela cor do selo (ou
-// "Ainda não sei"), o pull nas bolinhas, os humores e os fragmentos anexados (com ×
-// para desanexar e a busca para anexar).
+// (design: StorySeeds.dc.html, "Pin a new quest"). Campos: a ideia (obrigatória, do
+// tamanho que for: sem limite nem contador desde 2026-12-12), o título (opcional), o
+// tamanho pela cor do selo (ou "Ainda não sei"), o pull nas bolinhas, os humores e os
+// fragmentos anexados (com × para desanexar e a busca para anexar).
 // Enter salva (Shift+Enter quebra a linha da ideia); Esc, × ou Cancelar descarta.
 // Clicar fora não fecha: nada se perde sem querer (como nos fragmentos).
 
@@ -52,8 +45,6 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
   const premiseRef = useRef<HTMLTextAreaElement>(null)
   const ids = useId()
   const empty = draft.premise.trim() === ''
-  // O campo não deixa passar de 1.500 letras; uma ideia antiga mais longa precisa encurtar.
-  const level = counterLevel(draft.premise.length)
 
   // Ao abrir, o cursor vai para o fim da ideia (e o navegador rola até o formulário).
   useEffect(() => {
@@ -68,7 +59,7 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
   }
 
   async function save() {
-    if (saving || empty || level === 'over') return
+    if (saving || empty) return
     setSaving(true)
     const { moodText, ...input } = draft
     const saved = await onSave({
@@ -121,23 +112,10 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
             ref={premiseRef}
             className={styles.premise}
             value={draft.premise}
-            // Não deixa escrever além de 1.500 letras (um texto mais longo que já estava
-            // ali não é cortado: o contador avisa e o botão de salvar espera encurtar).
-            maxLength={MAX_PREMISE_LENGTH}
             placeholder="A ideia da história, em uma ou duas linhas…"
-            aria-describedby={`${ids}-counter`}
             onChange={(event) => update({ premise: event.target.value })}
             onKeyDown={saveOnEnter}
           />
-          <div id={`${ids}-counter`} className={styles.counter} data-level={level}>
-            {level === 'over' && <span className={styles.overNote}>Encurte a ideia para salvar.</span>}
-            <span className={styles.meter} aria-hidden="true">
-              <span style={{ width: `${Math.min(100, (draft.premise.length / MAX_PREMISE_LENGTH) * 100)}%` }} />
-            </span>
-            <span className={styles.count}>
-              {formatNumber(draft.premise.length)} / {formatNumber(MAX_PREMISE_LENGTH)} letras
-            </span>
-          </div>
         </div>
       </div>
 
@@ -167,7 +145,7 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
         <Button variant="secondary" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button onClick={() => void save()} disabled={saving || empty || level === 'over'}>
+        <Button onClick={() => void save()} disabled={saving || empty}>
           {saving ? 'Guardando…' : submitLabel}
         </Button>
       </div>

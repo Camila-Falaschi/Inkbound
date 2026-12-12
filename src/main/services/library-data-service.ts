@@ -6,7 +6,6 @@ import {
   cleanMoodList,
   FRAGMENT_KINDS,
   MAX_MOOD_LENGTH,
-  MAX_PREMISE_LENGTH,
   MAX_PULL,
   SEED_SIZES,
   type Fragment,
@@ -311,16 +310,14 @@ function readBackSeed(db: DatabaseSync, id: string): Seed {
   return saved
 }
 
-// Confere o que veio da tela: a ideia é obrigatória (sem os espaços das pontas);
+// Confere o que veio da tela: a ideia é obrigatória (sem os espaços das pontas) e
+// pode ter o tamanho que for (o limite de 1.500 letras do V5 saiu em 2026-12-12);
 // o título é opcional; o tamanho é um dos quatro ou vazio ("ainda não sei");
 // o pull vai de 1 a 3; os humores passam pela mesma arrumação dos fragmentos.
 function asSeedInput(input: unknown): SeedInput {
   const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
   const premise = asTrimmedString(raw['premise'])
   if (premise === '') throw new LibraryDataError('Escreva a ideia da quest antes de pregar no quadro.')
-  if (premise.length > MAX_PREMISE_LENGTH) {
-    throw new LibraryDataError('A ideia passa de 1.500 letras. Encurte um pouco antes de pregar.')
-  }
 
   let size: SeedInput['size'] = null
   if (raw['size'] !== null && raw['size'] !== undefined) {
