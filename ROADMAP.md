@@ -73,6 +73,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ11 | "--" vira travessão (—) enquanto se escreve, em todos os textos: nos editores (manuscrito, Lado a lado, Brainstorm, conto da quest) e nos campos simples (ideia e título da quest, fragmentos, notas, comentários, fichas, eventos, títulos e buscas); Ctrl+Z desfaz a troca e devolve o "--", com o cursor depois dele; o Backspace apaga o travessão; "---" fica "—-"; por enquanto sem chave para desligar |
 | SAC | Montagem que o Smart App Control do Windows aceita: o Inkbound.exe sai sem nenhuma mudança, igual ao do Electron, que o Windows já conhece (saíram os fuses, o ícone gravado no .exe e a conferência do app.asar); o ícone vai ao lado, em resources\icon.ico, para o atalho, e a janela continua com o ícone dela. No lugar dos fuses, a guarda na abertura (debug-guard.ts): na versão instalada, aberto com --inspect…, --debug-port, --remote-debugging-port ou --remote-debugging-pipe (ou com o depurador do Node ligado), o app desliga o depurador, mostra o aviso e fecha antes de ler as configurações e os livros; o NODE_OPTIONS o próprio Electron já ignora na versão instalada. A pasta da versão instalada (D:\Inkbound\App) fica trancada: o dono é o grupo Administradores, só ele e o sistema gravam, e o usuário de todo dia só lê e executa (escrever e salvar livros não muda: eles ficam em D:\Inkbound\Livros); cada atualização roda scripts\atualizar-app.ps1 como administrador (o Windows pede o Sim), que guarda a versão de agora ao lado, copia a nova e tranca de novo |
 | AJ1 | O app aberto mais de uma vez, investigado: a trava de "uma instância só" segurou nos testes (5 aberturas em 0,16 s e o app ocupado por 15 s com um clique no meio), mas com o app ocupado e a janela ainda escondida (ela esperava a tela ficar pronta) um clique a mais fechava o app que estava abrindo e abria outro. Agora a janela aparece na hora, com a cor de fundo do tema, e uma janela à vista nunca é fechada por outro clique. Cada abertura e fechamento ganham uma linha em aberturas.log, na pasta de configurações do app (%APPDATA%\Inkbound): "abriu e ficou", "passou a vez" (o app já estava aberto), "outra abertura chegou" e "fechou", com a hora e o processo; guarda as últimas 200 linhas e nada dos livros |
+| AJ13 | Lembrete de backup no Início: um cartão de papel abaixo do "Continuar escrevendo" quando o último backup tem 7 dias ou mais (dias do calendário) e algum texto foi salvo depois dele, em qualquer livro (os Arquivados também) ou conto de quest: "Seu último backup foi há 9 dias, e você escreveu depois dele."; sem backup nenhum, "Seus livros ainda não têm backup.". "Fazer backup agora" faz o backup ali mesmo, pelo mesmo caminho da tela Backup (na primeira vez pede a pasta; no fim, o aviso "Backup concluído" e o cartão some); com o HD desligado, o cartão fica e diz qual disco ligar ("Ligue o disco E: e tente de novo."). "Agora não" esconde até o dia seguinte (o dia fica nas configurações). Um problema ao ver os livros não impede o Início de abrir: o lembrete só não aparece |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -202,14 +203,15 @@ plano: cada um traz as decisões dele antes do código.
     Corrigido em 2026-12-09 (AJ12 no Concluído). Defeito do D4: a cada alinhamento o SplitView
     voltava a observar todos os parágrafos (ResizeObserver), e observar de novo sempre avisa o
     tamanho inicial, que pedia outro alinhamento: um ciclo a cada quadro, para sempre.
-13. Lembrete de backup no Início: hoje o app não avisa quando faz tempo que não tem backup (o
-    backup vai para o HD externo, que fica desligado). Mostrar no Início um aviso quando o último
-    backup estiver velho, com um botão para a tela Backup. Decidir com ela depois de quantos dias
-    o aviso aparece e o que ele diz. Anotado em 2026-12-13, na conversa sobre proteger os livros.
+13. ~~Lembrete de backup no Início: hoje o app não avisa quando faz tempo que não tem backup (o
+    backup vai para o HD externo, que fica desligado).~~ Feito em 2026-12-13 (AJ13 no Concluído).
+    Decidido com ela: aparece com o último backup de 7 dias ou mais e texto salvo depois dele (sem
+    backup nenhum, sempre); o backup é feito no próprio cartão, sem ir para a tela Backup; "Agora
+    não" esconde até o dia seguinte.
 
-Ordem sugerida: 1 primeiro (urgente: protege o trabalho dela; não se repetiu no app de teste, e
-ela vai observar de novo quando acontece) e 13 (também protege o trabalho); depois 10 (atrapalha
-a escrita todo dia), 3 e 4 (o quadro), 5, 6, 7, 8 e 9. Os urgentes 2, 11 e 12 já foram feitos.
+Ordem sugerida: 10 (atrapalha a escrita todo dia), 3 e 4 (o quadro), 5, 6, 7, 8 e 9. O 1 fica
+aberto até ela ver de novo (o aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12 e o 13
+já foram feitos.
 
 ## Cópia legível no backup
 

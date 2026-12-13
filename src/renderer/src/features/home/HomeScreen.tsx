@@ -10,6 +10,7 @@ import { useLibrary } from '../library/LibraryProvider'
 import { ShelfRow } from '../library/Shelf'
 import { useBooksPerRow } from '../library/useBooksPerRow'
 import { SIZE_LABELS } from '../seeds/labels'
+import { BackupReminderCard } from './BackupReminderCard'
 import {
   BookWindow,
   CartoucheFrame,
@@ -25,14 +26,17 @@ import styles from './HomeScreen.module.css'
 
 // O Início (V6, design: Home.dc.html), a tela que abre o app: o céu com a semana em
 // estrelas, "Continuar escrevendo" (a cena salva por último, aberta com o cursor no
-// fim), a estante Em andamento numa fileira, a quest do dia (abre o quadro com ela
-// escolhida) e o fragmento do dia do Commonplace (o mesmo de Meus livros).
+// fim), o lembrete de backup quando ele está velho (AJ13), a estante Em andamento numa
+// fileira, a quest do dia (abre o quadro com ela escolhida) e o fragmento do dia do
+// Commonplace (o mesmo de Meus livros).
 
 export function HomeScreen() {
   const { navigate } = useNavigation()
   const { state: library } = useLibrary()
   const [home, setHome] = useState<HomeResult | null>(null)
   const [fragment, setFragment] = useState<Fragment | null>(null)
+  // O lembrete de backup some na hora depois do backup ou do "Agora não".
+  const [reminderClosed, setReminderClosed] = useState(false)
   const [shelfElement, setShelfElement] = useState<HTMLDivElement | null>(null)
   const perRow = useBooksPerRow(shelfElement)
 
@@ -84,6 +88,9 @@ export function HomeScreen() {
           )}
 
           {data && <ContinueWriting data={data} />}
+          {data?.backupReminder && !reminderClosed && (
+            <BackupReminderCard reminder={data.backupReminder} onClose={() => setReminderClosed(true)} />
+          )}
 
           <section className={styles.shelf} aria-labelledby="home-shelf">
             <div className={styles.shelfHeader}>

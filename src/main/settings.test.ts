@@ -40,7 +40,8 @@ describe('loadSettings', () => {
       lastBackupAt: '2026-10-03T19:45:00.000Z',
       readableCopyDir: 'E:\\Cópias para ler',
       fragmentOfTheDay: { date: '2026-10-08', fragmentId: 'f1' },
-      questOfTheDay: { date: '2026-10-08', seedId: 's1' }
+      questOfTheDay: { date: '2026-10-08', seedId: 's1' },
+      backupReminderDismissedOn: '2026-12-13'
     } as const
     saveSettings(file, settings)
     expect(loadSettings(file)).toEqual(settings)
@@ -55,7 +56,8 @@ describe('loadSettings', () => {
       lastBackupAt: null,
       readableCopyDir: null,
       fragmentOfTheDay: null,
-      questOfTheDay: null
+      questOfTheDay: null,
+      backupReminderDismissedOn: null
     })
   })
 
@@ -83,7 +85,8 @@ describe('parseSettings', () => {
       lastBackupAt: null,
       readableCopyDir: null,
       fragmentOfTheDay: null,
-      questOfTheDay: null
+      questOfTheDay: null,
+      backupReminderDismissedOn: null
     })
     expect(parseSettings({ theme: 'dark', accent: 'violet', backupDir: 42, lastBackupAt: '' })).toEqual({
       theme: 'dark',
@@ -92,7 +95,8 @@ describe('parseSettings', () => {
       lastBackupAt: null,
       readableCopyDir: null,
       fragmentOfTheDay: null,
-      questOfTheDay: null
+      questOfTheDay: null,
+      backupReminderDismissedOn: null
     })
   })
 
@@ -117,6 +121,13 @@ describe('parseSettings', () => {
       seedId: 's1'
     })
     expect(parseSettings({ questOfTheDay: { date: '2026-10-08', fragmentId: 's1' } }).questOfTheDay).toBeNull()
+  })
+
+  it('o "Agora não" do lembrete de backup: só um dia "AAAA-MM-DD"', () => {
+    expect(parseSettings({ backupReminderDismissedOn: '2026-12-13' }).backupReminderDismissedOn).toBe('2026-12-13')
+    expect(parseSettings({ backupReminderDismissedOn: 'hoje' }).backupReminderDismissedOn).toBeNull()
+    expect(parseSettings({ backupReminderDismissedOn: '2026-12-13T10:00:00Z' }).backupReminderDismissedOn).toBeNull()
+    expect(parseSettings({ backupReminderDismissedOn: 20261213 }).backupReminderDismissedOn).toBeNull()
   })
 
   it('aceita qualquer formato estranho sem quebrar', () => {

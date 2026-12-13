@@ -172,6 +172,14 @@ export function latestSceneText(
   return row ?? null
 }
 
+/** Quando um texto do livro foi salvo por último (ISO 8601), em qualquer cena e idioma. Nenhum: null. */
+export function latestBodySavedAt(db: DatabaseSync): string | null {
+  const row = db.prepare('SELECT MAX(updated_at) AS at FROM item_text WHERE body IS NOT NULL').get() as
+    | { at: string | null }
+    | undefined
+  return row?.at ?? null
+}
+
 /** Grava o texto (JSON do editor) e as palavras de um idioma. Cria a linha se ainda não existe. */
 export function upsertBody(
   db: DatabaseSync,

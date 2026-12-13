@@ -160,8 +160,10 @@ export interface InkboundApi {
   getFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
   /** "Outro →": sorteia outro fragmento, que passa a ser o do dia. */
   drawAnotherFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
-  /** O Início: a semana em estrelas, onde ela parou e a quest do dia. */
+  /** O Início: a semana em estrelas, onde ela parou, a quest do dia e o lembrete de backup. */
   getHome(): Promise<HomeResult>
+  /** "Agora não" no lembrete de backup do Início: esconde até o dia seguinte. */
+  dismissBackupReminder(): Promise<void>
   /** As seeds do quadro: as que mais puxam primeiro. */
   listSeeds(): Promise<SeedListResult>
   /** Prega uma seed nova no quadro. Os dados são conferidos no processo principal. */

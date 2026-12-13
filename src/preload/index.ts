@@ -28,6 +28,7 @@ const api: InkboundApi = {
   getFragmentOfTheDay: () => ipcRenderer.invoke('fragments:of-the-day'),
   drawAnotherFragmentOfTheDay: () => ipcRenderer.invoke('fragments:another-of-the-day'),
   getHome: () => ipcRenderer.invoke('home:get'),
+  dismissBackupReminder: () => ipcRenderer.invoke('home:dismiss-backup-reminder'),
   listSeeds: () => ipcRenderer.invoke('seeds:list'),
   addSeed: (input) => ipcRenderer.invoke('seeds:add', input),
   editSeed: (id, input) => ipcRenderer.invoke('seeds:update', id, input),

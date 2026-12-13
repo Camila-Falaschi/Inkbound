@@ -1,4 +1,5 @@
 import type { WritingDay } from '../../../../shared/library-data'
+import { plural } from '../../lib/format'
 
 // Contas do Início (V6), separadas da tela para os testes.
 
@@ -39,6 +40,21 @@ export function weekSummary(week: readonly WritingDay[]): string {
 function withArticle(date: string): string {
   const weekday = dayOf(date).getDay()
   return `${weekday === 0 || weekday === 6 ? 'no' : 'na'} ${WEEKDAYS_LONG[weekday]}`
+}
+
+/** O texto do lembrete de backup (AJ13). daysSince null: nunca houve backup. */
+export function backupReminderText(daysSince: number | null): string {
+  if (daysSince === null) return 'Seus livros ainda não têm backup.'
+  return `Seu último backup foi há ${daysSince} ${plural(daysSince, 'dia', 'dias')}, e você escreveu depois dele.`
+}
+
+/**
+ * O lembrete com o HD desligado: diz o disco da pasta de backup ("E:"), quando a pasta
+ * é de um disco com letra; senão, fala do HD externo.
+ */
+export function backupUnavailableText(backupDir: string | null): string {
+  const drive = backupDir?.match(/^([a-z]:)/i)?.[1]?.toUpperCase()
+  return `A pasta de backup não está acessível. ${drive ? `Ligue o disco ${drive}` : 'Ligue o HD externo'} e tente de novo.`
 }
 
 /** A estrela de quatro pontas (como a do design), centrada em (x, y), com raio r. */

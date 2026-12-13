@@ -48,6 +48,7 @@ import {
 import {
   getSeedStoryRow,
   insertSeedStory,
+  latestSeedStoryBodySavedAt,
   setSeedStoryBook,
   updateSeedStoryDetails,
   updateSeedStoryText,
@@ -491,6 +492,11 @@ export function noteWritingDay(libraryDir: string, now = new Date()): void {
   } catch (error) {
     console.warn(`[inkbound] não foi possível marcar o dia de escrita: ${String(error)}`)
   }
+}
+
+/** Quando o texto de um conto foi salvo por último (ISO 8601), para o lembrete de backup. Nenhum: null. */
+export function latestSeedStorySavedAt(libraryDir: string): string | null {
+  return withLibrary(libraryDir, (db) => latestSeedStoryBodySavedAt(db))
 }
 
 /** A semana do Início: os últimos 7 dias, hoje no fim, cada um dizendo se ela escreveu. */

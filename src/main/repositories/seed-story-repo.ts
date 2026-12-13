@@ -24,6 +24,14 @@ export function getSeedStoryRow(db: DatabaseSync, seedId: string): SeedStoryRow 
   return row ?? null
 }
 
+/** Quando o texto de um conto foi salvo por último (ISO 8601). Nenhum conto com texto: null. */
+export function latestSeedStoryBodySavedAt(db: DatabaseSync): string | null {
+  const row = db.prepare('SELECT MAX(updated_at) AS at FROM seed_story WHERE body IS NOT NULL').get() as
+    | { at: string | null }
+    | undefined
+  return row?.at ?? null
+}
+
 /** Cria o conto vazio da seed ("Pegue essa quest"). Se já existe, não muda nada (nem a data). */
 export function insertSeedStory(db: DatabaseSync, seedId: string, now: Date): void {
   db.prepare(

@@ -90,6 +90,7 @@ import {
   updateBookInfo
 } from './services/library-service'
 import { checkBackupDir, createBackup } from './services/backup-service'
+import { findBackupReminder } from './services/backup-reminder'
 import { checkReadableCopyDir, saveReadableCopy } from './services/readable-copy-service'
 import { PDF_FONTS } from './pdf-fonts'
 import { bookAppearances } from './services/appearances'
@@ -317,9 +318,15 @@ export function registerIpcHandlers(context: IpcContext): void {
       status: 'ok',
       week: writingWeek(context.libraryDir),
       continueWriting: findContinueWriting(context.libraryDir),
-      quest: questOfTheDay(context)
+      quest: questOfTheDay(context),
+      backupReminder: findBackupReminder(context.libraryDir, context.settings) // nunca dá erro
     }))
   )
+
+  // "Agora não" no lembrete de backup: guarda o dia de hoje, e o lembrete volta amanhã.
+  ipcMain.handle('home:dismiss-backup-reminder', (): void => {
+    updateSettings(context, { backupReminderDismissedOn: localDateKey(new Date()) })
+  })
 
   ipcMain.handle('fragments:restore', (_event, id: unknown, deletedAt: unknown): RestoreFragmentResult =>
     failSafe('restaurar o fragmento', () => {
