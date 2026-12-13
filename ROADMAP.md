@@ -72,6 +72,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ2 | A ideia da quest não tem mais limite de letras: saíram o limite de 1.500 do V5 (na tela e na gravação) e o contador com a barrinha, no pergaminho da quest e no caderno ao lado do quadro; o aviso no quadro continua mostrando só as primeiras linhas da ideia |
 | AJ11 | "--" vira travessão (—) enquanto se escreve, em todos os textos: nos editores (manuscrito, Lado a lado, Brainstorm, conto da quest) e nos campos simples (ideia e título da quest, fragmentos, notas, comentários, fichas, eventos, títulos e buscas); Ctrl+Z desfaz a troca e devolve o "--", com o cursor depois dele; o Backspace apaga o travessão; "---" fica "—-"; por enquanto sem chave para desligar |
 | SAC | Montagem que o Smart App Control do Windows aceita: o Inkbound.exe sai sem nenhuma mudança, igual ao do Electron, que o Windows já conhece (saíram os fuses, o ícone gravado no .exe e a conferência do app.asar); o ícone vai ao lado, em resources\icon.ico, para o atalho, e a janela continua com o ícone dela. No lugar dos fuses, a guarda na abertura (debug-guard.ts): na versão instalada, aberto com --inspect…, --debug-port, --remote-debugging-port ou --remote-debugging-pipe (ou com o depurador do Node ligado), o app desliga o depurador, mostra o aviso e fecha antes de ler as configurações e os livros; o NODE_OPTIONS o próprio Electron já ignora na versão instalada. A pasta da versão instalada (D:\Inkbound\App) fica trancada: o dono é o grupo Administradores, só ele e o sistema gravam, e o usuário de todo dia só lê e executa (escrever e salvar livros não muda: eles ficam em D:\Inkbound\Livros); cada atualização roda scripts\atualizar-app.ps1 como administrador (o Windows pede o Sim), que guarda a versão de agora ao lado, copia a nova e tranca de novo |
+| AJ1 | O app aberto mais de uma vez, investigado: a trava de "uma instância só" segurou nos testes (5 aberturas em 0,16 s e o app ocupado por 15 s com um clique no meio), mas com o app ocupado e a janela ainda escondida (ela esperava a tela ficar pronta) um clique a mais fechava o app que estava abrindo e abria outro. Agora a janela aparece na hora, com a cor de fundo do tema, e uma janela à vista nunca é fechada por outro clique. Cada abertura e fechamento ganham uma linha em aberturas.log, na pasta de configurações do app (%APPDATA%\Inkbound): "abriu e ficou", "passou a vez" (o app já estava aberto), "outra abertura chegou" e "fechou", com a hora e o processo; guarda as últimas 200 linhas e nada dos livros |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -164,7 +165,10 @@ plano: cada um traz as decisões dele antes do código.
 
 1. O app abre mais de uma vez quando ela clica várias vezes no ícone. O código já pede a trava de
    "uma instância só" (main/index.ts), mas na prática não segurou: descobrir por quê. Duas janelas
-   podem gravar uma por cima da outra no mesmo livro.
+   podem gravar uma por cima da outra no mesmo livro. Investigado em 2026-12-13 (AJ1 no
+   Concluído): não deu para repetir duas janelas (a trava segurou com 5 cliques em 0,16 s e com o
+   app ocupado), mas apareceu um defeito vizinho, já corrigido, e as aberturas passaram a ser
+   anotadas. Fica aberto até ela ver de novo: aí o aberturas.log diz o que aconteceu.
 2. ~~A ideia da quest não pode ter limite de letras: tirar o limite de 1.500 do V5 (hoje ele impede
    salvar a quest dela de 1.918 letras).~~ Feito em 2026-12-12 (AJ2 no Concluído): saíram o limite
    e o contador.

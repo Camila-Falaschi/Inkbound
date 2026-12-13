@@ -9,6 +9,7 @@ import { refuseDebugLaunch } from './debug-guard'
 import { GrammarServer, realServerDeps } from './grammar/grammar-server'
 import { checkerPaths } from './grammar/language-tool'
 import { registerIpcHandlers } from './ipc'
+import { LAUNCH_LOG_NAME, LAUNCH_MESSAGES, noteLaunch, trimLaunchLog } from './launch-log'
 import { resolveLibraryDir } from './library-location'
 import { applySecurity } from './security'
 import { loadSettings } from './settings'
@@ -42,6 +43,10 @@ const refusedDebugLaunch = refuseDebugLaunch({
   exit: (code) => app.exit(code)
 })
 
+// Cada abertura e cada fechamento ganham uma linha em aberturas.log (ver launch-log.ts),
+// para descobrir o que aconteceu se o app parecer abrir mais de uma vez (ajuste AJ1).
+const launchLog = join(app.getPath('userData'), LAUNCH_LOG_NAME)
+
 // O Inkbound abre uma vez só. Se já estiver aberto, a segunda tentativa só traz
 // a janela existente para frente e se encerra. Isso evita duas janelas editando
 // o mesmo livro ao mesmo tempo, uma sobrescrevendo o trabalho da outra.
@@ -49,13 +54,20 @@ const refusedDebugLaunch = refuseDebugLaunch({
 if (refusedDebugLaunch) {
   // Nada a fazer: o app está fechando.
 } else if (!app.requestSingleInstanceLock()) {
+  noteLaunch(launchLog, LAUNCH_MESSAGES.passedOn)
   app.quit()
 } else {
+  noteLaunch(launchLog, LAUNCH_MESSAGES.stayed)
   app.on('second-instance', () => {
     const win = BrowserWindow.getAllWindows()[0]
+    noteLaunch(launchLog, win ? LAUNCH_MESSAGES.focused : LAUNCH_MESSAGES.beforeWindow)
     if (!win) return
     if (win.isMinimized()) win.restore()
     win.focus()
+  })
+  app.on('will-quit', () => {
+    noteLaunch(launchLog, LAUNCH_MESSAGES.closed)
+    trimLaunchLog(launchLog)
   })
   app.whenReady().then(start)
 }
@@ -98,7 +110,12 @@ function createWindow(): void {
     height: 860,
     minWidth: 960,
     minHeight: 600,
-    show: false, // só aparece quando a tela estiver pronta, sem piscar em branco
+    // A janela aparece na hora, com a cor de fundo do tema (sem piscar em branco), e a
+    // tela é desenhada logo depois. Antes ela esperava a tela ficar pronta escondida, e
+    // aí, com o app ocupado na abertura, um clique a mais no ícone podia fechar o app que
+    // estava abrindo: a trava de "uma instância só" do Electron fecha o app que parece
+    // travado e não tem janela à vista (ajuste AJ1).
+    show: true,
     backgroundColor: windowBackground(theme),
     title: 'Inkbound',
     // Ícone da janela e da barra de tarefas (gerado por "npm run icones").
@@ -120,8 +137,6 @@ function createWindow(): void {
       spellcheck: false
     }
   })
-
-  win.once('ready-to-show', () => win.show())
 
   // Antes de fechar, a tela salva o texto aberto (ver close-guard.ts).
   guardWindowClose(win)
