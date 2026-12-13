@@ -71,6 +71,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ12 | O Lado a lado com "Alinhar parágrafos" não fica mais realinhando a cada quadro (o app ficava lento até parecer travado, desde o D4): o alinhamento só roda de novo quando a altura de um parágrafo (ou das ilustrações em cima do texto) muda de verdade |
 | AJ2 | A ideia da quest não tem mais limite de letras: saíram o limite de 1.500 do V5 (na tela e na gravação) e o contador com a barrinha, no pergaminho da quest e no caderno ao lado do quadro; o aviso no quadro continua mostrando só as primeiras linhas da ideia |
 | AJ11 | "--" vira travessão (—) enquanto se escreve, em todos os textos: nos editores (manuscrito, Lado a lado, Brainstorm, conto da quest) e nos campos simples (ideia e título da quest, fragmentos, notas, comentários, fichas, eventos, títulos e buscas); Ctrl+Z desfaz a troca e devolve o "--", com o cursor depois dele; o Backspace apaga o travessão; "---" fica "—-"; por enquanto sem chave para desligar |
+| SAC | Montagem que o Smart App Control do Windows aceita: o Inkbound.exe sai sem nenhuma mudança, igual ao do Electron, que o Windows já conhece (saíram os fuses, o ícone gravado no .exe e a conferência do app.asar); o ícone vai ao lado, em resources\icon.ico, para o atalho, e a janela continua com o ícone dela. No lugar dos fuses, a guarda na abertura (debug-guard.ts): na versão instalada, aberto com --inspect…, --debug-port, --remote-debugging-port ou --remote-debugging-pipe (ou com o depurador do Node ligado), o app desliga o depurador, mostra o aviso e fecha antes de ler as configurações e os livros; o NODE_OPTIONS o próprio Electron já ignora na versão instalada. A pasta da versão instalada (D:\Inkbound\App) fica trancada: o dono é o grupo Administradores, só ele e o sistema gravam, e o usuário de todo dia só lê e executa (escrever e salvar livros não muda: eles ficam em D:\Inkbound\Livros); cada atualização roda scripts\atualizar-app.ps1 como administrador (o Windows pede o Sim), que guarda a versão de agora ao lado, copia a nova e tranca de novo |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -197,10 +198,14 @@ plano: cada um traz as decisões dele antes do código.
     Corrigido em 2026-12-09 (AJ12 no Concluído). Defeito do D4: a cada alinhamento o SplitView
     voltava a observar todos os parágrafos (ResizeObserver), e observar de novo sempre avisa o
     tamanho inicial, que pedia outro alinhamento: um ciclo a cada quadro, para sempre.
+13. Lembrete de backup no Início: hoje o app não avisa quando faz tempo que não tem backup (o
+    backup vai para o HD externo, que fica desligado). Mostrar no Início um aviso quando o último
+    backup estiver velho, com um botão para a tela Backup. Decidir com ela depois de quantos dias
+    o aviso aparece e o que ele diz. Anotado em 2026-12-13, na conversa sobre proteger os livros.
 
 Ordem sugerida: 1 primeiro (urgente: protege o trabalho dela; não se repetiu no app de teste, e
-ela vai observar de novo quando acontece); depois 10 (atrapalha a escrita todo dia), 3 e 4 (o
-quadro), 5, 6, 7, 8 e 9. Os urgentes 2, 11 e 12 já foram feitos.
+ela vai observar de novo quando acontece) e 13 (também protege o trabalho); depois 10 (atrapalha
+a escrita todo dia), 3 e 4 (o quadro), 5, 6, 7, 8 e 9. Os urgentes 2, 11 e 12 já foram feitos.
 
 ## Cópia legível no backup
 

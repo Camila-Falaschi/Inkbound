@@ -1,9 +1,11 @@
 import { existsSync } from 'node:fs'
+import { close as closeInspector, url as inspectorUrl } from 'node:inspector'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { app, BrowserWindow, Menu } from 'electron'
+import { app, BrowserWindow, dialog, Menu } from 'electron'
 import appIcon from '../../build/icon.ico?asset'
 import { guardWindowClose } from './close-guard'
+import { refuseDebugLaunch } from './debug-guard'
 import { GrammarServer, realServerDeps } from './grammar/grammar-server'
 import { checkerPaths } from './grammar/language-tool'
 import { registerIpcHandlers } from './ipc'
@@ -26,11 +28,27 @@ if (!app.isPackaged) {
   app.setPath('userData', join(app.getPath('appData'), 'Inkbound-dev'))
 }
 
+// Na versão instalada, o Inkbound não abre se for chamado com uma opção de depuração
+// (ver debug-guard.ts). Na versão instalada, é a primeira coisa que o app faz: vem antes
+// das configurações e dos livros. Quando recusa, o aviso já apareceu e o app.exit já
+// fechou o app.
+const refusedDebugLaunch = refuseDebugLaunch({
+  isPackaged: app.isPackaged,
+  argv: process.argv,
+  hasSwitch: (name) => app.commandLine.hasSwitch(name),
+  inspectorUrl: () => inspectorUrl(),
+  closeInspector: () => closeInspector(),
+  showErrorBox: (title, content) => dialog.showErrorBox(title, content),
+  exit: (code) => app.exit(code)
+})
+
 // O Inkbound abre uma vez só. Se já estiver aberto, a segunda tentativa só traz
 // a janela existente para frente e se encerra. Isso evita duas janelas editando
 // o mesmo livro ao mesmo tempo, uma sobrescrevendo o trabalho da outra.
 // (A versão de desenvolvimento e a instalada são contadas separadamente.)
-if (!app.requestSingleInstanceLock()) {
+if (refusedDebugLaunch) {
+  // Nada a fazer: o app está fechando.
+} else if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
   app.on('second-instance', () => {

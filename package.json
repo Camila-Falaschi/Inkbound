@@ -24,18 +24,16 @@
       "out/**/*",
       "package.json"
     ],
-    "electronFuses": {
-      "runAsNode": false,
-      "enableNodeOptionsEnvironmentVariable": false,
-      "enableNodeCliInspectArguments": false,
-      "enableEmbeddedAsarIntegrityValidation": true,
-      "onlyLoadAppFromAsar": true,
-      "enableCookieEncryption": true
-    },
+    "disableAsarIntegrity": true,
+    "extraResources": [
+      {
+        "from": "build/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
     "win": {
       "target": "dir",
-      "icon": "build/icon.ico",
-      "signAndEditExecutable": true
+      "signAndEditExecutable": false
     }
   },
   "devDependencies": {
