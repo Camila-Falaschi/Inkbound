@@ -119,7 +119,7 @@ export function SelectionActions({ editor, area }: SelectionActionsProps) {
     const text = fragmentTextFrom(editor.state.doc.textBetween(range.from, range.to, '\n', '\n'))
     clearSelection()
     const result: AddFragmentResult = await window.inkbound
-      .addFragment({ kind: 'phrase', text, source: '', meaning: '', moods: [] })
+      .addFragment({ kind: 'phrase', text, source: '', meaning: '' })
       .catch((error: unknown) => ({ status: 'failed', message: String(error) }))
     if (result.status === 'failed') {
       showToast(`Não foi possível guardar no Commonplace. ${result.message}`, { tone: 'error' })

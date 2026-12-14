@@ -3,15 +3,11 @@ import { existsSync } from 'node:fs'
 import type { DatabaseSync } from 'node:sqlite'
 import { DEFAULT_COVER_COLOR, LANGUAGES } from '../../shared/book'
 import {
-  cleanMoodList,
   FRAGMENT_KINDS,
-  MAX_MOOD_LENGTH,
-  MAX_PULL,
   SEED_SIZES,
   type Fragment,
   type FragmentInput,
   type LibraryCounts,
-  type MoodCount,
   type Seed,
   type SeedInput,
   type SeedStory,
@@ -32,13 +28,8 @@ import {
   markFragmentDeleted,
   markSeedDeleted,
   markSeedPromoted,
-  moodCounts,
-  moodId,
-  moodUses,
   seedOnBoard,
-  setFragmentMoods,
   setSeedFragments,
-  setSeedMoods,
   undeleteFragment,
   undeleteSeed,
   updateFragment,
@@ -85,12 +76,7 @@ export function getLibraryData(libraryDir: string, options: { safetyCopy?: boole
   const db = openLibraryFile(libraryDir)
   try {
     if (options.safetyCopy && existed && needsSafetyCopy(filePath)) createSafetyCopy(db, filePath, 'abertura')
-    return {
-      fragments: countFragments(db),
-      seeds: countSeedsOnBoard(db),
-      moods: moodsInUse(db),
-      moodSuggestions: moodSuggestions(db)
-    }
+    return { fragments: countFragments(db), seeds: countSeedsOnBoard(db) }
   } finally {
     db.close()
   }
@@ -122,23 +108,19 @@ export function listCommonplace(libraryDir: string): Fragment[] {
 export function addFragment(libraryDir: string, input: unknown, now = new Date()): Fragment {
   const fragment = { id: randomUUID(), ...asFragmentInput(input) }
   return withLibrary(libraryDir, (db) => {
-    // Transação: o fragmento e os humores dele são gravados juntos, ou nada é.
-    transaction(db, () => {
-      insertFragment(db, fragment, now)
-      saveMoods(db, fragment.id, fragment.moods, now)
-    })
+    insertFragment(db, fragment, now)
     return readBack(db, fragment.id)
   })
 }
 
-/** Muda um fragmento (texto, tipo, fonte, significado, humores) e devolve como ficou gravado. */
+/**
+ * Muda um fragmento (texto, tipo, fonte, significado) e devolve como ficou gravado.
+ * Os humores de antes (ajuste 4) ficam no arquivo como estavam.
+ */
 export function editFragment(libraryDir: string, id: unknown, input: unknown, now = new Date()): Fragment {
   const fragment = { id: asId(id, 'fragmento'), ...asFragmentInput(input) }
   return withLibrary(libraryDir, (db) => {
-    transaction(db, () => {
-      if (!updateFragment(db, fragment, now)) throw new LibraryDataError(NOT_FOUND)
-      saveMoods(db, fragment.id, fragment.moods, now)
-    })
+    if (!updateFragment(db, fragment, now)) throw new LibraryDataError(NOT_FOUND)
     return readBack(db, fragment.id)
   })
 }
@@ -169,25 +151,6 @@ export function restoreFragment(libraryDir: string, id: unknown, deletedAt: unkn
 
 const NOT_FOUND = 'Fragmento não encontrado no Commonplace (talvez já tenha sido excluído).'
 
-// Liga o fragmento aos humores da lista (que já vem arrumada), criando os que ainda não existem.
-function saveMoods(db: DatabaseSync, fragmentId: string, moods: readonly string[], now: Date): void {
-  setFragmentMoods(db, fragmentId, moods.map((name) => moodId(db, name, now)))
-}
-
-// Sugestões do campo de humor: os humores de fragmentos e de seeds do quadro, os mais
-// usados primeiro (empate em ordem alfabética do português).
-function moodSuggestions(db: DatabaseSync): string[] {
-  return moodUses(db)
-    .sort((a, b) => b.uses - a.uses || a.name.localeCompare(b.name, 'pt-BR'))
-    .map((mood) => mood.name)
-}
-
-// Humores em uso, os mais usados primeiro; empate em ordem alfabética do português
-// (o ORDER BY do SQLite poria "ânimo" depois de "zelo").
-function moodsInUse(db: DatabaseSync): MoodCount[] {
-  return moodCounts(db).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'))
-}
-
 // Lê de volta o que acabou de ser gravado: a tela recebe exatamente o que está no banco.
 function readBack(db: DatabaseSync, id: string): Fragment {
   const saved = getFragment(db, id)
@@ -216,21 +179,8 @@ function asFragmentInput(input: unknown): FragmentInput {
     kind,
     text,
     source: kind === 'quote' ? asTrimmedString(raw['source']) : '',
-    meaning: kind === 'word' ? asTrimmedString(raw['meaning']) : '',
-    moods: asMoodList(raw['moods'])
+    meaning: kind === 'word' ? asTrimmedString(raw['meaning']) : ''
   }
-}
-
-// Os humores: cada nome arrumado (minúsculas, um espaço só), sem vazios nem repetidos.
-// A tela já não deixa passar de MAX_MOOD_LENGTH; aqui é a garantia.
-function asMoodList(value: unknown): string[] {
-  const names = Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
-  const moods = cleanMoodList(names)
-  const tooLong = moods.find((mood) => mood.length > MAX_MOOD_LENGTH)
-  if (tooLong) {
-    throw new LibraryDataError(`O humor “${tooLong}” é longo demais: use até ${MAX_MOOD_LENGTH} letras.`)
-  }
-  return moods
 }
 
 function asTrimmedString(value: unknown): string {
@@ -241,7 +191,7 @@ function asTrimmedString(value: unknown): string {
 // Stories Board: o quadro de quests
 // ---------------------------------------------------------------------------
 
-/** As seeds do quadro: as que mais puxam primeiro; no mesmo pull, as mais novas primeiro. */
+/** As seeds do quadro, pelo número: a Nº 01 primeiro (as novas entram no fim). */
 export function listSeedBoard(libraryDir: string): Seed[] {
   return withLibrary(libraryDir, (db) => listSeedsOnBoard(db))
 }
@@ -250,22 +200,25 @@ export function listSeedBoard(libraryDir: string): Seed[] {
 export function addSeed(libraryDir: string, input: unknown, now = new Date()): Seed {
   const seed = { id: randomUUID(), ...asSeedInput(input) }
   return withLibrary(libraryDir, (db) => {
-    // Transação: a seed, os humores e os fragmentos anexados são gravados juntos, ou nada é.
+    // Transação: a seed e os fragmentos anexados são gravados juntos, ou nada é.
     transaction(db, () => {
       insertSeed(db, seed, now)
-      saveSeedLinks(db, seed, now)
+      saveSeedFragments(db, seed)
     })
     return readBackSeed(db, seed.id)
   })
 }
 
-/** Muda uma seed do quadro (ideia, título, tamanho, pull, humores, fragmentos) e devolve como ficou gravada. */
+/**
+ * Muda uma seed do quadro (ideia, título, tamanho, fragmentos) e devolve como ficou
+ * gravada. O pull e os humores de antes (ajuste 4) ficam no arquivo como estavam.
+ */
 export function editSeed(libraryDir: string, id: unknown, input: unknown, now = new Date()): Seed {
   const seed = { id: asId(id, 'quest'), ...asSeedInput(input) }
   return withLibrary(libraryDir, (db) => {
     transaction(db, () => {
       if (!updateSeed(db, seed, now)) throw new LibraryDataError(SEED_NOT_FOUND)
-      saveSeedLinks(db, seed, now)
+      saveSeedFragments(db, seed)
     })
     return readBackSeed(db, seed.id)
   })
@@ -294,10 +247,9 @@ export function restoreSeed(libraryDir: string, id: unknown, deletedAt: unknown,
 
 const SEED_NOT_FOUND = 'Quest não encontrada no quadro (talvez já tenha sido excluída).'
 
-// Liga a seed aos humores (criando os novos) e aos fragmentos anexados. Um fragmento
-// que não existe mais (ou foi para a lixeira enquanto o formulário estava aberto) é recusado.
-function saveSeedLinks(db: DatabaseSync, seed: SeedInput & { id: string }, now: Date): void {
-  setSeedMoods(db, seed.id, seed.moods.map((name) => moodId(db, name, now)))
+// Liga a seed aos fragmentos anexados. Um fragmento que não existe mais (ou foi para a
+// lixeira enquanto o formulário estava aberto) é recusado.
+function saveSeedFragments(db: DatabaseSync, seed: SeedInput & { id: string }): void {
   const found = activeFragmentIds(db, seed.fragmentIds)
   if (found.size !== seed.fragmentIds.length) {
     throw new LibraryDataError('Um dos fragmentos anexados não está mais no Commonplace.')
@@ -313,8 +265,7 @@ function readBackSeed(db: DatabaseSync, id: string): Seed {
 
 // Confere o que veio da tela: a ideia é obrigatória (sem os espaços das pontas) e
 // pode ter o tamanho que for (o limite de 1.500 letras do V5 saiu em 2026-12-12);
-// o título é opcional; o tamanho é um dos quatro ou vazio ("ainda não sei");
-// o pull vai de 1 a 3; os humores passam pela mesma arrumação dos fragmentos.
+// o título é opcional; o tamanho é um dos quatro ou vazio ("ainda não sei").
 function asSeedInput(input: unknown): SeedInput {
   const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
   const premise = asTrimmedString(raw['premise'])
@@ -326,17 +277,12 @@ function asSeedInput(input: unknown): SeedInput {
     if (!size) throw new LibraryDataError('Pedido inválido: tamanho de quest desconhecido.')
   }
 
-  const pull = raw['pull']
-  if (typeof pull !== 'number' || !Number.isInteger(pull) || pull < 1 || pull > MAX_PULL) {
-    throw new LibraryDataError(`Pedido inválido: o pull vai de 1 a ${MAX_PULL}.`)
-  }
-
   // Fragmentos anexados: só ids (textos), sem repetir; se vier outra coisa, nenhum.
   const fragmentIds = Array.isArray(raw['fragmentIds'])
     ? [...new Set(raw['fragmentIds'].filter((id): id is string => typeof id === 'string' && id !== ''))]
     : []
 
-  return { title: asTrimmedString(raw['title']), premise, size, pull, moods: asMoodList(raw['moods']), fragmentIds }
+  return { title: asTrimmedString(raw['title']), premise, size, fragmentIds }
 }
 
 // ---------------------------------------------------------------------------

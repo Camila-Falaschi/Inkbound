@@ -3,25 +3,21 @@ import { SEED_SIZES, type SeedFragment, type SeedInput, type SeedSize } from '..
 import { Button } from '../../components/Button'
 import { CloseIcon } from '../../components/icons'
 import { isSaveKey } from '../../lib/keyboard'
-import { MoodField, withPendingMood } from '../library/MoodField'
 import { FragmentPicker } from './FragmentPicker'
 import { SIZE_LABELS } from './labels'
 import { SEALS } from './notice'
-import { PullPicker } from './Pull'
 import styles from './SeedForm.module.css'
 
 // Formulário de uma quest, num pergaminho com moldura dourada ao lado do quadro
 // (design: StorySeeds.dc.html, "Pin a new quest"). Campos: a ideia (obrigatória, do
 // tamanho que for: sem limite nem contador desde 2026-12-12), o título (opcional), o
-// tamanho pela cor do selo (ou "Ainda não sei"), o pull nas bolinhas, os humores e os
-// fragmentos anexados (com × para desanexar e a busca para anexar).
+// tamanho pela cor do selo (ou "Ainda não sei") e os fragmentos anexados (com × para
+// desanexar e a busca para anexar). O pull e os humores saíram no ajuste 4 (2026-12-14).
 // Enter salva (Shift+Enter quebra a linha da ideia); Esc, × ou Cancelar descarta.
 // Clicar fora não fecha: nada se perde sem querer (como nos fragmentos).
 
-/** Seed nova: sem tamanho ("ainda não sei"), pull médio, sem humores nem fragmentos. */
-export const EMPTY_SEED: SeedInput = { title: '', premise: '', size: null, pull: 2, moods: [], fragmentIds: [] }
-
-type SeedDraft = SeedInput & { moodText: string }
+/** Seed nova: sem tamanho ("ainda não sei") e sem fragmentos. */
+export const EMPTY_SEED: SeedInput = { title: '', premise: '', size: null, fragmentIds: [] }
 
 interface SeedFormProps {
   /** As duas linhas do alto: "UM AVISO NOVO" / "Pregar uma quest nova". */
@@ -38,7 +34,7 @@ interface SeedFormProps {
 }
 
 export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onSave, onCancel }: SeedFormProps) {
-  const [draft, setDraft] = useState<SeedDraft>({ ...initial, moodText: '' })
+  const [draft, setDraft] = useState<SeedInput>(initial)
   // Os fragmentos anexados, com o texto (para a lista). Os ids vão para a seed ao salvar.
   const [fragments, setFragments] = useState<SeedFragment[]>(attached)
   const [saving, setSaving] = useState(false)
@@ -54,19 +50,14 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
     field.setSelectionRange(field.value.length, field.value.length)
   }, [])
 
-  function update(changes: Partial<SeedDraft>) {
+  function update(changes: Partial<SeedInput>) {
     setDraft((previous) => ({ ...previous, ...changes }))
   }
 
   async function save() {
     if (saving || empty) return
     setSaving(true)
-    const { moodText, ...input } = draft
-    const saved = await onSave({
-      ...input,
-      moods: withPendingMood({ moods: input.moods, moodText }),
-      fragmentIds: fragments.map((fragment) => fragment.id)
-    })
+    const saved = await onSave({ ...draft, fragmentIds: fragments.map((fragment) => fragment.id) })
     if (!saved) setSaving(false) // deu certo: quem chamou fecha o formulário
   }
 
@@ -133,8 +124,6 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
       </div>
 
       <SizePicker size={draft.size} onChange={(size) => update({ size })} />
-      <PullPicker pull={draft.pull} onChange={(pull) => update({ pull })} labelClassName={styles.label} />
-      <MoodField draft={draft} onChange={update} onSave={() => void save()} labelClassName={styles.label} />
       <FragmentPicker
         attached={fragments}
         onChange={setFragments}

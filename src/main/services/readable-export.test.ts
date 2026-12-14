@@ -491,16 +491,13 @@ describe('backup: a cópia legível ("Para ler")', () => {
       kind: 'quote',
       text: 'A esperança é a coisa com penas.',
       source: 'Emily Dickinson',
-      meaning: '',
-      moods: ['esperança']
+      meaning: ''
     })
-    addFragment(libraryDir, { kind: 'word', text: 'petricor', source: '', meaning: 'cheiro de chuva', moods: [] })
+    addFragment(libraryDir, { kind: 'word', text: 'petricor', source: '', meaning: 'cheiro de chuva' })
     const seed = addSeed(libraryDir, {
       title: '',
       premise: 'Um faroleiro recebe cartas endereçadas ao mar.',
       size: 'short',
-      pull: 3,
-      moods: ['mar'],
       fragmentIds: [quote.id]
     })
     openSeedStory(libraryDir, seed.id)
@@ -514,7 +511,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
       'Stories Board e Commonplace',
       'Stories Board',
       'Nº 01 · Um faroleiro recebe cartas endereçadas ao mar.',
-      'Conto · pull forte · humores: mar',
+      'Conto',
       'Um faroleiro recebe cartas endereçadas ao mar.',
       'Fragmentos anexados:',
       '- A esperança é a coisa com penas. — Emily Dickinson',
@@ -524,14 +521,14 @@ describe('backup: a cópia legível ("Para ler")', () => {
       // Os mais novos primeiro.
       'Palavra',
       'petricor — cheiro de chuva',
-      'Citação · humores: esperança',
+      'Citação',
       'A esperança é a coisa com penas. — Emily Dickinson'
     ])
   })
 
   it('quadro e Commonplace vazios também ganham o .txt, dizendo que estão vazios', async () => {
     created(createBook(libraryDir, info))
-    addFragment(libraryDir, { kind: 'phrase', text: 'Só uma frase.', source: '', meaning: '', moods: [] })
+    addFragment(libraryDir, { kind: 'phrase', text: 'Só uma frase.', source: '', meaning: '' })
 
     const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
 

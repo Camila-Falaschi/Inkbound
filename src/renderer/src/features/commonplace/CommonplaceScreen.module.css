@@ -32,54 +32,6 @@
   color: var(--color-bg);
 }
 
-/* Fileira HUMORES, logo abaixo dos tipos: etiquetas menores, com a contagem ao lado. */
-.moods {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: -10px; /* fica junto da linha dos tipos */
-}
-
-.moodsLabel {
-  margin-right: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-label);
-}
-
-.mood {
-  height: 26px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 13px;
-  background: transparent;
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-.mood:hover {
-  background: var(--color-hover);
-}
-
-/* Humor escolhido: dourado, como o item ativo da navegação. */
-.mood[aria-pressed='true'] {
-  border-color: var(--color-gold);
-  background: var(--color-nav-active);
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.moodCount {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-}
-
 /* Mural em grade: até 3 colunas de pelo menos 240 px; os papéis seguem em linhas,
    da esquerda para a direita (os mais novos no alto).
    O design usa colunas do CSS ("columns"), mas lá um cartão que cresce (selecionado,

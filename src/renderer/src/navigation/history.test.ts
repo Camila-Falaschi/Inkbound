@@ -60,8 +60,8 @@ describe('historyReducer', () => {
   })
 
   it('trocar pela tela de baixo só volta para ela (sem duas entradas iguais seguidas)', () => {
-    const wall = { name: 'commonplace', mood: 'mar' } as const
-    const reading = { name: 'commonplace-reading', mood: 'mar' } as const
+    const wall = { name: 'commonplace', kind: 'quote' } as const
+    const reading = { name: 'commonplace-reading', kind: 'quote' } as const
     let history = historyReducer(initialHistory(library), { type: 'navigate', route: wall })
     history = historyReducer(history, { type: 'navigate', route: reading })
     history = historyReducer(history, { type: 'replace', route: wall })

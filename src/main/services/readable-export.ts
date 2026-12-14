@@ -5,7 +5,6 @@ import type { Book, Language } from '../../shared/book'
 import {
   fragmentLine,
   FRAGMENT_KIND_LABELS,
-  pullLabel,
   questNumberLabel,
   SEED_SIZE_LABELS,
   seedName
@@ -240,13 +239,8 @@ export function exportLibraryText(db: DatabaseSync): string {
   for (const seed of seeds) {
     // "Nº 03 · O Mapa Mentiroso": o número da quest, como no aviso do quadro.
     blocks.push({ text: `${questNumberLabel(seed.number)} · ${seedName(seed)}`, heading: true })
-    // "Conto · pull forte · humores: mar, saudade"
-    const about = [
-      seed.size ? SEED_SIZE_LABELS[seed.size] : 'Tamanho ainda não decidido',
-      `pull ${pullLabel(seed.pull)}`,
-      ...(seed.moods.length > 0 ? [`humores: ${seed.moods.join(', ')}`] : [])
-    ]
-    blocks.push({ text: about.join(' · ') })
+    // "Conto" (o tamanho)
+    blocks.push({ text: seed.size ? SEED_SIZE_LABELS[seed.size] : 'Tamanho ainda não decidido' })
     if (seed.premise.trim()) blocks.push({ text: seed.premise.trim() })
     if (seed.fragments.length > 0) {
       blocks.push({ text: ['Fragmentos anexados:', ...seed.fragments.map((f) => `- ${fragmentLine(f)}`)].join('\n') })
@@ -258,9 +252,8 @@ export function exportLibraryText(db: DatabaseSync): string {
   const fragments = listFragments(db)
   if (fragments.length === 0) blocks.push({ text: 'Ainda não há fragmentos.' })
   for (const fragment of fragments) {
-    // "Citação · humores: esperança" e, embaixo, "A esperança… — Emily Dickinson"
-    const about = [FRAGMENT_KIND_LABELS[fragment.kind], ...(fragment.moods.length > 0 ? [`humores: ${fragment.moods.join(', ')}`] : [])]
-    blocks.push({ text: `${about.join(' · ')}\n${fragmentLine(fragment)}` })
+    // "Citação" e, embaixo, "A esperança… — Emily Dickinson"
+    blocks.push({ text: `${FRAGMENT_KIND_LABELS[fragment.kind]}\n${fragmentLine(fragment)}` })
   }
 
   return joinBlocks(blocks)

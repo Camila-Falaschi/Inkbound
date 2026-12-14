@@ -17,12 +17,6 @@
   gap: 10px;
 }
 
-.sortNote {
-  align-self: flex-end;
-  font-size: 12.5px;
-  color: var(--color-text-secondary);
-}
-
 /* O quadro à esquerda e o caderno (ou o pergaminho) à direita, com 340 px.
    Numa janela estreita, o caderno vai para baixo do quadro. */
 .layout {
@@ -98,7 +92,7 @@
   fill: var(--board-corner);
 }
 
-/* Os avisos em grade (pelo menos 200 px cada), na ordem do pull. */
+/* Os avisos em grade (pelo menos 200 px cada), na ordem do número. */
 .notices {
   position: relative;
   display: grid;

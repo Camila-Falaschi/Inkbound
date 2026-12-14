@@ -108,7 +108,7 @@ function CurrentScreen() {
         </AppShell>
       )
     case 'commonplace': {
-      const filters = { kind: route.kind ?? null, mood: route.mood ?? null }
+      const filters = { kind: route.kind ?? null }
       return (
         <AppShell title="Commonplace" sidebar={<Rail />}>
           <LibraryDataScreen
@@ -126,7 +126,7 @@ function CurrentScreen() {
       return (
         <AppShell title="Commonplace — leitura" sidebar={null}>
           <CommonplaceReadingScreen
-            filters={{ kind: route.kind ?? null, mood: route.mood ?? null }}
+            filters={{ kind: route.kind ?? null }}
             startId={route.fragmentId ?? null}
           />
         </AppShell>

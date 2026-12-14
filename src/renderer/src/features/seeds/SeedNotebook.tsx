@@ -3,14 +3,13 @@ import { Button } from '../../components/Button'
 import { SparkleIcon, TrashIcon } from '../../components/icons'
 import { formatNumber, formatSince, plural } from '../../lib/format'
 import { fragmentLine } from '../commonplace/fragmentLine'
-import { pullLabel, questNumberLabel, SIZE_LABELS } from './labels'
-import { PullDots } from './Pull'
+import { questNumberLabel, SIZE_LABELS } from './labels'
 import styles from './SeedNotebook.module.css'
 
 // O caderno ao lado do quadro (design: QuestBoard.dc.html, "a notebook page"): uma
 // folha quadriculada presa com um clipe, com tudo da quest escolhida: a faixa dourada
-// com o número e o tamanho, a ideia inteira, o pull, os
-// humores e os fragmentos anexados. Embaixo, o carimbo ("pronta" ou "aceita") e
+// com o número e o tamanho, a ideia inteira e os
+// fragmentos anexados. Embaixo, o carimbo ("pronta" ou "aceita") e
 // "Pegue essa quest" (ou "Continuar o conto"); depois, Editar e Excluir.
 
 interface SeedNotebookProps {
@@ -37,32 +36,6 @@ export function SeedNotebook({ seed, onTakeQuest, onEdit, onTrash }: SeedNoteboo
 
       {seed.title && <p className={styles.title}>{seed.title}</p>}
       <p className={styles.premise}>{seed.premise}</p>
-
-      <div className={styles.facts}>
-        <section className={styles.fact} aria-label="Pull">
-          <span className={styles.label} aria-hidden="true">
-            Pull
-          </span>
-          <span className={styles.pull}>
-            <PullDots pull={seed.pull} />
-            {pullLabel(seed.pull)}
-          </span>
-        </section>
-        {seed.moods.length > 0 && (
-          <section className={styles.fact} aria-label="Humores">
-            <span className={styles.label} aria-hidden="true">
-              Humores
-            </span>
-            <span className={styles.moods}>
-              {seed.moods.map((mood) => (
-                <span key={mood} className={styles.mood}>
-                  {mood}
-                </span>
-              ))}
-            </span>
-          </section>
-        )}
-      </div>
 
       {seed.fragments.length > 0 && (
         <section className={styles.fragments} aria-label="Fragmentos desta quest">

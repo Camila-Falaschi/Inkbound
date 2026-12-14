@@ -73,11 +73,6 @@ export function questNumberLabel(number: number): string {
   return `Nº ${String(number).padStart(2, '0')}`
 }
 
-/** O pull em palavras (para quem usa leitor de tela, ao lado das bolinhas e na cópia legível). */
-export function pullLabel(pull: number): string {
-  return pull >= 3 ? 'forte' : pull === 2 ? 'médio' : 'leve'
-}
-
 /**
  * Um fragmento numa linha de texto: a palavra com o significado, a citação com a fonte
  * ("petricor — cheiro de chuva", "A esperança… — Emily Dickinson"); os outros, só o texto.

@@ -116,7 +116,7 @@ describe('quando ela escreveu por último (na biblioteca de verdade)', () => {
 
   it('os contos do quadro contam', () => {
     write(book('O Último Dragão'), daysAgo(5))
-    const seed = addSeed(libraryDir, { title: '', premise: 'A carta.', size: 'short', pull: 2, moods: [], fragmentIds: [] })
+    const seed = addSeed(libraryDir, { title: '', premise: 'A carta.', size: 'short', fragmentIds: [] })
     openSeedStory(libraryDir, seed.id, new Date(daysAgo(4)))
     saveSeedStoryText(libraryDir, seed.id, doc('A primeira carta chegou.'), new Date(daysAgo(3)))
     expect(latestWritingAt(libraryDir)).toBe(daysAgo(3))

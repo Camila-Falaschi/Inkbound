@@ -74,9 +74,8 @@
   display: flex;
 }
 
-/* O campo extra (Fonte, Significado) e os humores ocupam o espaço que sobra na linha. */
-.row > input,
-.moodSlot {
+/* O campo extra (Fonte, Significado) ocupa o espaço que sobra na linha. */
+.row > input {
   flex: 1 1 200px;
   min-width: 0;
 }

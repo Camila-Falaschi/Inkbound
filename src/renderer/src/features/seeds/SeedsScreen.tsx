@@ -18,8 +18,8 @@ import { useSeeds, type SeedListState } from './useSeeds'
 import styles from './SeedsScreen.module.css'
 
 // Stories Board (V5, design: QuestBoard.dc.html e StorySeeds.dc.html): um quadro de
-// veludo azul-marinho com moldura dourada, com os avisos pregados, os que mais puxam
-// primeiro. Não é um kanban: não há colunas nem estados.
+// veludo azul-marinho com moldura dourada, com os avisos pregados na ordem do número
+// (a Nº 01 primeiro; as novas entram no fim). Não é um kanban: não há colunas nem estados.
 // Na interface cada papel é uma "quest"; no código e no banco continua "seed".
 //
 // Ao lado do quadro fica o caderno da quest escolhida (SeedNotebook): clicar num aviso
@@ -30,10 +30,9 @@ import styles from './SeedsScreen.module.css'
 // seed tenha um conto com texto.
 //
 // "Guardar como quest" (no Commonplace) chega aqui com o id do fragmento na rota: o
-// formulário de seed nova abre com a ideia igual ao texto do fragmento, os humores
-// dele e ele anexado.
+// formulário de seed nova abre com a ideia igual ao texto do fragmento e ele anexado.
 //
-// "Sortear uma quest": escolhe um aviso (mais chance para quem puxa mais, ver draw.ts);
+// "Sortear uma quest": escolhe um aviso (todos com a mesma chance, ver draw.ts);
 // o quadro rola até ele, que fica escolhido e dá uma balançadinha.
 
 /** O formulário de seed nova: os dados iniciais e o texto dos fragmentos já anexados. */
@@ -158,11 +157,11 @@ function showDrawn(id: string) {
 }
 
 // A seed nova a partir de um fragmento: a ideia é o texto dele (a palavra com o
-// significado, a citação com a fonte), com os humores dele e ele anexado.
+// significado, a citação com a fonte), com ele anexado.
 function newSeedFrom(fragment: Fragment): NewSeed {
   const { id, kind, text, source, meaning } = fragment
   return {
-    input: { ...EMPTY_SEED, premise: fragmentLine(fragment), moods: fragment.moods, fragmentIds: [id] },
+    input: { ...EMPTY_SEED, premise: fragmentLine(fragment), fragmentIds: [id] },
     attached: [{ id, kind, text, source, meaning }]
   }
 }
@@ -210,9 +209,9 @@ function SeedBoard(props: SeedBoardProps) {
       showToast(`Não foi possível pregar a quest.${result.message}`, { tone: 'error' })
       return false
     }
-    // Lê o quadro de novo: a seed nova entra no lugar do pull dela, já escolhida.
+    // Lê o quadro de novo: a seed nova entra no fim, já escolhida.
     await load()
-    void reload() // atualiza a contagem do trilho e as sugestões de humor
+    void reload() // atualiza a contagem do trilho
     onNewSeedChange(null)
     onSelect(result.seed.id)
     revealNotice(result.seed.id, true)
@@ -227,8 +226,7 @@ function SeedBoard(props: SeedBoardProps) {
       showToast(`Não foi possível salvar. ${result.message}`, { tone: 'error' })
       return false
     }
-    await load() // o pull pode ter mudado: o aviso vai para o lugar novo
-    void reload() // os humores podem ter mudado (sugestões)
+    await load() // o texto do aviso pode ter mudado
     onEditingChange(null)
     revealNotice(id, true)
     return true
@@ -295,7 +293,7 @@ function SeedBoard(props: SeedBoardProps) {
   }
 
   // O Desfazer pode ser clicado depois de sair do quadro (o aviso continua na tela).
-  // Lê o quadro de novo: a seed volta ao lugar do pull dela, escolhida e com o foco
+  // Lê o quadro de novo: a seed volta ao lugar dela (pelo número), escolhida e com o foco
   // (fora do quadro não há aviso para focar, e nada acontece).
   async function restore(id: string, deletedAt: string) {
     const result = await window.inkbound
@@ -351,8 +349,6 @@ function SeedBoard(props: SeedBoardProps) {
           title: editing.title,
           premise: editing.premise,
           size: editing.size,
-          pull: editing.pull,
-          moods: editing.moods,
           fragmentIds: editing.fragments.map((fragment) => fragment.id)
         }}
         attached={editing.fragments}
@@ -374,7 +370,6 @@ function SeedBoard(props: SeedBoardProps) {
 
   return (
     <div className={styles.area}>
-      {seeds.length > 1 && <p className={styles.sortNote}>Ordenadas pelo pull: as que mais puxam vêm primeiro.</p>}
       <div className={panel ? styles.layout : `${styles.layout} ${styles.boardOnly}`}>
         <div className={styles.board}>
           <BoardCorner className={styles.cornerTopLeft} />

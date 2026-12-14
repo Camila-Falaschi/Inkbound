@@ -22,10 +22,10 @@ export type Route =
   // O conto de uma seed ("Pegue essa quest"): ocupa a janela toda, sem sidebar.
   | { name: 'seed-story'; seedId: string }
   // Commonplace. Os filtros ficam na rota (assim a leitura usa os mesmos do mural):
-  // kind = só um tipo (sem = Tudo); mood = só um humor (fileira HUMORES do mural).
-  | { name: 'commonplace'; kind?: FragmentKind; mood?: string }
+  // kind = só um tipo (sem = Tudo).
+  | { name: 'commonplace'; kind?: FragmentKind }
   // Leitura: um fragmento por vez, com os filtros do mural. fragmentId: por onde começar.
-  | { name: 'commonplace-reading'; kind?: FragmentKind; mood?: string; fragmentId?: string }
+  | { name: 'commonplace-reading'; kind?: FragmentKind; fragmentId?: string }
   | BookRoute
 
 // Um livro aberto. "view" é a área do livro.

@@ -90,7 +90,7 @@ describe('saveReadableCopy: um livro (Visão geral)', () => {
   it('só aquele livro: os outros e o Stories Board ficam de fora', async () => {
     const folderName = bookWith('O Último Dragão', 'Texto.')
     bookWith('Moonfall', 'Outro texto.')
-    addSeed(libraryDir, { title: '', premise: 'Uma ideia.', size: 'short', pull: 2, moods: [], fragmentIds: [] })
+    addSeed(libraryDir, { title: '', premise: 'Uma ideia.', size: 'short', fragmentIds: [] })
 
     const report = await saveReadableCopy(libraryDir, targetDir, TEST_PDF_FONTS, folderName, now)
 
@@ -120,7 +120,7 @@ describe('saveReadableCopy: todos os livros (cartão do backup)', () => {
   it('cria "Inkbound para ler <data>" com uma pasta por livro e o Stories Board e Commonplace', async () => {
     bookWith('O Último Dragão', 'O quarto estava em silêncio.')
     bookWith('Moonfall', 'The moon fell.')
-    addSeed(libraryDir, { title: '', premise: 'Um faroleiro recebe cartas.', size: 'short', pull: 2, moods: [], fragmentIds: [] })
+    addSeed(libraryDir, { title: '', premise: 'Um faroleiro recebe cartas.', size: 'short', fragmentIds: [] })
 
     const report = await saveReadableCopy(libraryDir, targetDir, TEST_PDF_FONTS, null, now)
 

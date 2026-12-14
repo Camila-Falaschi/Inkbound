@@ -1,4 +1,9 @@
 // Tipos do banco da biblioteca (Stories Board e Commonplace), usados pelos dois lados.
+//
+// Ajuste 4 (2026-12-14): o pull das quests e os humores (das quests e dos fragmentos)
+// saíram do app. Os dados de antes continuam guardados no arquivo da biblioteca (a
+// coluna seed.pull e as tabelas mood, fragment_mood e seed_mood), só não são mais
+// lidos nem mudados: se um dia voltarem, voltam como estavam.
 
 import type { Language } from './book'
 import type { RichTextDoc } from './rich-text'
@@ -9,19 +14,6 @@ export interface LibraryCounts {
   fragments: number
   /** Seeds no quadro (fora da lixeira e ainda não promovidas a livro). */
   seeds: number
-  /** Humores em uso (com pelo menos um fragmento fora da lixeira), os mais usados primeiro. */
-  moods: MoodCount[]
-  /**
-   * Sugestões do campo de humor: os humores em uso em fragmentos OU em seeds do quadro,
-   * os mais usados primeiro. (A seção HUMORES usa "moods", só dos fragmentos: ela filtra o mural.)
-   */
-  moodSuggestions: string[]
-}
-
-/** Um humor e quantos fragmentos o usam. */
-export interface MoodCount {
-  name: string
-  count: number
 }
 
 /** Resposta ao abrir o banco da biblioteca. */
@@ -53,8 +45,6 @@ export interface Fragment {
   source: string
   /** O que a palavra quer dizer. Vazio nos outros tipos. */
   meaning: string
-  /** Humores, na ordem em que foram escritos ("melancolia", "mar"). */
-  moods: string[]
   createdAt: string
   updatedAt: string
 }
@@ -65,27 +55,6 @@ export interface FragmentInput {
   text: string
   source: string
   meaning: string
-  moods: string[]
-}
-
-// --- Humores --------------------------------------------------------------------------
-
-/** Tamanho máximo do nome de um humor. */
-export const MAX_MOOD_LENGTH = 40
-
-/**
- * Arruma o nome de um humor: sem espaços nas pontas, um espaço só entre as
- * palavras e tudo em minúsculas ("  Mar  Aberto " → "mar aberto").
- * Assim "Mar" e "mar" são sempre o mesmo humor.
- */
-export function normalizeMoodName(name: string): string {
-  return name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR')
-}
-
-/** Arruma uma lista de humores: cada nome arrumado, sem vazios e sem repetidos (fica o primeiro). */
-export function cleanMoodList(names: readonly string[]): string[] {
-  const cleaned = names.map(normalizeMoodName).filter((name) => name !== '')
-  return [...new Set(cleaned)]
 }
 
 /** Resposta ao pedido da lista de fragmentos (mais novos primeiro). */
@@ -113,9 +82,6 @@ export const SEED_SIZES = ['flash', 'short', 'novella', 'book'] as const
 
 export type SeedSize = (typeof SEED_SIZES)[number]
 
-/** O pull vai de 1 (puxa pouco) a 3 (puxa muito): o quanto a ideia puxa você. */
-export const MAX_PULL = 3
-
 /** Um fragmento anexado a uma seed: o suficiente para mostrar o texto dele. */
 export interface SeedFragment {
   id: string
@@ -136,9 +102,6 @@ export interface Seed {
   premise: string
   /** null = ainda não sei. */
   size: SeedSize | null
-  /** De 1 a 3. */
-  pull: number
-  moods: string[]
   /** Fragmentos anexados (fora da lixeira), na ordem em que foram anexados. */
   fragments: SeedFragment[]
   /** O conto, se a quest já foi aceita ("Pegue essa quest"); null = ainda não. */
@@ -159,13 +122,11 @@ export interface SeedInput {
   title: string
   premise: string
   size: SeedSize | null
-  pull: number
-  moods: string[]
   /** Os fragmentos anexados, na ordem. */
   fragmentIds: string[]
 }
 
-/** Resposta ao pedido do quadro (as que mais puxam primeiro). */
+/** Resposta ao pedido do quadro (pelo número: a Nº 01 primeiro). */
 export type SeedListResult = { status: 'ok'; seeds: Seed[] } | { status: 'failed'; message: string }
 
 /** Resposta ao criar uma seed. */

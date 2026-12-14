@@ -93,11 +93,6 @@
   margin: 0;
 }
 
-.pull {
-  display: flex;
-  padding-top: 5px;
-}
-
 /* Sem as bolinhas e o recuo que o navegador põe nas listas: cada fragmento é um cartão. */
 .fragments ul {
   display: flex;

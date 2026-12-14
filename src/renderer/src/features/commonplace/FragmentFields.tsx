@@ -1,23 +1,11 @@
 import { FRAGMENT_KINDS, type FragmentInput, type FragmentKind } from '../../../../shared/library-data'
-import { withPendingMood } from '../library/MoodField'
 import { KIND_LABELS } from './kinds'
 import styles from './FragmentFields.module.css'
 
 // Peças comuns ao campo do topo (FragmentCapture) e à edição no cartão (FragmentEditor):
 // a escolha do tipo e o campo extra (Fonte na citação, Significado na palavra).
-// Assim os dois formulários funcionam do mesmo jeito. (Os humores ficam em
-// library/MoodField, porque as seeds usam o mesmo campo.)
-
-/**
- * O que está no formulário: os dados do fragmento e, em moodText, o humor que
- * está sendo digitado e ainda não virou etiqueta.
- */
-export type FragmentDraft = FragmentInput & { moodText: string }
-
-/** O que vai para o processo principal. O humor que ficou digitado entra junto (não se perde). */
-export function draftToInput({ moodText, ...input }: FragmentDraft): FragmentInput {
-  return { ...input, moods: withPendingMood({ moods: input.moods, moodText }) }
-}
+// Assim os dois formulários funcionam do mesmo jeito. (Os humores saíram no ajuste 4,
+// em 2026-12-14.)
 
 /** Texto de exemplo do campo principal, de acordo com o tipo. */
 export const PLACEHOLDERS: Record<FragmentKind, string> = {
@@ -27,8 +15,8 @@ export const PLACEHOLDERS: Record<FragmentKind, string> = {
   music: 'Descreva a música…'
 }
 
-/** Formulário vazio: Frase, sem texto e sem humores. */
-export const EMPTY_DRAFT: FragmentDraft = { kind: 'phrase', text: '', source: '', meaning: '', moods: [], moodText: '' }
+/** Formulário vazio: Frase, sem texto. */
+export const EMPTY_DRAFT: FragmentInput = { kind: 'phrase', text: '', source: '', meaning: '' }
 
 /** Os quatro tipos, como botões: Frase · Citação · Palavra · Música. */
 export function KindPicker({ kind, onChange }: { kind: FragmentKind; onChange(kind: FragmentKind): void }) {

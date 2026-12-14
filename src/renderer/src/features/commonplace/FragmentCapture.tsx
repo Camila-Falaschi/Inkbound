@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
-import type { AddFragmentResult, Fragment, FragmentKind } from '../../../../shared/library-data'
+import type { AddFragmentResult, Fragment, FragmentInput, FragmentKind } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { isSaveKey } from '../../lib/keyboard'
-import { MoodField } from '../library/MoodField'
-import { draftToInput, EMPTY_DRAFT, ExtraField, KindPicker, PLACEHOLDERS, type FragmentDraft } from './FragmentFields'
+import { EMPTY_DRAFT, ExtraField, KindPicker, PLACEHOLDERS } from './FragmentFields'
 import styles from './FragmentCapture.module.css'
 
 // Campo do topo do mural, para escrever um fragmento e guardar (design: Commonplace.dc.html).
@@ -15,12 +14,12 @@ import styles from './FragmentCapture.module.css'
 
 export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void }) {
   const showToast = useToast()
-  const [draft, setDraft] = useState<FragmentDraft>(EMPTY_DRAFT)
+  const [draft, setDraft] = useState<FragmentInput>(EMPTY_DRAFT)
   const [saving, setSaving] = useState(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const empty = draft.text.trim() === ''
 
-  function update(changes: Partial<FragmentDraft>) {
+  function update(changes: Partial<FragmentInput>) {
     setDraft((previous) => ({ ...previous, ...changes }))
   }
 
@@ -28,7 +27,7 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
     if (saving || empty) return
     setSaving(true)
     const result: AddFragmentResult = await window.inkbound
-      .addFragment(draftToInput(draft))
+      .addFragment(draft)
       .catch((error: unknown) => ({ status: 'failed', message: String(error) }))
     setSaving(false)
     if (result.status === 'failed') {
@@ -78,9 +77,6 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
           <ExtraField draft={draft} onChange={update} onKeyDown={saveOnEnter} />
         </div>
         <div className={styles.row}>
-          <div className={styles.moodSlot}>
-            <MoodField draft={draft} onChange={update} onSave={() => void save()} />
-          </div>
           <span className={styles.hint}>Enter guarda · Shift+Enter quebra a linha</span>
           <Button onClick={() => void save()} disabled={saving || empty}>
             {saving ? 'Guardando…' : 'Guardar'}

@@ -5,12 +5,11 @@ import { WAX_SEAL_PATH } from '../../components/waxSeal'
 import { formatNumber, plural } from '../../lib/format'
 import { questNumberLabel, seedName, SIZE_LABELS } from './labels'
 import { fastenerFor, SEALS, type Fastener } from './notice'
-import { PullDots } from './Pull'
 import styles from './SeedPaper.module.css'
 
 // Um aviso pregado no quadro de veludo (V5, design: QuestBoard.dc.html): papel creme,
 // um pouco torto, preso por um alfinete (dourado ou prateado), uma fita ou um clipe;
-// o selo de cera na cor do tamanho; a etiqueta "Nº 07" e as bolinhas do pull; a
+// o selo de cera na cor do tamanho; a etiqueta "Nº 07"; a
 // ideia (com título, o título em negrito e a ideia embaixo, menor) e o tamanho.
 // A inclinação e o prendedor vêm do id: cada aviso fica sempre igual.
 //
@@ -61,7 +60,6 @@ export function SeedPaper({ seed, selected, onSelect, onKeyDown }: SeedPaperProp
 
       <span className={styles.top}>
         <span className={styles.number}>{questNumberLabel(seed.number)}</span>
-        <PullDots pull={seed.pull} />
       </span>
       {seed.title && <span className={styles.title}>{seed.title}</span>}
       <span className={seed.title ? styles.premiseSmall : styles.premise}>{seed.premise}</span>

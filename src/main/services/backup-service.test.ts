@@ -128,10 +128,10 @@ describe('createBackup', () => {
 
   it('cópia em Markdown: cada conto com texto vira um arquivo em Contos (nomes repetidos ganham "(2)")', async () => {
     const story = (text: string) => ({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] })
-    const seedIdea = (premise: string, title = '', pull = 2) => ({ title, premise, size: 'short', pull, moods: [], fragmentIds: [] })
+    const seedIdea = (premise: string, title = '') => ({ title, premise, size: 'short', fragmentIds: [] })
 
-    // Pull 3: vem primeiro no quadro (e no backup), então fica com o nome sem "(2)".
-    const titled = addSeed(libraryDir, seedIdea('Um faroleiro recebe cartas endereçadas ao mar.', '', 3))
+    // A Nº 01: vem primeiro no quadro (e no backup), então fica com o nome sem "(2)".
+    const titled = addSeed(libraryDir, seedIdea('Um faroleiro recebe cartas endereçadas ao mar.'))
     openSeedStory(libraryDir, titled.id)
     saveSeedStoryText(libraryDir, titled.id, story('A primeira carta chegou numa terça.'))
     saveSeedStoryDetails(libraryDir, titled.id, { title: 'O Faroleiro', language: 'pt-BR' })

@@ -1,7 +1,7 @@
 /*
   Aviso pregado no quadro de veludo (design: QuestBoard.dc.html). O papel é creme com
   tinta marrom nos dois temas; por isso as cores de texto do app são trocadas aqui
-  dentro (as bolinhas do pull, por exemplo, usam --color-text).
+  dentro.
 */
 .notice {
   --color-text: var(--notice-ink);
@@ -133,7 +133,7 @@
   stroke-width: 1.5;
 }
 
-/* Etiqueta "Nº 07" (com a ponta recortada) e as bolinhas do pull. */
+/* Etiqueta "Nº 07" (com a ponta recortada). */
 .top {
   display: flex;
   align-items: center;

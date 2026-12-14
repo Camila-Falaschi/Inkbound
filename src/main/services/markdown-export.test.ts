@@ -171,7 +171,7 @@ describe('exportSeedStoriesMarkdown', () => {
     await removeTempDir(join(dir, '..'))
   })
 
-  const seedIdea = (premise: string, title = '') => ({ title, premise, size: 'short', pull: 2, moods: [], fragmentIds: [] })
+  const seedIdea = (premise: string, title = '') => ({ title, premise, size: 'short', fragmentIds: [] })
 
   function storiesNow() {
     const db = openLibraryFile(dir)

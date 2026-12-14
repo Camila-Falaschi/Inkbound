@@ -130,10 +130,10 @@ function Reading({ filters, startId }: CommonplaceReadingScreenProps) {
 }
 
 // O papel com o fragmento: tipo em maiúsculas, o texto grande e, embaixo,
-// fonte (citação), humores e data. A palavra vem com o significado embaixo.
+// fonte (citação) e data. A palavra vem com o significado embaixo.
 function ReadingPaper({ fragment }: { fragment: Fragment }) {
   const source = fragment.kind === 'quote' ? fragment.source : ''
-  const meta = [source, ...fragment.moods, formatDayMonth(fragment.createdAt)]
+  const meta = [source, formatDayMonth(fragment.createdAt)]
     .filter((part) => part !== '')
     .join(' · ')
 

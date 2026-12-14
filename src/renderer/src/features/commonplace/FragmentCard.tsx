@@ -60,7 +60,7 @@ export function FragmentCard({ fragment, hidden, onEdit, onTrash, onPinAsSeed }:
         <>
           <FragmentBody fragment={fragment} />
           <footer className={styles.meta}>
-            <span>{[KIND_LABELS[fragment.kind], ...fragment.moods].join(' · ')}</span>
+            <span>{KIND_LABELS[fragment.kind]}</span>
             <time dateTime={fragment.createdAt}>{formatDayMonth(fragment.createdAt)}</time>
           </footer>
           <div className={styles.actions}>

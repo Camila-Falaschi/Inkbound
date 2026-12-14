@@ -53,7 +53,7 @@ export function FragmentOfTheDay() {
         type="button"
         className={styles.text}
         title="Abrir na leitura"
-        onClick={() => navigate(readingRoute({ kind: null, mood: null }, fragment.id))}
+        onClick={() => navigate(readingRoute({ kind: null }, fragment.id))}
       >
         {fragmentLine(fragment)}
       </button>

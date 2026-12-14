@@ -2,14 +2,13 @@ import type { Seed, SeedStory } from '../../../../shared/library-data'
 import { formatSince } from '../../lib/format'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { fragmentLine } from '../commonplace/fragmentLine'
-import { pullLabel, questNumberLabel, SIZE_LABELS } from './labels'
-import { PullDots } from './Pull'
+import { questNumberLabel, SIZE_LABELS } from './labels'
 import { tiltFor } from './SeedPaper'
 import styles from './SeedPanel.module.css'
 
 // A seed ao lado do conto (design: SeedTaken.dc.html, coluna da esquerda): quando a
 // quest foi aceita, a ideia num papelzinho (com a mesma inclinação do papel no
-// quadro), o tamanho, o pull e os fragmentos anexados. Só para consultar: para mudar
+// quadro), o tamanho e os fragmentos anexados. Só para consultar: para mudar
 // a seed, "Editar" no quadro. Embaixo, "Promover a livro" (quem cuida é o StoryScreen).
 
 interface SeedPanelProps {
@@ -45,12 +44,6 @@ export function SeedPanel({ seed, story, onPromote, promoting }: SeedPanelProps)
         <div>
           <dt>Tamanho</dt>
           <dd>{seed.size ? SIZE_LABELS[seed.size] : 'Ainda não sei'}</dd>
-        </div>
-        <div>
-          <dt>Pull</dt>
-          <dd className={styles.pull} title={`Pull ${pullLabel(seed.pull)}`}>
-            <PullDots pull={seed.pull} />
-          </dd>
         </div>
       </dl>
 
