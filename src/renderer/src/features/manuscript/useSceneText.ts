@@ -25,6 +25,14 @@ import { useStructure } from './StructureProvider'
 const IDLE_SAVE_MS = 2_000
 const MAX_WAIT_MS = 10_000
 
+// Ajuste 10: nas telas com barras presas no alto (a de cima, 48 px, e a de formatação,
+// uns 54 px), elas cobrem o começo da área que rola. Quando o cursor sobe e chega a esta
+// distância do alto, a folha rola e deixa o cursor um pouco abaixo das barras, em vez de
+// ele sumir embaixo delas. Embaixo, fica como antes (o padrão do editor: 0 e 5 px).
+const BARS_SPACE = 110
+const SCROLL_THRESHOLD = { top: BARS_SPACE, bottom: 0, left: 0, right: 0 }
+const SCROLL_MARGIN = { top: BARS_SPACE + 24, bottom: 5, left: 5, right: 5 }
+
 // O que o editor sabe fazer fica em extensions.ts.
 
 // ---------------------------------------------------------------------------
@@ -104,7 +112,8 @@ export function useTextEditor({ sceneId, language, initialDoc, label, className,
     lang: language,
     label,
     className,
-    extensions
+    extensions,
+    barsAbove: true
   })
 }
 
@@ -126,6 +135,11 @@ interface AutosaveEditorOptions {
    * vida do editor. O texto gravado já deve ter sido conferido com ele (fitsSchema).
    */
   extensions?: AnyExtension[]
+  /**
+   * Se a área que rola tem barras presas no alto, por cima do texto (o manuscrito e o
+   * Brainstorm em tela cheia): o cursor para de subir antes de chegar embaixo delas.
+   */
+  barsAbove?: boolean
 }
 
 /**
@@ -140,7 +154,8 @@ export function useAutosaveEditor({
   lang,
   label,
   className,
-  extensions = EXTENSIONS
+  extensions = EXTENSIONS,
+  barsAbove = false
 }: AutosaveEditorOptions): {
   editor: Editor
   status: SaveStatus
@@ -174,7 +189,10 @@ export function useAutosaveEditor({
     // (ver em-dash-extension.ts, que não depende destas regras).
     enableInputRules: false,
     enablePasteRules: false,
-    editorProps: { attributes: { class: className, lang, 'aria-label': label } },
+    editorProps: {
+      attributes: { class: className, lang, 'aria-label': label },
+      ...(barsAbove ? { scrollThreshold: SCROLL_THRESHOLD, scrollMargin: SCROLL_MARGIN } : {})
+    },
     onUpdate: ({ editor: current }) => {
       pending.current = current.state.doc
       setStatus('unsaved')

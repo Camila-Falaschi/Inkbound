@@ -7,6 +7,17 @@
   flex-direction: column;
 }
 
+/* Ajuste 10: a barra de cima fica presa no alto e o título de cada coluna logo abaixo
+   dela (48 px); as folhas rolam por baixo (a rolagem é a da área principal). O fundo é
+   o da tela, para o texto não aparecer por trás. A barra de cima fica um pouco acima dos
+   títulos, para o menu "Revisar" abrir por cima deles. O aviso abaixo rola e some. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--color-bg);
+}
+
 /* "Duas versões independentes…" */
 .notice {
   padding: 0 16px 14px;
@@ -31,6 +42,10 @@
 }
 
 .columnHeader {
+  position: sticky;
+  top: 48px;
+  z-index: 5;
+  background: var(--color-bg);
   display: flex;
   align-items: center;
   justify-content: space-between;

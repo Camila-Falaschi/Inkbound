@@ -8,6 +8,18 @@
   flex-direction: column;
 }
 
+/* Ajuste 10: a barra de cima e a de formatação ficam presas no alto, e só a folha
+   rola por baixo delas (a rolagem é a da área principal). O fundo é o da tela, para
+   o texto não aparecer por trás. As duas ficam acima das peças da folha (a barrinha
+   da seleção tem z-index 3), e a de cima um pouco mais, para o que abre dela passar
+   por cima da de formatação. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--color-bg);
+}
+
 /* Embaixo da barra de cima: a barra de formatação e a folha. */
 .textArea {
   flex: 1;
@@ -15,10 +27,15 @@
   flex-direction: column;
 }
 
+/* Presa logo abaixo da barra de cima, que tem 48 px. */
 .toolbarRow {
+  position: sticky;
+  top: 48px;
+  z-index: 5;
   display: flex;
   justify-content: center;
   padding: 2px 16px 14px;
+  background: var(--color-bg);
 }
 
 .paperArea {
@@ -70,6 +87,12 @@
   grid-row: 2;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* Aqui quem rola é a coluna da folha, e a barra de cima fica fora dela: a de formatação
+   se prende no alto da coluna. */
+.screen[data-beside] .toolbarRow {
+  top: 0;
 }
 
 /* Margens menores, para a folha caber na coluna (como no design). */

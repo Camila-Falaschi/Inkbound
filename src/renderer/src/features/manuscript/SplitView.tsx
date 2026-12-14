@@ -128,6 +128,7 @@ export function SplitView({ path }: { path: StructureNode[] }) {
     <div className={styles.screen}>
       {/* "Brainstorm" e "Commonplace" aqui trocam o lado a lado pela folha do idioma atual, com o painel ao lado. */}
       <TopBar
+        className={styles.bar}
         path={path}
         tools={
           <>

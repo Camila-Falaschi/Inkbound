@@ -53,9 +53,9 @@ export function TopBar({ path, tools, right, className, languageTabs = true }: T
 }
 
 /** A mesma barra de cima, só com um título à esquerda (ex.: "Brainstorm"), sem abas de idioma. */
-export function SimpleTopBar({ title, right }: { title: string; right?: React.ReactNode }) {
+export function SimpleTopBar({ title, right, className }: { title: string; right?: React.ReactNode; className?: string }) {
   return (
-    <div className={styles.topBar}>
+    <div className={className ? `${styles.topBar} ${className}` : styles.topBar}>
       <span className={styles.breadcrumb}>
         <span className={styles.here}>{title}</span>
       </span>

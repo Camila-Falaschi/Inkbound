@@ -7,10 +7,25 @@
   flex-direction: column;
 }
 
+/* Ajuste 10, como no manuscrito: a barra de cima e a de formatação ficam presas no
+   alto, e só a folha rola por baixo delas. O fundo é o da tela, para o texto não
+   aparecer por trás; as duas ficam acima das peças da folha (as ações da seleção têm
+   z-index 2). A de formatação fica logo abaixo da de cima, que tem 48 px. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--color-bg);
+}
+
 .toolbarRow {
+  position: sticky;
+  top: 48px;
+  z-index: 5;
   display: flex;
   justify-content: center;
   padding: 2px 16px 14px;
+  background: var(--color-bg);
 }
 
 .paperArea {

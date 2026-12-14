@@ -56,7 +56,8 @@ function BrainstormEditor({ initialDoc, lang, writeAtEnd }: BrainstormEditorProp
     lang,
     label: 'Texto do Brainstorm',
     className: proseClass,
-    extensions
+    extensions,
+    barsAbove: true // as barras presas no alto (ajuste 10)
   })
   useBadgesFollowStructure(editor)
 
@@ -73,6 +74,7 @@ function BrainstormEditor({ initialDoc, lang, writeAtEnd }: BrainstormEditorProp
   return (
     <div className={styles.screen}>
       <SimpleTopBar
+        className={styles.bar}
         title="Brainstorm"
         right={
           <>

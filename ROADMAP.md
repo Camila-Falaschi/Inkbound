@@ -74,6 +74,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | SAC | Montagem que o Smart App Control do Windows aceita: o Inkbound.exe sai sem nenhuma mudança, igual ao do Electron, que o Windows já conhece (saíram os fuses, o ícone gravado no .exe e a conferência do app.asar); o ícone vai ao lado, em resources\icon.ico, para o atalho, e a janela continua com o ícone dela. No lugar dos fuses, a guarda na abertura (debug-guard.ts): na versão instalada, aberto com --inspect…, --debug-port, --remote-debugging-port ou --remote-debugging-pipe (ou com o depurador do Node ligado), o app desliga o depurador, mostra o aviso e fecha antes de ler as configurações e os livros; o NODE_OPTIONS o próprio Electron já ignora na versão instalada. A pasta da versão instalada (D:\Inkbound\App) fica trancada: o dono é o grupo Administradores, só ele e o sistema gravam, e o usuário de todo dia só lê e executa (escrever e salvar livros não muda: eles ficam em D:\Inkbound\Livros); cada atualização roda scripts\atualizar-app.ps1 como administrador (o Windows pede o Sim), que guarda a versão de agora ao lado, copia a nova e tranca de novo |
 | AJ1 | O app aberto mais de uma vez, investigado: a trava de "uma instância só" segurou nos testes (5 aberturas em 0,16 s e o app ocupado por 15 s com um clique no meio), mas com o app ocupado e a janela ainda escondida (ela esperava a tela ficar pronta) um clique a mais fechava o app que estava abrindo e abria outro. Agora a janela aparece na hora, com a cor de fundo do tema, e uma janela à vista nunca é fechada por outro clique. Cada abertura e fechamento ganham uma linha em aberturas.log, na pasta de configurações do app (%APPDATA%\Inkbound): "abriu e ficou", "passou a vez" (o app já estava aberto), "outra abertura chegou" e "fechou", com a hora e o processo; guarda as últimas 200 linhas e nada dos livros |
 | AJ13 | Lembrete de backup no Início: um cartão de papel abaixo do "Continuar escrevendo" quando o último backup tem 7 dias ou mais (dias do calendário) e algum texto foi salvo depois dele, em qualquer livro (os Arquivados também) ou conto de quest: "Seu último backup foi há 9 dias, e você escreveu depois dele."; sem backup nenhum, "Seus livros ainda não têm backup.". "Fazer backup agora" faz o backup ali mesmo, pelo mesmo caminho da tela Backup (na primeira vez pede a pasta; no fim, o aviso "Backup concluído" e o cartão some); com o HD desligado, o cartão fica e diz qual disco ligar ("Ligue o disco E: e tente de novo."). "Agora não" esconde até o dia seguinte (o dia fica nas configurações). Um problema ao ver os livros não impede o Início de abrir: o lembrete só não aparece |
+| AJ10 | As barras do alto ficam presas enquanto o texto rola por baixo: no manuscrito, a barra de cima (caminho, idiomas, Brainstorm, Commonplace, Personagens, palavras, Salvo, foco e histórico) e, logo abaixo, a de formatação, também no modo foco e com um painel ao lado (ali a de cima já ficava parada e agora a de formatação se prende no alto da coluna da folha); no Lado a lado, a barra de cima (com Revisar e Alinhar parágrafos) e o título de cada coluna (idioma, sugestões, palavras e Salvo), enquanto o aviso "Duas versões independentes…" rola e some; no Brainstorm em tela cheia, como no manuscrito (o conto da quest já tinha as barras paradas). As barras têm o fundo da tela, para o texto não aparecer por trás. Ao subir com o cursor, a folha rola antes de ele chegar embaixo das barras |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -188,10 +189,12 @@ plano: cada um traz as decisões dele antes do código.
 9. Desenho novo: o arco em cima da capa dos livros fica estranho (pensar outro, talvez com a opção
    de escolher os enfeites da capa) e as nuvens do Início também (pensar outro desenho). Trazer
    opções desenhadas para ela escolher.
-10. No manuscrito, a barra de cima (idiomas, Brainstorm, Commonplace, Personagens, Alinhar
+10. ~~No manuscrito, a barra de cima (idiomas, Brainstorm, Commonplace, Personagens, Alinhar
     parágrafos) e a barra de formatação rolam junto com o texto: no fim de um capítulo longo é
     preciso subir tudo para usá-las. Devem ficar fixas no alto; no Lado a lado, também os títulos
-    das colunas (idioma, sugestões, palavras, Salvo). Anotado em 2026-12-09.
+    das colunas (idioma, sugestões, palavras, Salvo).~~ Anotado em 2026-12-09; feito em 2026-12-14
+    (AJ10 no Concluído). Decidido com ela: vale também no modo foco e no Brainstorm em tela
+    cheia; o aviso "Duas versões independentes…" do Lado a lado continua rolando.
 11. ~~URGENTE para ela: o travessão. Dois hífens seguidos ("--") viram "—" enquanto ela escreve,
     como no design de dezembro (Configurações › Editor), e Ctrl+Z desfaz a troca.~~ Feito em
     2026-12-12 (AJ11 no Concluído). Decidido com ela: vale em todos os textos (por enquanto sem
@@ -209,9 +212,8 @@ plano: cada um traz as decisões dele antes do código.
     backup nenhum, sempre); o backup é feito no próprio cartão, sem ir para a tela Backup; "Agora
     não" esconde até o dia seguinte.
 
-Ordem sugerida: 10 (atrapalha a escrita todo dia), 3 e 4 (o quadro), 5, 6, 7, 8 e 9. O 1 fica
-aberto até ela ver de novo (o aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12 e o 13
-já foram feitos.
+Ordem sugerida: 3 e 4 (o quadro), 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
+aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13 e o 10 já foram feitos.
 
 ## Cópia legível no backup
 
