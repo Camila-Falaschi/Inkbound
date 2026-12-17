@@ -162,10 +162,12 @@
   outline: none;
 }
 
-.premise::placeholder {
+.premise::placeholder,
+.title::placeholder {
   color: var(--color-text-secondary);
 }
 
+/* O título e a inspiração: uma linha cada. */
 .title {
   height: 34px;
   padding: 0 10px;

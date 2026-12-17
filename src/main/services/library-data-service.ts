@@ -210,8 +210,8 @@ export function addSeed(libraryDir: string, input: unknown, now = new Date()): S
 }
 
 /**
- * Muda uma seed do quadro (ideia, título, tamanho, fragmentos) e devolve como ficou
- * gravada. O pull e os humores de antes (ajuste 4) ficam no arquivo como estavam.
+ * Muda uma seed do quadro (ideia, título, inspiração, tamanho, fragmentos) e devolve como
+ * ficou gravada. Os humores de antes (ajuste 4) ficam no arquivo como estavam.
  */
 export function editSeed(libraryDir: string, id: unknown, input: unknown, now = new Date()): Seed {
   const seed = { id: asId(id, 'quest'), ...asSeedInput(input) }
@@ -265,7 +265,7 @@ function readBackSeed(db: DatabaseSync, id: string): Seed {
 
 // Confere o que veio da tela: a ideia é obrigatória (sem os espaços das pontas) e
 // pode ter o tamanho que for (o limite de 1.500 letras do V5 saiu em 2026-12-12);
-// o título é opcional; o tamanho é um dos quatro ou vazio ("ainda não sei").
+// o título e a inspiração são opcionais; o tamanho é um dos quatro ou vazio ("ainda não sei").
 function asSeedInput(input: unknown): SeedInput {
   const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
   const premise = asTrimmedString(raw['premise'])
@@ -282,7 +282,13 @@ function asSeedInput(input: unknown): SeedInput {
     ? [...new Set(raw['fragmentIds'].filter((id): id is string => typeof id === 'string' && id !== ''))]
     : []
 
-  return { title: asTrimmedString(raw['title']), premise, size, fragmentIds }
+  return {
+    title: asTrimmedString(raw['title']),
+    premise,
+    inspiration: asTrimmedString(raw['inspiration']),
+    size,
+    fragmentIds
+  }
 }
 
 // ---------------------------------------------------------------------------

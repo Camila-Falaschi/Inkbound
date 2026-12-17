@@ -203,8 +203,8 @@ describe('exportSeedStoriesMarkdown', () => {
     ])
   })
 
-  it('título, a ideia em itálico e o texto, com a formatação; contos vazios ficam de fora', () => {
-    const seed = addSeed(dir, seedIdea('Um *faroleiro* e o mar.'))
+  it('título, a ideia e a inspiração em itálico e o texto, com a formatação; contos vazios ficam de fora', () => {
+    const seed = addSeed(dir, { ...seedIdea('Um *faroleiro* e o mar.'), inspiration: 'Holocene — Bon Iver' })
     openSeedStory(dir, seed.id)
     saveSeedStoryText(dir, seed.id, doc(paragraph(text('A primeira '), text('carta', 'bold'), text(' chegou.'))))
     saveSeedStoryDetails(dir, seed.id, { title: 'O Faroleiro', language: 'pt-BR' })
@@ -213,7 +213,8 @@ describe('exportSeedStoriesMarkdown', () => {
     expect(storiesNow()).toEqual([
       {
         name: 'O Faroleiro',
-        content: '# O Faroleiro\n\n*Ideia: Um \\*faroleiro\\* e o mar.*\n\nA primeira **carta** chegou.\n'
+        content:
+          '# O Faroleiro\n\n*Ideia: Um \\*faroleiro\\* e o mar.*\n\n*Inspiração: Holocene — Bon Iver*\n\nA primeira **carta** chegou.\n'
       }
     ])
   })

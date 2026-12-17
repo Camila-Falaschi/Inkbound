@@ -14,14 +14,15 @@ export { promotedBookTitle, UNTITLED_BOOK } from '../../shared/labels'
 //   O texto do conto, com a formatação.
 // O Manuscrito começa vazio, como em todo livro.
 
-/** O texto do Brainstorm do livro novo: as notas da seed (ideia e fragmentos) e depois o conto. */
+/** O texto do Brainstorm do livro novo: as notas da seed (ideia, inspiração e fragmentos) e depois o conto. */
 export function brainstormFromSeed(
-  seed: Pick<Seed, 'title' | 'premise' | 'fragments'>,
+  seed: Pick<Seed, 'title' | 'premise' | 'inspiration' | 'fragments'>,
   story: Pick<SeedStory, 'doc'> | null
 ): RichTextDoc {
   const premise = seed.premise.replace(/\s+/g, ' ').trim()
   const notes = [
     note(seed.title ? `Ideia (${seed.title}): ${premise}` : `Ideia: ${premise}`),
+    ...(seed.inspiration ? [note(`Inspiração: ${seed.inspiration}`)] : []),
     ...seed.fragments.map((fragment) => note(`Fragmento: ${fragmentLine(fragment)}`))
   ]
   // Os parágrafos do conto, sem os vazios (um conto que ainda não tem texto só traz as notas).

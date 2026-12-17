@@ -11,14 +11,15 @@ import styles from './SeedForm.module.css'
 // Formulário de uma quest, num pergaminho com moldura dourada: ao lado do quadro, para
 // pregar uma quest nova, e na tela da quest, para editar (desde o ajuste 3)
 // (design: StorySeeds.dc.html, "Pin a new quest"). Campos: a ideia (obrigatória, do
-// tamanho que for: sem limite nem contador desde 2026-12-12), o título (opcional), o
+// tamanho que for: sem limite nem contador desde 2026-12-12), o título (opcional), a
+// inspiração (opcional, desde 2026-12-17: o que deu a ideia, como a música que tocava), o
 // tamanho pela cor do selo (ou "Ainda não sei") e os fragmentos anexados (com × para
 // desanexar e a busca para anexar). O pull e os humores saíram no ajuste 4 (2026-12-14).
 // Enter salva (Shift+Enter quebra a linha da ideia); Esc, × ou Cancelar descarta.
 // Clicar fora não fecha: nada se perde sem querer (como nos fragmentos).
 
-/** Seed nova: sem tamanho ("ainda não sei") e sem fragmentos. */
-export const EMPTY_SEED: SeedInput = { title: '', premise: '', size: null, fragmentIds: [] }
+/** Seed nova: sem tamanho ("ainda não sei"), sem inspiração e sem fragmentos. */
+export const EMPTY_SEED: SeedInput = { title: '', premise: '', inspiration: '', size: null, fragmentIds: [] }
 
 interface SeedFormProps {
   /** As duas linhas do alto: "UM AVISO NOVO" / "Pregar uma quest nova". */
@@ -120,6 +121,20 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
           className={styles.title}
           value={draft.title}
           onChange={(event) => update({ title: event.target.value })}
+          onKeyDown={saveOnEnter}
+        />
+      </div>
+
+      <div className={styles.field}>
+        <label htmlFor={`${ids}-inspiration`} className={styles.label}>
+          Inspiração <span className={styles.optional}>(opcional)</span>
+        </label>
+        <input
+          id={`${ids}-inspiration`}
+          className={styles.title}
+          value={draft.inspiration}
+          placeholder="A música que tocava, a cena que você viu…"
+          onChange={(event) => update({ inspiration: event.target.value })}
           onKeyDown={saveOnEnter}
         />
       </div>

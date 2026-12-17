@@ -176,6 +176,7 @@ function Reading({ seedId }: { seedId: string }) {
               initial={{
                 title: seed.title,
                 premise: seed.premise,
+                inspiration: seed.inspiration,
                 size: seed.size,
                 fragmentIds: seed.fragments.map((fragment) => fragment.id)
               }}

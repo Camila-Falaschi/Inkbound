@@ -242,6 +242,7 @@ export function exportLibraryText(db: DatabaseSync): string {
     // "Conto" (o tamanho)
     blocks.push({ text: seed.size ? SEED_SIZE_LABELS[seed.size] : 'Tamanho ainda não decidido' })
     if (seed.premise.trim()) blocks.push({ text: seed.premise.trim() })
+    if (seed.inspiration) blocks.push({ text: `Inspiração: ${seed.inspiration}` })
     if (seed.fragments.length > 0) {
       blocks.push({ text: ['Fragmentos anexados:', ...seed.fragments.map((f) => `- ${fragmentLine(f)}`)].join('\n') })
     }

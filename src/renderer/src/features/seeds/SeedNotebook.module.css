@@ -88,6 +88,23 @@
   overflow-wrap: anywhere;
 }
 
+/* A inspiração: o rótulo pequeno e o texto em itálico, mais discreto que a ideia. */
+.inspiration {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inspiration p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
 .fragments {
   display: flex;
   flex-direction: column;

@@ -72,13 +72,13 @@ describe('banco da biblioteca', () => {
     expect(getLibraryData(libraryDir)).toEqual({ fragments: 1, seeds: 1 })
   })
 
-  it('o banco recusa dados inválidos (tipo de fragmento, pull fora de 1–3)', () => {
+  it('o banco recusa dados inválidos (tipo de fragmento, quest sem ideia)', () => {
     getLibraryData(libraryDir)
     expect(() =>
       insertRows(`INSERT INTO fragment (id, kind, text, created_at, updated_at) VALUES ('f', 'image', 'x', 'x', 'x')`)
     ).toThrow()
     expect(() =>
-      insertRows(`INSERT INTO seed (id, premise, pull, created_at, updated_at) VALUES ('s', 'x', 4, 'x', 'x')`)
+      insertRows(`INSERT INTO seed (id, premise, created_at, updated_at) VALUES ('s', '   ', 'x', 'x')`)
     ).toThrow()
   })
 
@@ -277,6 +277,7 @@ describe('Stories Board: o quadro', () => {
       number: 1,
       title: 'O Faroleiro',
       premise: 'Um faroleiro recebe cartas endereçadas ao mar.',
+      inspiration: '',
       size: 'short',
       fragments: [],
       story: null,
@@ -340,15 +341,13 @@ describe('Stories Board: o quadro', () => {
     expect(listSeedBoard(libraryDir)).toEqual([])
   })
 
-  it('ordem: pelo número (as novas no fim), mesmo com pull de antes; sem lixeira nem promovidas', () => {
+  it('ordem: pelo número (as novas no fim); sem lixeira nem promovidas', () => {
     const first = addSeed(libraryDir, idea('Primeira.'), new Date('2026-10-01T10:00:00Z'))
     const second = addSeed(libraryDir, idea('Segunda.'), new Date('2026-10-02T10:00:00Z'))
     const third = addSeed(libraryDir, idea('Terceira.'), new Date('2026-10-03T10:00:00Z'))
     insertRows(`
-      UPDATE seed SET pull = 3 WHERE id = '${third.id}';
-      UPDATE seed SET pull = 1 WHERE id = '${first.id}';
-      INSERT INTO seed (id, premise, pull, created_at, updated_at, deleted_at) VALUES ('s-lixo', 'Na lixeira.', 3, 'x', 'x', 'x');
-      INSERT INTO seed (id, premise, pull, created_at, updated_at, promoted_at) VALUES ('s-livro', 'Virou livro.', 3, 'x', 'x', 'x');
+      INSERT INTO seed (id, premise, created_at, updated_at, deleted_at) VALUES ('s-lixo', 'Na lixeira.', 'x', 'x', 'x');
+      INSERT INTO seed (id, premise, created_at, updated_at, promoted_at) VALUES ('s-livro', 'Virou livro.', 'x', 'x', 'x');
     `)
     expect(listSeedBoard(libraryDir).map((seed) => seed.id)).toEqual([first.id, second.id, third.id])
   })
@@ -361,6 +360,39 @@ describe('Stories Board: o quadro', () => {
     expect(listSeedBoard(libraryDir)).toEqual([expect.objectContaining({ id: 's1', size: null })])
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
     expect(safety.some((name) => name.endsWith(`antes-da-versao-${LIBRARY_MIGRATIONS.length}.inkbound`))).toBe(true)
+  })
+
+  it('migração 8: o pull sai do arquivo (também das quests antigas) e a inspiração entra vazia', () => {
+    const old = openLibraryFile(libraryDir, LIBRARY_MIGRATIONS.slice(0, 7))
+    old.exec(`
+      INSERT INTO seed (id, number, title, premise, size, pull, created_at, updated_at)
+      VALUES ('s1', 1, 'O Faroleiro', 'Um faroleiro recebe cartas.', 'short', 3, '2026-10-01T10:00:00.000Z', 'x');
+    `)
+    old.close()
+
+    expect(listSeedBoard(libraryDir)).toEqual([
+      expect.objectContaining({ id: 's1', number: 1, title: 'O Faroleiro', premise: 'Um faroleiro recebe cartas.', size: 'short', inspiration: '' })
+    ])
+    const db = openLibraryFile(libraryDir)
+    try {
+      const columns = (db.prepare('PRAGMA table_info(seed)').all() as { name: string }[]).map((column) => column.name)
+      expect(columns).toContain('inspiration')
+      expect(columns).not.toContain('pull')
+    } finally {
+      db.close()
+    }
+    const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
+    expect(safety.some((name) => name.endsWith('antes-da-versao-8.inkbound'))).toBe(true)
+  })
+
+  it('a inspiração é opcional e guardada sem os espaços das pontas', () => {
+    const withIt = addSeed(libraryDir, idea('Uma ponte na neblina.', { inspiration: '  Holocene — Bon Iver ' }))
+    const without = addSeed(libraryDir, idea('Um relojoeiro.'))
+    expect(withIt.inspiration).toBe('Holocene — Bon Iver')
+    expect(without.inspiration).toBe('')
+    expect(editSeed(libraryDir, withIt.id, idea('Uma ponte na neblina.', { inspiration: 'Uma cena no ônibus' })).inspiration).toBe(
+      'Uma cena no ônibus'
+    )
   })
 })
 
@@ -384,10 +416,9 @@ describe('Stories Board: editar e excluir', () => {
     })
   })
 
-  it('o pull e os humores de antes ficam guardados: editar a quest não apaga (ajuste 4)', () => {
+  it('os humores de antes ficam guardados: editar a quest não apaga (ajuste 4)', () => {
     const seed = addSeed(libraryDir, idea('Um faroleiro.'))
     insertRows(`
-      UPDATE seed SET pull = 3 WHERE id = '${seed.id}';
       INSERT INTO mood (id, name, created_at) VALUES (1, 'mar', 'x');
       INSERT INTO seed_mood (seed_id, mood_id, position) VALUES ('${seed.id}', 1, 0);
     `)
@@ -395,18 +426,16 @@ describe('Stories Board: editar e excluir', () => {
     editSeed(libraryDir, seed.id, idea('Um faroleiro e o mar.', { pull: 1, moods: ['outro'] }))
     const db = openLibraryFile(libraryDir)
     try {
-      expect(db.prepare('SELECT pull FROM seed').get()).toEqual({ pull: 3 })
       expect(db.prepare('SELECT mood_id AS mood FROM seed_mood').all()).toEqual([{ mood: 1 }])
     } finally {
       db.close()
     }
   })
 
-  it('uma quest nova recebe o pull padrão da tabela (2), sem humores', () => {
+  it('uma quest nova não cria humores (um pedido antigo com pull e humores é ignorado)', () => {
     addSeed(libraryDir, idea('Uma ideia.', { pull: 3, moods: ['mar'] }))
     const db = openLibraryFile(libraryDir)
     try {
-      expect(db.prepare('SELECT pull FROM seed').get()).toEqual({ pull: 2 })
       expect(db.prepare('SELECT count(*) AS total FROM seed_mood').get()).toEqual({ total: 0 })
       expect(db.prepare('SELECT count(*) AS total FROM mood').get()).toEqual({ total: 0 })
     } finally {

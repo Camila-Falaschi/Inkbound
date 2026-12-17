@@ -26,11 +26,17 @@ describe('Brainstorm do livro promovido', () => {
     ]
   }
 
-  it('notas em itálico (ideia e fragmentos) e depois o conto, sem os parágrafos vazios', () => {
-    expect(brainstormFromSeed({ title: '', premise: ' Um faroleiro e\no mar. ', fragments: [quote, word] }, { doc: story })).toEqual({
+  it('notas em itálico (ideia, inspiração e fragmentos) e depois o conto, sem os parágrafos vazios', () => {
+    expect(
+      brainstormFromSeed(
+        { title: '', premise: ' Um faroleiro e\no mar. ', inspiration: 'Holocene — Bon Iver', fragments: [quote, word] },
+        { doc: story }
+      )
+    ).toEqual({
       type: 'doc',
       content: [
         italic('Ideia: Um faroleiro e o mar.'),
+        italic('Inspiração: Holocene — Bon Iver'),
         italic('Fragmento: Mapas são promessas. — anônimo'),
         italic('Fragmento: petricor — cheiro de chuva'),
         story.content![0],
@@ -40,12 +46,12 @@ describe('Brainstorm do livro promovido', () => {
   })
 
   it('seed com título: o título entra na nota da ideia', () => {
-    const doc = brainstormFromSeed({ title: 'O Mapa', premise: 'Duas irmãs e um mapa.', fragments: [] }, null)
+    const doc = brainstormFromSeed({ title: 'O Mapa', premise: 'Duas irmãs e um mapa.', inspiration: '', fragments: [] }, null)
     expect(doc).toEqual({ type: 'doc', content: [italic('Ideia (O Mapa): Duas irmãs e um mapa.')] })
   })
 
   it('conto ainda vazio: só as notas', () => {
-    const doc = brainstormFromSeed({ title: '', premise: 'Uma ideia.', fragments: [] }, { doc: null })
+    const doc = brainstormFromSeed({ title: '', premise: 'Uma ideia.', inspiration: '', fragments: [] }, { doc: null })
     expect(doc.content).toEqual([italic('Ideia: Uma ideia.')])
   })
 })

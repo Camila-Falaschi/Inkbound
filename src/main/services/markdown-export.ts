@@ -493,13 +493,14 @@ export function exportSeedStoriesMarkdown(db: DatabaseSync): StoryMarkdown[] {
     const row = getSeedStoryRow(db, seed.id)
     if (!row) continue
     const name = row.title || seed.title || seedName(seed)
-    stories.push({ name, content: storyToMarkdown(name, seed.premise, row.body) })
+    stories.push({ name, content: storyToMarkdown(name, seed.premise, seed.inspiration, row.body) })
   }
   return stories
 }
 
-function storyToMarkdown(name: string, premise: string, body: string | null): string {
+function storyToMarkdown(name: string, premise: string, inspiration: string, body: string | null): string {
   const blocks = [`# ${escapeHeading(name)}`, `*Ideia: ${escapeInline(premise.replace(/\s+/g, ' ').trim())}*`]
+  if (inspiration) blocks.push(`*Inspiração: ${escapeInline(inspiration.replace(/\s+/g, ' '))}*`)
   // Como nos livros: um texto que não pode ser lido vira um aviso, e o resto segue.
   let doc: unknown = null
   if (body !== null) {

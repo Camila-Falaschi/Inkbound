@@ -4,9 +4,9 @@ import type { Fragment, FragmentInput, Seed, SeedFragment, SeedInput } from '../
 // SQL do banco da biblioteca (Stories Board e Commonplace). Sem regras: quem
 // decide o que pode é o library-data-service.
 //
-// O pull das quests (seed.pull) e os humores (mood, fragment_mood, seed_mood) ficam
-// guardados no arquivo, mas não são mais lidos nem mudados (ajuste 4, 2026-12-14).
-// Uma quest nova recebe o pull padrão da tabela (2).
+// Os humores (mood, fragment_mood, seed_mood) ficam guardados no arquivo, mas não são
+// mais lidos nem mudados (ajuste 4, 2026-12-14). O pull das quests saiu do arquivo na
+// migração 8 (2026-12-17).
 
 /** Fragmentos do Commonplace fora da lixeira. */
 export function countFragments(db: DatabaseSync): number {
@@ -90,7 +90,7 @@ export function undeleteFragment(db: DatabaseSync, id: string, deletedAt: string
 
 // Colunas do banco (snake_case) com os nomes que as telas usam (camelCase). A seed
 // vem junto com o resumo do conto, se a quest já foi aceita (LEFT JOIN: sem conto, NULL).
-const SEED_COLUMNS = `s.id, s.number, s.title, s.premise, s.size, s.created_at AS createdAt, s.updated_at AS updatedAt,
+const SEED_COLUMNS = `s.id, s.number, s.title, s.premise, s.inspiration, s.size, s.created_at AS createdAt, s.updated_at AS updatedAt,
   st.word_count AS storyWords, st.created_at AS storyTakenAt`
 const SEED_FROM = 'seed s LEFT JOIN seed_story st ON st.seed_id = s.id'
 
@@ -166,11 +166,11 @@ export function seedOnBoard(db: DatabaseSync, id: string): boolean {
  * lixeira e as que viraram livro: um número nunca é reaproveitado.
  */
 export function insertSeed(db: DatabaseSync, seed: SeedFields, now: Date): void {
-  const { id, title, premise, size } = seed
+  const { id, title, premise, inspiration, size } = seed
   db.prepare(
-    `INSERT INTO seed (id, number, title, premise, size, created_at, updated_at)
-     VALUES (:id, (SELECT coalesce(max(number), 0) + 1 FROM seed), :title, :premise, :size, :now, :now)`
-  ).run({ id, title, premise, size, now: now.toISOString() })
+    `INSERT INTO seed (id, number, title, premise, inspiration, size, created_at, updated_at)
+     VALUES (:id, (SELECT coalesce(max(number), 0) + 1 FROM seed), :title, :premise, :inspiration, :size, :now, :now)`
+  ).run({ id, title, premise, inspiration, size, now: now.toISOString() })
 }
 
 /** Dos ids dados, os de fragmentos que existem e estão fora da lixeira. */
@@ -201,13 +201,13 @@ export function setSeedFragments(db: DatabaseSync, seedId: string, fragmentIds: 
 
 /** Muda uma seed do quadro. O número fica (o lugar no quadro não muda). */
 export function updateSeed(db: DatabaseSync, seed: SeedFields, now: Date): boolean {
-  const { id, title, premise, size } = seed
+  const { id, title, premise, inspiration, size } = seed
   const result = db
     .prepare(
-      `UPDATE seed SET title = :title, premise = :premise, size = :size, updated_at = :now
+      `UPDATE seed SET title = :title, premise = :premise, inspiration = :inspiration, size = :size, updated_at = :now
        WHERE id = :id AND deleted_at IS NULL AND promoted_at IS NULL`
     )
-    .run({ id, title, premise, size, now: now.toISOString() })
+    .run({ id, title, premise, inspiration, size, now: now.toISOString() })
   return Number(result.changes) > 0
 }
 

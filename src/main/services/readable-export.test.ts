@@ -497,6 +497,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
     const seed = addSeed(libraryDir, {
       title: '',
       premise: 'Um faroleiro recebe cartas endereçadas ao mar.',
+      inspiration: 'Holocene — Bon Iver',
       size: 'short',
       fragmentIds: [quote.id]
     })
@@ -514,6 +515,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
       `Quest de ${questLongDate(seed.createdAt, { alwaysYear: true })} · Um faroleiro recebe cartas endereçadas ao mar.`,
       'Conto',
       'Um faroleiro recebe cartas endereçadas ao mar.',
+      'Inspiração: Holocene — Bon Iver',
       'Fragmentos anexados:',
       '- A esperança é a coisa com penas. — Emily Dickinson',
       'Conto: O Faroleiro',

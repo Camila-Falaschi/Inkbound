@@ -1,9 +1,10 @@
 // Tipos do banco da biblioteca (Stories Board e Commonplace), usados pelos dois lados.
 //
 // Ajuste 4 (2026-12-14): o pull das quests e os humores (das quests e dos fragmentos)
-// saíram do app. Os dados de antes continuam guardados no arquivo da biblioteca (a
-// coluna seed.pull e as tabelas mood, fragment_mood e seed_mood), só não são mais
-// lidos nem mudados: se um dia voltarem, voltam como estavam.
+// saíram do app. Os humores de antes continuam guardados no arquivo da biblioteca (as
+// tabelas mood, fragment_mood e seed_mood), só não são mais lidos nem mudados: se um
+// dia voltarem, voltam como estavam. O pull saiu também do arquivo na migração 8
+// (ajuste 15, 2026-12-17), a pedido dela.
 
 import type { Language } from './book'
 import type { RichTextDoc } from './rich-text'
@@ -100,6 +101,8 @@ export interface Seed {
   title: string
   /** A ideia, em uma ou duas linhas. */
   premise: string
+  /** Opcional: o que deu a ideia (a música que tocava, uma cena). Vazio = não anotada. */
+  inspiration: string
   /** null = ainda não sei. */
   size: SeedSize | null
   /** Fragmentos anexados (fora da lixeira), na ordem em que foram anexados. */
@@ -121,6 +124,7 @@ export interface SeedStorySummary {
 export interface SeedInput {
   title: string
   premise: string
+  inspiration: string
   size: SeedSize | null
   /** Os fragmentos anexados, na ordem. */
   fragmentIds: string[]

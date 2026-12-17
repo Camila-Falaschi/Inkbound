@@ -42,6 +42,16 @@ export function SeedNotebook({ seed, onTakeQuest, onEdit, onTrash }: SeedNoteboo
       {seed.title && <p className={styles.title}>{seed.title}</p>}
       <p className={styles.premise}>{seed.premise}</p>
 
+      {/* O que deu a ideia (desde 2026-12-17): logo abaixo dela. */}
+      {seed.inspiration && (
+        <section className={styles.inspiration} aria-label="Inspiração">
+          <span className={styles.label} aria-hidden="true">
+            Inspiração
+          </span>
+          <p>{seed.inspiration}</p>
+        </section>
+      )}
+
       {seed.fragments.length > 0 && (
         <section className={styles.fragments} aria-label="Fragmentos desta quest">
           <span className={styles.label} aria-hidden="true">

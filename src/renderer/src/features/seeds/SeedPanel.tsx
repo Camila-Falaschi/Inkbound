@@ -45,6 +45,12 @@ export function SeedPanel({ seed, story, onPromote, promoting }: SeedPanelProps)
           <dt>Tamanho</dt>
           <dd>{seed.size ? SIZE_LABELS[seed.size] : 'Ainda não sei'}</dd>
         </div>
+        {seed.inspiration && (
+          <div>
+            <dt>Inspiração</dt>
+            <dd>{seed.inspiration}</dd>
+          </div>
+        )}
       </dl>
 
       {seed.fragments.length > 0 && (
