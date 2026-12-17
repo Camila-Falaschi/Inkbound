@@ -46,3 +46,46 @@ button {
   outline: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
   outline-offset: 2px;
 }
+
+/*
+  Barras de rolagem (ajuste 16, 2026-12-17): uma barra fina no estilo do app, em todas as
+  áreas que rolam (listas, pergaminho, campos de texto, painéis), no lugar da barra do
+  Windows com setas. Sem setas, com as pontas arredondadas, na cor das bordas do app e
+  dourada com o mouse em cima ou ao arrastar (no tema claro o dourado é mais escuro que a
+  borda; no escuro, mais claro: nos dois, a barra se destaca). O fundo é transparente, então
+  ela combina com qualquer tela, no tema claro e no escuro (as cores vêm dos tokens).
+
+  A barra ocupa 10 px, mas a parte que se vê tem 6: a borda transparente de 2 px em volta
+  (com background-clip) deixa uma folga para o mouse acertar sem a barra parecer grossa.
+
+  Atenção: no Chromium, as propriedades "scrollbar-width" e "scrollbar-color" desligam
+  estas regras no elemento onde forem usadas. Não usar nenhuma das duas no app.
+*/
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--color-border-strong) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--color-gold) 80%, var(--color-border-strong));
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-gold);
+}
+
+/* Sem as setas das pontas. */
+::-webkit-scrollbar-button {
+  display: none;
+}
