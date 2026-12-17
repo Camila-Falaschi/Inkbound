@@ -19,15 +19,17 @@ interface LibraryDataScreenProps {
   ribbon?: boolean
   /** Controles à direita do título (ex.: as abas Mural | Leitura). Só com o banco aberto. */
   actions?: React.ReactNode
+  /** O conteúdo ocupa o resto da altura da janela, sem rolar (o quadro em páginas). */
+  fill?: boolean
   /** O conteúdo da tela (ex.: o mural do Commonplace). */
   children: React.ReactNode
 }
 
-export function LibraryDataScreen({ title, tagline, ribbon = false, actions, children }: LibraryDataScreenProps) {
+export function LibraryDataScreen({ title, tagline, ribbon = false, fill = false, actions, children }: LibraryDataScreenProps) {
   const { state } = useLibraryData()
 
   return (
-    <div className={styles.screen}>
+    <div className={fill ? `${styles.screen} ${styles.fill}` : styles.screen}>
       <header className={styles.header}>
         {ribbon ? (
           <RibbonTitle title={title} />

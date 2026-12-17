@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Fragment, SeedFragment, SeedInput } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
-import { PlusIcon, SparkleIcon } from '../../components/icons'
+import { ChevronIcon, ChevronLeftIcon, PlusIcon, SparkleIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { fragmentLine } from '../commonplace/fragmentLine'
 import { useLibraryData } from '../library/LibraryDataProvider'
 import { LibraryDataScreen } from '../library/LibraryDataScreen'
+import { fitGrid, pageCount, pageOf, pageRange, type BoardGrid } from './boardPages'
 import { drawSeed } from './draw'
 import { EMPTY_SEED, SeedForm } from './SeedForm'
 import { SeedPaper } from './SeedPaper'
@@ -23,13 +24,18 @@ import styles from './SeedsScreen.module.css'
 // a quest (o conto), editar e excluir ficam lá; o quadro ocupa a largura toda. As setas
 // andam entre os avisos; o aviso da vez brilha em dourado (ao voltar de uma quest, é ela).
 //
+// O quadro não rola (também do ajuste 3): ele tem a altura da janela e mostra uma página
+// de avisos por vez, os que cabem (boardPages.ts), com "‹ Página 1 de 4 ›" embaixo e
+// Page Up / Page Down. A página é a do aviso da vez: sortear, pregar uma quest nova ou
+// voltar de uma quest leva à página dela. O aviso tracejado fica no fim da última página.
+//
 // Pregar uma quest nova (pelo botão "Nova quest" ou pelo aviso tracejado no quadro) abre
 // o pergaminho (SeedForm) ao lado do quadro. "Guardar como quest" (no Commonplace) chega
 // aqui com o id do fragmento na rota: o pergaminho abre com a ideia igual ao texto do
 // fragmento e ele anexado.
 //
 // "Sortear uma quest": escolhe um aviso (todos com a mesma chance, ver draw.ts); o quadro
-// rola até ele, que dá uma balançadinha, e então a quest abre.
+// vai até a página dele, ele dá uma balançadinha, e então a quest abre.
 
 /** O formulário de seed nova: os dados iniciais e o texto dos fragmentos já anexados. */
 interface NewSeed {
@@ -68,8 +74,11 @@ export function SeedsScreen({ fromFragment, seedId }: { fromFragment: string | n
     const id = drawSeed(seeds, lastDrawn.current)
     if (!id) return
     lastDrawn.current = id
+    // Vira o aviso da vez: o quadro vai para a página dele. A balançadinha espera o
+    // quadro ser desenhado com essa página (o aviso pode não estar na tela ainda).
     setCurrentId(id)
-    const reduceMotion = showDrawn(id)
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    requestAnimationFrame(() => showDrawn(id))
     window.clearTimeout(drawTimer.current)
     drawTimer.current = window.setTimeout(
       () => navigate({ name: 'seed-reading', seedId: id }),
@@ -118,6 +127,7 @@ export function SeedsScreen({ fromFragment, seedId }: { fromFragment: string | n
       title="Stories Board"
       tagline="Pequenas histórias esperando alguém pegar."
       ribbon
+      fill
       actions={
         <div className={styles.headerButtons}>
           <Button variant="secondary" onClick={draw} disabled={seeds.length === 0}>
@@ -148,14 +158,12 @@ export function SeedsScreen({ fromFragment, seedId }: { fromFragment: string | n
   )
 }
 
-// Mostra o aviso sorteado: rola até ele, põe o foco nele e faz a balançadinha (o CSS
-// anima o aviso com o atributo data-drawn, e o atributo sai quando a animação acaba).
-// Devolve se o sistema pediu menos animação (aí não há balançadinha).
-function showDrawn(id: string): boolean {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// Mostra o aviso sorteado: põe o foco nele e faz a balançadinha (o CSS anima o aviso com
+// o atributo data-drawn, e o atributo sai quando a animação acaba; quem pediu ao sistema
+// menos animação não vê a balançadinha).
+function showDrawn(id: string) {
   const paper = document.querySelector<HTMLElement>(`[data-seed-id="${id}"]`)
-  if (!paper) return reduceMotion
-  paper.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' })
+  if (!paper) return
   paper.focus({ preventScroll: true })
   // Tirar e pôr o atributo de novo recomeça a animação (quadro com uma seed só sorteia
   // sempre a mesma). Ler offsetWidth no meio obriga o navegador a "ver" a troca.
@@ -163,7 +171,6 @@ function showDrawn(id: string): boolean {
   void paper.offsetWidth
   paper.setAttribute('data-drawn', '')
   paper.addEventListener('animationend', () => paper.removeAttribute('data-drawn'), { once: true })
-  return reduceMotion
 }
 
 // A seed nova a partir de um fragmento: a ideia é o texto dele (a palavra com o
@@ -189,20 +196,64 @@ interface SeedBoardProps {
   onCurrentChange(id: string): void
 }
 
-// Depois que o React desenhar o quadro: rola até o aviso (se ele mudou de lugar ou é
-// novo) e, se pedido, põe o foco nele.
+// Depois que o React desenhar o quadro (já na página do aviso): põe o foco no aviso.
 function revealNotice(id: string, focus: boolean) {
   requestAnimationFrame(() => {
     const notice = document.querySelector<HTMLElement>(`[data-seed-id="${id}"]`)
-    notice?.scrollIntoView({ block: 'nearest' })
     if (focus) notice?.focus({ preventScroll: true })
   })
+}
+
+/** É um campo de texto? Lá dentro, Page Up e Page Down são do texto, não do quadro. */
+function isTextField(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+  )
 }
 
 function SeedBoard({ list, load, newSeed, onNewSeedChange, currentId, onCurrentChange }: SeedBoardProps) {
   const { reload } = useLibraryData()
   const { navigate } = useNavigation()
   const showToast = useToast()
+  // A grade que cabe no espaço do quadro (null = ainda não medida).
+  const [grid, setGrid] = useState<BoardGrid | null>(null)
+  // A página que ela virou com ‹ › ou Page Up/Down (null = a página do aviso da vez).
+  const [turnedPage, setTurnedPage] = useState<number | null>(null)
+  const noticesRef = useRef<HTMLDivElement>(null)
+
+  // Mede o espaço dos avisos ao abrir e sempre que ele muda (janela maior ou menor, o
+  // pergaminho abrindo ao lado). As medidas do aviso vêm do CSS (SeedsScreen.module.css).
+  // Antes de a tela aparecer: a primeira página já vem certa, sem piscar.
+  const loaded = list.status === 'ok'
+  useLayoutEffect(() => {
+    const element = noticesRef.current
+    if (!element) return
+    function measure() {
+      const style = getComputedStyle(element!)
+      const next = fitGrid({
+        width: element!.clientWidth,
+        height: element!.clientHeight,
+        noticeHeight: parseFloat(style.getPropertyValue('--notice-height')),
+        minColumn: parseFloat(style.getPropertyValue('--notice-min-width')),
+        rowGap: parseFloat(style.rowGap),
+        columnGap: parseFloat(style.columnGap)
+      })
+      setGrid((previous) =>
+        previous && previous.columns === next.columns && previous.rows === next.rows ? previous : next
+      )
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [loaded])
+
+  // Um aviso novo da vez (sorteio, quest nova, setas, volta de uma quest): a página
+  // passa a ser a dele. Antes de desenhar, para o aviso já estar na tela.
+  useLayoutEffect(() => {
+    setTurnedPage(null)
+  }, [currentId])
 
   async function add(input: SeedInput): Promise<boolean> {
     const result = await window.inkbound
@@ -228,7 +279,8 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange, currentId, onCurrentC
   }
 
   // Setas (e Home/End) andam entre os avisos, como num grupo de opções: só o aviso da vez
-  // entra no Tab, e o Tab sai do quadro direto para o aviso tracejado.
+  // entra no Tab, e o Tab sai dos avisos para o aviso tracejado e o marcador de páginas.
+  // Passando da ponta da página, o quadro vira a página junto.
   function moveFocus(event: React.KeyboardEvent, index: number) {
     const steps: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
     let next: number | null = null
@@ -239,12 +291,49 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange, currentId, onCurrentC
     if (!seed) return
     event.preventDefault()
     onCurrentChange(seed.id)
-    document.querySelector<HTMLElement>(`[data-seed-id="${seed.id}"]`)?.focus()
+    revealNotice(seed.id, true)
   }
+
+  // Vira a página. Se o foco estava num aviso, ele vai para o primeiro aviso da página
+  // nova (que vira o da vez); se estava em ‹ ›, fica lá.
+  function turnPage(step: number) {
+    const target = Math.min(Math.max(page + step, 0), pages - 1)
+    if (target === page) return
+    setTurnedPage(target)
+    const first = seeds[pageRange(target, perPage).start]
+    if (first && document.activeElement?.closest('[data-seed-id]')) revealNotice(first.id, true)
+  }
+
+  // Page Up / Page Down viram a página (fora dos campos de texto, como o do pergaminho).
+  // Sem lista de dependências: registra de novo a cada render, para ver a página atual.
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || isTextField(event.target)) return
+      if (event.key === 'PageDown') turnPage(1)
+      else if (event.key === 'PageUp') turnPage(-1)
+      else return
+      event.preventDefault()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
 
   const seeds = list.status === 'ok' ? list.seeds : []
   // O aviso da vez; se ele saiu do quadro (excluído), o primeiro.
-  const current = seeds.find((seed) => seed.id === currentId) ?? seeds[0] ?? null
+  const currentIndex = Math.max(
+    0,
+    seeds.findIndex((seed) => seed.id === currentId)
+  )
+  const current = seeds[currentIndex] ?? null
+  // A página: a que ela virou, ou a do aviso da vez (sem passar da última, se a janela
+  // diminuiu ou uma quest saiu). Até a grade ser medida, um aviso por página.
+  const perPage = grid ? grid.columns * grid.rows : 1
+  const pages = pageCount(seeds.length, perPage)
+  const page = Math.min(turnedPage ?? pageOf(currentIndex, perPage), pages - 1)
+  const { start, end } = pageRange(page, perPage)
+  const pageSeeds = seeds.slice(start, end)
+  // O tracejado (a posição depois da última quest) entra se essa posição é desta página.
+  const showSlot = seeds.length >= start && seeds.length < end
 
   if (list.status === 'loading') return null
   if (list.status === 'failed') {
@@ -257,34 +346,68 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange, currentId, onCurrentC
 
   return (
     <div className={styles.area}>
-      <div className={newSeed ? styles.layout : `${styles.layout} ${styles.boardOnly}`}>
+      <div className={styles.layout}>
         <div className={styles.board}>
           <BoardCorner className={styles.cornerTopLeft} />
           <BoardCorner className={styles.cornerTopRight} />
           <BoardCorner className={styles.cornerBottomLeft} />
           <BoardCorner className={styles.cornerBottomRight} />
-          <div role="group" aria-label="Quests no quadro" className={styles.notices}>
-            {seeds.map((seed, index) => (
-              <SeedPaper
-                key={seed.id}
-                seed={seed}
-                current={seed.id === current?.id}
-                onOpen={() => navigate({ name: 'seed-reading', seedId: seed.id })}
-                onFocus={() => onCurrentChange(seed.id)}
-                onKeyDown={(event) => moveFocus(event, index)}
-              />
-            ))}
+          <div
+            ref={noticesRef}
+            role="group"
+            aria-label="Quests no quadro"
+            className={styles.notices}
+            style={{ '--columns': grid?.columns ?? 1 } as React.CSSProperties}
+          >
+            {grid &&
+              pageSeeds.map((seed, offset) => (
+                <SeedPaper
+                  key={seed.id}
+                  seed={seed}
+                  // O da vez entra no Tab; numa página sem ele, o primeiro da página.
+                  current={current ? seed.id === current.id : false}
+                  tabbable={seed.id === current?.id || (offset === 0 && !pageSeeds.some((other) => other.id === current?.id))}
+                  onOpen={() => navigate({ name: 'seed-reading', seedId: seed.id })}
+                  onFocus={() => onCurrentChange(seed.id)}
+                  onKeyDown={(event) => moveFocus(event, start + offset)}
+                />
+              ))}
             {/* O aviso tracejado: desligado enquanto o pergaminho está aberto. */}
+            {grid && showSlot && (
+              <button
+                type="button"
+                className={styles.slot}
+                disabled={newSeed !== null}
+                onClick={() => onNewSeedChange(EMPTY_NEW_SEED)}
+              >
+                <PlusIcon size={18} />
+                {seeds.length === 0 ? 'Pregar a primeira quest' : 'Pregar uma quest nova'}
+              </button>
+            )}
+          </div>
+          <nav className={styles.pager} aria-label="Páginas do quadro" data-single={pages === 1 || undefined}>
             <button
               type="button"
-              className={styles.slot}
-              disabled={newSeed !== null}
-              onClick={() => onNewSeedChange(EMPTY_NEW_SEED)}
+              className={styles.pageButton}
+              aria-label="Página anterior"
+              disabled={page === 0}
+              onClick={() => turnPage(-1)}
             >
-              <PlusIcon size={18} />
-              {seeds.length === 0 ? 'Pregar a primeira quest' : 'Pregar uma quest nova'}
+              <ChevronLeftIcon size={14} />
             </button>
-          </div>
+            <span aria-live="polite">
+              Página {page + 1} de {pages}
+            </span>
+            <button
+              type="button"
+              className={styles.pageButton}
+              aria-label="Próxima página"
+              disabled={page === pages - 1}
+              onClick={() => turnPage(1)}
+            >
+              <ChevronIcon size={14} />
+            </button>
+          </nav>
         </div>
         {newSeed && (
           <div className={styles.panel}>

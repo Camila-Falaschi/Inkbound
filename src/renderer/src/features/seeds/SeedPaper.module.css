@@ -2,6 +2,10 @@
   Aviso pregado no quadro de veludo (design: QuestBoard.dc.html). O papel é creme com
   tinta marrom nos dois temas; por isso as cores de texto do app são trocadas aqui
   dentro.
+
+  Desde o ajuste 3 (2026-12-16) todos os avisos têm a mesma altura: a da célula do quadro
+  (--notice-height, em SeedsScreen.module.css). O texto que não cabe termina em "…"; a
+  quest inteira fica na tela dela. As linhas de cada parte vêm do quadro também.
 */
 .notice {
   --color-text: var(--notice-ink);
@@ -10,9 +14,12 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  /* 24 px em cima (o prendedor) e 8 px entre as partes: assim as 5 linhas de ideia (ou o
+     título de 2 linhas e 3 de ideia) cabem nos 214 px com a mesma folga embaixo. */
+  gap: 8px;
   width: 100%;
-  padding: 30px 18px 16px;
+  height: 100%;
+  padding: 24px 18px 16px;
   border: 0;
   background: var(--notice-paper);
   color: var(--notice-ink);
@@ -156,9 +163,11 @@
   color: #3a2410;
 }
 
-/* A ideia: até 4 linhas no aviso (o caderno ao lado mostra inteira). */
+/* O título e a ideia, cortados em "…" (a tela da quest mostra tudo). */
+.title,
 .premise,
 .premiseSmall {
+  flex: none;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -169,11 +178,12 @@
 }
 
 .premise {
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: var(--notice-premise-lines, 5);
   font-size: 15.5px;
 }
 
 .title {
+  -webkit-line-clamp: var(--notice-title-lines, 2);
   font-family: var(--font-serif);
   font-size: 16.5px;
   font-weight: 600;
@@ -182,25 +192,36 @@
 }
 
 .premiseSmall {
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: var(--notice-premise-lines-titled, 3);
   font-size: 14px;
   color: var(--notice-ink-soft);
 }
 
-/* O tamanho, na cor do selo, e os sinais (fragmentos, conto começado). */
+/* O tamanho, na cor do selo, e os sinais (fragmentos, conto começado), sempre no pé do
+   aviso e numa linha só: num aviso estreito, os sinais encurtam com "…". */
 .bottom {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 8px;
+  min-width: 0;
+  margin-top: auto;
 }
 
 .size {
+  flex: none;
   margin-right: auto;
   font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--size-ink);
+}
+
+.chip,
+.storySign {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chip {

@@ -11,38 +11,47 @@
   gap: 8px;
 }
 
+/* Desde o ajuste 3 (2026-12-16) o quadro ocupa o resto da altura da janela, sem rolar:
+   a tela (LibraryDataScreen com "fill") tem a altura da janela, e daqui para dentro cada
+   caixa ocupa o que sobra. */
 .area {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
 }
 
 /* O quadro à esquerda e, ao pregar uma quest nova, o pergaminho à direita, com 340 px
-   (sem ele, o quadro ocupa a largura toda). Numa janela estreita, o pergaminho vai para
-   baixo do quadro. */
+   (sem ele, o quadro ocupa a largura toda). O pergaminho rola sozinho se for mais alto
+   que a janela. Numa janela estreita, ele vai para baixo do quadro (e aí a tela rola). */
 .layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
   gap: 34px;
-  align-items: start;
-}
-
-.boardOnly {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (max-width: 1100px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+  }
+
+  .layout > .board {
+    flex: none;
+    height: calc(100% - 18px);
   }
 }
 
 /* O veludo azul-marinho com estrelinhas, na moldura dourada tripla (a margem dá lugar
    à moldura, que é desenhada para fora com sombras). */
 .board {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   position: relative;
   margin: 9px;
-  padding: 52px 40px 48px;
+  padding: 46px 40px 10px;
   border-radius: 18px;
   background: var(--texture-velvet-stars), var(--board-velvet);
   box-shadow: var(--board-frame), var(--board-shadow);
@@ -93,18 +102,75 @@
   fill: var(--board-corner);
 }
 
-/* Os avisos em grade (pelo menos 200 px cada), na ordem do número. */
+/* Os avisos da página, em grade, na ordem do número. As medidas ficam aqui, e o
+   componente as lê para saber quantos cabem (boardPages.ts): cada aviso tem a mesma
+   altura, e as colunas têm pelo menos --notice-min-width. As linhas de cada parte do
+   aviso (o resto termina em "…") também vêm daqui. Com 214 px, a tela dela (1536 × 816)
+   tem duas fileiras de 5, 10 avisos por página (escolhido com ela em 2026-12-16: com
+   avisos de 2 + 6 linhas, só cabia uma fileira). */
 .notices {
+  --notice-height: 214px;
+  --notice-min-width: 200px;
+  --notice-title-lines: 2;
+  --notice-premise-lines-titled: 3;
+  --notice-premise-lines: 5;
+
+  flex: 1;
+  min-height: var(--notice-height);
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(var(--columns, 1), minmax(0, 1fr));
+  grid-auto-rows: var(--notice-height);
   gap: 46px 34px;
-  align-items: start;
+  align-content: start;
 }
 
-/* O aviso tracejado "Pregar uma quest nova", no fim do quadro. */
+/* "‹ Página 1 de 4 ›", embaixo, dentro da moldura (some quando há uma página só). */
+.pager {
+  flex: none;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--board-slot-text);
+}
+
+.pager[data-single] {
+  visibility: hidden;
+}
+
+.pageButton {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--board-slot);
+  border-radius: 17px;
+  background: transparent;
+  color: var(--board-slot-text);
+}
+
+.pageButton:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pageButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pageButton:focus-visible {
+  outline: 2px solid var(--board-slot-text);
+  outline-offset: 3px;
+}
+
+/* O aviso tracejado "Pregar uma quest nova", no fim da última página. */
 .slot {
-  min-height: 170px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -133,9 +199,20 @@
   outline-offset: 4px;
 }
 
-/* Um respiro em cima do pergaminho, para ele começar junto com o veludo. */
+/* O pergaminho começa junto com o veludo e rola sozinho se for mais alto que a janela
+   (o respiro de dentro deixa as pontas douradas aparecerem). */
 .panel {
-  margin-top: 24px;
+  flex: 0 0 340px;
+  margin: 9px 0;
+  padding: 2px;
+  overflow-y: auto;
+}
+
+@media (max-width: 1100px) {
+  .panel {
+    flex: none;
+    overflow-y: visible;
+  }
 }
 
 .failure {

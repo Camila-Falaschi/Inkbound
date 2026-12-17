@@ -77,6 +77,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ10 | As barras do alto ficam presas enquanto o texto rola por baixo: no manuscrito, a barra de cima (caminho, idiomas, Brainstorm, Commonplace, Personagens, palavras, Salvo, foco e histórico) e, logo abaixo, a de formatação, também no modo foco e com um painel ao lado (ali a de cima já ficava parada e agora a de formatação se prende no alto da coluna da folha); no Lado a lado, a barra de cima (com Revisar e Alinhar parágrafos) e o título de cada coluna (idioma, sugestões, palavras e Salvo), enquanto o aviso "Duas versões independentes…" rola e some; no Brainstorm em tela cheia, como no manuscrito (o conto da quest já tinha as barras paradas). As barras têm o fundo da tela, para o texto não aparecer por trás. Ao subir com o cursor, a folha rola antes de ele chegar embaixo das barras |
 | AJ4 | O Pull e os Humores saíram do app: das quests (as bolinhas do aviso, o campo do pergaminho, o caderno, o painel ao lado do conto e "Guardar como quest") e do Commonplace (o campo do fragmento, a fileira HUMORES e o filtro do mural, os humores no cartão e na leitura). O quadro passa a seguir o número da quest (a Nº 01 primeiro; as novas entram no fim) e o sorteio dá a mesma chance a todas, sem repetir a última. A cópia para ler do backup deixa de citar pull e humores. Nenhum dado foi apagado: o pull de cada quest e os humores de antes continuam guardados no arquivo da biblioteca (a coluna seed.pull e as tabelas mood, fragment_mood e seed_mood), só não são mais lidos nem mudados; editar uma quest ou um fragmento não mexe neles, e uma quest nova recebe o pull padrão da tabela. O LEIA PRIMEIRO do backup explica isso |
 | AJ3a | A quest abre numa tela só dela: clicar num aviso do quadro (ou Enter) abre a quest numa folha larga, de letra grande, ocupando a janela toda como a leitura do Commonplace, com "← Stories Board" no alto e a posição ("3 de 12"). A folha mostra o número e o tamanho, o título, a ideia inteira, os fragmentos anexados, o carimbo, "Pegue essa quest" (ou "Continuar o conto"), Editar e Excluir. ← e → (e os botões redondos embaixo) passam para a quest anterior ou a próxima, na ordem do quadro, dando a volta nas pontas; Esc volta ao quadro, com o foco no aviso da quest. Editar abre o pergaminho na própria tela; Excluir volta ao quadro, com o foco no aviso vizinho e o Desfazer (que traz a quest de volta e reabre a tela dela). O caderno ao lado do quadro saiu: o quadro ocupa a largura toda, e o pergaminho só aparece ao lado dele para pregar uma quest nova. Sortear balança o aviso e, quando para, abre a quest. A quest do dia, no Início, abre direto a tela dela ("Ler a quest →") |
+| AJ3b | O quadro em páginas, sem rolar: o Stories Board ocupa a altura da janela e mostra só os avisos que cabem (na tela dela, 1536 × 816, duas fileiras de 5), com "‹ Página 1 de 4 ›" embaixo, dentro da moldura (some quando há uma página só); Page Up e Page Down viram a página, e as setas passam de página sozinhas na ponta. A página é a do aviso da vez: sortear vai à página da sorteada (balança e abre), pregar uma quest nova vai à última, e voltar de uma quest traz a página dela. O aviso tracejado fica no fim da última página. Todos os avisos têm a mesma altura (214 px): com título, até 2 linhas de título e 3 de ideia; sem título, até 5 de ideia; o resto termina em "…", e o pé do aviso (tamanho, fragmentos, palavras) fica sempre embaixo, numa linha só. Com o pergaminho aberto ao lado, o quadro fica mais estreito e o pergaminho rola sozinho se não couber |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -176,15 +177,16 @@ plano: cada um traz as decisões dele antes do código.
 2. ~~A ideia da quest não pode ter limite de letras: tirar o limite de 1.500 do V5 (hoje ele impede
    salvar a quest dela de 1.918 letras).~~ Feito em 2026-12-12 (AJ2 no Concluído): saíram o limite
    e o contador.
-3. Clicar numa quest deve abrir a quest numa tela própria, fácil de ler, e não no caderno ao lado.
+3. ~~Clicar numa quest deve abrir a quest numa tela própria, fácil de ler, e não no caderno ao lado.~~
    Decidido com ela em 2026-12-14: tela só da quest (folha larga, letra grande; "← Stories
    Board"; ← e → passam de quest; Esc volta; Editar abre o pergaminho na própria tela; Excluir
    volta ao quadro com Desfazer; o sorteio balança o aviso e depois abre; a quest do dia no
-   Início abre direto). Junto, a pedido dela: avisos com a mesma altura (com título, até 2 linhas
-   de título e 6 de ideia; sem título, até 8 de ideia; o resto em "…") e o quadro em páginas
+   Início abre direto). Junto, a pedido dela: avisos com a mesma altura e o quadro em páginas
    que cabem na janela, sem rolar ("‹ Página 1 de 4 ›", Page Up/Page Down), porque o quadro
-   infinito "parece não ter fim". Em duas etapas: a tela da quest (feita em 2026-12-16, AJ3a no
-   Concluído) e depois os avisos e as páginas (falta).
+   infinito "parece não ter fim". Feito em duas etapas, as duas em 2026-12-16: a tela da quest
+   (AJ3a no Concluído) e os avisos e as páginas (AJ3b). A altura ela escolheu vendo as duas
+   opções na tela dela: com título, até 2 linhas de título e 3 de ideia; sem título, até 5 de
+   ideia (com 2 + 6 linhas só cabia uma fileira; assim cabem duas, 10 avisos por página).
 4. ~~Pull e Humores: ela acha que não precisa. Decidir se saem das quests (e como o quadro passa a
    ser ordenado sem o pull) e se os humores saem também dos fragmentos do Commonplace.~~ Feito em
    2026-12-14 (AJ4 no Concluído): saem os dois, também do Commonplace; o quadro segue o número.
@@ -223,8 +225,8 @@ plano: cada um traz as decisões dele antes do código.
     backup nenhum, sempre); o backup é feito no próprio cartão, sem ir para a tela Backup; "Agora
     não" esconde até o dia seguinte.
 
-Ordem sugerida: 3 (falta a segunda etapa: os avisos de altura fixa e as páginas do quadro), 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
-aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10 e o 4 já foram feitos.
+Ordem sugerida: 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
+aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4 e o 3 já foram feitos.
 
 ## Cópia legível no backup
 

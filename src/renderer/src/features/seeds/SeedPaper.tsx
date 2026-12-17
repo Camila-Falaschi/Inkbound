@@ -15,19 +15,22 @@ import styles from './SeedPaper.module.css'
 //
 // O aviso é um botão: clicar (ou Enter) abre a quest numa tela só dela (desde o ajuste 3,
 // em 2026-12-16; antes era um botão de escolha, e o caderno ao lado mostrava a quest).
-// Só o aviso da vez entra no Tab; as setas andam entre os avisos (quem cuida das setas é
-// o quadro, em SeedsScreen). O aviso da vez brilha em dourado.
+// Só um aviso por página entra no Tab (o da vez, ou o primeiro da página); as setas andam
+// entre os avisos (quem cuida das setas é o quadro, em SeedsScreen). O aviso da vez brilha
+// em dourado.
 
 interface SeedPaperProps {
   seed: Seed
-  /** O aviso da vez: brilha e entra no Tab. */
+  /** O aviso da vez: brilha em dourado. */
   current: boolean
+  /** Entra no Tab (o da vez, ou o primeiro da página quando o da vez está em outra). */
+  tabbable: boolean
   onOpen(): void
   onFocus(): void
   onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>): void
 }
 
-export function SeedPaper({ seed, current, onOpen, onFocus, onKeyDown }: SeedPaperProps) {
+export function SeedPaper({ seed, current, tabbable, onOpen, onFocus, onKeyDown }: SeedPaperProps) {
   const fastener = fastenerFor(seed.id)
   const seal = seed.size ? SEALS[seed.size] : null
   // Cores que o CSS usa: a inclinação e a cor do nome do tamanho.
@@ -40,7 +43,7 @@ export function SeedPaper({ seed, current, onOpen, onFocus, onKeyDown }: SeedPap
     <button
       type="button"
       aria-label={`${questNumberLabel(seed.number)}: ${seedName(seed)}`}
-      tabIndex={current ? 0 : -1}
+      tabIndex={tabbable ? 0 : -1}
       className={current ? `${styles.notice} ${styles.current}` : styles.notice}
       style={look}
       data-seed-id={seed.id}

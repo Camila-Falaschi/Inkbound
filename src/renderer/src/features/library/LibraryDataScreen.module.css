@@ -7,6 +7,15 @@
   padding: 56px 72px 40px;
 }
 
+/* "fill" (Stories Board, desde o ajuste 3): a tela tem a altura da janela, para o quadro
+   ocupar o que sobra sem rolar (com um pouco menos de respiro, para caber mais avisos). */
+.fill {
+  height: 100%;
+  gap: 24px;
+  padding-top: 40px;
+  padding-bottom: 24px;
+}
+
 /* Título e frase à esquerda; controles (ex.: Mural | Leitura) à direita, embaixo. */
 .header {
   display: flex;
