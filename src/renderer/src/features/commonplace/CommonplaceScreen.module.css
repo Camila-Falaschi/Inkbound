@@ -32,17 +32,31 @@
   color: var(--color-bg);
 }
 
-/* Mural em grade: até 3 colunas de pelo menos 240 px; os papéis seguem em linhas,
-   da esquerda para a direita (os mais novos no alto).
+/* Mural em colunas sem buracos (ajuste 17, 2026-12-17): até 3 colunas de pelo menos
+   240 px, cada cartão na coluna mais curta. Quem calcula o lugar de cada um é o
+   useMasonryWall (as contas, em masonry.ts): ele marca o mural com data-masonry, dá a
+   altura dele e põe cada cartão no lugar (largura e transform).
    O design usa colunas do CSS ("columns"), mas lá um cartão que cresce (selecionado,
-   em edição) faz os outros pularem de coluna. Na grade, ele só empurra os de baixo.
-   O max() limita a 3 colunas: cada uma tem pelo menos um terço da largura. */
+   em edição) faz os outros pularem de coluna. Aqui ele só empurra os de baixo.
+
+   A grade abaixo é só a reserva, até a primeira conta (que roda antes de a tela
+   aparecer): os mesmos 18 px e até 3 colunas. */
 .wall {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 2 * 18px) / 3)), 1fr));
   gap: 18px;
-  /* Cada cartão com a própria altura (sem esticar até o mais alto da linha). */
   align-items: start;
+}
+
+.wall[data-masonry] {
+  display: block;
+  position: relative;
+}
+
+.wall[data-masonry] > * {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
 .failure {

@@ -8,10 +8,12 @@ import { FragmentCapture } from './FragmentCapture'
 import { FragmentCard } from './FragmentCard'
 import { KIND_PLURALS } from './kinds'
 import { useFragments } from './useFragments'
+import { useMasonryWall } from './useMasonryWall'
 import styles from './CommonplaceScreen.module.css'
 
 // Mural do Commonplace (design: Commonplace.dc.html): o campo para guardar um
-// fragmento, os filtros por tipo e os papéis em grade, os mais novos primeiro.
+// fragmento, os filtros por tipo e os papéis em colunas sem buracos, os mais novos
+// primeiro (ajuste 17: cada cartão na coluna mais curta; ver useMasonryWall).
 // Fica dentro da LibraryDataScreen, que só mostra o mural quando o banco abriu bem.
 //
 // O filtro é o tipo (os botões em cima do mural); a fileira HUMORES saiu no ajuste 4
@@ -23,6 +25,7 @@ export function CommonplaceScreen({ filters }: { filters: CommonplaceFilters }) 
   const { navigate, replace } = useNavigation()
   const showToast = useToast()
   const { list, load, change } = useFragments()
+  const wallRef = useMasonryWall<HTMLDivElement>()
 
   function setKind(kind: FragmentKind | null) {
     replace(wallRoute({ kind }))
@@ -116,7 +119,7 @@ export function CommonplaceScreen({ filters }: { filters: CommonplaceFilters }) 
       {list.status === 'ok' && visibleCount === 0 && <EmptyNote>{emptyMessage(fragments.length, filters)}</EmptyNote>}
       {/* Os cartões fora do filtro ficam só escondidos: uma edição aberta não se perde. */}
       {fragments.length > 0 && (
-        <div className={styles.wall}>
+        <div ref={wallRef} className={styles.wall}>
           {fragments.map((fragment) => (
             <FragmentCard
               key={fragment.id}

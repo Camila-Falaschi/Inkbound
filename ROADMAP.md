@@ -81,6 +81,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ14 | A data no lugar do número e o quadro embaralhado: a etiqueta dourada do aviso mostra o dia em que a quest foi pregada ("12 dez."; "28 set. 2025" em outro ano), e a tela da quest diz "Quest de 12 de dezembro" (também no pergaminho de editar, no painel do conto, no Início e na cópia para ler do backup, lá sempre com o ano); o número continua guardado no banco. A cada visita ao Stories Board as quests vêm embaralhadas (boardOrder.ts); enquanto ela está no quadro, na tela de uma quest ou no conto, a ordem fica parada (voltar de uma quest não mexe nos avisos; ← e → seguem a mesma ordem), uma quest pregada agora entra na frente (primeira página) e uma excluída que volta pelo Desfazer volta para o mesmo lugar. A tela da quest passou para letra de leitura normal: a ideia com 17 px, o título com 23 px, a etiqueta com 19 px, numa folha de 700 px |
 | AJ15 | A inspiração da quest: um campo opcional no pergaminho ("Inspiração", com a dica "A música que tocava, a cena que você viu…"), logo abaixo do título; aparece na tela da quest (abaixo da ideia, em itálico), no painel ao lado do conto, na cópia para ler e no Markdown do backup, e vira uma nota no Brainstorm quando a quest é promovida a livro. Os fragmentos continuam. A migração 8 da biblioteca acrescenta a coluna seed.inspiration (vazia nas quests de antes) e tira a coluna seed.pull do arquivo, também das quests antigas, a pedido dela (antes de migrar, o app guarda a cópia de sempre em .seguranca). Os humores continuam guardados |
 | AJ16 | Barras de rolagem no estilo do app, em todas as áreas que rolam (listas, pergaminho, campos de texto, painéis), no lugar da barra do Windows com setas: fina (6 px à vista, numa faixa de 10 px para o mouse), sem setas, com as pontas arredondadas, na cor das bordas (--color-border-strong) e dourada com o mouse em cima ou ao arrastar; fundo transparente, nos dois temas. Regras ::-webkit-scrollbar em base.css (não usar scrollbar-width nem scrollbar-color, que desligam essas regras no Chromium) |
+| AJ17 | O mural do Commonplace em colunas sem buracos: até 3 colunas de pelo menos 240 px, e cada cartão entra na coluna mais curta (empate: a da esquerda), então os mais novos continuam no alto. Um cartão que cresce (selecionado, em edição) só empurra os de baixo na coluna dele; as colunas só mudam quando a lista à vista muda (novo, excluído, filtro) ou a largura do mural muda. Os cartões ficam todos no mesmo mural, na ordem de sempre (Tab e leitor de tela), e só a posição é calculada (masonry.ts com as contas e testes; useMasonryWall mede e posiciona): nenhum cartão é recriado, e uma edição aberta não se perde |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -240,16 +241,16 @@ plano: cada um traz as decisões dele antes do código.
 16. ~~Barras de rolagem: a barra padrão do Windows (no pergaminho de "Nova quest", por exemplo)
     não combina com o app. Uma barra fina, no estilo do app, para todas as áreas que rolam.~~
     Anotado e feito em 2026-12-17 (AJ16 no Concluído).
-17. Commonplace: no mural, os cartões curtos deixam um buraco embaixo (a grade em linhas tem a
+17. ~~Commonplace: no mural, os cartões curtos deixam um buraco embaixo (a grade em linhas tem a
     altura do mais alto de cada linha). Mural em colunas, sem buracos: cada cartão entra na
-    coluna mais curta, e um cartão que cresce só empurra os de baixo na coluna dele. Anotado em
-    2026-12-17.
+    coluna mais curta, e um cartão que cresce só empurra os de baixo na coluna dele.~~ Anotado e
+    feito em 2026-12-17 (AJ17 no Concluído).
 18. As nuvens do Início: os arcos azuis não seguem as nuvens (parecem soltos) e as nuvens
     esticam em janelas largas. Ela escolheu nuvens em camadas, sem linhas (a opção A), com algum
     detalhe dourado. Anotado em 2026-12-17.
 
-Ordem sugerida: 17 e 18; depois 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
-aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4, o 3, o 14, o 15 e o 16 já foram feitos.
+Ordem sugerida: 18; depois 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
+aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4, o 3, o 14, o 15, o 16 e o 17 já foram feitos.
 
 ## Cópia legível no backup
 
