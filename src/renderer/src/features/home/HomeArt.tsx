@@ -40,23 +40,81 @@ function GlowFilter({ id }: { id: string }) {
   )
 }
 
-// Nuvens: uma fileira de círculos que se desfaz na página (cor do fundo).
+// Nuvens (ajuste 18, 2026-12-17): três camadas de círculos, sem linhas. A de trás fica
+// perto da cor do céu, a do meio um pouco mais clara e a da frente tem a cor da página,
+// onde o céu se desfaz. As três passam por uma aquarela suave: ondas largas e pequenas na
+// borda, levemente esfumadas (ela achou estranha a aquarela forte, que entortava demais).
+// Por cima, o pó de ouro: pontinhos e três brilhos dourados, como folha de ouro numa
+// aquarela (escolha dela entre três opções de dourado). Os arcos azuis de antes saíram:
+// não seguiam as nuvens.
 const CLOUDS: [number, number, number][] = [
   [30, 286, 56], [120, 270, 62], [214, 292, 52], [300, 266, 64], [398, 290, 54],
   [490, 270, 60], [584, 292, 50], [672, 268, 62], [768, 290, 54], [860, 272, 60],
   [952, 292, 52], [1044, 268, 64], [1140, 290, 54], [1232, 272, 60], [1330, 290, 56]
 ]
-const CLOUD_LINES = [
-  'M82 226 A50 50 0 0 1 166 220', 'M262 220 A52 52 0 0 1 348 214', 'M450 224 A50 50 0 0 1 534 220',
-  'M632 222 A52 52 0 0 1 716 216', 'M820 226 A50 50 0 0 1 904 220', 'M1004 220 A52 52 0 0 1 1090 214',
-  'M1192 224 A50 50 0 0 1 1276 220'
-]
 
-/** O céu em aquarela no alto (de noite, no tema escuro). Só enfeite. */
+// O desenho tem 1356 de largura, como no design, mas as nuvens e o pó de ouro se repetem
+// para os dois lados (de -600 a 1956): numa janela larga, o céu mostra mais nuvens em vez
+// de crescer (crescer cortaria o alto do céu, com a estrela).
+const VIEW = { x: -600, width: 2556 }
+const repeated = (list: [number, number, number][]) =>
+  [-1356, 0, 1356]
+    .flatMap((shift) => list.map(([x, y, r]): [number, number, number] => [x + shift, y, r]))
+    .filter(([x, , r]) => x + r > VIEW.x - 40 && x - r < VIEW.x + VIEW.width + 40)
+
+const CLOUDS_FRONT = repeated(CLOUDS)
+/** A camada do meio: as mesmas nuvens, mais altas e deslocadas (os montes se alternam). */
+const CLOUDS_MID = CLOUDS_FRONT.map(([x, y, r]): [number, number, number] => [x + 46, y - 24, r])
+/** A de trás: ainda mais alta, com nuvens um pouco maiores. */
+const CLOUDS_BACK = CLOUDS_FRONT.map(([x, y, r]): [number, number, number] => [x + 18, y - 50, r + 4])
+
+/** O pó de ouro: [x, y, raio] dos pontinhos, sobre o alto das nuvens. */
+const GOLD_FLECKS: [number, number, number][] = [
+  [30, 236, 1.6], [120, 224, 2.3], [236, 240, 1.6], [320, 256, 1.4], [410, 205, 2.6], [524, 234, 1.7],
+  [636, 221, 2.1], [690, 248, 1.3], [744, 205, 1.6], [800, 253, 1.5], [880, 224, 2.6], [1010, 240, 1.7],
+  [1096, 202, 2.2], [1170, 256, 1.4], [1220, 227, 1.7], [1320, 211, 2.1]
+]
+/** Os brilhos dourados: [x, y, tamanho]. */
+const GOLD_SPARKLES: [number, number, number][] = [
+  [470, 179, 12], [937, 189, 9], [1262, 172, 10]
+]
+const FLECKS_ALL = repeated(GOLD_FLECKS)
+const SPARKLES_ALL = repeated(GOLD_SPARKLES)
+
+/** Um brilho de quatro pontas, com os lados curvos. */
+function sparklePath(x: number, y: number, size: number): string {
+  const k = size * 0.18
+  return (
+    `M${x} ${y - size} Q${x + k} ${y - k} ${x + size} ${y} Q${x + k} ${y + k} ${x} ${y + size} ` +
+    `Q${x - k} ${y + k} ${x - size} ${y} Q${x - k} ${y - k} ${x} ${y - size} Z`
+  )
+}
+
+function CloudLayer({ clouds, className }: { clouds: [number, number, number][]; className: string | undefined }) {
+  return (
+    <g className={className}>
+      {clouds.map(([cx, cy, r]) => (
+        <circle key={cx} cx={cx} cy={cy} r={r} />
+      ))}
+    </g>
+  )
+}
+
+/**
+ * O céu em aquarela no alto (de noite, no tema escuro). Só enfeite.
+ * "xMidYMax slice": o desenho cobre a largura toda sem esticar (as nuvens continuam
+ * redondas e ficam sempre no pé). Numa janela de até 2556 px, ele fica no tamanho do
+ * design e só as pontas dos lados ficam de fora; numa ainda mais larga, ele cresce.
+ */
 export function Sky() {
   const id = useSvgId()
   return (
-    <svg className={styles.sky} viewBox="0 0 1356 320" preserveAspectRatio="none" aria-hidden="true">
+    <svg
+      className={styles.sky}
+      viewBox={`${VIEW.x} 0 ${VIEW.width} 320`}
+      preserveAspectRatio="xMidYMax slice"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" style={{ stopColor: 'var(--home-sky-top)' }} />
@@ -68,20 +126,40 @@ export function Sky() {
           <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves={3} seed={7} result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale={22} xChannelSelector="R" yChannelSelector="G" />
         </filter>
+        {/* A aquarela suave das nuvens: um ruído mais largo, que entorta pouco, e um leve
+            esfumado para a borda não ficar serrilhada. */}
+        <filter id={`${id}-soft`} x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.009" numOctaves={2} seed={7} result="noise" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale={9}
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="wavy"
+          />
+          <feGaussianBlur in="wavy" stdDeviation={0.8} />
+        </filter>
         <GlowFilter id={`${id}-glow`} />
+        {/* O pé das nuvens se desfaz no papel: a página tem textura, e a cor lisa da
+            nuvem da frente deixava uma linha onde o céu acaba. A máscara vem depois do
+            filtro de aquarela, então a borda suave continua. */}
+        <linearGradient id={`${id}-fade`} gradientUnits="userSpaceOnUse" x1="0" y1="282" x2="0" y2="320">
+          <stop offset="0" stopColor="#fff" />
+          <stop offset="1" stopColor="#000" />
+        </linearGradient>
+        <mask id={`${id}-foot`} maskUnits="userSpaceOnUse" x={VIEW.x - 40} y="-40" width={VIEW.width + 80} height="400">
+          <rect x={VIEW.x - 40} y="-40" width={VIEW.width + 80} height="400" fill={`url(#${id}-fade)`} />
+        </mask>
       </defs>
-      <rect x="-30" y="-30" width="1420" height="290" fill={`url(#${id}-sky)`} filter={`url(#${id}-wc)`} />
-      <g className={styles.clouds} filter={`url(#${id}-wc)`}>
-        {CLOUDS.map(([cx, cy, r]) => (
-          <circle key={cx} cx={cx} cy={cy} r={r} />
-        ))}
-        <rect x="-20" y="300" width="1400" height="40" />
-      </g>
-      <g className={styles.cloudLines}>
-        {CLOUD_LINES.map((d) => (
-          <path key={d} d={d} />
-        ))}
-      </g>
+      <rect
+        x={VIEW.x - 30}
+        y="-30"
+        width={VIEW.width + 60}
+        height="290"
+        fill={`url(#${id}-sky)`}
+        filter={`url(#${id}-wc)`}
+      />
       <g className={styles.skyDots}>
         <circle cx="420" cy="40" r="1.6" />
         <circle cx="520" cy="96" r="1.2" />
@@ -89,6 +167,24 @@ export function Sky() {
         <circle cx="560" cy="160" r="1.1" />
         <circle cx="360" cy="150" r="1.3" />
         <path d={starPath(590, 72, 12)} filter={`url(#${id}-glow)`} />
+      </g>
+      <g filter={`url(#${id}-soft)`} mask={`url(#${id}-foot)`}>
+        <CloudLayer clouds={CLOUDS_BACK} className={styles.cloudsBack} />
+        <CloudLayer clouds={CLOUDS_MID} className={styles.cloudsMid} />
+        <g className={styles.clouds}>
+          {CLOUDS_FRONT.map(([cx, cy, r]) => (
+            <circle key={cx} cx={cx} cy={cy} r={r} />
+          ))}
+          <rect x={VIEW.x - 20} y="300" width={VIEW.width + 40} height="40" />
+        </g>
+      </g>
+      <g className={styles.cloudGold}>
+        {FLECKS_ALL.map(([cx, cy, r]) => (
+          <circle key={cx} cx={cx} cy={cy} r={r} />
+        ))}
+        {SPARKLES_ALL.map(([x, y, size]) => (
+          <path key={x} d={sparklePath(x, y, size)} />
+        ))}
       </g>
     </svg>
   )

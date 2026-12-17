@@ -16,14 +16,22 @@
   pointer-events: none;
 }
 
+/* As nuvens em camadas (ajuste 18): de trás para a frente. */
+.cloudsBack {
+  fill: var(--home-cloud-back);
+}
+
+.cloudsMid {
+  fill: var(--home-cloud-mid);
+}
+
 .clouds {
   fill: var(--home-cloud);
 }
 
-.cloudLines {
-  fill: none;
-  stroke: var(--home-cloud-line);
-  stroke-width: 2;
+/* O pó de ouro por cima das nuvens. */
+.cloudGold {
+  fill: var(--home-cloud-gold);
 }
 
 .skyDots {
