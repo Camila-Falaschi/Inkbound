@@ -29,8 +29,8 @@
   transform: rotate(var(--tilt, 0deg)) translateY(-2px);
 }
 
-/* O escolhido: sobe um pouco, com o brilho dourado em volta (o "No.07" do design). */
-.selected {
+/* O aviso da vez: sobe um pouco, com o brilho dourado em volta (o "No.07" do design). */
+.current {
   background: var(--notice-paper-selected);
   transform: rotate(calc(var(--tilt, 0deg) * 0.6)) translateY(-4px);
   box-shadow:
@@ -39,7 +39,7 @@
     0 18px 30px rgba(0, 0, 0, 0.4);
 }
 
-.selected:hover {
+.current:hover {
   transform: rotate(calc(var(--tilt, 0deg) * 0.6)) translateY(-4px);
 }
 
@@ -69,7 +69,7 @@
   animation: wiggle 650ms ease-in-out;
 }
 
-/* Quem pediu ao sistema menos animação: o aviso só fica escolhido. */
+/* Quem pediu ao sistema menos animação: o aviso só fica brilhando (e a quest abre). */
 @media (prefers-reduced-motion: reduce) {
   .notice,
   .notice[data-drawn] {
@@ -150,7 +150,7 @@
   color: var(--notice-tag-ink);
 }
 
-.selected .number {
+.current .number {
   background: linear-gradient(100deg, #b88a3a, #f2dfa6 60%, #c99a45);
   font-weight: 600;
   color: #3a2410;

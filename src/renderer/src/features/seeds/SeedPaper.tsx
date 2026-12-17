@@ -13,18 +13,21 @@ import styles from './SeedPaper.module.css'
 // ideia (com título, o título em negrito e a ideia embaixo, menor) e o tamanho.
 // A inclinação e o prendedor vêm do id: cada aviso fica sempre igual.
 //
-// O aviso é um botão de escolha (radio): clicar escolhe a quest, e o caderno ao lado
-// mostra tudo dela. Só o escolhido entra no Tab; as setas andam entre os avisos (quem
-// cuida das setas é o quadro, em SeedsScreen). O escolhido brilha em dourado.
+// O aviso é um botão: clicar (ou Enter) abre a quest numa tela só dela (desde o ajuste 3,
+// em 2026-12-16; antes era um botão de escolha, e o caderno ao lado mostrava a quest).
+// Só o aviso da vez entra no Tab; as setas andam entre os avisos (quem cuida das setas é
+// o quadro, em SeedsScreen). O aviso da vez brilha em dourado.
 
 interface SeedPaperProps {
   seed: Seed
-  selected: boolean
-  onSelect(): void
+  /** O aviso da vez: brilha e entra no Tab. */
+  current: boolean
+  onOpen(): void
+  onFocus(): void
   onKeyDown(event: React.KeyboardEvent<HTMLButtonElement>): void
 }
 
-export function SeedPaper({ seed, selected, onSelect, onKeyDown }: SeedPaperProps) {
+export function SeedPaper({ seed, current, onOpen, onFocus, onKeyDown }: SeedPaperProps) {
   const fastener = fastenerFor(seed.id)
   const seal = seed.size ? SEALS[seed.size] : null
   // Cores que o CSS usa: a inclinação e a cor do nome do tamanho.
@@ -36,17 +39,16 @@ export function SeedPaper({ seed, selected, onSelect, onKeyDown }: SeedPaperProp
   return (
     <button
       type="button"
-      role="radio"
-      aria-checked={selected}
       aria-label={`${questNumberLabel(seed.number)}: ${seedName(seed)}`}
-      tabIndex={selected ? 0 : -1}
-      className={selected ? `${styles.notice} ${styles.selected}` : styles.notice}
+      tabIndex={current ? 0 : -1}
+      className={current ? `${styles.notice} ${styles.current}` : styles.notice}
       style={look}
       data-seed-id={seed.id}
-      onClick={onSelect}
+      onClick={onOpen}
+      onFocus={onFocus}
       onKeyDown={onKeyDown}
     >
-      <FastenerMark kind={fastener} selected={selected} />
+      <FastenerMark kind={fastener} current={current} />
       {seal && (
         <svg
           className={fastener === 'tape' ? `${styles.seal} ${styles.sealBottom}` : styles.seal}
@@ -82,8 +84,8 @@ export function SeedPaper({ seed, selected, onSelect, onKeyDown }: SeedPaperProp
   )
 }
 
-/** O que prende o aviso: no escolhido, o alfinete fica dourado e brilha. */
-function FastenerMark({ kind, selected }: { kind: Fastener; selected: boolean }) {
+/** O que prende o aviso: no da vez, o alfinete fica dourado e brilha. */
+function FastenerMark({ kind, current }: { kind: Fastener; current: boolean }) {
   // O degradê do clipe e do alfinete precisa de um id único na página.
   const gradientId = `fastener-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
 
@@ -111,10 +113,10 @@ function FastenerMark({ kind, selected }: { kind: Fastener; selected: boolean })
     )
   }
 
-  // Alfinete: prateado ou dourado (o do aviso escolhido é sempre dourado).
-  const gold = kind === 'gold-pin' || selected
+  // Alfinete: prateado ou dourado (o do aviso da vez é sempre dourado).
+  const gold = kind === 'gold-pin' || current
   return (
-    <svg className={selected ? `${styles.pin} ${styles.pinGlow}` : styles.pin} viewBox="0 0 40 40" aria-hidden="true">
+    <svg className={current ? `${styles.pin} ${styles.pinGlow}` : styles.pin} viewBox="0 0 40 40" aria-hidden="true">
       <defs>
         <radialGradient id={gradientId} cx="0.35" cy="0.35" r="0.7">
           <stop offset="0" stopColor={gold ? '#FFF4CF' : '#FFFFFF'} />

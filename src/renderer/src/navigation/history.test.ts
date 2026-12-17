@@ -68,6 +68,19 @@ describe('historyReducer', () => {
     expect(history.stack).toEqual([library, wall])
   })
 
+  it('quadro → quest → outra quest → "← Stories Board": o quadro fica uma vez só (ajuste 3)', () => {
+    const board = { name: 'seeds' } as const
+    let history = historyReducer(initialHistory(library), { type: 'navigate', route: board })
+    history = historyReducer(history, { type: 'navigate', route: { name: 'seed-reading', seedId: 'a' } })
+    // A seta → troca a quest sem criar um passo novo.
+    history = historyReducer(history, { type: 'replace', route: { name: 'seed-reading', seedId: 'b' } })
+    expect(history.stack).toEqual([library, board, { name: 'seed-reading', seedId: 'b' }])
+    // "← Stories Board" pede o quadro com o foco na quest; o quadro então tira o pedido da rota.
+    history = historyReducer(history, { type: 'replace', route: { name: 'seeds', seedId: 'b' } })
+    history = historyReducer(history, { type: 'replace', route: board })
+    expect(history.stack).toEqual([library, board])
+  })
+
   it('recomeçar apaga o histórico: não dá para voltar para telas antigas', () => {
     const dragon = { name: 'book', folderName: 'O Último Dragão', view: 'overview' } as const
     let history = historyReducer(initialHistory(library), { type: 'navigate', route: dragon })

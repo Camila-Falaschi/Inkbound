@@ -27,7 +27,7 @@ import styles from './HomeScreen.module.css'
 // O Início (V6, design: Home.dc.html), a tela que abre o app: o céu com a semana em
 // estrelas, "Continuar escrevendo" (a cena salva por último, aberta com o cursor no
 // fim), o lembrete de backup quando ele está velho (AJ13), a estante Em andamento numa
-// fileira, a quest do dia (abre o quadro com ela escolhida) e o fragmento do dia do
+// fileira, a quest do dia (abre a tela da quest) e o fragmento do dia do
 // Commonplace (o mesmo de Meus livros).
 
 export function HomeScreen() {
@@ -123,7 +123,7 @@ export function HomeScreen() {
               <button
                 type="button"
                 className={styles.quest}
-                onClick={() => navigate({ name: 'seeds', seedId: data.quest!.id })}
+                onClick={() => navigate({ name: 'seed-reading', seedId: data.quest!.id })}
               >
                 <QuestFrame />
                 <span className={styles.questBody}>
@@ -139,7 +139,7 @@ export function HomeScreen() {
                     ) : (
                       <span />
                     )}
-                    <span className={styles.questGo}>Ver no quadro →</span>
+                    <span className={styles.questGo}>Ler a quest →</span>
                   </span>
                 </span>
               </button>

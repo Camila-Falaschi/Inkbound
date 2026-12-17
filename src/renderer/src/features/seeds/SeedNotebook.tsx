@@ -6,11 +6,12 @@ import { fragmentLine } from '../commonplace/fragmentLine'
 import { questNumberLabel, SIZE_LABELS } from './labels'
 import styles from './SeedNotebook.module.css'
 
-// O caderno ao lado do quadro (design: QuestBoard.dc.html, "a notebook page"): uma
-// folha quadriculada presa com um clipe, com tudo da quest escolhida: a faixa dourada
-// com o número e o tamanho, a ideia inteira e os
-// fragmentos anexados. Embaixo, o carimbo ("pronta" ou "aceita") e
-// "Pegue essa quest" (ou "Continuar o conto"); depois, Editar e Excluir.
+// A folha da quest aberta (design: QuestBoard.dc.html, "a notebook page"): uma folha
+// quadriculada presa com um clipe, com tudo da quest: a faixa dourada com o número e o
+// tamanho, o título, a ideia inteira e os fragmentos anexados. Embaixo, o carimbo
+// ("pronta" ou "aceita") e "Pegue essa quest" (ou "Continuar o conto"); depois, Editar e
+// Excluir. Até o ajuste 3 (2026-12-16) era um caderno estreito ao lado do quadro; agora
+// é a folha larga da tela da quest (SeedReadingScreen), com letra maior.
 
 interface SeedNotebookProps {
   seed: Seed
@@ -24,7 +25,8 @@ export function SeedNotebook({ seed, onTakeQuest, onEdit, onTrash }: SeedNoteboo
   const number = questNumberLabel(seed.number)
 
   return (
-    <aside className={styles.notebook} aria-label={`Quest ${number}`}>
+    // tabIndex -1 e data-quest-sheet: a tela devolve o foco à folha ao fechar o pergaminho.
+    <aside className={styles.notebook} aria-label={`Quest ${number}`} tabIndex={-1} data-quest-sheet>
       <svg className={styles.clip} viewBox="0 0 22 56" aria-hidden="true">
         <path d="M7 44 V12 a5 5 0 0 1 10 0 V46 a8 8 0 0 1 -16 0 V18" />
       </svg>

@@ -17,8 +17,11 @@ export type Route =
   | { name: 'settings' }
   // Stories Board e Commonplace: seções da biblioteca, fora de qualquer livro.
   // fromFragment: "Guardar como quest" — abre o formulário de seed nova a partir desse fragmento.
-  // seedId: a quest que já vem escolhida (a quest do dia, no Início).
+  // seedId: o aviso que recebe o foco (a quest de onde ela voltou com "← Stories Board").
   | { name: 'seeds'; fromFragment?: string; seedId?: string }
+  // Uma quest aberta, numa tela só dela (ajuste 3): ocupa a janela toda, sem sidebar.
+  // seedId: a quest na tela (← e → trocam por outra do quadro, sem criar passo no Alt+←).
+  | { name: 'seed-reading'; seedId: string }
   // O conto de uma seed ("Pegue essa quest"): ocupa a janela toda, sem sidebar.
   | { name: 'seed-story'; seedId: string }
   // Commonplace. Os filtros ficam na rota (assim a leitura usa os mesmos do mural):

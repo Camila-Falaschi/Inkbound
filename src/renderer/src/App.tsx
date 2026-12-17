@@ -26,6 +26,7 @@ import { LibraryDataScreen } from './features/library/LibraryDataScreen'
 import { LibraryProvider } from './features/library/LibraryProvider'
 import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
+import { SeedReadingScreen } from './features/seeds/SeedReadingScreen'
 import { SeedsScreen } from './features/seeds/SeedsScreen'
 import { StoryScreen } from './features/seeds/StoryScreen'
 import { BackupScreen } from './features/settings/BackupScreen'
@@ -97,6 +98,13 @@ function CurrentScreen() {
       return (
         <AppShell title="Stories Board" sidebar={<Rail />}>
           <SeedsScreen fromFragment={route.fromFragment ?? null} seedId={route.seedId ?? null} />
+        </AppShell>
+      )
+    case 'seed-reading':
+      // Como a leitura do Commonplace, a quest aberta ocupa a janela toda, sem sidebar.
+      return (
+        <AppShell title="Stories Board — quest" sidebar={null}>
+          <SeedReadingScreen seedId={route.seedId} />
         </AppShell>
       )
     case 'seed-story':

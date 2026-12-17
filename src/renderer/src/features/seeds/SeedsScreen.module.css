@@ -17,8 +17,9 @@
   gap: 10px;
 }
 
-/* O quadro à esquerda e o caderno (ou o pergaminho) à direita, com 340 px.
-   Numa janela estreita, o caderno vai para baixo do quadro. */
+/* O quadro à esquerda e, ao pregar uma quest nova, o pergaminho à direita, com 340 px
+   (sem ele, o quadro ocupa a largura toda). Numa janela estreita, o pergaminho vai para
+   baixo do quadro. */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -132,7 +133,7 @@
   outline-offset: 4px;
 }
 
-/* O caderno tem um clipe que sai por cima da folha: um respiro em cima. */
+/* Um respiro em cima do pergaminho, para ele começar junto com o veludo. */
 .panel {
   margin-top: 24px;
 }

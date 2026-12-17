@@ -76,6 +76,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ13 | Lembrete de backup no Início: um cartão de papel abaixo do "Continuar escrevendo" quando o último backup tem 7 dias ou mais (dias do calendário) e algum texto foi salvo depois dele, em qualquer livro (os Arquivados também) ou conto de quest: "Seu último backup foi há 9 dias, e você escreveu depois dele."; sem backup nenhum, "Seus livros ainda não têm backup.". "Fazer backup agora" faz o backup ali mesmo, pelo mesmo caminho da tela Backup (na primeira vez pede a pasta; no fim, o aviso "Backup concluído" e o cartão some); com o HD desligado, o cartão fica e diz qual disco ligar ("Ligue o disco E: e tente de novo."). "Agora não" esconde até o dia seguinte (o dia fica nas configurações). Um problema ao ver os livros não impede o Início de abrir: o lembrete só não aparece |
 | AJ10 | As barras do alto ficam presas enquanto o texto rola por baixo: no manuscrito, a barra de cima (caminho, idiomas, Brainstorm, Commonplace, Personagens, palavras, Salvo, foco e histórico) e, logo abaixo, a de formatação, também no modo foco e com um painel ao lado (ali a de cima já ficava parada e agora a de formatação se prende no alto da coluna da folha); no Lado a lado, a barra de cima (com Revisar e Alinhar parágrafos) e o título de cada coluna (idioma, sugestões, palavras e Salvo), enquanto o aviso "Duas versões independentes…" rola e some; no Brainstorm em tela cheia, como no manuscrito (o conto da quest já tinha as barras paradas). As barras têm o fundo da tela, para o texto não aparecer por trás. Ao subir com o cursor, a folha rola antes de ele chegar embaixo das barras |
 | AJ4 | O Pull e os Humores saíram do app: das quests (as bolinhas do aviso, o campo do pergaminho, o caderno, o painel ao lado do conto e "Guardar como quest") e do Commonplace (o campo do fragmento, a fileira HUMORES e o filtro do mural, os humores no cartão e na leitura). O quadro passa a seguir o número da quest (a Nº 01 primeiro; as novas entram no fim) e o sorteio dá a mesma chance a todas, sem repetir a última. A cópia para ler do backup deixa de citar pull e humores. Nenhum dado foi apagado: o pull de cada quest e os humores de antes continuam guardados no arquivo da biblioteca (a coluna seed.pull e as tabelas mood, fragment_mood e seed_mood), só não são mais lidos nem mudados; editar uma quest ou um fragmento não mexe neles, e uma quest nova recebe o pull padrão da tabela. O LEIA PRIMEIRO do backup explica isso |
+| AJ3a | A quest abre numa tela só dela: clicar num aviso do quadro (ou Enter) abre a quest numa folha larga, de letra grande, ocupando a janela toda como a leitura do Commonplace, com "← Stories Board" no alto e a posição ("3 de 12"). A folha mostra o número e o tamanho, o título, a ideia inteira, os fragmentos anexados, o carimbo, "Pegue essa quest" (ou "Continuar o conto"), Editar e Excluir. ← e → (e os botões redondos embaixo) passam para a quest anterior ou a próxima, na ordem do quadro, dando a volta nas pontas; Esc volta ao quadro, com o foco no aviso da quest. Editar abre o pergaminho na própria tela; Excluir volta ao quadro, com o foco no aviso vizinho e o Desfazer (que traz a quest de volta e reabre a tela dela). O caderno ao lado do quadro saiu: o quadro ocupa a largura toda, e o pergaminho só aparece ao lado dele para pregar uma quest nova. Sortear balança o aviso e, quando para, abre a quest. A quest do dia, no Início, abre direto a tela dela ("Ler a quest →") |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -182,7 +183,8 @@ plano: cada um traz as decisões dele antes do código.
    Início abre direto). Junto, a pedido dela: avisos com a mesma altura (com título, até 2 linhas
    de título e 6 de ideia; sem título, até 8 de ideia; o resto em "…") e o quadro em páginas
    que cabem na janela, sem rolar ("‹ Página 1 de 4 ›", Page Up/Page Down), porque o quadro
-   infinito "parece não ter fim". Em duas etapas: a tela da quest e depois os avisos e as páginas.
+   infinito "parece não ter fim". Em duas etapas: a tela da quest (feita em 2026-12-16, AJ3a no
+   Concluído) e depois os avisos e as páginas (falta).
 4. ~~Pull e Humores: ela acha que não precisa. Decidir se saem das quests (e como o quadro passa a
    ser ordenado sem o pull) e se os humores saem também dos fragmentos do Commonplace.~~ Feito em
    2026-12-14 (AJ4 no Concluído): saem os dois, também do Commonplace; o quadro segue o número.
@@ -221,7 +223,7 @@ plano: cada um traz as decisões dele antes do código.
     backup nenhum, sempre); o backup é feito no próprio cartão, sem ir para a tela Backup; "Agora
     não" esconde até o dia seguinte.
 
-Ordem sugerida: 3 (a tela da quest, depois os avisos e as páginas do quadro), 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
+Ordem sugerida: 3 (falta a segunda etapa: os avisos de altura fixa e as páginas do quadro), 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
 aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10 e o 4 já foram feitos.
 
 ## Cópia legível no backup

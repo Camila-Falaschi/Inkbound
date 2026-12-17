@@ -8,7 +8,8 @@ import { SIZE_LABELS } from './labels'
 import { SEALS } from './notice'
 import styles from './SeedForm.module.css'
 
-// Formulário de uma quest, num pergaminho com moldura dourada ao lado do quadro
+// Formulário de uma quest, num pergaminho com moldura dourada: ao lado do quadro, para
+// pregar uma quest nova, e na tela da quest, para editar (desde o ajuste 3)
 // (design: StorySeeds.dc.html, "Pin a new quest"). Campos: a ideia (obrigatória, do
 // tamanho que for: sem limite nem contador desde 2026-12-12), o título (opcional), o
 // tamanho pela cor do selo (ou "Ainda não sei") e os fragmentos anexados (com × para

@@ -1,0 +1,92 @@
+/* A quest aberta (ajuste 3): como a leitura do Commonplace, com a folha larga no meio. */
+
+.reading {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 28px;
+}
+
+.back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.back:hover {
+  color: var(--color-text);
+}
+
+.position {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+
+/* Área do meio: a folha centralizada. O respiro de cima dá lugar ao clipe da folha.
+   Uma ideia muito longa faz a tela rolar (a folha cresce com o texto). */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px 8px;
+}
+
+/* O pergaminho de editar, no lugar da folha: um pouco mais estreito, centralizado. */
+.form {
+  width: 100%;
+  max-width: 560px;
+}
+
+/* Anterior · próxima */
+.controls {
+  min-height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.round {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.round:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+/* Com uma quest só no quadro, não há outra para ir. */
+.round:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.failure {
+  max-width: 640px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
+  background: color-mix(in srgb, var(--color-error) 10%, transparent);
+  font-size: 13.5px;
+  color: var(--color-error);
+}
