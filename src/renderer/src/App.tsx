@@ -37,6 +37,7 @@ import { Rail } from './layout/Rail'
 import { defaultLabel, findPath } from './lib/structure'
 import { useSavedAccent } from './lib/appearance'
 import { useThemeShortcut } from './lib/useThemeShortcut'
+import { BOARD_ROUTES, forgetBoardOrder } from './features/seeds/boardOrder'
 import { NavigationProvider, useNavigation } from './navigation/NavigationProvider'
 import type { BookRoute } from './navigation/routes'
 
@@ -62,6 +63,12 @@ export function App() {
 // As telas de navegação (fora de um livro) têm o trilho azul à esquerda (V3).
 function CurrentScreen() {
   const { route } = useNavigation()
+
+  // Saiu do Stories Board (do quadro, da tela de uma quest e do conto): a próxima visita
+  // embaralha as quests de novo (boardOrder.ts).
+  useEffect(() => {
+    if (!BOARD_ROUTES.includes(route.name)) forgetBoardOrder()
+  }, [route.name])
 
   switch (route.name) {
     case 'home':

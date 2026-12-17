@@ -5,7 +5,7 @@ import type { Book, Language } from '../../shared/book'
 import {
   fragmentLine,
   FRAGMENT_KIND_LABELS,
-  questNumberLabel,
+  questLongDate,
   SEED_SIZE_LABELS,
   seedName
 } from '../../shared/labels'
@@ -237,8 +237,8 @@ export function exportLibraryText(db: DatabaseSync): string {
   const seeds = listSeedsOnBoard(db)
   if (seeds.length === 0) blocks.push({ text: 'O quadro está vazio.' })
   for (const seed of seeds) {
-    // "Nº 03 · O Mapa Mentiroso": o número da quest, como no aviso do quadro.
-    blocks.push({ text: `${questNumberLabel(seed.number)} · ${seedName(seed)}`, heading: true })
+    // "Quest de 12 de dezembro de 2026 · O Mapa Mentiroso": a data da quest, como no aviso.
+    blocks.push({ text: `Quest de ${questLongDate(seed.createdAt, { alwaysYear: true })} · ${seedName(seed)}`, heading: true })
     // "Conto" (o tamanho)
     blocks.push({ text: seed.size ? SEED_SIZE_LABELS[seed.size] : 'Tamanho ainda não decidido' })
     if (seed.premise.trim()) blocks.push({ text: seed.premise.trim() })

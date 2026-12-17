@@ -3,7 +3,7 @@ import { Button } from '../../components/Button'
 import { SparkleIcon, TrashIcon } from '../../components/icons'
 import { formatNumber, formatSince, plural } from '../../lib/format'
 import { fragmentLine } from '../commonplace/fragmentLine'
-import { questNumberLabel, SIZE_LABELS } from './labels'
+import { questDateLabel, questLongDate, SIZE_LABELS } from './labels'
 import styles from './SeedNotebook.module.css'
 
 // A folha da quest aberta (design: QuestBoard.dc.html, "a notebook page"): uma folha
@@ -22,17 +22,20 @@ interface SeedNotebookProps {
 }
 
 export function SeedNotebook({ seed, onTakeQuest, onEdit, onTrash }: SeedNotebookProps) {
-  const number = questNumberLabel(seed.number)
-
   return (
     // tabIndex -1 e data-quest-sheet: a tela devolve o foco à folha ao fechar o pergaminho.
-    <aside className={styles.notebook} aria-label={`Quest ${number}`} tabIndex={-1} data-quest-sheet>
+    <aside
+      className={styles.notebook}
+      aria-label={`Quest de ${questLongDate(seed.createdAt)}`}
+      tabIndex={-1}
+      data-quest-sheet
+    >
       <svg className={styles.clip} viewBox="0 0 22 56" aria-hidden="true">
         <path d="M7 44 V12 a5 5 0 0 1 10 0 V46 a8 8 0 0 1 -16 0 V18" />
       </svg>
 
       <h2 className={styles.banner}>
-        <span className={styles.number}>{number}</span>
+        <span className={styles.number}>{questDateLabel(seed.createdAt)}</span>
         {seed.size && <span className={styles.size}>{SIZE_LABELS[seed.size].toUpperCase()}</span>}
       </h2>
 

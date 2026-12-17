@@ -1,17 +1,20 @@
 /*
   Folha da quest aberta (design: QuestBoard.dc.html; larga desde o ajuste 3). A folha
   segue o tema (creme no claro, azul-marinho no escuro), com o quadriculado bem fraquinho.
+  Desde 2026-12-17 a letra é de leitura normal (a ideia com 17 px, o título com 23 px), a
+  pedido dela: a de antes (21 e 30 px) era grande demais. A folha acompanha: mais estreita
+  (linhas de umas 75 letras) e com menos respiro.
 */
 .notebook {
   --grid-line: color-mix(in srgb, var(--color-text) 7%, transparent);
 
   position: relative;
   width: 100%;
-  max-width: 820px;
+  max-width: 700px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 56px 64px 32px;
+  gap: 18px;
+  padding: 44px 52px 28px;
   background-color: var(--color-paper);
   background-image:
     linear-gradient(var(--grid-line) 1px, transparent 1px),
@@ -31,7 +34,7 @@
 .clip {
   position: absolute;
   top: -28px;
-  right: 56px;
+  right: 46px;
   width: 26px;
   height: 68px;
   fill: none;
@@ -41,13 +44,13 @@
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
 }
 
-/* A faixa dourada torta: "Nº 07  CONTO". */
+/* A faixa dourada torta: "12 dez.  CONTO" (a data da quest e o tamanho). */
 .banner {
   align-self: flex-start;
   display: flex;
   align-items: baseline;
   gap: 10px;
-  padding: 8px 26px 8px 20px;
+  padding: 6px 22px 6px 18px;
   transform: rotate(-2deg);
   background: linear-gradient(100deg, #b88a3a, #f2dfa6 60%, #c99a45);
   box-shadow: 0 2px 0 #8c6626;
@@ -57,28 +60,28 @@
 
 .number {
   font-family: var(--font-serif);
-  font-size: 30px;
+  font-size: 19px;
   font-weight: 600;
 }
 
 .size {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.14em;
 }
 
 .title {
   font-family: var(--font-serif);
-  font-size: 30px;
+  font-size: 23px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
 /* A ideia inteira, com as quebras de linha. */
 .premise {
   font-family: var(--font-serif);
-  font-size: 21px;
+  font-size: 17px;
   line-height: 1.7;
   text-wrap: pretty;
   white-space: pre-line;
@@ -115,7 +118,7 @@
   background: var(--color-input);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
@@ -137,8 +140,8 @@
 
 .stamp {
   flex: none;
-  width: 86px;
-  height: 86px;
+  width: 76px;
+  height: 76px;
 }
 
 .stampLine {

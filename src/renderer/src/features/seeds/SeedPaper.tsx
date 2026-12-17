@@ -3,13 +3,13 @@ import type { Seed } from '../../../../shared/library-data'
 import { SILVER } from '../../components/BookCover'
 import { WAX_SEAL_PATH } from '../../components/waxSeal'
 import { formatNumber, plural } from '../../lib/format'
-import { questNumberLabel, seedName, SIZE_LABELS } from './labels'
+import { questDateLabel, questLongDate, seedName, SIZE_LABELS } from './labels'
 import { fastenerFor, SEALS, type Fastener } from './notice'
 import styles from './SeedPaper.module.css'
 
 // Um aviso pregado no quadro de veludo (V5, design: QuestBoard.dc.html): papel creme,
 // um pouco torto, preso por um alfinete (dourado ou prateado), uma fita ou um clipe;
-// o selo de cera na cor do tamanho; a etiqueta "Nº 07"; a
+// o selo de cera na cor do tamanho; a etiqueta com a data ("12 dez."); a
 // ideia (com título, o título em negrito e a ideia embaixo, menor) e o tamanho.
 // A inclinação e o prendedor vêm do id: cada aviso fica sempre igual.
 //
@@ -42,7 +42,7 @@ export function SeedPaper({ seed, current, tabbable, onOpen, onFocus, onKeyDown 
   return (
     <button
       type="button"
-      aria-label={`${questNumberLabel(seed.number)}: ${seedName(seed)}`}
+      aria-label={`Quest de ${questLongDate(seed.createdAt)}: ${seedName(seed)}`}
       tabIndex={tabbable ? 0 : -1}
       className={current ? `${styles.notice} ${styles.current}` : styles.notice}
       style={look}
@@ -64,7 +64,7 @@ export function SeedPaper({ seed, current, tabbable, onOpen, onFocus, onKeyDown 
       )}
 
       <span className={styles.top}>
-        <span className={styles.number}>{questNumberLabel(seed.number)}</span>
+        <span className={styles.number}>{questDateLabel(seed.createdAt)}</span>
       </span>
       {seed.title && <span className={styles.title}>{seed.title}</span>}
       <span className={seed.title ? styles.premiseSmall : styles.premise}>{seed.premise}</span>

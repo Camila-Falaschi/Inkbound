@@ -15,8 +15,9 @@ import { useSeeds, type SeedListState } from './useSeeds'
 import styles from './SeedsScreen.module.css'
 
 // Stories Board (V5, design: QuestBoard.dc.html e StorySeeds.dc.html): um quadro de
-// veludo azul-marinho com moldura dourada, com os avisos pregados na ordem do número
-// (a Nº 01 primeiro; as novas entram no fim). Não é um kanban: não há colunas nem estados.
+// veludo azul-marinho com moldura dourada, com os avisos pregados. A cada visita as quests
+// vêm embaralhadas (desde 2026-12-17: boardOrder.ts), e uma quest pregada agora entra na
+// frente. Não é um kanban: não há colunas nem estados.
 // Na interface cada papel é uma "quest"; no código e no banco continua "seed".
 //
 // Clicar num aviso (ou Enter) abre a quest numa tela só dela (SeedReadingScreen, desde o
@@ -27,7 +28,8 @@ import styles from './SeedsScreen.module.css'
 // O quadro não rola (também do ajuste 3): ele tem a altura da janela e mostra uma página
 // de avisos por vez, os que cabem (boardPages.ts), com "‹ Página 1 de 4 ›" embaixo e
 // Page Up / Page Down. A página é a do aviso da vez: sortear, pregar uma quest nova ou
-// voltar de uma quest leva à página dela. O aviso tracejado fica no fim da última página.
+// voltar de uma quest leva à página dela (e pregar, à primeira, onde a quest nova entra).
+// O aviso tracejado fica no fim da última página.
 //
 // Pregar uma quest nova (pelo botão "Nova quest" ou pelo aviso tracejado no quadro) abre
 // o pergaminho (SeedForm) ao lado do quadro. "Guardar como quest" (no Commonplace) chega
@@ -263,7 +265,7 @@ function SeedBoard({ list, load, newSeed, onNewSeedChange, currentId, onCurrentC
       showToast(`Não foi possível pregar a quest.${result.message}`, { tone: 'error' })
       return false
     }
-    // Lê o quadro de novo: a seed nova entra no fim, como o aviso da vez.
+    // Lê o quadro de novo: a seed nova entra na frente (primeira página), como o aviso da vez.
     await load()
     void reload() // atualiza a contagem do trilho
     onNewSeedChange(null)

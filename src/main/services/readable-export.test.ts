@@ -5,7 +5,7 @@ import { crc32, deflateSync } from 'node:zlib'
 import { extractImages, extractText, extractTextItems, getMeta } from 'unpdf'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo, CreateBookResult, Language } from '../../shared/book'
-import { paperLabel } from '../../shared/labels'
+import { paperLabel, questLongDate } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
 import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
 import { removeTempDir, TEST_PDF_FONTS } from '../test-helpers'
@@ -510,7 +510,8 @@ describe('backup: a cópia legível ("Para ler")', () => {
     expectInOrder(content, [
       'Stories Board e Commonplace',
       'Stories Board',
-      'Nº 01 · Um faroleiro recebe cartas endereçadas ao mar.',
+      // A data da quest (o dia em que foi pregada), sempre com o ano.
+      `Quest de ${questLongDate(seed.createdAt, { alwaysYear: true })} · Um faroleiro recebe cartas endereçadas ao mar.`,
       'Conto',
       'Um faroleiro recebe cartas endereçadas ao mar.',
       'Fragmentos anexados:',

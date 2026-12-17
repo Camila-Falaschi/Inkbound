@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { LibraryEntry } from '../../../../shared/book'
 import type { HomeResult } from '../../../../shared/home'
 import type { Fragment } from '../../../../shared/library-data'
-import { questNumberLabel, seedName } from '../../../../shared/labels'
+import { questDateLabel, seedName } from '../../../../shared/labels'
 import { coverPalette } from '../../components/BookCover'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { fragmentLine } from '../commonplace/fragmentLine'
@@ -129,7 +129,7 @@ export function HomeScreen() {
                 <span className={styles.questBody}>
                   <span className={styles.questTop}>
                     <span className={styles.questLabel}>Quest do dia</span>
-                    <span className={styles.questNumber}>{questNumberLabel(data.quest.number)}</span>
+                    <span className={styles.questNumber}>{questDateLabel(data.quest.createdAt)}</span>
                   </span>
                   <span className={styles.questText}>{data.quest.title || seedName(data.quest)}</span>
                   {data.quest.title && <span className={styles.questPremise}>{data.quest.premise}</span>}

@@ -68,9 +68,29 @@ export const SEED_SIZE_LABELS: Record<SeedSize, string> = {
   book: 'Pode virar livro'
 }
 
-/** O número da quest, como aparece no quadro e na cópia legível: 7 → "Nº 07". */
-export function questNumberLabel(number: number): string {
-  return `Nº ${String(number).padStart(2, '0')}`
+// A data da quest: o dia em que ela foi pregada no quadro, o momento da inspiração (desde
+// 2026-12-17, no lugar do número "Nº 07", que deixou de dizer a ordem quando o quadro
+// passou a ser embaralhado e mostrava buracos ao excluir uma quest). Os meses são escritos
+// aqui, e não pelo Intl, para sair igual no app e na cópia legível do backup.
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+const SHORT_MONTHS = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.']
+
+/** A etiqueta do aviso: "12 dez." no ano atual; "12 dez. 2025" em outro ano. */
+export function questDateLabel(isoDate: string, now: Date = new Date()): string {
+  const date = new Date(isoDate)
+  const day = `${date.getDate()} ${SHORT_MONTHS[date.getMonth()]}`
+  return date.getFullYear() === now.getFullYear() ? day : `${day} ${date.getFullYear()}`
+}
+
+/**
+ * Por extenso, para a tela da quest e o leitor de tela: "12 de dezembro" no ano atual;
+ * "12 de dezembro de 2025" em outro ano (ou sempre, com alwaysYear: a cópia do backup).
+ */
+export function questLongDate(isoDate: string, options: { now?: Date; alwaysYear?: boolean } = {}): string {
+  const date = new Date(isoDate)
+  const day = `${date.getDate()} de ${MONTHS[date.getMonth()]}`
+  const sameYear = date.getFullYear() === (options.now ?? new Date()).getFullYear()
+  return sameYear && !options.alwaysYear ? day : `${day} de ${date.getFullYear()}`
 }
 
 /**

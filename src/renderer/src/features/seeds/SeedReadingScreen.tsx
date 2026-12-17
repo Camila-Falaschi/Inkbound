@@ -7,7 +7,7 @@ import { formatNumber, plural } from '../../lib/format'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useLibraryData } from '../library/LibraryDataProvider'
 import { EmptyNote, LibraryDataScreen } from '../library/LibraryDataScreen'
-import { questNumberLabel, seedName } from './labels'
+import { questLongDate, seedName } from './labels'
 import { SeedForm } from './SeedForm'
 import { SeedNotebook } from './SeedNotebook'
 import { useSeeds } from './useSeeds'
@@ -16,8 +16,8 @@ import styles from './SeedReadingScreen.module.css'
 // A quest aberta (ajuste 3, 2026-12-16): uma tela só dela, para ler com calma, no lugar
 // do caderno estreito que ficava ao lado do quadro. Ocupa a janela toda, como a leitura
 // do Commonplace: "← Stories Board" no alto, a folha larga no meio (SeedNotebook) e,
-// embaixo, a quest anterior e a próxima, na ordem do quadro (pelo número; a lista dá a
-// volta nas pontas). Teclado: ← e → passam de quest; Esc volta ao quadro.
+// embaixo, a quest anterior e a próxima, na ordem do quadro (a desta visita, embaralhada:
+// boardOrder.ts; a lista dá a volta nas pontas). Teclado: ← e → passam de quest; Esc volta ao quadro.
 //
 // Editar abre o pergaminho (SeedForm) aqui mesmo, no lugar da folha. Excluir volta ao
 // quadro, com o Desfazer de sempre (o Desfazer traz a quest de volta e reabre esta tela).
@@ -172,7 +172,7 @@ function Reading({ seedId }: { seedId: string }) {
           <div className={styles.form}>
             <SeedForm
               eyebrow="Editando a quest"
-              heading={questNumberLabel(seed.number)}
+              heading={`Quest de ${questLongDate(seed.createdAt)}`}
               initial={{
                 title: seed.title,
                 premise: seed.premise,

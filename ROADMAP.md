@@ -78,6 +78,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ4 | O Pull e os Humores saíram do app: das quests (as bolinhas do aviso, o campo do pergaminho, o caderno, o painel ao lado do conto e "Guardar como quest") e do Commonplace (o campo do fragmento, a fileira HUMORES e o filtro do mural, os humores no cartão e na leitura). O quadro passa a seguir o número da quest (a Nº 01 primeiro; as novas entram no fim) e o sorteio dá a mesma chance a todas, sem repetir a última. A cópia para ler do backup deixa de citar pull e humores. Nenhum dado foi apagado: o pull de cada quest e os humores de antes continuam guardados no arquivo da biblioteca (a coluna seed.pull e as tabelas mood, fragment_mood e seed_mood), só não são mais lidos nem mudados; editar uma quest ou um fragmento não mexe neles, e uma quest nova recebe o pull padrão da tabela. O LEIA PRIMEIRO do backup explica isso |
 | AJ3a | A quest abre numa tela só dela: clicar num aviso do quadro (ou Enter) abre a quest numa folha larga, de letra grande, ocupando a janela toda como a leitura do Commonplace, com "← Stories Board" no alto e a posição ("3 de 12"). A folha mostra o número e o tamanho, o título, a ideia inteira, os fragmentos anexados, o carimbo, "Pegue essa quest" (ou "Continuar o conto"), Editar e Excluir. ← e → (e os botões redondos embaixo) passam para a quest anterior ou a próxima, na ordem do quadro, dando a volta nas pontas; Esc volta ao quadro, com o foco no aviso da quest. Editar abre o pergaminho na própria tela; Excluir volta ao quadro, com o foco no aviso vizinho e o Desfazer (que traz a quest de volta e reabre a tela dela). O caderno ao lado do quadro saiu: o quadro ocupa a largura toda, e o pergaminho só aparece ao lado dele para pregar uma quest nova. Sortear balança o aviso e, quando para, abre a quest. A quest do dia, no Início, abre direto a tela dela ("Ler a quest →") |
 | AJ3b | O quadro em páginas, sem rolar: o Stories Board ocupa a altura da janela e mostra só os avisos que cabem (na tela dela, 1536 × 816, duas fileiras de 5), com "‹ Página 1 de 4 ›" embaixo, dentro da moldura (some quando há uma página só); Page Up e Page Down viram a página, e as setas passam de página sozinhas na ponta. A página é a do aviso da vez: sortear vai à página da sorteada (balança e abre), pregar uma quest nova vai à última, e voltar de uma quest traz a página dela. O aviso tracejado fica no fim da última página. Todos os avisos têm a mesma altura (214 px): com título, até 2 linhas de título e 3 de ideia; sem título, até 5 de ideia; o resto termina em "…", e o pé do aviso (tamanho, fragmentos, palavras) fica sempre embaixo, numa linha só. Com o pergaminho aberto ao lado, o quadro fica mais estreito e o pergaminho rola sozinho se não couber |
+| AJ14 | A data no lugar do número e o quadro embaralhado: a etiqueta dourada do aviso mostra o dia em que a quest foi pregada ("12 dez."; "28 set. 2025" em outro ano), e a tela da quest diz "Quest de 12 de dezembro" (também no pergaminho de editar, no painel do conto, no Início e na cópia para ler do backup, lá sempre com o ano); o número continua guardado no banco. A cada visita ao Stories Board as quests vêm embaralhadas (boardOrder.ts); enquanto ela está no quadro, na tela de uma quest ou no conto, a ordem fica parada (voltar de uma quest não mexe nos avisos; ← e → seguem a mesma ordem), uma quest pregada agora entra na frente (primeira página) e uma excluída que volta pelo Desfazer volta para o mesmo lugar. A tela da quest passou para letra de leitura normal: a ideia com 17 px, o título com 23 px, a etiqueta com 19 px, numa folha de 700 px |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -224,9 +225,28 @@ plano: cada um traz as decisões dele antes do código.
     Decidido com ela: aparece com o último backup de 7 dias ou mais e texto salvo depois dele (sem
     backup nenhum, sempre); o backup é feito no próprio cartão, sem ir para a tela Backup; "Agora
     não" esconde até o dia seguinte.
+14. ~~O quadro, depois de usar a versão com as páginas: a etiqueta dourada mostra a data em que a
+    quest foi pregada, no lugar do número; as quests vêm embaralhadas a cada visita; a letra da
+    tela da quest é grande demais.~~ Anotado e feito em 2026-12-17 (AJ14 no Concluído). Decidido
+    com ela: "12 dez." no aviso (o ano só se não for o atual), "Quest de 12 de dezembro" na tela
+    da quest; a ordem fica parada enquanto ela está no quadro, na quest ou no conto, e uma quest
+    pregada agora entra na frente; a tela da quest com letra de leitura normal.
+15. Inspiração: um campo opcional na quest para o que deu a ideia (muitas vezes a música que ela
+    estava ouvindo). Os fragmentos ficam. Junto: o pull sai também do banco (ela pediu para
+    excluir das quests antigas). Anotado em 2026-12-17.
+16. Barras de rolagem: a barra padrão do Windows (no pergaminho de "Nova quest", por exemplo)
+    não combina com o app. Uma barra fina, no estilo do app, para todas as áreas que rolam.
+    Anotado em 2026-12-17.
+17. Commonplace: no mural, os cartões curtos deixam um buraco embaixo (a grade em linhas tem a
+    altura do mais alto de cada linha). Mural em colunas, sem buracos: cada cartão entra na
+    coluna mais curta, e um cartão que cresce só empurra os de baixo na coluna dele. Anotado em
+    2026-12-17.
+18. As nuvens do Início: os arcos azuis não seguem as nuvens (parecem soltos) e as nuvens
+    esticam em janelas largas. Ela escolheu nuvens em camadas, sem linhas (a opção A), com algum
+    detalhe dourado. Anotado em 2026-12-17.
 
-Ordem sugerida: 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
-aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4 e o 3 já foram feitos.
+Ordem sugerida: 15, 16, 17 e 18; depois 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
+aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4, o 3 e o 14 já foram feitos.
 
 ## Cópia legível no backup
 

@@ -2,7 +2,7 @@ import type { Seed, SeedStory } from '../../../../shared/library-data'
 import { formatSince } from '../../lib/format'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { fragmentLine } from '../commonplace/fragmentLine'
-import { questNumberLabel, SIZE_LABELS } from './labels'
+import { questLongDate, SIZE_LABELS } from './labels'
 import { tiltFor } from './SeedPaper'
 import styles from './SeedPanel.module.css'
 
@@ -32,7 +32,7 @@ export function SeedPanel({ seed, story, onPromote, promoting }: SeedPanelProps)
 
       <div className={styles.idea}>
         <span className={styles.taken}>
-          Quest {questNumberLabel(seed.number)} aceita {formatSince(story.takenAt)}
+          Quest de {questLongDate(seed.createdAt)}, aceita {formatSince(story.takenAt)}
         </span>
         <div className={styles.paper} style={{ '--tilt': `${tiltFor(seed.id)}deg` } as React.CSSProperties}>
           {seed.title && <span className={styles.title}>{seed.title}</span>}
