@@ -212,7 +212,14 @@ plano: cada um traz as decisões dele antes do código.
    foi salvo): só se ela quiser.
 9. Desenho novo: o arco em cima da capa dos livros fica estranho (pensar outro, talvez com a opção
    de escolher os enfeites da capa) e as nuvens do Início também (pensar outro desenho). Trazer
-   opções desenhadas para ela escolher.
+   opções desenhadas para ela escolher. As nuvens já foram (18, AJ18). Sobre as capas, ela pediu em
+   2026-12-18: (a) vários tipos de enfeite para personalizar a capa (escolher, livro por livro, o
+   que vai nela) e (b) poder subir uma imagem como capa e outra como contracapa. A imagem vai ser
+   rara: ela só sobe a capa quando o livro está quase pronto. Hoje só existem as 5 cores, e a frase
+   do Novo livro ("Sem imagem, uma capa tipográfica é criada…") promete a imagem que ainda não
+   existe. Antes do código: mostrar os enfeites desenhados para ela escolher quais entram, e
+   decidir onde a imagem aparece (estante, Visão geral, PDF), como ela cabe no formato do livro e
+   onde se vê a contracapa.
 10. ~~No manuscrito, a barra de cima (idiomas, Brainstorm, Commonplace, Personagens, Alinhar
     parágrafos) e a barra de formatação rolam junto com o texto: no fim de um capítulo longo é
     preciso subir tudo para usá-las. Devem ficar fixas no alto; no Lado a lado, também os títulos
@@ -266,9 +273,14 @@ plano: cada um traz as decisões dele antes do código.
     em 2026-12-18 (AJ20 no Concluído). Decidido com ela: o livro abre no Brainstorm (com a ideia,
     a inspiração e os fragmentos) e começa em Português (muda em Editar informações); pergunta
     antes, porque não tem Desfazer. Muda as decisões do S4 e do S5: a tela do conto saiu.
+21. Uma linha completa quando ela digita "-----" (5 hífens), para separar partes do texto. Hoje o
+    "--" já vira travessão enquanto ela escreve, então os 5 hífens chegam como "——-": a regra tem
+    de olhar para isso. Antes do código: decidir o desenho da linha, se vale só com os hífens
+    sozinhos na linha, e como ela aparece no PDF, no texto e no Markdown.
 
-Ordem sugerida: 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
-aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4, o 3 e os 14 a 18 já foram feitos.
+Ordem sugerida: 9 (as capas, com as opções desenhadas antes) e 21 (a linha), depois 6 e 8. O 1
+fica aberto até ela ver de novo (o aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o
+13, o 10, o 4, o 3, o 5, o 7 e os 14 a 20 já foram feitos.
 
 ## Cópia legível no backup
 
