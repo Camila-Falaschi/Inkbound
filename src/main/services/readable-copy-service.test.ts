@@ -14,7 +14,6 @@ import { checkReadableCopyDir, saveReadableCopy } from './readable-copy-service'
 
 const info: BookInfo = {
   title: 'O Último Dragão',
-  author: 'Camila',
   genre: 'Fantasia',
   languages: ['pt-BR', 'en-US'],
   coverColor: 'green'
@@ -85,6 +84,24 @@ describe('saveReadableCopy: um livro (Visão geral)', () => {
       mergePages: true
     })
     expect(text.replace(/\s+/g, ' ')).toContain('O quarto estava em silêncio.')
+  })
+
+  it('o nome do autor das Configurações vai no .txt e no PDF; sem nome, nenhum', async () => {
+    const folderName = bookWith('O Último Dragão', 'Texto.')
+
+    const named = await saveReadableCopy(libraryDir, targetDir, TEST_PDF_FONTS, folderName, now, 'Camila')
+    expect(readText(join(named.path, 'O Último Dragão (PT).txt')).split('\n').slice(0, 3)).toEqual([
+      'O Último Dragão',
+      '',
+      'Camila'
+    ])
+    const { text } = await extractText(new Uint8Array(readFileSync(join(named.path, 'O Último Dragão (PT).pdf'))), {
+      mergePages: true
+    })
+    expect(text).toContain('Camila')
+
+    const unnamed = await saveReadableCopy(libraryDir, targetDir, TEST_PDF_FONTS, folderName, new Date(2026, 11, 8, 15, 0))
+    expect(readText(join(unnamed.path, 'O Último Dragão (PT).txt'))).not.toContain('Camila')
   })
 
   it('só aquele livro: os outros e o Stories Board ficam de fora', async () => {

@@ -21,7 +21,8 @@ import {
   exportCharactersMarkdown,
   exportNotesMarkdown,
   exportPlacesMarkdown,
-  exportTimelineMarkdown
+  exportTimelineMarkdown,
+  type BookWithAuthor
 } from './markdown-export'
 import { exportBookPdfs, type PdfFonts } from './pdf-export'
 
@@ -134,7 +135,7 @@ function joinBlocks(blocks: TextBlock[]): string {
 // ---------------------------------------------------------------------------
 
 /** O livro inteiro em texto simples, um por idioma do livro (o texto que não pôde ser lido vira um aviso). */
-export function exportBookText(db: DatabaseSync, book: Book): { language: Language; text: string }[] {
+export function exportBookText(db: DatabaseSync, book: BookWithAuthor): { language: Language; text: string }[] {
   return exportBookMarkdown(db, book).map(({ language, markdown }) => ({ language, text: markdownToText(markdown) }))
 }
 
@@ -185,7 +186,7 @@ const IMAGE_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/p
  */
 export async function writeReadableBook(
   db: DatabaseSync,
-  book: Book,
+  book: BookWithAuthor,
   folderName: string,
   bookDir: string,
   fonts: PdfFonts

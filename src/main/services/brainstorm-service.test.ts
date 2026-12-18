@@ -17,7 +17,6 @@ import { exportBrainstormMarkdown } from './markdown-export'
 
 const info: BookInfo = {
   title: 'O Último Dragão',
-  author: 'Camila',
   genre: 'Fantasia',
   languages: ['pt-BR', 'en-US'],
   coverColor: 'green'

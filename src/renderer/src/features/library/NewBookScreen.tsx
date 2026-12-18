@@ -11,7 +11,6 @@ import { useLibrary } from './LibraryProvider'
 
 const NEW_BOOK: BookInfo = {
   title: '',
-  author: '',
   genre: GENRES[0] ?? '',
   languages: ['pt-BR', 'en-US'],
   coverColor: DEFAULT_COVER_COLOR

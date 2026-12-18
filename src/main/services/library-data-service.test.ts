@@ -55,7 +55,7 @@ function insertRows(sql: string): void {
 
 describe('banco da biblioteca', () => {
   it('nasce vazio na primeira vez, numa pasta que a estante ignora', () => {
-    createBook(libraryDir, { title: 'O Último Dragão', author: '', genre: '', languages: ['pt-BR'], coverColor: 'green' })
+    createBook(libraryDir, { title: 'O Último Dragão', genre: '', languages: ['pt-BR'], coverColor: 'green' })
     expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0 })
     expect(existsSync(libraryFilePath(libraryDir))).toBe(true)
     expect(listBooks(libraryDir).map((entry) => entry.folderName)).toEqual(['O Último Dragão'])
@@ -623,9 +623,8 @@ describe('Stories Board: promover a livro', () => {
 
     expect(promoted).toEqual({ folderName: 'O Faroleiro', title: 'O Faroleiro' })
     const book = bookInfo(promoted.folderName)
-    expect([book.title, book.author, book.genre, book.languages, book.coverColor]).toEqual([
+    expect([book.title, book.genre, book.languages, book.coverColor]).toEqual([
       'O Faroleiro',
-      '',
       '',
       ['en-US'],
       'clay'

@@ -11,10 +11,13 @@ export const DEFAULT_COVER_COLOR: CoverColor = 'clay'
 export const LANGUAGES = ['pt-BR', 'en-US'] as const
 export type Language = (typeof LANGUAGES)[number]
 
-/** O que a pessoa informa ao criar ou editar um livro. */
+/**
+ * O que a pessoa informa ao criar ou editar um livro. O autor não está aqui: desde o
+ * ajuste 5 (2026-12-17) ele é um só para todos os livros, nas Configurações. A coluna
+ * "author" continua no arquivo do livro, com o nome antigo, mas não é mais lida.
+ */
 export interface BookInfo {
   title: string
-  author: string // '' quando não informado
   genre: string
   languages: Language[]
   coverColor: CoverColor
@@ -60,6 +63,8 @@ export interface BookOverview {
   folderName: string
   book: Book
   stats: BookStats
+  /** O nome do autor das Configurações ('' quando não informado). */
+  author: string
 }
 
 /** Resposta ao pedido de abrir a Visão geral de um livro. */

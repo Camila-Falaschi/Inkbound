@@ -28,7 +28,6 @@ function created(result: CreateBookResult): { folderName: string } {
 
 const info: BookInfo = {
   title: 'O Último Dragão',
-  author: 'Camila',
   genre: 'Fantasia',
   languages: ['pt-BR', 'en-US'],
   coverColor: 'green'
@@ -90,7 +89,7 @@ describe('createBackup', () => {
       })
     })
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, 'Camila') // o nome das Configurações
 
     expect(report.markdownFailed).toEqual([])
     const markdownDir = join(backupDir, report.folderName, 'Markdown')

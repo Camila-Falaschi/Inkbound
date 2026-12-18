@@ -56,7 +56,6 @@ export function BookForm(props: BookFormProps) {
   const titleRef = useRef<HTMLInputElement>(null)
 
   const [title, setTitle] = useState(initial.title)
-  const [author, setAuthor] = useState(initial.author)
   const [genre, setGenre] = useState(initial.genre)
   const [languages, setLanguages] = useState<Language[]>(initial.languages)
   const [coverColor, setCoverColor] = useState<CoverColor>(initial.coverColor)
@@ -88,7 +87,7 @@ export function BookForm(props: BookFormProps) {
     setFailure(null)
     try {
       // A validação de verdade acontece no processo principal (library-service.ts).
-      const outcome = await onSubmit({ title, author, genre, languages, coverColor })
+      const outcome = await onSubmit({ title, genre, languages, coverColor })
       if (outcome.status === 'invalid') {
         setErrors(outcome.errors)
         if (outcome.errors.title) titleRef.current?.focus()
@@ -133,19 +132,6 @@ export function BookForm(props: BookFormProps) {
               {errors.title}
             </span>
           )}
-        </div>
-
-        <div className={styles.field}>
-          <label htmlFor="bf-author" className={styles.label}>
-            Autor
-          </label>
-          <input
-            id="bf-author"
-            className={styles.input}
-            placeholder="Seu nome ou pseudônimo"
-            value={author}
-            onChange={(event) => setAuthor(event.target.value)}
-          />
         </div>
 
         <div className={styles.row}>

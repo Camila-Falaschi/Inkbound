@@ -95,7 +95,9 @@ export async function createBackup(
   libraryDir: string,
   backupDir: string,
   fonts: PdfFonts,
-  now = new Date()
+  now = new Date(),
+  /** O nome do autor das Configurações, para as cópias para ler (ajuste 5). */
+  author = ''
 ): Promise<BackupReport> {
   if (!existsSync(backupDir)) {
     throw new StorageError(
@@ -123,7 +125,15 @@ export async function createBackup(
         if (!item.isDirectory() || item.name.startsWith('.')) continue
         if (!existsSync(join(libraryDir, item.name, BOOK_FILE_NAME))) continue
         books.push(
-          await backupBook(join(libraryDir, item.name), join(booksDir, item.name), markdownDir, readableDir, item.name, fonts)
+          await backupBook(
+            join(libraryDir, item.name),
+            join(booksDir, item.name),
+            markdownDir,
+            readableDir,
+            item.name,
+            fonts,
+            author
+          )
         )
       }
     }
@@ -202,7 +212,8 @@ async function backupBook(
   markdownDir: string,
   readableDir: string,
   folderName: string,
-  fonts: PdfFonts
+  fonts: PdfFonts,
+  author: string
 ): Promise<ManifestBook> {
   const sourceFile = join(sourceDir, BOOK_FILE_NAME)
   const destFile = join(destDir, BOOK_FILE_NAME)
@@ -233,7 +244,7 @@ async function backupBook(
     // O Markdown sai do mesmo livro aberto, no mesmo momento da cópia.
     try {
       if (!book) throw new Error('o arquivo não tem as informações do livro')
-      const files = exportBookMarkdown(db, book).map(({ language, markdown: content }) => ({
+      const files = exportBookMarkdown(db, { ...book, author }).map(({ language, markdown: content }) => ({
         label: LANGUAGE_NAMES[language],
         content
       }))
@@ -261,7 +272,7 @@ async function backupBook(
   }
 
   // 4. A cópia legível, lida da cópia que acabou de ser conferida: é o texto do backup.
-  const readable = await writeReadableFromCopy(destFile, readableDir, folderName, fonts)
+  const readable = await writeReadableFromCopy(destFile, readableDir, folderName, fonts, author)
 
   // 5. Grava os arquivos .md: "O Último Dragão (Português).md", "O Último Dragão (Brainstorm).md".
   if ('error' in markdown) {
@@ -290,7 +301,8 @@ async function writeReadableFromCopy(
   copyFile: string,
   readableDir: string,
   folderName: string,
-  fonts: PdfFonts
+  fonts: PdfFonts,
+  author: string
 ): Promise<Pick<ManifestBook, 'readable' | 'readableError'>> {
   try {
     // As cópias feitas com VACUUM INTO não usam WAL: abrir só para leitura não deixa arquivos extras.
@@ -299,7 +311,9 @@ async function writeReadableFromCopy(
       const book = getBook(db)
       if (!book) throw new Error('o arquivo não tem as informações do livro')
       // "await" aqui dentro: o banco só fecha (no finally) depois dos PDFs prontos.
-      return { readable: await writeReadableBook(db, book, folderName, join(readableDir, folderName), fonts) }
+      return {
+        readable: await writeReadableBook(db, { ...book, author }, folderName, join(readableDir, folderName), fonts)
+      }
     } finally {
       db.close()
     }

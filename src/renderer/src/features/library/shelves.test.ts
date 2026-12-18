@@ -5,7 +5,6 @@ import { booksPerRow, groupByShelf, splitIntoRows } from './shelves'
 function entry(folderName: string, shelf: Shelf): LibraryEntry {
   const book: Book = {
     title: folderName,
-    author: '',
     genre: '',
     languages: ['pt-BR'],
     coverColor: 'clay',

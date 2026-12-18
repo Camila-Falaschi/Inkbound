@@ -81,7 +81,6 @@ describe('quando ela escreveu por último (na biblioteca de verdade)', () => {
   function book(title: string): string {
     const result: CreateBookResult = createBook(libraryDir, {
       title,
-      author: '',
       genre: '',
       languages: ['pt-BR'],
       coverColor: 'green'

@@ -7,7 +7,6 @@ import type { Book, BookInfo, CoverColor, Language, Shelf } from '../../shared/b
 // Como a linha chega do SQLite: nomes em snake_case e idiomas como texto JSON.
 interface BookRow {
   title: string
-  author: string
   genre: string
   languages: string
   cover_color: string
@@ -20,12 +19,12 @@ export function insertBook(db: DatabaseSync, info: BookInfo, now: Date): Book {
   const timestamp = now.toISOString()
   // Os ":nomes" são parâmetros: o SQLite recebe os valores separados do comando,
   // então um título com aspas ou ponto e vírgula nunca vira SQL.
+  // O autor não vai no INSERT: a coluna fica com o padrão '' (o nome agora fica nas Configurações).
   db.prepare(
-    `INSERT INTO book (id, title, author, genre, languages, cover_color, created_at, updated_at)
-     VALUES (1, :title, :author, :genre, :languages, :coverColor, :now, :now)`
+    `INSERT INTO book (id, title, genre, languages, cover_color, created_at, updated_at)
+     VALUES (1, :title, :genre, :languages, :coverColor, :now, :now)`
   ).run({
     title: info.title,
-    author: info.author,
     genre: info.genre,
     languages: JSON.stringify(info.languages),
     coverColor: info.coverColor,
@@ -48,16 +47,18 @@ export function setBookShelf(db: DatabaseSync, shelf: Shelf): void {
   db.prepare('UPDATE book SET shelf = ? WHERE id = 1').run(shelf)
 }
 
-/** Troca as informações do livro. A data de criação fica; a de edição vira "now". */
+/**
+ * Troca as informações do livro. A data de criação fica; a de edição vira "now".
+ * O autor antigo, se houver, fica como está no arquivo (não é mais editado nem lido).
+ */
 export function updateBook(db: DatabaseSync, info: BookInfo, now: Date): void {
   db.prepare(
     `UPDATE book
-     SET title = :title, author = :author, genre = :genre, languages = :languages,
+     SET title = :title, genre = :genre, languages = :languages,
          cover_color = :coverColor, updated_at = :now
      WHERE id = 1`
   ).run({
     title: info.title,
-    author: info.author,
     genre: info.genre,
     languages: JSON.stringify(info.languages),
     coverColor: info.coverColor,
@@ -68,7 +69,7 @@ export function updateBook(db: DatabaseSync, info: BookInfo, now: Date): void {
 export function getBook(db: DatabaseSync): Book | null {
   const row = db
     .prepare(
-      `SELECT title, author, genre, languages, cover_color, shelf, created_at, updated_at
+      `SELECT title, genre, languages, cover_color, shelf, created_at, updated_at
        FROM book WHERE id = 1`
     )
     .get() as BookRow | undefined
@@ -77,7 +78,6 @@ export function getBook(db: DatabaseSync): Book | null {
 
   return {
     title: row.title,
-    author: row.author,
     genre: row.genre,
     languages: JSON.parse(row.languages) as Language[],
     coverColor: row.cover_color as CoverColor,

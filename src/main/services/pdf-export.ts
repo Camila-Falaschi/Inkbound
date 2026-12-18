@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import PDFDocument from 'pdfkit'
-import type { Book, Language } from '../../shared/book'
+import type { Language } from '../../shared/book'
 import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
 import { getIllustrationImage } from '../repositories/illustration-repo'
 import {
@@ -8,6 +8,7 @@ import {
   booksForExport,
   ILLUSTRATION_WORD,
   type BookForExport,
+  type BookWithAuthor,
   type IllustrationForExport
 } from './markdown-export'
 
@@ -58,7 +59,7 @@ const UNREADABLE: Record<Language, string> = {
 /** Os PDFs do livro aberto, um por idioma do livro. */
 export async function exportBookPdfs(
   db: DatabaseSync,
-  book: Book,
+  book: BookWithAuthor,
   fonts: PdfFonts
 ): Promise<{ language: Language; pdf: Uint8Array }[]> {
   const imageOf: ImageLookup = (id) => getIllustrationImage(db, id)

@@ -63,7 +63,6 @@ export function validateBookInfo(
     status: 'valid',
     info: {
       title,
-      author: asTrimmedString(raw['author']),
       genre: asTrimmedString(raw['genre']),
       languages,
       coverColor: coverColor as CoverColor
@@ -237,7 +236,8 @@ export function withBook<T>(libraryDir: string, folderName: unknown, work: (db: 
 export function getBookOverview(
   libraryDir: string,
   folderName: unknown,
-  options: { safetyCopy?: boolean } = {}
+  /** author: o nome das Configurações, que a Visão geral mostra ("de …"). */
+  options: { safetyCopy?: boolean; author?: string } = {}
 ): BookOverview {
   const filePath = bookFilePath(libraryDir, folderName)
   if (!filePath) throw new StorageError('not-found', 'Livro não encontrado na biblioteca.')
@@ -249,7 +249,12 @@ export function getBookOverview(
     }
     const book = getBook(db)
     if (!book) throw new StorageError('corrupt', 'O arquivo não tem as informações do livro.')
-    return { folderName: folderName as string, book, stats: getManuscriptStats(db, book.languages) }
+    return {
+      folderName: folderName as string,
+      book,
+      stats: getManuscriptStats(db, book.languages),
+      author: options.author ?? ''
+    }
   } finally {
     db.close()
   }

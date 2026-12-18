@@ -21,7 +21,6 @@ import {
 
 const info: BookInfo = {
   title: 'O Último Dragão',
-  author: 'Camila',
   genre: 'Fantasia',
   languages: ['pt-BR', 'en-US'],
   coverColor: 'green'
@@ -220,6 +219,8 @@ describe('getBookOverview', () => {
 
     expect(overview.folderName).toBe('O Último Dragão')
     expect(overview.book.title).toBe('O Último Dragão')
+    expect(overview.author).toBe('') // sem nome nas Configurações, a Visão geral não mostra "de …"
+    expect(getBookOverview(libraryDir, 'O Último Dragão', { author: 'Camila' }).author).toBe('Camila')
     expect(overview.stats).toEqual({
       words: 0,
       chapters: 0,
@@ -290,6 +291,20 @@ describe('updateBookInfo', () => {
         updatedAt: '2026-10-03T15:00:00.000Z'
       }
     })
+  })
+
+  it('o autor antigo, guardado no arquivo, não é apagado ao editar (o nome agora fica nas Configurações)', () => {
+    const file = join(libraryDir, 'O Último Dragão', BOOK_FILE_NAME)
+    const before = openBookFile(file)
+    before.prepare("UPDATE book SET author = 'Camila' WHERE id = 1").run()
+    before.close()
+
+    updateBookInfo(libraryDir, 'O Último Dragão', { ...info, title: 'Outro título' })
+
+    const after = openBookFile(file)
+    const row = after.prepare('SELECT title, author FROM book WHERE id = 1').get() as { title: string; author: string }
+    after.close()
+    expect(row).toEqual({ title: 'Outro título', author: 'Camila' })
   })
 
   it('a pasta continua com o nome original quando o título muda', () => {

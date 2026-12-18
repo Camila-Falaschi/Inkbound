@@ -36,11 +36,19 @@
   font-weight: 500;
 }
 
+/*
+  Um campo: o rótulo em cima, o controle embaixo. Só na linha de lado a lado (Idiomas e
+  Gênero) ele divide a largura (flex 1 1 200px). Antes valia para todos, e no formulário,
+  que é uma coluna, os 200 viravam altura: o Título ficava alto demais (ajuste 5).
+*/
 .field {
-  flex: 1 1 200px;
   display: flex;
   flex-direction: column;
   gap: 7px;
+}
+
+.row > .field {
+  flex: 1 1 200px;
 }
 
 .label {

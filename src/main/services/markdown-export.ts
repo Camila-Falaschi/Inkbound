@@ -37,6 +37,12 @@ import { getSceneText, getStructure } from './manuscript-service'
 /** Texto de uma cena: o documento, null (ainda sem texto) ou "unreadable" (não deu para ler). */
 export type SceneTextForExport = RichTextDoc | null | 'unreadable'
 
+/**
+ * O livro com o nome do autor das Configurações (ajuste 5): o nome é um só para todos os
+ * livros e não fica mais no arquivo do livro. É o que as cópias para ler recebem.
+ */
+export type BookWithAuthor = Book & { author: string }
+
 export interface BookForExport {
   title: string
   author: string
@@ -244,7 +250,7 @@ function protectLineStart(line: string): string {
  * Lê o livro aberto e devolve um Markdown por idioma do livro. Um texto que não
  * pode ser lido vira um aviso no lugar dele: o resto do livro sai normalmente.
  */
-export function exportBookMarkdown(db: DatabaseSync, book: Book): { language: Language; markdown: string }[] {
+export function exportBookMarkdown(db: DatabaseSync, book: BookWithAuthor): { language: Language; markdown: string }[] {
   return booksForExport(db, book).map((forExport) => ({
     language: forExport.language,
     markdown: bookToMarkdown(forExport)
@@ -255,7 +261,7 @@ export function exportBookMarkdown(db: DatabaseSync, book: Book): { language: La
  * O livro aberto pronto para virar cópia (Markdown, .txt ou PDF), um por idioma do livro.
  * Um texto que não pode ser lido vira "unreadable": o resto do livro sai normalmente.
  */
-export function booksForExport(db: DatabaseSync, book: Book): BookForExport[] {
+export function booksForExport(db: DatabaseSync, book: BookWithAuthor): BookForExport[] {
   const illustrations = listIllustrationRows(db)
   return book.languages.map((language) => ({
     title: book.title,

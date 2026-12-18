@@ -244,7 +244,7 @@ function usePromotion(seed: Seed, typedTitle: string) {
       onClose={() => !busy && setAsking(false)}
     >
       O conto vai para o Brainstorm do livro novo, junto com a ideia e os fragmentos, e a quest sai do quadro.
-      Nome, autor e capa ficam para depois, em Editar livro.
+      Nome e capa ficam para depois, em Editar livro.
     </ConfirmDialog>
   )
 

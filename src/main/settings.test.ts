@@ -41,7 +41,8 @@ describe('loadSettings', () => {
       readableCopyDir: 'E:\\Cópias para ler',
       fragmentOfTheDay: { date: '2026-10-08', fragmentId: 'f1' },
       questOfTheDay: { date: '2026-10-08', seedId: 's1' },
-      backupReminderDismissedOn: '2026-12-13'
+      backupReminderDismissedOn: '2026-12-13',
+      authorName: 'Camila'
     } as const
     saveSettings(file, settings)
     expect(loadSettings(file)).toEqual(settings)
@@ -57,7 +58,8 @@ describe('loadSettings', () => {
       readableCopyDir: null,
       fragmentOfTheDay: null,
       questOfTheDay: null,
-      backupReminderDismissedOn: null
+      backupReminderDismissedOn: null,
+      authorName: ''
     })
   })
 
@@ -86,7 +88,8 @@ describe('parseSettings', () => {
       readableCopyDir: null,
       fragmentOfTheDay: null,
       questOfTheDay: null,
-      backupReminderDismissedOn: null
+      backupReminderDismissedOn: null,
+      authorName: ''
     })
     expect(parseSettings({ theme: 'dark', accent: 'violet', backupDir: 42, lastBackupAt: '' })).toEqual({
       theme: 'dark',
@@ -96,7 +99,8 @@ describe('parseSettings', () => {
       readableCopyDir: null,
       fragmentOfTheDay: null,
       questOfTheDay: null,
-      backupReminderDismissedOn: null
+      backupReminderDismissedOn: null,
+      authorName: ''
     })
   })
 
@@ -128,6 +132,13 @@ describe('parseSettings', () => {
     expect(parseSettings({ backupReminderDismissedOn: 'hoje' }).backupReminderDismissedOn).toBeNull()
     expect(parseSettings({ backupReminderDismissedOn: '2026-12-13T10:00:00Z' }).backupReminderDismissedOn).toBeNull()
     expect(parseSettings({ backupReminderDismissedOn: 20261213 }).backupReminderDismissedOn).toBeNull()
+  })
+
+  it('o nome do autor: sem espaços nas pontas, até 200 letras; outra coisa vira vazio', () => {
+    expect(parseSettings({ authorName: '  Camila  ' }).authorName).toBe('Camila')
+    expect(parseSettings({ authorName: 42 }).authorName).toBe('')
+    expect(parseSettings({}).authorName).toBe('')
+    expect(parseSettings({ authorName: 'a'.repeat(250) }).authorName).toHaveLength(200)
   })
 
   it('aceita qualquer formato estranho sem quebrar', () => {

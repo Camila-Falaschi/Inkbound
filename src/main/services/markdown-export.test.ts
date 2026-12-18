@@ -125,7 +125,6 @@ describe('exportBookMarkdown', () => {
     dir = mkdtempSync(join(tmpdir(), 'inkbound-teste-'))
     db = createBookFile(join(dir, 'livro.inkbound'), {
       title: 'O Último Dragão',
-      author: 'Camila',
       genre: '',
       languages: ['pt-BR', 'en-US'],
       coverColor: 'green'
@@ -150,7 +149,7 @@ describe('exportBookMarkdown', () => {
     const second = addScene(db, kept.chapterId)
     trashItem(db, second) // cena na lixeira: o capítulo volta a ter uma cena só
 
-    const [pt, en] = exportBookMarkdown(db, getBook(db)!)
+    const [pt, en] = exportBookMarkdown(db, { ...getBook(db)!, author: 'Camila' })
     expect(pt).toEqual({
       language: 'pt-BR',
       markdown: '# O Último Dragão\n\n*Camila*\n\n## Parte I\n\n### Capítulo 1 · O Começo\n\nO quarto estava em silêncio.\n'

@@ -10,7 +10,6 @@ import { moveBookToTrash, restoreBookFromTrash, TRASH_DIR_NAME } from './trash-s
 
 const info: BookInfo = {
   title: 'O Último Dragão',
-  author: 'Camila',
   genre: 'Fantasia',
   languages: ['pt-BR'],
   coverColor: 'green'
@@ -58,7 +57,7 @@ describe('restoreBookFromTrash', () => {
 
     expect(folderName).toBe('O Último Dragão')
     expect(shelf()).toEqual(['O Último Dragão'])
-    expect(getBookOverview(libraryDir, folderName).book.author).toBe('Camila')
+    expect(getBookOverview(libraryDir, folderName).book.genre).toBe('Fantasia')
     expect(readdirSync(join(libraryDir, TRASH_DIR_NAME))).toEqual([])
   })
 

@@ -112,7 +112,8 @@ function Overview({ overview }: { overview: BookOverview }) {
         <div className={styles.heroText}>
           <span className={styles.label}>{label.toUpperCase()}</span>
           <h1 className={styles.title}>{book.title}</h1>
-          {book.author && <p className={styles.author}>de {book.author}</p>}
+          {/* O nome vem das Configurações: um só para todos os livros (ajuste 5). */}
+          {overview.author && <p className={styles.author}>de {overview.author}</p>}
           <p className={styles.created}>Criado em {formatDate(book.createdAt)}</p>
           <div className={styles.heroActions}>
             <Button variant="secondary" onClick={() => navigate({ name: 'book', folderName, view: 'edit' })}>

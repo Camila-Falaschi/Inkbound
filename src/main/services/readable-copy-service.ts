@@ -70,7 +70,9 @@ export async function saveReadableCopy(
   targetDir: string,
   fonts: PdfFonts,
   folderName: string | null,
-  now = new Date()
+  now = new Date(),
+  /** O nome do autor das Configurações (ajuste 5): vai no PDF e no texto de cada livro. */
+  author = ''
 ): Promise<ReadableCopyReport> {
   if (!existsSync(targetDir)) {
     throw new StorageError('unavailable', `A pasta escolhida não está acessível (${targetDir}).`)
@@ -95,14 +97,14 @@ export async function saveReadableCopy(
 
     if (folderName !== null && bookFile !== null) {
       // Um livro: os arquivos direto na pasta da cópia. Se não der, a cópia não sai.
-      await withBookFile(bookFile, (db, book) => writeReadableBook(db, book, folderName, partialPath, fonts))
+      await withBookFile(bookFile, (db, book) => writeReadableBook(db, { ...book, author }, folderName, partialPath, fonts))
       books = 1
     } else {
       for (const name of bookFolders(libraryDir)) {
         const bookDir = join(partialPath, name)
         try {
           await withBookFile(join(libraryDir, name, BOOK_FILE_NAME), (db, book) =>
-            writeReadableBook(db, book, name, bookDir, fonts)
+            writeReadableBook(db, { ...book, author }, name, bookDir, fonts)
           )
           books++
         } catch (error) {

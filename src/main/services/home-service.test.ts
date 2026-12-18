@@ -21,7 +21,7 @@ afterEach(async () => {
 })
 
 function book(title: string, languages: BookInfo['languages'] = ['pt-BR']): string {
-  const result: CreateBookResult = createBook(libraryDir, { title, author: '', genre: '', languages, coverColor: 'green' })
+  const result: CreateBookResult = createBook(libraryDir, { title, genre: '', languages, coverColor: 'green' })
   if (result.status !== 'created') throw new Error('o livro de teste não foi criado')
   return result.folderName
 }

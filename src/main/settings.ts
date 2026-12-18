@@ -24,6 +24,11 @@ export interface Settings {
   questOfTheDay: QuestOfTheDay | null
   /** O dia ("2026-12-13") em que ela clicou "Agora não" no lembrete de backup do Início, ou null. */
   backupReminderDismissedOn: string | null
+  /**
+   * O nome do autor (ajuste 5, 2026-12-17): um só para todos os livros. Aparece na página
+   * de cada livro e nas cópias para ler (PDF e Markdown). '' quando não informado.
+   */
+  authorName: string
 }
 
 /** O fragmento do dia: date é o dia do calendário ("2026-10-08"), no relógio do computador. */
@@ -46,7 +51,8 @@ export const DEFAULT_SETTINGS: Settings = {
   readableCopyDir: null,
   fragmentOfTheDay: null,
   questOfTheDay: null,
-  backupReminderDismissedOn: null
+  backupReminderDismissedOn: null,
+  authorName: ''
 }
 
 export function loadSettings(filePath: string): Settings {
@@ -103,8 +109,17 @@ export function parseSettings(data: unknown): Settings {
     readableCopyDir: nonEmptyString(raw['readableCopyDir']),
     fragmentOfTheDay: parseOfTheDay(raw['fragmentOfTheDay'], 'fragmentId'),
     questOfTheDay: parseOfTheDay(raw['questOfTheDay'], 'seedId'),
-    backupReminderDismissedOn: dayKey(raw['backupReminderDismissedOn'])
+    backupReminderDismissedOn: dayKey(raw['backupReminderDismissedOn']),
+    authorName: cleanAuthorName(raw['authorName'])
   }
+}
+
+/** O nome do autor pode ter até 200 letras (ninguém precisa de mais). */
+export const AUTHOR_NAME_MAX_LENGTH = 200
+
+/** O nome do autor sem os espaços das pontas e no tamanho máximo; outra coisa vira ''. */
+export function cleanAuthorName(value: unknown): string {
+  return typeof value === 'string' ? value.trim().slice(0, AUTHOR_NAME_MAX_LENGTH).trim() : ''
 }
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/

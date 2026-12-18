@@ -26,7 +26,6 @@ import { listTrashedRecords, restoreRecord } from './record-trash-service'
 
 const info: BookInfo = {
   title: 'O Último Dragão',
-  author: 'Camila',
   genre: 'Fantasia',
   languages: ['pt-BR', 'en-US'],
   coverColor: 'green'
@@ -136,7 +135,7 @@ describe('ilustrações', () => {
     saveIllustration(db, lanterns.id, input({ name: 'Lanternas', display: 'caption', afterId: scene2, captions: night }), languages, now)
     saveIllustration(db, map.id, input({ name: '', afterId: chapter.chapterId }), languages, now)
 
-    const [pt, en] = exportBookMarkdown(db, getBook(db)!)
+    const [pt, en] = exportBookMarkdown(db, { ...getBook(db)!, author: 'Camila' })
     expect(pt?.markdown).toBe(
       ['# O Último Dragão', '*Camila*', '\\[Ilustração: Abertura\\]', '## Capítulo 1', '### Cena 1', '### Cena 2', '\\[Ilustração: Lanternas\\]', '*Naquela noite*', '\\[Ilustração\\]'].join('\n\n') + '\n'
     )

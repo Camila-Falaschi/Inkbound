@@ -180,7 +180,7 @@ import {
 import { chooseFragmentOfTheDay, chooseOfTheDay, localDateKey } from './services/fragment-of-the-day'
 import { findContinueWriting } from './services/home-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
-import { saveSettings, type Settings } from './settings'
+import { cleanAuthorName, saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
 import { currentTheme, setTheme, toggleTheme } from './theme'
 import { PORTRAIT_EXTENSIONS, readPortrait } from './portrait-image'
@@ -254,6 +254,15 @@ export function registerIpcHandlers(context: IpcContext): void {
     const chosen = ACCENTS.find((item) => item === accent) ?? 'navy'
     updateSettings(context, { accent: chosen })
     return chosen
+  })
+
+  // O nome do autor (ajuste 5): um só para todos os livros, escolhido em Configurações.
+  ipcMain.handle('settings:get-author-name', (): string => context.settings.authorName)
+
+  ipcMain.handle('settings:set-author-name', (_event, name: unknown): string => {
+    const authorName = cleanAuthorName(name)
+    updateSettings(context, { authorName })
+    return authorName
   })
 
   ipcMain.handle('library:location', () => context.libraryDir)
@@ -408,7 +417,7 @@ export function registerIpcHandlers(context: IpcContext): void {
     const backupDir = context.settings.backupDir
     if (!backupDir) return { status: 'no-folder' }
     try {
-      const report = await createBackup(context.libraryDir, backupDir, PDF_FONTS)
+      const report = await createBackup(context.libraryDir, backupDir, PDF_FONTS, new Date(), context.settings.authorName)
       updateSettings(context, { lastBackupAt: report.createdAt })
       return { status: 'done', report }
     } catch (error) {
@@ -449,7 +458,14 @@ export function registerIpcHandlers(context: IpcContext): void {
     updateSettings(context, { readableCopyDir: chosen })
 
     try {
-      const report = await saveReadableCopy(context.libraryDir, chosen, PDF_FONTS, folderName)
+      const report = await saveReadableCopy(
+        context.libraryDir,
+        chosen,
+        PDF_FONTS,
+        folderName,
+        new Date(),
+        context.settings.authorName
+      )
       lastReadableCopy = report.path
       return { status: 'saved', report }
     } catch (error) {
@@ -474,7 +490,10 @@ export function registerIpcHandlers(context: IpcContext): void {
   ipcMain.handle('books:overview', (_event, folderName: unknown): BookOverviewResult => {
     try {
       const firstTime = typeof folderName === 'string' && !copiedThisSession.has(folderName)
-      const overview = getBookOverview(context.libraryDir, folderName, { safetyCopy: firstTime })
+      const overview = getBookOverview(context.libraryDir, folderName, {
+        safetyCopy: firstTime,
+        author: context.settings.authorName
+      })
       copiedThisSession.add(overview.folderName)
       return { status: 'ok', overview }
     } catch (error) {

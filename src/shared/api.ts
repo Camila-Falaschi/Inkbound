@@ -138,6 +138,10 @@ export interface InkboundApi {
   setTheme(theme: Theme): Promise<Theme>
   /** Escolhe a cor de destaque. */
   setAccent(accent: Accent): Promise<Accent>
+  /** O nome do autor, um só para todos os livros ('' quando não informado). */
+  getAuthorName(): Promise<string>
+  /** Salva o nome do autor e devolve como ficou (sem espaços nas pontas). */
+  setAuthorName(name: string): Promise<string>
   /** Pasta onde ficam os livros (em desenvolvimento, a pasta de teste). */
   getLibraryLocation(): Promise<string>
   /** Lista os livros da biblioteca (mais recentes primeiro). */

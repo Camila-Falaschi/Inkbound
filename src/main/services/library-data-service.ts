@@ -342,7 +342,7 @@ const STORY_NOT_FOUND = 'O conto desta quest não foi encontrado.'
  * "Promover a livro" (S5): cria um livro com todo o conteúdo da seed no Brainstorm
  * (a ideia, os fragmentos e o texto do conto, ver seed-promotion.ts) e tira a seed
  * do quadro. Sem formulário: o título é o do conto, o da seed ou "Sem título"; o
- * idioma é o do conto; autor e gênero ficam vazios (tudo muda depois, em Editar livro).
+ * idioma é o do conto; o gênero fica vazio (tudo muda depois, em Editar livro).
  * Devolve a pasta e o título do livro novo.
  *
  * O livro e a biblioteca são arquivos diferentes (não dá para gravar os dois de uma
@@ -364,7 +364,7 @@ export function promoteSeedToBook(libraryDir: string, id: unknown, now = new Dat
   // 2. O livro nasce e recebe o Brainstorm.
   const created = createBook(
     libraryDir,
-    { title, author: '', genre: '', languages: [story?.language ?? 'pt-BR'], coverColor: DEFAULT_COVER_COLOR },
+    { title, genre: '', languages: [story?.language ?? 'pt-BR'], coverColor: DEFAULT_COVER_COLOR },
     now
   )
   if (created.status !== 'created') {

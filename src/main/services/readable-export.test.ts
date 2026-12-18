@@ -63,13 +63,14 @@ describe('windowsText', () => {
 
 const info: BookInfo = {
   title: 'O Último Dragão',
-  author: 'Camila',
   genre: 'Fantasia',
   languages: ['pt-BR', 'en-US'],
   coverColor: 'green'
 }
 
 const now = new Date(2026, 11, 8, 14, 30, 0)
+/** O nome do autor das Configurações, que o backup recebe (ajuste 5). */
+const AUTHOR = 'Camila'
 
 let root: string
 let libraryDir: string
@@ -153,7 +154,7 @@ function readWindowsText(path: string): string {
  */
 function manuscriptPieces(folderName: string, language: Language, headingJoin = ' · '): string[] {
   return withBook(libraryDir, folderName, (db, book) => {
-    const pieces = [book.title, book.author]
+    const pieces = [book.title, AUTHOR]
     const visit = (nodes: StructureNode[]) => {
       for (const node of nodes) {
         if (node.kind === 'scene') {
@@ -246,7 +247,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
   it('um .txt por idioma, que abre no Bloco de Notas, com o texto do manuscrito na ordem', async () => {
     const folderName = bookWithText()
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     expect(report.readableFailed).toEqual([])
     const bookDir = join(backupDir, report.folderName, 'Para ler', folderName)
@@ -270,7 +271,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
   it('o .txt é o texto puro: sem marcas de Markdown, com os caracteres escritos e as linhas quebradas', async () => {
     const folderName = bookWithText()
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     const content = readWindowsText(join(backupDir, report.folderName, 'Para ler', folderName, `${folderName} (PT).txt`))
     expect(content).toBe(
@@ -316,7 +317,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
   it('um PDF por idioma, com o texto do manuscrito na ordem', async () => {
     const folderName = bookWithText()
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     expect(report.readableFailed).toEqual([])
     for (const [language, code] of [
@@ -331,7 +332,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
   it('o PDF é montado como livro: folha de rosto, a parte e cada capítulo numa página nova, com o número embaixo', async () => {
     const folderName = bookWithText()
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     const path = join(backupDir, report.folderName, 'Para ler', folderName, `${folderName} (PT).pdf`)
     expect(await readPdfPages(path)).toEqual([
@@ -367,7 +368,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
       saveSceneText(db, sceneId, 'pt-BR', doc(paragraph(...long), paragraph(text(`O endereço era ${address} e mais nada.`))))
     })
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     const path = join(backupDir, report.folderName, 'Para ler', folderName, `${folderName} (PT).pdf`)
     const [, chapter = ''] = await readPdfPages(path)
@@ -410,7 +411,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
     })
     saveBookBrainstorm(libraryDir, folderName, doc(paragraph(text('No começo, ela era '), text('maga', 'bold'), text('.'))))
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     const content = readWindowsText(
       join(backupDir, report.folderName, 'Para ler', folderName, 'Notas, personagens e linha do tempo.txt')
@@ -443,7 +444,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
       addIllustration(db, prepared, 'Mapa de Arken') // mesmo nome: ganha "(2)"
     })
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     const bookDir = join(backupDir, report.folderName, 'Para ler', folderName)
     expect(readdirSync(join(bookDir, 'Ilustrações')).sort()).toEqual(['Mapa de Arken (2).jpg', 'Mapa de Arken.jpg'])
@@ -469,7 +470,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
       addIllustration(db, broken, 'Retrato')
     })
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     expect(report.readableFailed).toEqual([])
     const path = join(backupDir, report.folderName, 'Para ler', folderName, `${folderName} (PT).pdf`)
@@ -505,7 +506,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
     saveSeedStoryText(libraryDir, seed.id, doc(paragraph(text('A primeira carta chegou numa '), text('terça', 'italic'), text('.'))))
     saveSeedStoryDetails(libraryDir, seed.id, { title: 'O Faroleiro', language: 'pt-BR' })
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     const content = readWindowsText(join(backupDir, report.folderName, 'Para ler', 'Stories Board e Commonplace.txt'))
     expectInOrder(content, [
@@ -533,7 +534,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
     created(createBook(libraryDir, info))
     addFragment(libraryDir, { kind: 'phrase', text: 'Só uma frase.', source: '', meaning: '' })
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     const content = readWindowsText(join(backupDir, report.folderName, 'Para ler', 'Stories Board e Commonplace.txt'))
     expect(content).toContain('\nO quadro está vazio.\n')
@@ -543,7 +544,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
   it('LEIA PRIMEIRO.txt explica cada pasta, como restaurar e o formato dos dados', async () => {
     created(createBook(libraryDir, info))
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     const readme = readWindowsText(join(backupDir, report.folderName, README_FILE_NAME))
     expect(readme).toContain('"Para ler"')
@@ -562,7 +563,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
   it('backup.json lista os arquivos da cópia legível de cada livro', async () => {
     const folderName = bookWithText()
 
-    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now)
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
     const manifest = JSON.parse(readFileSync(join(backupDir, report.folderName, 'backup.json'), 'utf8'))
     expect(manifest.books[0].folderName).toBe(folderName)
