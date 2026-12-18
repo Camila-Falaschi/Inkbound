@@ -42,13 +42,10 @@ import type {
   FragmentListResult,
   FragmentOfTheDayResult,
   LibraryDataResult,
-  OpenSeedStoryResult,
   PromoteSeedResult,
   RestoreFragmentResult,
   RestoreLibraryDataResult,
   RestoreSeedResult,
-  SaveSeedStoryDetailsResult,
-  SaveSeedStoryTextResult,
   Seed,
   SeedListResult,
   TrashFragmentResult,
@@ -166,13 +163,10 @@ import {
   listCommonplace,
   listSeedBoard,
   noteWritingDay,
-  openSeedStory,
   promoteSeedToBook,
   restoreFragment,
   restoreLibraryData,
   restoreSeed,
-  saveSeedStoryDetails,
-  saveSeedStoryText,
   trashFragment,
   trashSeed,
   writingWeek
@@ -369,22 +363,7 @@ export function registerIpcHandlers(context: IpcContext): void {
     })
   )
 
-  // --- O conto de uma seed ("Pegue essa quest") ------------------------------------
-
-  ipcMain.handle('seed-story:open', (_event, seedId: unknown): OpenSeedStoryResult =>
-    failSafe('abrir o conto', () => ({ status: 'ok', ...openSeedStory(context.libraryDir, seedId) }))
-  )
-
-  ipcMain.handle('seed-story:save-text', (_event, seedId: unknown, doc: unknown): SaveSeedStoryTextResult =>
-    failSafe('salvar o conto', () => ({ status: 'saved', wordCount: saveSeedStoryText(context.libraryDir, seedId, doc) }))
-  )
-
-  ipcMain.handle('seed-story:save-details', (_event, seedId: unknown, details: unknown): SaveSeedStoryDetailsResult =>
-    failSafe('salvar o título do conto', () => {
-      saveSeedStoryDetails(context.libraryDir, seedId, details)
-      return { status: 'saved' }
-    })
-  )
+  // --- "Pegue essa quest": a quest vira livro (AJ20) ---------------------------------
 
   ipcMain.handle('seed-story:promote', (_event, seedId: unknown): PromoteSeedResult =>
     failSafe('promover a seed a livro', () => ({ status: 'promoted', ...promoteSeedToBook(context.libraryDir, seedId) }))
@@ -1064,10 +1043,11 @@ function updateSettings(context: IpcContext, changes: Partial<Settings>): void {
 
 // Escolhe o fragmento do dia (regras em fragment-of-the-day.ts) e guarda a escolha
 // nas configurações, se ela mudou: assim reabrir o app no mesmo dia mostra o mesmo.
-// A quest do dia no Início: só as ainda não aceitas (sem conto), a mesma o dia todo.
+// A quest do dia no Início: só as que não têm um conto começado (de antes de a quest virar
+// livro direto, AJ20), a mesma o dia todo.
 function questOfTheDay(context: IpcContext): Seed | null {
   const today = localDateKey(new Date())
-  const ready = listSeedBoard(context.libraryDir).filter((seed) => seed.story === null)
+  const ready = listSeedBoard(context.libraryDir).filter((seed) => (seed.story?.wordCount ?? 0) === 0)
   const saved = context.settings.questOfTheDay
   const id = chooseOfTheDay(
     ready.map((seed) => seed.id),

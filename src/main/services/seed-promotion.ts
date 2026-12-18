@@ -10,8 +10,11 @@ export { promotedBookTitle, UNTITLED_BOOK } from '../../shared/labels'
 //
 // O Brainstorm do livro novo, de cima para baixo:
 //   Ideia: Um faroleiro recebe cartas endereçadas ao mar.     ← em itálico, como notas
+//   Inspiração: A música que tocava.                          ← se ela tem
 //   Fragmento: “Você não abre a correspondência do mar.”     ← um por fragmento anexado
-//   O texto do conto, com a formatação.
+//   O texto do conto, com a formatação (uma quest antiga pode ter um conto começado).
+// Sem conto, um parágrafo vazio no fim: o livro abre com o cursor ali, e o que ela
+// escreve não sai em itálico como as notas.
 // O Manuscrito começa vazio, como em todo livro.
 
 /** O texto do Brainstorm do livro novo: as notas da seed (ideia, inspiração e fragmentos) e depois o conto. */
@@ -27,7 +30,7 @@ export function brainstormFromSeed(
   ]
   // Os parágrafos do conto, sem os vazios (um conto que ainda não tem texto só traz as notas).
   const text = (story?.doc?.content ?? []).filter((block) => (block.content ?? []).length > 0)
-  return { type: 'doc', content: [...notes, ...text] }
+  return { type: 'doc', content: [...notes, ...(text.length > 0 ? text : [{ type: 'paragraph' }])] }
 }
 
 // Um parágrafo em itálico.

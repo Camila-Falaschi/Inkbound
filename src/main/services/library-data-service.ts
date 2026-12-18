@@ -292,8 +292,12 @@ function asSeedInput(input: unknown): SeedInput {
 }
 
 // ---------------------------------------------------------------------------
-// O conto de uma seed ("Pegue essa quest")
+// O conto de uma seed
 // ---------------------------------------------------------------------------
+// Até o AJ20 (2026-12-18), "Pegue essa quest" abria o conto numa tela própria, que usava
+// estas três funções. Agora a quest vira livro na hora (promoteSeedToBook) e nenhuma tela
+// as chama: ficam para os testes criarem contos como os que ela começou antes, que
+// continuam guardados (vão para o backup e, quando a quest vira livro, para o Brainstorm).
 
 /**
  * Abre o conto de uma seed do quadro. Na primeira vez, aceita a quest: cria o conto
@@ -339,10 +343,11 @@ export function saveSeedStoryDetails(libraryDir: string, id: unknown, details: u
 const STORY_NOT_FOUND = 'O conto desta quest não foi encontrado.'
 
 /**
- * "Promover a livro" (S5): cria um livro com todo o conteúdo da seed no Brainstorm
- * (a ideia, os fragmentos e o texto do conto, ver seed-promotion.ts) e tira a seed
- * do quadro. Sem formulário: o título é o do conto, o da seed ou "Sem título"; o
- * idioma é o do conto; o gênero fica vazio (tudo muda depois, em Editar livro).
+ * "Pegue essa quest" (desde o AJ20; antes, "Promover a livro", S5): cria um livro com
+ * todo o conteúdo da seed no Brainstorm (a ideia, a inspiração, os fragmentos e o texto
+ * do conto, se ela tinha um; ver seed-promotion.ts) e tira a seed do quadro. Sem
+ * formulário: o título é o do conto, o da seed ou "Sem título"; o idioma é o do conto
+ * (sem conto, Português); o gênero fica vazio (tudo muda depois, em Editar informações).
  * Devolve a pasta e o título do livro novo.
  *
  * O livro e a biblioteca são arquivos diferentes (não dá para gravar os dois de uma
@@ -375,7 +380,7 @@ export function promoteSeedToBook(libraryDir: string, id: unknown, now = new Dat
     withBook(libraryDir, folderName, (db) => saveBrainstorm(db, brainstormFromSeed(seed, story), now))
   } catch (error) {
     throw new LibraryDataError(
-      `O livro “${title}” foi criado, mas o conto não pôde ser gravado no Brainstorm dele. A quest continua no quadro, com o conto. (${String(error)})`
+      `O livro “${title}” foi criado, mas a quest não pôde ser gravada no Brainstorm dele. A quest continua no quadro. (${String(error)})`
     )
   }
 
@@ -389,7 +394,7 @@ export function promoteSeedToBook(libraryDir: string, id: unknown, now = new Dat
     )
   } catch (error) {
     throw new LibraryDataError(
-      `O livro “${title}” foi criado com o conto, mas a quest não pôde sair do quadro. (${String(error)})`
+      `O livro “${title}” foi criado, mas a quest não pôde sair do quadro. (${String(error)})`
     )
   }
   return { folderName, title }

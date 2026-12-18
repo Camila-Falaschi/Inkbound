@@ -22,7 +22,7 @@ import styles from './SeedsScreen.module.css'
 //
 // Clicar num aviso (ou Enter) abre a quest numa tela só dela (SeedReadingScreen, desde o
 // ajuste 3 em 2026-12-16; antes ela aparecia num caderno ao lado do quadro). Ler, pegar
-// a quest (o conto), editar e excluir ficam lá; o quadro ocupa a largura toda. As setas
+// a quest (que vira livro), editar e excluir ficam lá; o quadro ocupa a largura toda. As setas
 // andam entre os avisos; o aviso da vez brilha em dourado (ao voltar de uma quest, é ela).
 //
 // O quadro não rola (também do ajuste 3): ele tem a altura da janela e mostra uma página

@@ -68,9 +68,9 @@ export async function afterPendingSaves(): Promise<void> {
 // ---------------------------------------------------------------------------
 //
 // O painel do Brainstorm e a gaveta do Commonplace ficam fora do editor (ver
-// ManuscriptScreen e StoryScreen), então não enxergam o editor. O editor aberto (a
-// folha do manuscrito ou o conto de uma seed) registra aqui como pôr um trecho no
-// texto dele (ver useInsertTarget). Só existe um assim por vez (no lado a lado, nenhum).
+// ManuscriptScreen), então não enxergam o editor. O editor aberto (a folha do
+// manuscrito) registra aqui como pôr um trecho no texto dele (ver useInsertTarget).
+// Só existe um assim por vez (no lado a lado, nenhum).
 
 /**
  * Põe um trecho no texto aberto. Devolve a função que desfaz (tira o trecho); ela

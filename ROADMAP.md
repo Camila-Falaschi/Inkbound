@@ -85,6 +85,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ18 | As nuvens do Início em três camadas, sem linhas: a de trás perto da cor do céu, a do meio mais clara e a da frente na cor da página, todas com uma aquarela suave na borda (ondas largas e pequenas, levemente esfumadas; a aquarela forte de antes ficou estranha para ela, que escolheu esta entre três bordas); os arcos azuis saíram. Por cima, o pó de ouro (16 pontinhos e 3 brilhos de quatro pontas, --home-cloud-gold), escolhido por ela entre três dourados. O céu não estica mais: o desenho tem 2556 de largura, com as nuvens e o ouro repetidos para os lados, e usa preserveAspectRatio xMidYMax slice; até 2556 px de janela as nuvens têm sempre o mesmo tamanho, e a estrela do alto continua à vista. O pé das nuvens se desfaz na textura do papel (uma máscara depois do filtro), sem a linha fraca onde o céu acabava (ela já existia antes). Tokens novos --home-cloud-back, --home-cloud-mid e --home-cloud-gold nos dois temas; --home-cloud-line saiu |
 | AJ5 | Um nome de autor só, para todos os livros: "Nome do autor", no alto das Configurações, salvo ao sair do campo, com Enter ou ao sair da tela (até 200 letras; vazio, não aparece em lugar nenhum); aparece na Visão geral de cada livro ("de …") e nas cópias para ler (PDF, texto e Markdown, também as do backup). Saiu o campo Autor do Novo livro e do Editar informações; o nome que cada livro tinha fica guardado no arquivo dele, sem ser lido. Junto: o campo Título do Novo livro voltou à altura de um campo (antes tinha 200 px) |
 | AJ19 | O cursor não pula mais para a linha de baixo: escrevendo no meio de um parágrafo, quando um espaço cai bem no fim da linha, o cursor fica no fim dessa linha, onde está o que se acabou de escrever, em vez de aparecer no começo da de baixo (o Chromium desenhava ali, e a letra seguinte voltava para cima). A posição no texto não muda, só onde o cursor aparece. Vale em todos os editores (manuscrito, Lado a lado, Brainstorm); no fim do parágrafo nada muda |
+| AJ20 | "Pegue essa quest" cria o livro na hora: pergunta antes ("Começar o livro “…”?", com "Agora não" e "Criar o livro"), cria o livro com o título da quest (sem título, "Sem título"), em Português, e abre o Brainstorm dele com a ideia, a inspiração e os fragmentos em itálico e o cursor num parágrafo novo, sem itálico; a quest sai do quadro. A tela do conto saiu do app (com a gaveta do Commonplace e o "Promover a livro" que ficavam nela). Uma quest antiga com um conto começado mostra "Conto começado em … · N palavras" e o carimbo "aceita", e o conto vai junto para o Brainstorm; um conto sem texto não conta (a quest volta a poder ser a quest do dia). Os contos começados continuam no backup |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -260,6 +261,11 @@ plano: cada um traz as decisões dele antes do código.
     no meio de um parágrafo, quando um espaço cai bem no fim da linha: o Chromium desenha o
     cursor no começo da linha de baixo (é do navegador: uma caixa editável comum faz igual).
     Vale para todos os editores, não só o Brainstorm.
+20. ~~"Pegue essa quest" abre uma tela de conto, mas tudo o que ela escreve vira livro, mesmo do
+    tamanho de um conto ou de um poema: pegar a quest deve criar o livro direto.~~ Anotado e feito
+    em 2026-12-18 (AJ20 no Concluído). Decidido com ela: o livro abre no Brainstorm (com a ideia,
+    a inspiração e os fragmentos) e começa em Português (muda em Editar informações); pergunta
+    antes, porque não tem Desfazer. Muda as decisões do S4 e do S5: a tela do conto saiu.
 
 Ordem sugerida: 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
 aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4, o 3 e os 14 a 18 já foram feitos.
@@ -537,6 +543,8 @@ abas nem estados para administrar. Também não há prazos nem sequências de di
 - Escolhe um papel do quadro ao acaso, com mais chance para os de pull maior.
 
 **S4. Pegue essa quest: o editor de conto**
+- Mudou em 2026-12-18 (AJ20): pegar a quest cria o livro direto, e a tela do conto saiu. O que
+  vem abaixo (S4 e S5) é como foi feito antes.
 - Abre um editor leve, sem capítulos (reaproveita o editor do passo 11 e o salvamento automático
   do 12), com o painel da seed ao lado: ideia, tamanho, pull e fragmentos anexados.
 - O papel continua no quadro enquanto o conto está sendo escrito, só com um sinal discreto

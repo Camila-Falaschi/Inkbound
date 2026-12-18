@@ -28,7 +28,6 @@ import { LibraryScreen } from './features/library/LibraryScreen'
 import { NewBookScreen } from './features/library/NewBookScreen'
 import { SeedReadingScreen } from './features/seeds/SeedReadingScreen'
 import { SeedsScreen } from './features/seeds/SeedsScreen'
-import { StoryScreen } from './features/seeds/StoryScreen'
 import { BackupScreen } from './features/settings/BackupScreen'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 import { AppShell } from './layout/AppShell'
@@ -64,7 +63,7 @@ export function App() {
 function CurrentScreen() {
   const { route } = useNavigation()
 
-  // Saiu do Stories Board (do quadro, da tela de uma quest e do conto): a próxima visita
+  // Saiu do Stories Board (do quadro ou da tela de uma quest): a próxima visita
   // embaralha as quests de novo (boardOrder.ts).
   useEffect(() => {
     if (!BOARD_ROUTES.includes(route.name)) forgetBoardOrder()
@@ -112,14 +111,6 @@ function CurrentScreen() {
       return (
         <AppShell title="Stories Board — quest" sidebar={null}>
           <SeedReadingScreen seedId={route.seedId} />
-        </AppShell>
-      )
-    case 'seed-story':
-      // Como no design (SeedTaken.dc.html), o conto ocupa a janela toda, sem sidebar.
-      // "key": cada seed ganha uma tela nova (texto carregado do zero, desfazer próprio).
-      return (
-        <AppShell title="Stories Board — conto" sidebar={null}>
-          <StoryScreen key={route.seedId} seedId={route.seedId} />
         </AppShell>
       )
     case 'commonplace': {

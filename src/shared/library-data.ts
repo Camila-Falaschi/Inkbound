@@ -145,7 +145,10 @@ export type TrashSeedResult = { status: 'trashed'; deletedAt: string } | { statu
 /** Resposta ao desfazer a exclusão de uma seed. */
 export type RestoreSeedResult = { status: 'restored' } | { status: 'failed'; message: string }
 
-// --- O conto de uma seed ("Pegue essa quest") -------------------------------------------
+// --- O conto de uma seed ---------------------------------------------------------------
+// Até o AJ20 (2026-12-18), "Pegue essa quest" abria um conto à parte, e virar livro era
+// outro passo. Agora a quest vira livro na hora; os contos começados antes continuam
+// guardados e vão junto para o Brainstorm quando a quest vira livro.
 
 /** O conto de uma seed: um texto só, sem capítulos, num idioma. */
 export interface SeedStory {
@@ -162,24 +165,7 @@ export interface SeedStory {
   updatedAt: string
 }
 
-/** O que a tela muda no conto além do texto. */
-export interface SeedStoryDetails {
-  title: string
-  language: Language
-}
-
-/** Resposta ao abrir o conto (a primeira vez aceita a quest): a seed e o conto. */
-export type OpenSeedStoryResult =
-  | { status: 'ok'; seed: Seed; story: SeedStory }
-  | { status: 'failed'; message: string }
-
-/** Resposta ao salvar o texto do conto. As palavras são contadas no processo principal. */
-export type SaveSeedStoryTextResult = { status: 'saved'; wordCount: number } | { status: 'failed'; message: string }
-
-/** Resposta ao salvar o título e o idioma do conto. */
-export type SaveSeedStoryDetailsResult = { status: 'saved' } | { status: 'failed'; message: string }
-
-/** Resposta ao promover uma seed a livro: a pasta e o título do livro novo. */
+/** Resposta ao "Pegue essa quest" (a quest vira livro): a pasta e o título do livro novo. */
 export type PromoteSeedResult =
   | { status: 'promoted'; folderName: string; title: string }
   | { status: 'failed'; message: string }

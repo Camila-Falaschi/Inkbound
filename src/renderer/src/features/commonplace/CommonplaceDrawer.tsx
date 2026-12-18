@@ -14,8 +14,8 @@ import styles from './CommonplaceDrawer.module.css'
 // o texto solta o fragmento onde ele cair; "Inserir" põe no cursor (ou no fim, se
 // a pessoa ainda não clicou no texto). Entra só o texto do fragmento (ver drawer.ts).
 // O texto recebe o fragmento pelo editor aberto (ver useInsertTarget).
-// Aparece no conto de uma seed (StoryScreen) e no manuscrito (ManuscriptScreen; lá,
-// é um de cada vez com o Brainstorm ao lado e com o lado a lado dos idiomas).
+// Aparece no manuscrito (ManuscriptScreen), um de cada vez com o Brainstorm ao lado e
+// com o lado a lado dos idiomas. (Até o AJ20 aparecia também no conto de uma quest.)
 
 /** Botão "Commonplace" na barra do manuscrito: mostra ou esconde a gaveta ao lado do texto. */
 export function CommonplaceToggle() {

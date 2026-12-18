@@ -9,19 +9,23 @@ import styles from './SeedNotebook.module.css'
 // A folha da quest aberta (design: QuestBoard.dc.html, "a notebook page"): uma folha
 // quadriculada presa com um clipe, com tudo da quest: a faixa dourada com o número e o
 // tamanho, o título, a ideia inteira e os fragmentos anexados. Embaixo, o carimbo
-// ("pronta" ou "aceita") e "Pegue essa quest" (ou "Continuar o conto"); depois, Editar e
-// Excluir. Até o ajuste 3 (2026-12-16) era um caderno estreito ao lado do quadro; agora
+// ("pronta", ou "aceita" se uma quest antiga tem um conto começado) e "Pegue essa quest",
+// que cria o livro (AJ20); depois, Editar e Excluir. Até o ajuste 3 (2026-12-16) era um caderno estreito ao lado do quadro; agora
 // é a folha larga da tela da quest (SeedReadingScreen), com letra maior.
 
 interface SeedNotebookProps {
   seed: Seed
-  /** "Pegue essa quest" / "Continuar o conto": abre o conto. */
+  /** "Pegue essa quest": pergunta e cria o livro (ver useTakeQuest). */
   onTakeQuest(): void
+  /** O livro está sendo criado: o botão fica desligado. */
+  taking?: boolean
   onEdit(): void
   onTrash(): void
 }
 
-export function SeedNotebook({ seed, onTakeQuest, onEdit, onTrash }: SeedNotebookProps) {
+export function SeedNotebook({ seed, onTakeQuest, taking = false, onEdit, onTrash }: SeedNotebookProps) {
+  // Um conto começado, de antes da quest virar livro direto (um conto sem texto não conta).
+  const story = seed.story && seed.story.wordCount > 0 ? seed.story : null
   return (
     // tabIndex -1 e data-quest-sheet: a tela devolve o foco à folha ao fechar o pergaminho.
     <aside
@@ -67,20 +71,19 @@ export function SeedNotebook({ seed, onTakeQuest, onEdit, onTrash }: SeedNoteboo
         </section>
       )}
 
-      {seed.story && (
+      {story && (
         <p className={styles.story}>
-          Aceita {formatSince(seed.story.takenAt)}
-          {seed.story.wordCount > 0 &&
-            ` · ${formatNumber(seed.story.wordCount)} ${plural(seed.story.wordCount, 'palavra', 'palavras')}`}
+          Conto começado {formatSince(story.takenAt)} · {formatNumber(story.wordCount)}{' '}
+          {plural(story.wordCount, 'palavra', 'palavras')}
         </p>
       )}
 
       <div className={styles.footer}>
-        <Stamp taken={seed.story !== null} />
-        <Button onClick={onTakeQuest}>
+        <Stamp taken={story !== null} />
+        <Button onClick={onTakeQuest} disabled={taking}>
           <span className={styles.take}>
             <SparkleIcon size={13} />
-            {seed.story ? 'Continuar o conto' : 'Pegue essa quest'}
+            Pegue essa quest
           </span>
         </Button>
       </div>

@@ -1,7 +1,7 @@
 // A ordem do quadro (2026-12-17, a pedido dela): cada vez que ela entra no Stories Board
 // as quests aparecem embaralhadas, para as das outras páginas também aparecerem na
-// primeira. Enquanto ela está no quadro, na tela de uma quest ou no conto dela (a
-// "visita"), a ordem fica parada: abrir uma quest e voltar não mexe nos avisos, e ← e →
+// primeira. Enquanto ela está no quadro ou na tela de uma quest (a "visita"), a ordem
+// fica parada: abrir uma quest e voltar não mexe nos avisos, e ← e →
 // na tela da quest seguem a mesma ordem. Ao sair para outra tela, a ordem é esquecida
 // (App.tsx chama forgetBoardOrder), e a próxima visita embaralha de novo.
 //
@@ -47,4 +47,4 @@ export function forgetBoardOrder(): void {
 }
 
 /** As telas da visita ao quadro: nelas a ordem fica parada. */
-export const BOARD_ROUTES: readonly string[] = ['seeds', 'seed-reading', 'seed-story']
+export const BOARD_ROUTES: readonly string[] = ['seeds', 'seed-reading']

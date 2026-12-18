@@ -75,11 +75,10 @@ export function SeedPaper({ seed, current, tabbable, onOpen, onFocus, onKeyDown 
             {seed.fragments.length} {plural(seed.fragments.length, 'fragmento', 'fragmentos')}
           </span>
         )}
-        {seed.story && (
+        {/* Uma quest antiga com um conto começado (desde o AJ20, pegar a quest cria o livro). */}
+        {seed.story && seed.story.wordCount > 0 && (
           <span className={styles.storySign}>
-            {seed.story.wordCount > 0
-              ? `${formatNumber(seed.story.wordCount)} ${plural(seed.story.wordCount, 'palavra', 'palavras')}`
-              : 'Quest aceita'}
+            {formatNumber(seed.story.wordCount)} {plural(seed.story.wordCount, 'palavra', 'palavras')}
           </span>
         )}
       </span>

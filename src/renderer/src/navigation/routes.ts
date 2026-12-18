@@ -22,8 +22,6 @@ export type Route =
   // Uma quest aberta, numa tela só dela (ajuste 3): ocupa a janela toda, sem sidebar.
   // seedId: a quest na tela (← e → trocam por outra do quadro, sem criar passo no Alt+←).
   | { name: 'seed-reading'; seedId: string }
-  // O conto de uma seed ("Pegue essa quest"): ocupa a janela toda, sem sidebar.
-  | { name: 'seed-story'; seedId: string }
   // Commonplace. Os filtros ficam na rota (assim a leitura usa os mesmos do mural):
   // kind = só um tipo (sem = Tudo).
   | { name: 'commonplace'; kind?: FragmentKind }

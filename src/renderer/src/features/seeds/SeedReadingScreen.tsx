@@ -11,6 +11,7 @@ import { questLongDate, seedName } from './labels'
 import { SeedForm } from './SeedForm'
 import { SeedNotebook } from './SeedNotebook'
 import { useSeeds } from './useSeeds'
+import { useTakeQuest } from './useTakeQuest'
 import styles from './SeedReadingScreen.module.css'
 
 // A quest aberta (ajuste 3, 2026-12-16): uma tela só dela, para ler com calma, no lugar
@@ -21,6 +22,7 @@ import styles from './SeedReadingScreen.module.css'
 //
 // Editar abre o pergaminho (SeedForm) aqui mesmo, no lugar da folha. Excluir volta ao
 // quadro, com o Desfazer de sempre (o Desfazer traz a quest de volta e reabre esta tela).
+// "Pegue essa quest" cria o livro e abre o Brainstorm dele (useTakeQuest).
 
 export function SeedReadingScreen({ seedId }: { seedId: string }) {
   const { state } = useLibraryData()
@@ -49,6 +51,7 @@ function Reading({ seedId }: { seedId: string }) {
   const total = seeds.length
   const index = seeds.findIndex((seed) => seed.id === seedId)
   const seed = seeds[index] ?? null
+  const takeQuest = useTakeQuest(seed)
 
   // Volta ao quadro, com o foco no aviso desta quest. (Se o quadro é a tela de baixo no
   // histórico, só volta para ela: ver "replace" em history.ts e o efeito do SeedsScreen.)
@@ -57,7 +60,7 @@ function Reading({ seedId }: { seedId: string }) {
   }
 
   // Anda "step" quests no quadro, dando a volta nas pontas. Troca a rota sem empilhar:
-  // assim o Alt+← (e a volta do conto) chegam na quest que estava na tela.
+  // assim o Alt+← chega na quest que estava na tela.
   function go(step: number) {
     if (index < 0 || total < 2) return
     replace({ name: 'seed-reading', seedId: seeds[(index + step + total) % total]!.id })
@@ -68,7 +71,7 @@ function Reading({ seedId }: { seedId: string }) {
   // abertos, as teclas são deles (as setas andam no texto; o Esc fecha o pergaminho).
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (editing || confirming) return
+      if (editing || confirming || takeQuest.asking) return
       // Alt+← é o "voltar" do app inteiro (NavigationProvider): aqui não mexe.
       if (event.altKey || event.ctrlKey || event.metaKey) return
       if (event.key === 'ArrowLeft') go(-1)
@@ -190,7 +193,8 @@ function Reading({ seedId }: { seedId: string }) {
         {seed && !editing && (
           <SeedNotebook
             seed={seed}
-            onTakeQuest={() => navigate({ name: 'seed-story', seedId: seed.id })}
+            onTakeQuest={takeQuest.ask}
+            taking={takeQuest.busy}
             onEdit={() => setEditing(true)}
             onTrash={() => askToTrash(seed)}
           />
@@ -220,6 +224,8 @@ function Reading({ seedId }: { seedId: string }) {
           </button>
         </div>
       )}
+
+      {takeQuest.dialog}
 
       {confirming && seed?.story && (
         <ConfirmDialog

@@ -47,11 +47,12 @@ describe('Brainstorm do livro promovido', () => {
 
   it('seed com título: o título entra na nota da ideia', () => {
     const doc = brainstormFromSeed({ title: 'O Mapa', premise: 'Duas irmãs e um mapa.', inspiration: '', fragments: [] }, null)
-    expect(doc).toEqual({ type: 'doc', content: [italic('Ideia (O Mapa): Duas irmãs e um mapa.')] })
+    // Termina num parágrafo vazio, sem itálico: é ali que ela começa a escrever.
+    expect(doc).toEqual({ type: 'doc', content: [italic('Ideia (O Mapa): Duas irmãs e um mapa.'), { type: 'paragraph' }] })
   })
 
-  it('conto ainda vazio: só as notas', () => {
+  it('conto ainda vazio: só as notas e o parágrafo vazio para escrever', () => {
     const doc = brainstormFromSeed({ title: '', premise: 'Uma ideia.', inspiration: '', fragments: [] }, { doc: null })
-    expect(doc.content).toEqual([italic('Ideia: Uma ideia.')])
+    expect(doc.content).toEqual([italic('Ideia: Uma ideia.'), { type: 'paragraph' }])
   })
 })
