@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import type { Language } from '../../shared/book'
 import type { StructureNode } from '../../shared/manuscript'
 import type { BookReference } from '../../shared/references'
-import { isRichTextDoc, type RichTextNode } from '../../shared/rich-text'
+import { isRichTextDoc, paragraphNumbers, type RichTextNode } from '../../shared/rich-text'
 import { getText } from '../repositories/manuscript-repo'
 import { withBook } from './library-service'
 import { getStructure } from './manuscript-service'
@@ -53,9 +53,10 @@ export function referencesIn(doc: RichTextNode | null): ReferenceInText[] {
     for (const child of node.content ?? []) visit(child, paragraph)
   }
 
+  const numbers = paragraphNumbers(doc)
   ;(doc?.content ?? []).forEach((block, index) => {
     if (last) last.quote += ' ' // o trecho continua no parágrafo seguinte
-    visit(block, index + 1)
+    visit(block, numbers[index] ?? index + 1)
   })
   return found.map((item) => ({ ...item, quote: shorten(item.quote) }))
 }

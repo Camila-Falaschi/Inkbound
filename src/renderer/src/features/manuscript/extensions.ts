@@ -6,12 +6,15 @@ import { CommentMark, type CommentLookup } from '../comments/comment-mark'
 import { ReferenceMark } from '../references/reference-mark'
 import { EmDash } from './em-dash-extension'
 import { LineEndCaret } from './line-end-caret'
+import { SeparatorLine } from './separator-line'
 
 // O que os editores de texto sabem fazer, e a conferência de que um texto gravado
 // cabe neles antes de abrir o editor.
 
 // O StarterKit traz um pacote pronto de extensões; aqui ficam só parágrafos,
-// negrito, itálico, sublinhado, quebra de linha (Shift+Enter) e desfazer/refazer.
+// negrito, itálico, sublinhado, quebra de linha (Shift+Enter), a linha que separa
+// ideias (desde o item 21; ela nasce dos cinco hífens, ver separator-line.ts) e
+// desfazer/refazer.
 // O resto fica desligado: um texto colado do Word ou do Google Docs mantém só o
 // que está ligado aqui.
 const STARTER_KIT = StarterKit.configure({
@@ -20,7 +23,6 @@ const STARTER_KIT = StarterKit.configure({
   code: false,
   codeBlock: false,
   heading: false,
-  horizontalRule: false,
   link: false,
   listItem: false,
   listKeymap: false,
@@ -35,14 +37,15 @@ const STARTER_KIT = StarterKit.configure({
 // comentário não desenha destaque nenhum.
 // Vale para o manuscrito, o conto e o histórico de versões; o Brainstorm usa estas
 // mais a marca "usado no Cap. N" (ver brainstorm/reused-mark.ts).
-// E o "--" que vira travessão (ver em-dash-extension.ts) e o cursor que fica no fim da
-// linha depois de um espaço (ver line-end-caret.ts), que não mudam o que pode aparecer
-// no texto: só o que acontece ao digitar.
-export const EXTENSIONS: AnyExtension[] = [STARTER_KIT, CommentMark, ReferenceMark, EmDash, LineEndCaret]
+// E os cinco hífens que viram a linha (ver separator-line.ts; vem antes do travessão
+// para ver os hífens primeiro), o "--" que vira travessão (ver em-dash-extension.ts) e
+// o cursor que fica no fim da linha depois de um espaço (ver line-end-caret.ts), que
+// não mudam o que pode aparecer no texto: só o que acontece ao digitar.
+export const EXTENSIONS: AnyExtension[] = [STARTER_KIT, CommentMark, ReferenceMark, SeparatorLine, EmDash, LineEndCaret]
 
 /** As extensões do manuscrito com os comentários do texto aberto (destaque na cor do tipo). */
 export function extensionsWithComments(lookup: CommentLookup): AnyExtension[] {
-  return [STARTER_KIT, CommentMark.configure({ lookup }), ReferenceMark, EmDash, LineEndCaret]
+  return [STARTER_KIT, CommentMark.configure({ lookup }), ReferenceMark, SeparatorLine, EmDash, LineEndCaret]
 }
 
 /** As regras do texto do manuscrito (o que pode aparecer nele), tiradas das extensões. */

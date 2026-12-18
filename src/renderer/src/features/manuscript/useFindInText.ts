@@ -1,6 +1,7 @@
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { Editor } from '@tiptap/react'
 import { useEffect, useRef } from 'react'
+import { SEPARATOR_LINE } from '../../../../shared/rich-text'
 import { findInText } from '../../../../shared/search'
 import { useNavigation } from '../../navigation/NavigationProvider'
 
@@ -35,10 +36,21 @@ export function useFindInText(editor: Editor) {
  * (Shift+Enter vira espaço), guardando a posição de cada letra.
  */
 export function rangeInParagraph(doc: ProseMirrorNode, paragraph: number, query: string): { from: number; to: number } | null {
-  if (paragraph < 1 || paragraph > doc.childCount) return null
+  // O parágrafo N, contado como no main: a linha que separa ideias não conta (ver
+  // paragraphNumbers em shared/rich-text.ts).
+  if (paragraph < 1) return null
   let start = 0
-  for (let index = 0; index < paragraph - 1; index++) start += doc.child(index).nodeSize
-  const block = doc.child(paragraph - 1)
+  let block: ProseMirrorNode | null = null
+  let number = 0
+  for (let index = 0; index < doc.childCount; index++) {
+    const child = doc.child(index)
+    if (child.type.name !== SEPARATOR_LINE && ++number === paragraph) {
+      block = child
+      break
+    }
+    start += child.nodeSize
+  }
+  if (!block) return null
   let text = ''
   const positions: number[] = [] // positions[i] = a posição no editor da letra i do texto
   block.descendants((node, pos) => {

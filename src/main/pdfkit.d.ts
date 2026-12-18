@@ -66,6 +66,12 @@ declare module 'pdfkit' {
     lineTo(x: number, y: number): this
     closePath(): this
     fill(color?: string): this
+    /** A grossura do traço, em pontos. */
+    lineWidth(width: number): this
+    /** A transparência do traço: 0 = invisível, 1 = cheio. */
+    strokeOpacity(opacity: number): this
+    /** Desenha o caminho como traço (a linha que separa ideias). */
+    stroke(color?: string): this
     bufferedPageRange(): { start: number; count: number }
     switchToPage(index: number): this
     on(event: 'data', listener: (chunk: Buffer) => void): this

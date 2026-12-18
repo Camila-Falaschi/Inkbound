@@ -86,6 +86,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ5 | Um nome de autor só, para todos os livros: "Nome do autor", no alto das Configurações, salvo ao sair do campo, com Enter ou ao sair da tela (até 200 letras; vazio, não aparece em lugar nenhum); aparece na Visão geral de cada livro ("de …") e nas cópias para ler (PDF, texto e Markdown, também as do backup). Saiu o campo Autor do Novo livro e do Editar informações; o nome que cada livro tinha fica guardado no arquivo dele, sem ser lido. Junto: o campo Título do Novo livro voltou à altura de um campo (antes tinha 200 px) |
 | AJ19 | O cursor não pula mais para a linha de baixo: escrevendo no meio de um parágrafo, quando um espaço cai bem no fim da linha, o cursor fica no fim dessa linha, onde está o que se acabou de escrever, em vez de aparecer no começo da de baixo (o Chromium desenhava ali, e a letra seguinte voltava para cima). A posição no texto não muda, só onde o cursor aparece. Vale em todos os editores (manuscrito, Lado a lado, Brainstorm); no fim do parágrafo nada muda |
 | AJ20 | "Pegue essa quest" cria o livro na hora: pergunta antes ("Começar o livro “…”?", com "Agora não" e "Criar o livro"), cria o livro com o título da quest (sem título, "Sem título"), em Português, e abre o Brainstorm dele com a ideia, a inspiração e os fragmentos em itálico e o cursor num parágrafo novo, sem itálico; a quest sai do quadro. A tela do conto saiu do app (com a gaveta do Commonplace e o "Promover a livro" que ficavam nela). Uma quest antiga com um conto começado mostra "Conto começado em … · N palavras" e o carimbo "aceita", e o conto vai junto para o Brainstorm; um conto sem texto não conta (a quest volta a poder ser a quest do dia). Os contos começados continuam no backup |
+| AJ21 | A linha que separa ideias: cinco hífens sozinhos num parágrafo viram uma linha fina de uma margem à outra (o "--" já virou travessão, então a conta vê "——-" como cinco), e o cursor desce para o parágrafo de baixo; Ctrl+Z logo depois devolve os hífens, e Backspace no começo do parágrafo de baixo apaga a linha. Vale no manuscrito, no Lado a lado e no Brainstorm (separator-line.ts; a linha é a "horizontalRule" do TipTap, agora ligada). Sai no PDF como um fio fino e vira "---" no Markdown e no .txt; não conta palavras nem conta como parágrafo no "parágrafo N" dos comentários, das referências e da busca. Um livro com a linha não abre numa versão anterior do app (ela avisa e não mexe no arquivo) |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -273,14 +274,15 @@ plano: cada um traz as decisões dele antes do código.
     em 2026-12-18 (AJ20 no Concluído). Decidido com ela: o livro abre no Brainstorm (com a ideia,
     a inspiração e os fragmentos) e começa em Português (muda em Editar informações); pergunta
     antes, porque não tem Desfazer. Muda as decisões do S4 e do S5: a tela do conto saiu.
-21. Uma linha completa quando ela digita "-----" (5 hífens), para separar partes do texto. Hoje o
-    "--" já vira travessão enquanto ela escreve, então os 5 hífens chegam como "——-": a regra tem
-    de olhar para isso. Antes do código: decidir o desenho da linha, se vale só com os hífens
-    sozinhos na linha, e como ela aparece no PDF, no texto e no Markdown.
+21. ~~Uma linha completa quando ela digita "-----" (5 hífens), para separar partes do texto.~~
+    Anotado em 2026-12-18 e feito no mesmo dia (AJ21 no Concluído). Decidido com ela: é só um
+    atalho para as próximas vezes (ela separa ideias com riscos feitos à mão); os riscos que já
+    estão nos textos ficam como estão. Vale só com os hífens sozinhos na linha; no meio de uma
+    frase, continuam travessões.
 
-Ordem sugerida: 9 (as capas, com as opções desenhadas antes) e 21 (a linha), depois 6 e 8. O 1
-fica aberto até ela ver de novo (o aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o
-13, o 10, o 4, o 3, o 5, o 7 e os 14 a 20 já foram feitos.
+Ordem sugerida: 9 (as capas, com as opções desenhadas antes), depois 6 e 8. O 1 fica aberto até
+ela ver de novo (o aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4,
+o 3, o 5, o 7 e os 14 a 21 já foram feitos.
 
 ## Cópia legível no backup
 

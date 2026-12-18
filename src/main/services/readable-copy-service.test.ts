@@ -104,6 +104,29 @@ describe('saveReadableCopy: um livro (Visão geral)', () => {
     expect(readText(join(unnamed.path, 'O Último Dragão (PT).txt'))).not.toContain('Camila')
   })
 
+  it('a linha que separa ideias (os cinco hífens) sai no PDF e vira "---" no .txt', async () => {
+    const folderName = created(createBook(libraryDir, info))
+    withBook(libraryDir, folderName, (db) => {
+      const { sceneId } = addChapter(db, null)
+      saveSceneText(db, sceneId, 'pt-BR', {
+        type: 'doc',
+        content: [
+          { type: 'paragraph', content: [{ type: 'text', text: 'Antes da linha.' }] },
+          { type: 'horizontalRule' },
+          { type: 'paragraph', content: [{ type: 'text', text: 'Depois da linha.' }] }
+        ]
+      })
+    })
+
+    const report = await saveReadableCopy(libraryDir, targetDir, TEST_PDF_FONTS, folderName, now)
+    expect(readText(join(report.path, 'O Último Dragão (PT).txt'))).toContain('Antes da linha.\n\n---\n\nDepois da linha.')
+    const { text } = await extractText(new Uint8Array(readFileSync(join(report.path, 'O Último Dragão (PT).pdf'))), {
+      mergePages: true
+    })
+    expect(text.replace(/\s+/g, ' ')).toContain('Antes da linha.')
+    expect(text.replace(/\s+/g, ' ')).toContain('Depois da linha.')
+  })
+
   it('só aquele livro: os outros e o Stories Board ficam de fora', async () => {
     const folderName = bookWith('O Último Dragão', 'Texto.')
     bookWith('Moonfall', 'Outro texto.')

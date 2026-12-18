@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countWords, docWordCount, isRichTextDoc, type RichTextDoc } from './rich-text'
+import { countWords, docWordCount, isRichTextDoc, paragraphNumbers, type RichTextDoc } from './rich-text'
 
 // Documento de teste: um parágrafo por texto da lista.
 function doc(...paragraphs: string[]): RichTextDoc {
@@ -99,5 +99,17 @@ describe('isRichTextDoc', () => {
     let node: Record<string, unknown> = { type: 'text', text: 'fundo' }
     for (let level = 0; level < 40; level++) node = { type: 'paragraph', content: [node] }
     expect(isRichTextDoc({ type: 'doc', content: [node] })).toBe(false)
+  })
+})
+
+describe('números dos parágrafos', () => {
+  it('a linha que separa ideias não conta; nem as palavras dela', () => {
+    const withLine: RichTextDoc = {
+      type: 'doc',
+      content: [...doc('Um.', '').content!, { type: 'horizontalRule' }, ...doc('Dois três.').content!]
+    }
+    expect(paragraphNumbers(withLine)).toEqual([1, 2, 2, 3])
+    expect(docWordCount(withLine)).toBe(3)
+    expect(paragraphNumbers(null)).toEqual([])
   })
 })

@@ -151,6 +151,14 @@ describe('lugar dos comentários no texto', () => {
     )
   })
 
+  it('a linha que separa ideias não conta como parágrafo', () => {
+    const doc: RichTextDoc = {
+      type: 'doc',
+      content: [paragraph({ type: 'text', text: 'Abc' }), { type: 'horizontalRule' }, paragraph(marked('d', 'c1'))]
+    }
+    expect(commentPlaces(doc).get('c1')?.paragraph).toBe(2)
+  })
+
   it('sem texto, ninguém tem lugar', () => {
     expect(commentPlaces(null).size).toBe(0)
   })

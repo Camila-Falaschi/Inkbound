@@ -33,4 +33,17 @@ describe('achar o trecho no parágrafo', () => {
     expect(rangeInParagraph(doc, 2, 'chuva')).toBeNull()
     expect(rangeInParagraph(doc, 9, 'chuva')).toBeNull()
   })
+
+  it('a linha que separa ideias não conta: o parágrafo 2 é o de depois dela', () => {
+    const withLine = MANUSCRIPT_SCHEMA.nodeFromJSON({
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Antes.' }] },
+        { type: 'horizontalRule' },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Depois da linha.' }] }
+      ]
+    })
+    const range = rangeInParagraph(withLine, 2, 'linha')
+    expect(withLine.textBetween(range!.from, range!.to)).toBe('linha')
+  })
 })

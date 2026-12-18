@@ -186,7 +186,8 @@ export function useAutosaveEditor({
     content: initialDoc ?? '',
     // Sem atalhos automáticos (ex.: "# " virar título, "*palavra*" virar itálico):
     // nada muda sozinho enquanto se escreve, a não ser o "--" que vira travessão
-    // (ver em-dash-extension.ts, que não depende destas regras).
+    // (ver em-dash-extension.ts) e os cinco hífens que viram a linha (ver
+    // separator-line.ts), que não dependem destas regras.
     enableInputRules: false,
     enablePasteRules: false,
     editorProps: {

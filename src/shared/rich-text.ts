@@ -27,6 +27,23 @@ export interface RichTextDoc extends RichTextNode {
 }
 
 /**
+ * A linha que separa ideias (cinco hífens sozinhos num parágrafo, item 21): um bloco
+ * entre os parágrafos, sem texto. Não conta como parágrafo no "parágrafo N" dos
+ * comentários, das referências e da busca (como nos números do Lado a lado).
+ */
+export const SEPARATOR_LINE = 'horizontalRule'
+
+/**
+ * O número de cada bloco do texto como parágrafo (1 = o primeiro), na ordem dos
+ * blocos; a linha que separa ideias fica com o número do parágrafo de antes dela
+ * (ela mesma não tem texto, então nada aponta para ela).
+ */
+export function paragraphNumbers(doc: RichTextNode | null): number[] {
+  let number = 0
+  return (doc?.content ?? []).map((block) => (block.type === SEPARATOR_LINE ? number : ++number))
+}
+
+/**
  * Quantas palavras tem um texto. Palavra = pedaço entre espaços com pelo menos
  * uma letra ou um número, como no Word: "guarda-chuva" e "d'água" contam 1;
  * "—" ou "* * *" sozinhos não contam.

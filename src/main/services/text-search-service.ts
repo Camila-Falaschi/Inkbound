@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import type { Language } from '../../shared/book'
 import type { StructureNode } from '../../shared/manuscript'
 import type { TextHit } from '../../shared/quick-jump'
-import { isRichTextDoc, type RichTextNode } from '../../shared/rich-text'
+import { isRichTextDoc, paragraphNumbers, type RichTextNode } from '../../shared/rich-text'
 import { findInText } from '../../shared/search'
 import { getText } from '../repositories/manuscript-repo'
 import { withBook } from './library-service'
@@ -34,6 +34,7 @@ export function searchText(db: DatabaseSync, language: Language, query: string):
       node.children.forEach((scene, index) => {
         if (hits.length >= MAX_HITS) return
         const doc = readDoc(getText(db, scene.id, language)?.body ?? null)
+        const numbers = paragraphNumbers(doc)
         ;(doc?.content ?? []).forEach((block, at) => {
           if (hits.length >= MAX_HITS) return
           const text = paragraphText(block)
@@ -43,7 +44,7 @@ export function searchText(db: DatabaseSync, language: Language, query: string):
             sceneId: scene.id,
             chapterNumber: node.number,
             sceneNumber: node.children.length > 1 ? index + 1 : null,
-            paragraph: at + 1,
+            paragraph: numbers[at] ?? at + 1,
             snippet: snippetAround(text, found.start, found.end)
           })
         })

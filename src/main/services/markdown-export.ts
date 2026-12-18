@@ -6,7 +6,7 @@ import { comparePlaces, placeName } from '../../shared/places'
 import { eventTitle, yearText } from '../../shared/timeline'
 import { paperLabel, seedName } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
-import { isRichTextDoc, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
+import { isRichTextDoc, SEPARATOR_LINE, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import { listCharacterRows } from '../repositories/character-repo'
 import { listIllustrationRows } from '../repositories/illustration-repo'
 import { listSeedsOnBoard } from '../repositories/library-data-repo'
@@ -162,15 +162,20 @@ export function bookToMarkdown(book: BookForExport): string {
   return out.join('\n\n') + '\n'
 }
 
-/** O texto do editor em Markdown: um bloco por parágrafo (parágrafos vazios ficam de fora). */
+/**
+ * O texto do editor em Markdown: um bloco por parágrafo (parágrafos vazios ficam de fora).
+ * A linha que separa ideias (os cinco hífens) vira "---", a linha do Markdown; no .txt
+ * ela continua "---". Um "---" escrito como texto não se confunde com ela: ganha a barra
+ * na frente (ver protectLineStart).
+ */
 export function docToMarkdown(doc: RichTextNode): string {
   return docToBlocks(doc).join('\n\n')
 }
 
 function docToBlocks(doc: RichTextNode): string[] {
   return (doc.content ?? [])
-    .map((paragraph) => paragraphToMarkdown(paragraph.content ?? []))
-    .filter((paragraph) => paragraph.trim() !== '')
+    .map((block) => (block.type === SEPARATOR_LINE ? '---' : paragraphToMarkdown(block.content ?? [])))
+    .filter((block) => block.trim() !== '')
 }
 
 // Ordem fixa das marcas: negrito por fora, itálico, sublinhado por dentro.

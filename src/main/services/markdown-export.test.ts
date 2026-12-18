@@ -65,6 +65,13 @@ describe('docToMarkdown', () => {
     expect(docToMarkdown(simple('snake_case e <tag> e [link]'))).toBe('snake\\_case e \\<tag\\> e \\[link\\]')
     expect(docToMarkdown(simple('    recuado'))).toBe('recuado') // 4 espaços virariam bloco de código
   })
+
+  it('a linha que separa ideias vira "---"; um "---" escrito como texto fica protegido', () => {
+    expect(docToMarkdown(doc(paragraph(text('Antes.')), { type: 'horizontalRule' }, paragraph(text('Depois.'))))).toBe(
+      'Antes.\n\n---\n\nDepois.'
+    )
+    expect(docToMarkdown(simple('---'))).toBe('\\---')
+  })
 })
 
 describe('bookToMarkdown', () => {

@@ -149,6 +149,22 @@
   text-wrap: pretty;
 }
 
+/* A linha que separa ideias (cinco hífens, ver separator-line.ts): fina, de uma margem
+   à outra, no meio do espaço de uma linha de texto (31,5 px) mais o espaço depois do
+   parágrafo (20 px). */
+.prose hr {
+  margin: 15px 0 35px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-text) 45%, transparent);
+}
+
+/* Clicada (ou alcançada pelas setas): um aro dourado mostra que é ela que o Delete apaga. */
+.prose hr:global(.ProseMirror-selectednode) {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 6px;
+  border-radius: 1px;
+}
+
 /* "Comece a escrever aqui.", por cima da primeira linha quando a página está vazia. */
 .emptyHint {
   position: absolute;

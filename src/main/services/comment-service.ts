@@ -9,7 +9,7 @@ import {
   type CommentKind,
   type CommentPlace
 } from '../../shared/comments'
-import { isRichTextDoc, type RichTextNode } from '../../shared/rich-text'
+import { isRichTextDoc, paragraphNumbers, type RichTextNode } from '../../shared/rich-text'
 import {
   getComment,
   insertComment,
@@ -77,8 +77,9 @@ export function commentPlaces(doc: RichTextNode | null): Map<string, CommentPlac
     for (const child of node.content ?? []) visit(child, paragraph)
   }
 
+  const numbers = paragraphNumbers(doc)
   ;(doc?.content ?? []).forEach((block, index) => {
-    visit(block, index + 1)
+    visit(block, numbers[index] ?? index + 1)
     offset += 1 // a passagem para o parágrafo seguinte
   })
   return places

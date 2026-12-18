@@ -1,7 +1,7 @@
 import type { DatabaseSync } from 'node:sqlite'
 import PDFDocument from 'pdfkit'
 import type { Language } from '../../shared/book'
-import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
+import { SEPARATOR_LINE, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import { getIllustrationImage } from '../repositories/illustration-repo'
 import {
   bookBlocks,
@@ -285,6 +285,10 @@ class BookWriter {
 
   private text(doc: RichTextDoc): void {
     for (const paragraph of doc.content ?? []) {
+      if (paragraph.type === SEPARATOR_LINE) {
+        this.separatorLine()
+        continue
+      }
       const runs = runsOf(paragraph.content ?? [])
       if (runs.every((run) => run.text.trim() === '')) continue // parágrafo vazio
       this.paragraph(runs)
@@ -312,6 +316,28 @@ class BookWriter {
     }
     this.doc.x = MARGINS.left
     this.doc.y = y
+  }
+
+  /**
+   * A linha que separa ideias (os cinco hífens): fina, na largura do texto, no meio do
+   * espaço de uma linha. O parágrafo depois dela começa sem recuo, como depois de um título.
+   */
+  private separatorLine(): void {
+    const height = this.doc.font('regular').fontSize(BODY_SIZE).currentLineHeight(true) + LINE_GAP
+    this.ensureSpace(height)
+    const y = this.doc.y + height / 2
+    this.doc
+      .save()
+      .moveTo(MARGINS.left, y)
+      .lineTo(MARGINS.left + this.contentWidth, y)
+      .lineWidth(0.6)
+      .strokeOpacity(0.45)
+      .stroke(INK)
+      .restore()
+    this.doc.x = MARGINS.left
+    this.doc.y += height
+    this.afterHeading = true
+    this.justOpenedChapter = false
   }
 
   /** A largura de um texto numa das fontes, no tamanho do texto. */
