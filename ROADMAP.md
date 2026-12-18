@@ -84,6 +84,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ17 | O mural do Commonplace em colunas sem buracos: até 3 colunas de pelo menos 240 px, e cada cartão entra na coluna mais curta (empate: a da esquerda), então os mais novos continuam no alto. Um cartão que cresce (selecionado, em edição) só empurra os de baixo na coluna dele; as colunas só mudam quando a lista à vista muda (novo, excluído, filtro) ou a largura do mural muda. Os cartões ficam todos no mesmo mural, na ordem de sempre (Tab e leitor de tela), e só a posição é calculada (masonry.ts com as contas e testes; useMasonryWall mede e posiciona): nenhum cartão é recriado, e uma edição aberta não se perde |
 | AJ18 | As nuvens do Início em três camadas, sem linhas: a de trás perto da cor do céu, a do meio mais clara e a da frente na cor da página, todas com uma aquarela suave na borda (ondas largas e pequenas, levemente esfumadas; a aquarela forte de antes ficou estranha para ela, que escolheu esta entre três bordas); os arcos azuis saíram. Por cima, o pó de ouro (16 pontinhos e 3 brilhos de quatro pontas, --home-cloud-gold), escolhido por ela entre três dourados. O céu não estica mais: o desenho tem 2556 de largura, com as nuvens e o ouro repetidos para os lados, e usa preserveAspectRatio xMidYMax slice; até 2556 px de janela as nuvens têm sempre o mesmo tamanho, e a estrela do alto continua à vista. O pé das nuvens se desfaz na textura do papel (uma máscara depois do filtro), sem a linha fraca onde o céu acabava (ela já existia antes). Tokens novos --home-cloud-back, --home-cloud-mid e --home-cloud-gold nos dois temas; --home-cloud-line saiu |
 | AJ5 | Um nome de autor só, para todos os livros: "Nome do autor", no alto das Configurações, salvo ao sair do campo, com Enter ou ao sair da tela (até 200 letras; vazio, não aparece em lugar nenhum); aparece na Visão geral de cada livro ("de …") e nas cópias para ler (PDF, texto e Markdown, também as do backup). Saiu o campo Autor do Novo livro e do Editar informações; o nome que cada livro tinha fica guardado no arquivo dele, sem ser lido. Junto: o campo Título do Novo livro voltou à altura de um campo (antes tinha 200 px) |
+| AJ19 | O cursor não pula mais para a linha de baixo: escrevendo no meio de um parágrafo, quando um espaço cai bem no fim da linha, o cursor fica no fim dessa linha, onde está o que se acabou de escrever, em vez de aparecer no começo da de baixo (o Chromium desenhava ali, e a letra seguinte voltava para cima). A posição no texto não muda, só onde o cursor aparece. Vale em todos os editores (manuscrito, Lado a lado, Brainstorm); no fim do parágrafo nada muda |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -254,6 +255,11 @@ plano: cada um traz as decisões dele antes do código.
     esticam em janelas largas. Ela escolheu nuvens em camadas, sem linhas (a opção A), com algum
     detalhe dourado.~~ Anotado e feito em 2026-12-17 (AJ18 no Concluído). Dos três dourados
     (camada de luz, borda de luz, pó de ouro), ela escolheu o pó de ouro.
+19. ~~Brainstorm: escrevendo, às vezes o cursor vai para a linha de baixo e, na letra seguinte,
+    volta para a de cima.~~ Anotado e feito em 2026-12-18 (AJ19 no Concluído). Acontece escrevendo
+    no meio de um parágrafo, quando um espaço cai bem no fim da linha: o Chromium desenha o
+    cursor no começo da linha de baixo (é do navegador: uma caixa editável comum faz igual).
+    Vale para todos os editores, não só o Brainstorm.
 
 Ordem sugerida: 5, 6, 7, 8 e 9. O 1 fica aberto até ela ver de novo (o
 aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4, o 3 e os 14 a 18 já foram feitos.
