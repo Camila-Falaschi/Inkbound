@@ -76,14 +76,18 @@ import type {
 } from './library-data'
 import type {
   BookInfo,
+  CoverSide,
   Language,
   BookOverviewResult,
   CreateBookResult,
   ListBooksResult,
   MoveBookToShelfResult,
+  RemoveCoverImageResult,
   RestoreBookResult,
+  RestoreCoverImageResult,
   RestoreSafetyCopyResult,
   SafetyCopyInfoResult,
+  SetCoverImageResult,
   Shelf,
   TrashBookResult,
   UpdateBookResult
@@ -185,6 +189,12 @@ export interface InkboundApi {
   createBook(info: BookInfo): Promise<CreateBookResult>
   /** Salva as informações de um livro (título, autor, gênero, idiomas, capa). */
   updateBook(folderName: string, info: BookInfo): Promise<UpdateBookResult>
+  /** Põe (ou troca) a imagem da capa ou da contracapa; a imagem vem como data URL. */
+  setCoverImage(folderName: string, side: CoverSide, dataUrl: string): Promise<SetCoverImageResult>
+  /** Tira a imagem da capa ou da contracapa. Devolve a data, para desfazer. */
+  removeCoverImage(folderName: string, side: CoverSide): Promise<RemoveCoverImageResult>
+  /** Desfaz a retirada (a data é a que removeCoverImage devolveu). */
+  restoreCoverImage(folderName: string, side: CoverSide, removedAt: string): Promise<RestoreCoverImageResult>
   /** Põe o livro em outra estante de Meus livros (Em andamento, Concluídos, Arquivados). */
   moveBookToShelf(folderName: string, shelf: Shelf): Promise<MoveBookToShelfResult>
   /** Move o livro para a lixeira do Inkbound. Devolve um "trashId" para desfazer. */

@@ -40,6 +40,10 @@ const api: InkboundApi = {
   getBookOverview: (folderName) => ipcRenderer.invoke('books:overview', folderName),
   createBook: (info) => ipcRenderer.invoke('books:create', info),
   updateBook: (folderName, info) => ipcRenderer.invoke('books:update', folderName, info),
+  setCoverImage: (folderName, side, dataUrl) => ipcRenderer.invoke('books:cover-image:set', folderName, side, dataUrl),
+  removeCoverImage: (folderName, side) => ipcRenderer.invoke('books:cover-image:remove', folderName, side),
+  restoreCoverImage: (folderName, side, removedAt) =>
+    ipcRenderer.invoke('books:cover-image:restore', folderName, side, removedAt),
   moveBookToShelf: (folderName, shelf) => ipcRenderer.invoke('books:move-to-shelf', folderName, shelf),
   trashBook: (folderName) => ipcRenderer.invoke('books:trash', folderName),
   restoreBook: (trashId) => ipcRenderer.invoke('books:restore', trashId),

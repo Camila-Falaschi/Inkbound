@@ -109,7 +109,8 @@ export type BookInfoErrors = Partial<Record<keyof BookInfo, string>>
  * continua aparecendo, com o motivo, em vez de sumir sem explicação.
  */
 export type LibraryEntry =
-  | { status: 'ok'; folderName: string; book: Book }
+  /** coverImage: a imagem da capa, se ela subiu uma (data URL do tamanho da tela). */
+  | { status: 'ok'; folderName: string; book: Book; coverImage?: string }
   | { status: 'unreadable'; folderName: string; reason: string }
 
 /** Números do livro mostrados na Visão geral. */
@@ -120,6 +121,31 @@ export interface BookStats {
   wordsByLanguage: { language: Language; words: number }[]
 }
 
+/*
+ * A imagem de capa e a de contracapa (ajuste 24, item 9). Ela sobe as duas quando o livro
+ * está quase pronto; a imagem já vem com o título, então nada é desenhado por cima. A
+ * contracapa só existe quando ela sobe a imagem dela.
+ */
+export const COVER_SIDES = ['front', 'back'] as const
+export type CoverSide = (typeof COVER_SIDES)[number]
+
+/** As imagens (data URLs do tamanho da tela); a que falta, ela não subiu. */
+export interface CoverImages {
+  front?: string
+  back?: string
+}
+
+/** Resposta ao pedido de pôr (ou trocar) a imagem da capa ou da contracapa. */
+export type SetCoverImageResult = { status: 'saved'; images: CoverImages } | { status: 'failed'; message: string }
+
+/** Resposta ao pedido de tirar a imagem. "removedAt" serve para desfazer. */
+export type RemoveCoverImageResult =
+  | { status: 'removed'; removedAt: string; images: CoverImages }
+  | { status: 'failed'; message: string }
+
+/** Resposta ao pedido de desfazer a retirada. */
+export type RestoreCoverImageResult = { status: 'restored'; images: CoverImages } | { status: 'failed'; message: string }
+
 /** O que a Visão geral precisa para mostrar um livro. */
 export interface BookOverview {
   folderName: string
@@ -127,6 +153,8 @@ export interface BookOverview {
   stats: BookStats
   /** O nome do autor das Configurações ('' quando não informado). */
   author: string
+  /** A imagem da capa e a da contracapa, as que ela subiu. */
+  coverImages: CoverImages
 }
 
 /** Resposta ao pedido de abrir a Visão geral de um livro. */

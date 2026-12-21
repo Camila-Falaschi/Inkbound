@@ -67,6 +67,7 @@ export function ShelfRow({ items, onOpen, onMenu, onNewBook }: ShelfRowProps) {
             key={item.folderName}
             folderName={item.folderName}
             book={item.book}
+            coverImage={item.coverImage}
             onOpen={open}
             onMenu={onMenu ? (at) => onMenu(item.folderName, item.book, at) : undefined}
           />

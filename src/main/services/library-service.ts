@@ -20,6 +20,7 @@ import {
   type SafetyCopyInfo
 } from '../../shared/book'
 import { getBook, setBookShelf, updateBook } from '../repositories/book-repo'
+import { getCoverThumbs, getFrontCoverThumb } from '../repositories/cover-image-repo'
 import { getManuscriptStats } from './manuscript-service'
 import { BOOK_FILE_NAME, createBookFile, openBookFile } from '../storage/book-file'
 import { transaction } from '../storage/database'
@@ -181,7 +182,8 @@ function readEntry(folderName: string, filePath: string): LibraryEntry {
     try {
       const book = getBook(db)
       if (!book) return { status: 'unreadable', folderName, reason: 'O arquivo não tem as informações do livro.' }
-      return { status: 'ok', folderName, book }
+      const coverImage = getFrontCoverThumb(db)
+      return coverImage ? { status: 'ok', folderName, book, coverImage } : { status: 'ok', folderName, book }
     } finally {
       db.close()
     }
@@ -274,7 +276,8 @@ export function getBookOverview(
       folderName: folderName as string,
       book,
       stats: getManuscriptStats(db, book.languages),
-      author: options.author ?? ''
+      author: options.author ?? '',
+      coverImages: getCoverThumbs(db)
     }
   } finally {
     db.close()

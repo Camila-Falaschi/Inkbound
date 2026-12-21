@@ -21,6 +21,12 @@ import { WAX_SEAL_PATH } from './waxSeal'
 //
 // A estante muda a capa (V4, design: Library.dc.html): um livro concluído ganha o
 // selo dourado "FIM"; um arquivado fica em couro, com prata no lugar do dourado.
+//
+// Com a imagem de capa que ela subiu (ajuste 24), a capa é só a imagem: ela preenche a
+// capa e o que sobra é cortado (a capa é 2:3), sem título nem enfeites por cima, porque a
+// imagem já vem com o título. O livro em volta (páginas, fita, selo FIM) continua.
+// Com "side: 'back'", o mesmo livro visto por trás: a imagem da contracapa, com a lombada
+// do outro lado e a fita saindo pela esquerda.
 
 export interface CoverPalette {
   label: string
@@ -120,17 +126,30 @@ interface BookCoverProps {
   shelf?: Shelf
   /** Os enfeites. Sem eles, a combinação padrão. */
   cover?: CoverDesign
+  /** A imagem que ela subiu (data URL). Com ela, a capa é só a imagem. */
+  image?: string
+  /** O livro visto por trás (a contracapa, sempre com "image"). */
+  side?: 'front' | 'back'
 }
 
-export function BookCover({ title, color, shelf = 'writing', cover = DEFAULT_COVER_DESIGN }: BookCoverProps) {
+export function BookCover({
+  title,
+  color,
+  shelf = 'writing',
+  cover = DEFAULT_COVER_DESIGN,
+  image,
+  side = 'front'
+}: BookCoverProps) {
   const archived = shelf === 'archived'
   const palette = coverPalette(color, shelf)
   const metal = archived ? SILVER : GOLD
   // O degradê do metal precisa de um id único na página, porque pode haver
   // várias capas ao mesmo tempo. O useId do React dá esse id; tiramos os
   // caracteres que não servem dentro de "url(#...)".
-  const metalId = `cover-metal-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const uniqueId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const metalId = `cover-metal-${uniqueId}`
   const metalFill = `url(#${metalId})`
+  const clipId = `cover-clip-${uniqueId}`
   // As cores que o CSS usa (título, filetes e brilho) entram como variáveis.
   const colors = {
     '--cover-ink': palette.ink,
@@ -162,6 +181,12 @@ export function BookCover({ title, color, shelf = 'writing', cover = DEFAULT_COV
     coverArtSvg(cover.art, ornamentColors, artScale(cover.frame)) +
     `<g transform="translate(0 ${hasArt ? BOTTOM_SHIFT_WITH_ART : 0})">${coverBottomSvg(cover.bottom, ornamentColors)}</g>`
 
+  // Visto por trás, o livro é o mesmo, espelhado: a lombada vai para a direita, as páginas
+  // aparecem à esquerda e a fita sai do outro lado. A capa de trás fica em x de 10 a 146.
+  const back = side === 'back'
+  const mirror = back ? 'translate(146 0) scale(-1 1)' : undefined
+  const boardX = back ? 10 : 0
+
   return (
     <div className={styles.container} style={colors}>
       <svg className={styles.book} viewBox="0 0 150 236" aria-hidden="true">
@@ -171,24 +196,45 @@ export function BookCover({ title, color, shelf = 'writing', cover = DEFAULT_COV
               <stop key={stop} offset={metal.offsets[index]} stopColor={stop} />
             ))}
           </linearGradient>
+          {image && (
+            <clipPath id={clipId}>
+              <rect x={boardX} y="0" width="136" height="200" rx="3" />
+            </clipPath>
+          )}
         </defs>
-        {/* Contracapa e bloco de páginas, com as linhas das folhas (mais gastas no arquivado). */}
-        <rect x="6" y="6" width="140" height="206" rx="4" fill={palette.back} />
-        <rect x="4" y="4" width="138" height="202" fill={archived ? '#EEE8DA' : '#F6F0E2'} />
-        <path
-          d="M8 202.5 H140 M8 204.5 H140 M137.5 8 V200 M139.5 8 V200"
-          stroke={archived ? '#D0C6B2' : '#D6CAB2'}
-          strokeWidth="0.8"
-        />
-        {/* Fita marcadora, saindo por baixo do livro. */}
-        <path d="M108 194 H120 V234 L114 228 L108 234 Z" fill={archived ? metalFill : palette.ribbon} />
-        {/* A capa, com a lombada mais escura à esquerda. */}
-        <rect x="0" y="0" width="136" height="200" rx="3" fill={palette.background} />
-        <rect x="0" y="0" width="10" height="200" rx="2" fill="rgba(0, 0, 0, 0.22)" />
-        {/* Moldura, enfeite de cima, desenho do meio e enfeite de baixo. */}
-        <g dangerouslySetInnerHTML={{ __html: ornaments }} />
+        <g transform={mirror}>
+          {/* Contracapa e bloco de páginas, com as linhas das folhas (mais gastas no arquivado). */}
+          <rect x="6" y="6" width="140" height="206" rx="4" fill={palette.back} />
+          <rect x="4" y="4" width="138" height="202" fill={archived ? '#EEE8DA' : '#F6F0E2'} />
+          <path
+            d="M8 202.5 H140 M8 204.5 H140 M137.5 8 V200 M139.5 8 V200"
+            stroke={archived ? '#D0C6B2' : '#D6CAB2'}
+            strokeWidth="0.8"
+          />
+          {/* Fita marcadora, saindo por baixo do livro. */}
+          <path d="M108 194 H120 V234 L114 228 L108 234 Z" fill={archived ? metalFill : palette.ribbon} />
+          {/* A capa. */}
+          <rect x="0" y="0" width="136" height="200" rx="3" fill={palette.background} />
+        </g>
+        {/* A imagem que ela subiu: preenche a capa e corta o que sobra (fora do espelho,
+            para aparecer do jeito que ela é). */}
+        {image && (
+          <image
+            href={image}
+            x={boardX}
+            y="0"
+            width="136"
+            height="200"
+            preserveAspectRatio="xMidYMid slice"
+            clipPath={`url(#${clipId})`}
+          />
+        )}
+        {/* A lombada, mais escura (à esquerda; por trás, à direita). */}
+        <rect x={back ? 136 : 0} y="0" width="10" height="200" rx="2" fill="rgba(0, 0, 0, 0.22)" />
+        {/* Moldura, enfeite de cima, desenho do meio e enfeite de baixo (só sem imagem). */}
+        {!image && <g dangerouslySetInnerHTML={{ __html: ornaments }} />}
         {/* Livro concluído: o selo dourado "FIM" no canto de baixo (o "THE END" do design). */}
-        {shelf === 'completed' && (
+        {shelf === 'completed' && !back && (
           <g transform="translate(88 150) scale(0.52)">
             <path d={WAX_SEAL_PATH} fill={metalFill} />
             <circle cx="40" cy="40" r="24" fill="none" stroke="#7A5A22" strokeWidth="2" />
@@ -199,12 +245,14 @@ export function BookCover({ title, color, shelf = 'writing', cover = DEFAULT_COV
         )}
       </svg>
       {/* O título fica em HTML por cima do desenho: assim um título longo quebra
-          em linhas e, se não couber, termina com "…". */}
-      <div className={`${styles.titleArea} ${hasArt ? styles.withArt : ''}`}>
-        <span className={styles.rule} />
-        <span className={titleClass}>{hasTitle ? title : 'Sem título'}</span>
-        <span className={styles.rule} />
-      </div>
+          em linhas e, se não couber, termina com "…". Com imagem, ela já traz o título. */}
+      {!image && (
+        <div className={`${styles.titleArea} ${hasArt ? styles.withArt : ''}`}>
+          <span className={styles.rule} />
+          <span className={titleClass}>{hasTitle ? title : 'Sem título'}</span>
+          <span className={styles.rule} />
+        </div>
+      )}
     </div>
   )
 }

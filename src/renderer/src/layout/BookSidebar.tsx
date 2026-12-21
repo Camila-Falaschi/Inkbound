@@ -42,6 +42,8 @@ export function BookSidebar() {
   const { folderName, state } = useOpenBook()
   const structure = useStructure()
   const book = state.status === 'ok' ? state.overview.book : null
+  // A imagem de capa que ela subiu (ajuste 24): a minicapa mostra a imagem no lugar da cor.
+  const coverImage = state.status === 'ok' ? state.overview.coverImages.front : undefined
 
   // "Manuscrito" volta para a última cena aberta (se ainda existir) ou abre a primeira do livro.
   function openManuscript() {
@@ -119,15 +121,17 @@ export function BookSidebar() {
         <span
           className={styles.miniCover}
           style={
-            book
-              ? ({
-                  '--cover-bg': coverPalette(book.coverColor, book.shelf).background,
-                  '--cover-ink': coverPalette(book.coverColor, book.shelf).ink
-                } as React.CSSProperties)
-              : undefined
+            coverImage
+              ? { backgroundImage: `url("${coverImage}")` }
+              : book
+                ? ({
+                    '--cover-bg': coverPalette(book.coverColor, book.shelf).background,
+                    '--cover-ink': coverPalette(book.coverColor, book.shelf).ink
+                  } as React.CSSProperties)
+                : undefined
           }
         >
-          <span className={styles.miniCoverRule} />
+          {!coverImage && <span className={styles.miniCoverRule} />}
         </span>
         <span className={styles.switcherText}>
           <span className={styles.switcherTitle}>{book?.title ?? folderName}</span>

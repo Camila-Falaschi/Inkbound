@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import type { BookInfo } from '../../../../shared/book'
+import { useRef, useState } from 'react'
+import { COVER_SIDES, type BookInfo, type CoverImages, type CoverSide } from '../../../../shared/book'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
@@ -18,11 +18,16 @@ export function EditBookScreen() {
 
   const [confirmingTrash, setConfirmingTrash] = useState(false)
   const [trashing, setTrashing] = useState(false)
+  // As imagens de capa que o livro tem agora, como esta tela as mandou (ajuste 24). Se o
+  // Salvar parar no meio (título vazio, por exemplo), o próximo não manda de novo o que já foi.
+  const sentImages = useRef<CoverImages | null>(null)
+  const imagesChanged = useRef(false)
 
   if (state.status === 'loading') return null
   if (state.status === 'failed') return <BookUnavailable message={state.message} />
 
   const book = state.overview.book
+  const coverImages = state.overview.coverImages
 
   // Sair desta tela volta para a Visão geral.
   function leave() {
@@ -30,15 +35,64 @@ export function EditBookScreen() {
     else navigate({ name: 'book', folderName, view: 'overview' })
   }
 
-  async function save(info: BookInfo): Promise<FormOutcome> {
+  function cancel() {
+    // Um Salvar que parou no meio pode já ter guardado uma imagem: a Visão geral mostra.
+    if (imagesChanged.current) void Promise.all([reload(), library.reload()])
+    leave()
+  }
+
+  async function save(info: BookInfo, images: CoverImages): Promise<FormOutcome> {
+    // Primeiro as imagens: se uma não der para ler, nada mais muda e ela pode tentar outra.
+    const removed: { side: CoverSide; removedAt: string }[] = []
+    for (const side of COVER_SIDES) {
+      const sent = sentImages.current ?? coverImages
+      const chosen = images[side]
+      if (chosen === sent[side]) continue
+      const result = chosen
+        ? await window.inkbound.setCoverImage(folderName, side, chosen)
+        : await window.inkbound.removeCoverImage(folderName, side)
+      if (result.status === 'failed') {
+        const which = side === 'front' ? 'A imagem da capa' : 'A imagem da contracapa'
+        return { status: 'failed', message: `${which}: ${result.message}` }
+      }
+      if (result.status === 'removed') removed.push({ side, removedAt: result.removedAt })
+      sentImages.current = { ...withoutSide(sent, side), ...(chosen ? { [side]: chosen } : {}) }
+      imagesChanged.current = true
+    }
+
     const result = await window.inkbound.updateBook(folderName, info)
     if (result.status !== 'saved') return result
 
     // O livro aberto e a estante mostram as informações novas.
     await Promise.all([reload(), library.reload()])
-    showToast('Informações salvas.')
+    if (removed.length > 0) {
+      const what =
+        removed.length === 2
+          ? 'As imagens da capa e da contracapa saíram.'
+          : removed[0]?.side === 'front'
+            ? 'A imagem da capa saiu.'
+            : 'A contracapa saiu.'
+      showToast(`Informações salvas. ${what}`, {
+        action: { label: 'Desfazer', onClick: () => void undoRemove(removed) }
+      })
+    } else {
+      showToast('Informações salvas.')
+    }
     leave()
     return { status: 'done' }
+  }
+
+  // Traz de volta as imagens que o Salvar tirou. Roda depois que esta tela já saiu.
+  async function undoRemove(removed: { side: CoverSide; removedAt: string }[]) {
+    for (const { side, removedAt } of removed) {
+      const result = await window.inkbound.restoreCoverImage(folderName, side, removedAt)
+      if (result.status === 'failed') {
+        showToast(`Não foi possível desfazer. ${result.message}`, { tone: 'error' })
+        break
+      }
+    }
+    await Promise.all([reload(), library.reload()])
+    showToast(removed.length === 2 ? 'As imagens voltaram.' : 'A imagem voltou.')
   }
 
   async function moveToTrash() {
@@ -82,7 +136,8 @@ export function EditBookScreen() {
         savingLabel="Salvando…"
         failureLabel="Não foi possível salvar."
         onSubmit={save}
-        onCancel={leave}
+        onCancel={cancel}
+        initialImages={coverImages}
         extraAction={
           <button type="button" className={styles.trashButton} onClick={() => setConfirmingTrash(true)}>
             Excluir livro
@@ -106,4 +161,10 @@ export function EditBookScreen() {
       </ConfirmDialog>
     </>
   )
+}
+
+function withoutSide(images: CoverImages, side: CoverSide): CoverImages {
+  const next = { ...images }
+  delete next[side]
+  return next
 }

@@ -89,6 +89,7 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ21 | A linha que separa ideias: cinco hífens sozinhos num parágrafo viram uma linha fina de uma margem à outra (o "--" já virou travessão, então a conta vê "——-" como cinco), e o cursor desce para o parágrafo de baixo; Ctrl+Z logo depois devolve os hífens, e Backspace no começo do parágrafo de baixo apaga a linha. Vale no manuscrito, no Lado a lado e no Brainstorm (separator-line.ts; a linha é a "horizontalRule" do TipTap, agora ligada). Sai no PDF como um fio fino e vira "---" no Markdown e no .txt; não conta palavras nem conta como parágrafo no "parágrafo N" dos comentários, das referências e da busca. Um livro com a linha não abre numa versão anterior do app (ela avisa e não mexe no arquivo) |
 | AJ22 | Os enfeites da capa, livro por livro (item 9): em Editar informações e no Novo livro, "Enfeites da capa" com miniaturas na cor da capa, em quatro grupos: Desenho (Lírios, Estrela-guia, Chuva, Chuva de estrelas, Constelação, Planeta, Lua e estrelas, Sol, Pena, Chave ou Nenhum), Moldura (Dupla, Simples, Cantoneiras, Dupla com losangos, Rendada, Art déco, Brilhos, Medalhão ou Sem moldura), Em cima (Ramo de louro, Losango e filetes, Sol nascendo ou Nada) e Embaixo (Estrela, Três estrelas, Folhas ou Nada). O arco saiu. Com desenho, o título desce para baixo dele e fica um pouco menor; no Medalhão sem desenho, o oval fica em volta do título. Os livros que já existiam e os novos começam com a combinação preferida dela (constelação, moldura simples, ramo de louro e estrela; a cor de cada um fica). A prévia acompanha a escolha e fica à vista enquanto ela desce pelas opções. Vale na estante, na Visão geral e na prévia; no livro arquivado, o metal é prata. Guardado no livro (migração 021); um nome desconhecido no arquivo vira o da combinação padrão. Os desenhos estão em coverOrnaments.ts, iguais aos do provador em que ela escolheu |
 | AJ23 | Italiano como idioma do livro (item 22): "Italiano IT-IT" em Editar informações e no Novo livro, sozinho ou com os outros (sempre na ordem PT, EN, IT). Na folha, "Capitolo", "Scena" e "Parte"; nas cópias, "Illustrazione" e o código IT. O Corretor revisa o italiano (a LanguageTool instalada tem o italiano: pega bem a ortografia, mas tem menos regras de gramática que o português). Com três idiomas, o Lado a lado mostra as três colunas na mesma linha, as abas ganham "Italiano", Ctrl+Shift+L passa para o próximo idioma (do último volta ao primeiro), e a Visão geral mostra "Português, English & Italiano" e "Três versões". O japonês ficou para depois |
+| AJ24 | A imagem de capa e a de contracapa (item 9): em Editar informações, "Imagem de capa" com Capa e Contracapa, cada uma com Escolher…/Trocar… e Tirar (como o resto do formulário, só muda ao Salvar; Cancelar desfaz a escolha). A imagem já vem com o título: com ela, a capa é só a imagem (sem cor, título nem enfeites por cima, que ficam guardados para quando ela tirar), preenchendo a capa na proporção 2:3 e cortando as sobras. Aparece na estante, no Início, na Visão geral, na prévia e na minicapa da barra; o selo FIM dos concluídos continua. A contracapa só existe com a imagem: na Visão geral, "Ver a contracapa" vira o livro (sem o giro para quem pediu menos animação); sem ela, nada de virar. No PDF, a capa é a primeira página e a contracapa a última (a página inteira, sem número; a folha de rosto continua sendo a 1); na cópia para ler também vão Capa.jpg e Contracapa.jpg. Tirar a imagem tem Desfazer no aviso. Arquivo estragado avisa na hora; WebP, GIF e BMP viram PNG antes de ir. Guardado no livro, já reduzido (até 2400 px, mais uma versão de 720 px para as telas; migração 022) |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -213,9 +214,9 @@ plano: cada um traz as decisões dele antes do código.
 8. A constelação do Início só conta a partir da atualização (decidido no V6). Dá para preencher os
    dias passados com o histórico de versões (as fotografias de hora em hora guardam quando o texto
    foi salvo): só se ela quiser.
-9. Desenho novo: o arco em cima da capa dos livros fica estranho (pensar outro, talvez com a opção
+9. ~~Desenho novo: o arco em cima da capa dos livros fica estranho (pensar outro, talvez com a opção
    de escolher os enfeites da capa) e as nuvens do Início também (pensar outro desenho). Trazer
-   opções desenhadas para ela escolher. As nuvens já foram (18, AJ18). Sobre as capas, ela pediu em
+   opções desenhadas para ela escolher.~~ As nuvens já foram (18, AJ18). Sobre as capas, ela pediu em
    2026-12-18: (a) vários tipos de enfeite para personalizar a capa (escolher, livro por livro, o
    que vai nela) e (b) poder subir uma imagem como capa e outra como contracapa. A imagem vai ser
    rara: ela só sobe a capa quando o livro está quase pronto. Hoje só existem as 5 cores, e a frase
@@ -241,8 +242,8 @@ plano: cada um traz as decisões dele antes do código.
    redesenhados (dragão de lado, voando; rosa com pétalas em volta de um miolo em espiral), mas
    ela decidiu que nenhum dos dois entra ("pode esquecer"). A moldura Celeste também saiu. Os
    livros que já existem e os novos começam com a combinação preferida dela (a cor de cada um
-   fica). Os enfeites foram feitos em 2026-12-21 (AJ22 no Concluído). Falta a imagem de capa e
-   contracapa (AJ24, com a migração 022).
+   fica). Os enfeites foram feitos em 2026-12-21 (AJ22 no Concluído), e a imagem de capa e
+   contracapa no mesmo dia (AJ24, com a migração 022): o item está concluído.
 10. ~~No manuscrito, a barra de cima (idiomas, Brainstorm, Commonplace, Personagens, Alinhar
     parágrafos) e a barra de formatação rolam junto com o texto: no fim de um capítulo longo é
     preciso subir tudo para usá-las. Devem ficar fixas no alto; no Lado a lado, também os títulos
@@ -315,10 +316,9 @@ plano: cada um traz as decisões dele antes do código.
     para quando ele voltar). O italiano foi feito no mesmo dia (AJ23 no Concluído); o japonês
     continua aberto.
 
-Ordem sugerida: o resto do 9 (a imagem de capa e contracapa), depois 6 e 8; o japonês do 22
-quando ela pedir. O 1 fica aberto até ela ver de novo (o aberturas.log diz o que aconteceu). Os
-urgentes 2, 11 e 12, o 13, o 10, o 4, o 3, o 5, o 7, os enfeites do 9, os 14 a 21 e o italiano do
-22 já foram feitos.
+Ordem sugerida: 6 e 8; o japonês do 22 quando ela pedir. O 1 fica aberto até ela ver de novo (o aberturas.log diz o que aconteceu). Os
+urgentes 2, 11 e 12, o 13, o 10, o 4, o 3, o 5, o 7, o 9 (nuvens, enfeites e imagem de capa),
+os 14 a 21 e o italiano do 22 já foram feitos.
 
 ## Cópia legível no backup
 

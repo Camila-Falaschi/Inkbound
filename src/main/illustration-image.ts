@@ -13,15 +13,24 @@ const MAX_INPUT_CHARS = 60 * 1024 * 1024
 
 /** A imagem pronta para guardar, ou null se o que chegou não é uma imagem que dê para ler. */
 export function prepareIllustration(dataUrl: unknown): PreparedImage | null {
+  return prepareImage(dataUrl, MAX_SIDE, THUMB_SIDE)
+}
+
+/**
+ * A imagem reduzida a "maxSide" no lado maior, mais uma versão menor ("thumbSide"), ou null
+ * se o que chegou não é uma imagem que dê para ler. Serve também à imagem de capa
+ * (main/cover-image.ts), com outra medida para a versão menor.
+ */
+export function prepareImage(dataUrl: unknown, maxSide: number, thumbSide: number): PreparedImage | null {
   if (typeof dataUrl !== 'string' || dataUrl.length > MAX_INPUT_CHARS || !dataUrl.startsWith('data:image/')) return null
   const image = nativeImage.createFromDataURL(dataUrl)
   if (image.isEmpty()) return null
   const png = dataUrl.startsWith('data:image/png')
-  const full = shrink(image, MAX_SIDE)
+  const full = shrink(image, maxSide)
   const { width, height } = full.getSize()
   return {
     image: { data: encode(full, png), type: png ? 'image/png' : 'image/jpeg', width, height },
-    thumb: encode(shrink(image, THUMB_SIDE), png)
+    thumb: encode(shrink(image, thumbSide), png)
   }
 }
 

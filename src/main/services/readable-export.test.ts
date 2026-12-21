@@ -12,6 +12,7 @@ import { removeTempDir, TEST_PDF_FONTS } from '../test-helpers'
 import { createBackup, README_FILE_NAME } from './backup-service'
 import { saveBookBrainstorm } from './brainstorm-service'
 import { addCharacter, saveCharacter } from './character-service'
+import { removeCoverImage, setCoverImage } from './cover-image-service'
 import { addIllustration, saveIllustration } from './illustration-service'
 import { addFragment, addSeed, openSeedStory, saveSeedStoryDetails, saveSeedStoryText } from './library-data-service'
 import { createBook, withBook } from './library-service'
@@ -484,6 +485,55 @@ describe('backup: a cópia legível ("Para ler")', () => {
     const [image, ...others] = await imagesOn(3)
     expect(others).toEqual([])
     expect([image?.width, image?.height]).toEqual([4, 2])
+  })
+
+  it('com imagem de capa e de contracapa, o PDF começa com a capa e termina com a contracapa (ajuste 24)', async () => {
+    const folderName = created(createBook(libraryDir, info))
+    const front = tinyPng(4, 6)
+    const back = tinyPng(2, 3)
+    withBook(libraryDir, folderName, (db) => {
+      const { sceneId } = addChapter(db, null)
+      saveSceneText(db, sceneId, 'pt-BR', doc(paragraph(text('Era uma vez.'))))
+      setCoverImage(db, 'front', { image: { data: front, type: 'image/png', width: 4, height: 6 }, thumb: front }, now)
+      setCoverImage(db, 'back', { image: { data: back, type: 'image/png', width: 2, height: 3 }, thumb: back }, now)
+    })
+
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
+
+    expect(report.readableFailed).toEqual([])
+    const bookDir = join(backupDir, report.folderName, 'Para ler', folderName)
+    const path = join(bookDir, `${folderName} (PT).pdf`)
+    // A capa e a contracapa: só a imagem, sem número; a folha de rosto continua sendo a 1.
+    expect(await readPdfPages(path)).toEqual(['', 'O Último Dragão Camila', 'Capítulo 1 Era uma vez. 2', ''])
+    const imagesOn = async (page: number) => extractImages(new Uint8Array(readFileSync(path)), page)
+    expect((await imagesOn(1)).map((image) => [image.width, image.height])).toEqual([[4, 6]])
+    expect((await imagesOn(4)).map((image) => [image.width, image.height])).toEqual([[2, 3]])
+    // As imagens também ficam ao lado dos PDFs, para ver sem o Inkbound.
+    expect([...readFileSync(join(bookDir, 'Capa.png'))]).toEqual([...front])
+    expect([...readFileSync(join(bookDir, 'Contracapa.png'))]).toEqual([...back])
+  })
+
+  it('sem contracapa, o PDF não ganha a última página; imagem tirada não entra', async () => {
+    const folderName = created(createBook(libraryDir, info))
+    withBook(libraryDir, folderName, (db) => {
+      const { sceneId } = addChapter(db, null)
+      saveSceneText(db, sceneId, 'pt-BR', doc(paragraph(text('Era uma vez.'))))
+      const png = tinyPng(4, 6)
+      setCoverImage(db, 'front', { image: { data: png, type: 'image/png', width: 4, height: 6 }, thumb: png }, now)
+      setCoverImage(db, 'back', { image: { data: png, type: 'image/png', width: 4, height: 6 }, thumb: png }, now)
+      removeCoverImage(db, 'back', now)
+    })
+
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
+
+    const bookDir = join(backupDir, report.folderName, 'Para ler', folderName)
+    expect(await readPdfPages(join(bookDir, `${folderName} (PT).pdf`))).toEqual([
+      '',
+      'O Último Dragão Camila',
+      'Capítulo 1 Era uma vez. 2'
+    ])
+    expect(existsSync(join(bookDir, 'Capa.png'))).toBe(true)
+    expect(existsSync(join(bookDir, 'Contracapa.png'))).toBe(false)
   })
 
   it('o Stories Board (com fragmentos e contos) e o Commonplace num .txt', async () => {

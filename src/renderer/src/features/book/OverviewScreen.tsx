@@ -107,14 +107,49 @@ export function BookUnavailable({ message }: { message: string }) {
 function Overview({ overview }: { overview: BookOverview }) {
   const { navigate } = useNavigation()
   const readableCopy = useReadableCopy()
-  const { folderName, book, stats } = overview
+  const { folderName, book, stats, coverImages } = overview
   const label = [book.genre, formatLanguageNames(book.languages)].filter(Boolean).join(' · ')
+  // A contracapa só existe quando ela sobe a imagem dela (ajuste 24): sem ela, nada de virar.
+  const [turned, setTurned] = useState(false)
+  const hasBack = Boolean(coverImages.back)
+  const showingBack = turned && hasBack
 
   return (
     <div className={styles.screen}>
       <section className={styles.hero}>
         <div className={styles.cover}>
-          <BookCover title={book.title} color={book.coverColor} shelf={book.shelf} cover={book.cover} />
+          <div className={`${styles.flipper} ${showingBack ? styles.flipped : ''}`}>
+            <div className={styles.face}>
+              <BookCover
+                title={book.title}
+                color={book.coverColor}
+                shelf={book.shelf}
+                cover={book.cover}
+                image={coverImages.front}
+              />
+            </div>
+            {hasBack && (
+              <div className={`${styles.face} ${styles.backFace}`}>
+                <BookCover
+                  title={book.title}
+                  color={book.coverColor}
+                  shelf={book.shelf}
+                  image={coverImages.back}
+                  side="back"
+                />
+              </div>
+            )}
+          </div>
+          {hasBack && (
+            <button
+              type="button"
+              className={styles.turnButton}
+              aria-pressed={showingBack}
+              onClick={() => setTurned((current) => !current)}
+            >
+              {showingBack ? 'Ver a capa' : 'Ver a contracapa'}
+            </button>
+          )}
         </div>
         <div className={styles.heroText}>
           <span className={styles.label}>{label.toUpperCase()}</span>

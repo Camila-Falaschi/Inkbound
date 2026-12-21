@@ -10,12 +10,14 @@ import styles from './BookCard.module.css'
 interface BookCardProps {
   folderName: string
   book: Book
+  /** A imagem de capa que ela subiu (ajuste 24), se subiu. */
+  coverImage?: string
   onOpen: () => void
   /** Abre o menu do livro (Abrir, Mover para a estante) neste ponto da janela. Sem: sem menu (Início). */
   onMenu?: (at: { x: number; y: number }) => void
 }
 
-export function BookCard({ folderName, book, onOpen, onMenu }: BookCardProps) {
+export function BookCard({ folderName, book, coverImage, onOpen, onMenu }: BookCardProps) {
   return (
     <article
       className={`${styles.card} ${styles.clickable}`}
@@ -34,7 +36,13 @@ export function BookCard({ folderName, book, onOpen, onMenu }: BookCardProps) {
       }}
     >
       <div className={styles.coverWrap}>
-        <BookCover title={book.title} color={book.coverColor} shelf={book.shelf} cover={book.cover} />
+        <BookCover
+          title={book.title}
+          color={book.coverColor}
+          shelf={book.shelf}
+          cover={book.cover}
+          image={coverImage}
+        />
       </div>
       <div className={styles.meta}>
         {/* O título é um botão que cobre o cartão inteiro (ver .openButton no CSS):

@@ -6,6 +6,7 @@ import {
   type BookInfoErrors,
   type CoverColor,
   type CoverDesign,
+  type CoverImages,
   type Language
 } from '../../../../shared/book'
 import { BookCover, COVER_PALETTES } from '../../components/BookCover'
@@ -13,6 +14,7 @@ import { Button } from '../../components/Button'
 import { LockIcon } from '../../components/icons'
 import { LANGUAGE_NAMES } from '../../lib/format'
 import styles from './BookForm.module.css'
+import { CoverImagePicker } from './CoverImagePicker'
 import { CoverPicker } from './CoverPicker'
 
 // Formulário das informações de um livro (design: NewBook.dc.html).
@@ -49,8 +51,14 @@ interface BookFormProps {
   submitLabel: string // ex.: "Criar livro"
   savingLabel: string // ex.: "Criando…"
   failureLabel: string // ex.: "Não foi possível criar o livro."
-  onSubmit: (info: BookInfo) => Promise<FormOutcome>
+  /** "images": a imagem de capa e a de contracapa escolhidas (só quando há "initialImages"). */
+  onSubmit: (info: BookInfo, images: CoverImages) => Promise<FormOutcome>
   onCancel: () => void
+  /**
+   * As imagens que o livro já tem. Com elas, o formulário mostra a escolha da imagem de capa
+   * (só em Editar informações: no Novo livro o livro ainda não existe).
+   */
+  initialImages?: CoverImages
   /** Ação extra à esquerda dos botões (ex.: "Excluir livro" na edição). */
   extraAction?: React.ReactNode
 }
@@ -64,6 +72,7 @@ export function BookForm(props: BookFormProps) {
   const [languages, setLanguages] = useState<Language[]>(initial.languages)
   const [coverColor, setCoverColor] = useState<CoverColor>(initial.coverColor)
   const [cover, setCover] = useState<CoverDesign>(initial.cover ?? DEFAULT_COVER_DESIGN)
+  const [images, setImages] = useState<CoverImages>(props.initialImages ?? {})
 
   const [errors, setErrors] = useState<BookInfoErrors>({}) // erros por campo
   const [failure, setFailure] = useState<string | null>(null) // falha ao gravar
@@ -92,7 +101,7 @@ export function BookForm(props: BookFormProps) {
     setFailure(null)
     try {
       // A validação de verdade acontece no processo principal (library-service.ts).
-      const outcome = await onSubmit({ title, genre, languages, coverColor, cover })
+      const outcome = await onSubmit({ title, genre, languages, coverColor, cover }, images)
       if (outcome.status === 'invalid') {
         setErrors(outcome.errors)
         if (outcome.errors.title) titleRef.current?.focus()
@@ -193,6 +202,8 @@ export function BookForm(props: BookFormProps) {
         />
         {errors.cover && <span className={styles.error}>{errors.cover}</span>}
 
+        {props.initialImages && <CoverImagePicker value={images} onChange={setImages} />}
+
         <p className={styles.localNote}>
           <LockIcon />
           Seu livro fica guardado neste computador.
@@ -218,11 +229,12 @@ export function BookForm(props: BookFormProps) {
       <aside className={styles.preview} aria-label="Prévia da capa">
         <span className={styles.previewLabel}>PRÉVIA</span>
         <div className={styles.previewCover}>
-          <BookCover title={title} color={coverColor} cover={cover} />
+          <BookCover title={title} color={coverColor} cover={cover} image={images.front} />
         </div>
         <p className={styles.previewNote}>
-          A capa é feita com o título, a cor e os enfeites que você escolher. Dá para mudar quando
-          quiser.
+          {images.front
+            ? 'Com a imagem, a capa é só ela. A cor e os enfeites ficam guardados para quando você tirar a imagem.'
+            : 'A capa é feita com o título, a cor e os enfeites que você escolher. Dá para mudar quando quiser.'}
         </p>
         <div role="radiogroup" aria-label="Cor da capa" className={styles.swatches}>
           {COVER_COLORS.map((color) => (

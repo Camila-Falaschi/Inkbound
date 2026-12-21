@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import PDFDocument from 'pdfkit'
 import type { Language } from '../../shared/book'
 import { SEPARATOR_LINE, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
+import { getCoverImage } from '../repositories/cover-image-repo'
 import { getIllustrationImage } from '../repositories/illustration-repo'
 import {
   bookBlocks,
@@ -16,6 +17,7 @@ import {
 // Inkbound. Feito aqui mesmo, sem internet, pelo pdfkit (aberto, MIT), com a fonte
 // Literata embutida (src/main/fonts, licença OFL).
 //
+//   antes de tudo: a imagem da capa, se ela subiu uma (a página inteira, sem número)
 //   página 1: o título e o autor (folha de rosto)
 //   cada parte: uma página só dela ("Parte I" e o título)
 //   cada capítulo: começa numa página nova ("Capítulo 1", o título e um losango dourado)
@@ -24,6 +26,8 @@ import {
 //   as ilustrações: a imagem no lugar dela, com a legenda quando é "Com legenda"
 //                   (as do começo do livro ficam na página seguinte à folha de rosto)
 //   o número da página embaixo (menos na folha de rosto)
+//
+//   no fim: a imagem da contracapa, se ela subiu uma (a página inteira, sem número)
 //
 // A ordem do livro vem de bookBlocks (markdown-export.ts), a mesma do Markdown e do .txt.
 
@@ -37,6 +41,12 @@ export interface PdfFonts {
 
 /** A imagem inteira de uma ilustração, como está guardada no livro (ou null). */
 export type ImageLookup = (illustrationId: string) => { data: Uint8Array; type: string } | null
+
+/** A imagem da capa e a da contracapa (ajuste 24), as que ela subiu. */
+export interface PdfCovers {
+  front?: { data: Uint8Array; type: string } | null
+  back?: { data: Uint8Array; type: string } | null
+}
 
 // Página A5 (148 × 210 mm), em pontos (1 ponto = 1/72 de polegada).
 const PAGE_SIZE: [number, number] = [419.53, 595.28]
@@ -64,9 +74,10 @@ export async function exportBookPdfs(
   fonts: PdfFonts
 ): Promise<{ language: Language; pdf: Uint8Array }[]> {
   const imageOf: ImageLookup = (id) => getIllustrationImage(db, id)
+  const covers: PdfCovers = { front: getCoverImage(db, 'front'), back: getCoverImage(db, 'back') }
   const pdfs: { language: Language; pdf: Uint8Array }[] = []
   for (const forExport of booksForExport(db, book)) {
-    pdfs.push({ language: forExport.language, pdf: await bookToPdf(forExport, fonts, imageOf) })
+    pdfs.push({ language: forExport.language, pdf: await bookToPdf(forExport, fonts, imageOf, covers) })
   }
   return pdfs
 }
@@ -75,7 +86,12 @@ export async function exportBookPdfs(
  * O livro, num idioma, em PDF. Assíncrono porque o pdfkit entrega o arquivo aos
  * pedaços (e pode precisar comprimir imagens PNG antes de terminar).
  */
-export function bookToPdf(book: BookForExport, fonts: PdfFonts, imageOf: ImageLookup): Promise<Uint8Array> {
+export function bookToPdf(
+  book: BookForExport,
+  fonts: PdfFonts,
+  imageOf: ImageLookup,
+  covers: PdfCovers = {}
+): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: PAGE_SIZE,
@@ -95,7 +111,7 @@ export function bookToPdf(book: BookForExport, fonts: PdfFonts, imageOf: ImageLo
       doc.registerFont('italic', fonts.italic)
       doc.registerFont('bold', fonts.bold)
       doc.registerFont('boldItalic', fonts.boldItalic)
-      new BookWriter(doc, book, imageOf).write()
+      new BookWriter(doc, book, imageOf, covers).write()
       doc.end()
     } catch (error) {
       reject(error)
@@ -153,13 +169,24 @@ class BookWriter {
   /** Logo depois do título do capítulo: a primeira cena não precisa de espaço a mais. */
   private justOpenedChapter = false
 
+  /** Quantas páginas vêm antes da folha de rosto (a da capa) e depois do livro (a da contracapa). */
+  private pagesBefore = 0
+  private pagesAfter = 0
+
   constructor(
     private readonly doc: PDFDocument,
     private readonly book: BookForExport,
-    private readonly imageOf: ImageLookup
+    private readonly imageOf: ImageLookup,
+    private readonly covers: PdfCovers
   ) {}
 
   write(): void {
+    const front = this.coverImage(this.covers.front)
+    if (front) {
+      this.fullPageImage(front)
+      this.pagesBefore = 1
+      this.doc.addPage()
+    }
     this.titlePage()
     for (const block of bookBlocks(this.book)) {
       switch (block.kind) {
@@ -179,7 +206,35 @@ class BookWriter {
           break
       }
     }
+    const back = this.coverImage(this.covers.back)
+    if (back) {
+      this.doc.addPage()
+      this.fullPageImage(back)
+      this.pagesAfter = 1
+    }
     this.pageNumbers()
+  }
+
+  /** A imagem da capa ou da contracapa aberta, ou null (sem imagem, ou uma que não abre: fica de fora). */
+  private coverImage(stored: { data: Uint8Array; type: string } | null | undefined): ReturnType<PDFDocument['openImage']> | null {
+    if (!stored) return null
+    try {
+      return this.doc.openImage(Buffer.from(stored.data))
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * A imagem da capa ou da contracapa ocupando a página inteira: ela preenche a página e
+   * as sobras são cortadas (a página é um pouco mais estreita que 2:3), centralizada.
+   */
+  private fullPageImage(image: ReturnType<PDFDocument['openImage']>): void {
+    const { width: pageWidth, height: pageHeight } = this.doc.page
+    const scale = Math.max(pageWidth / image.width, pageHeight / image.height)
+    const width = image.width * scale
+    const height = image.height * scale
+    this.doc.image(image, (pageWidth - width) / 2, (pageHeight - height) / 2, { width, height })
   }
 
   // --- Medidas da página -----------------------------------------------------------
@@ -543,16 +598,21 @@ class BookWriter {
   // --- Números de página -------------------------------------------------------------
 
   /** O número embaixo de cada página, menos da folha de rosto. */
+  /**
+   * O número embaixo de cada página, contando da folha de rosto (que é a 1 e não mostra o
+   * número). As páginas da capa e da contracapa ficam sem número e não contam.
+   */
   private pageNumbers(): void {
     const { start, count } = this.doc.bufferedPageRange()
-    for (let index = start + 1; index < start + count; index++) {
+    const titleIndex = start + this.pagesBefore
+    for (let index = titleIndex + 1; index < start + count - this.pagesAfter; index++) {
       this.doc.switchToPage(index)
       // Escrever no rodapé, abaixo da margem: sem a margem de baixo por um instante,
       // senão o pdfkit acha que a página acabou e cria outra.
       const margins = this.doc.page.margins
       this.doc.page.margins = { ...margins, bottom: 0 }
       this.doc.font('regular').fontSize(8.5).fillColor(LABEL_GOLD)
-      this.doc.text(String(index + 1), 0, this.doc.page.height - MARGINS.bottom / 2 - 6, {
+      this.doc.text(String(index - titleIndex + 1), 0, this.doc.page.height - MARGINS.bottom / 2 - 6, {
         width: this.doc.page.width,
         align: 'center',
         lineBreak: false

@@ -10,6 +10,7 @@ import {
   seedName
 } from '../../shared/labels'
 import { isRichTextDoc } from '../../shared/rich-text'
+import { getCoverImage } from '../repositories/cover-image-repo'
 import { getIllustrationImage, listIllustrationRows } from '../repositories/illustration-repo'
 import { listFragments, listSeedsOnBoard } from '../repositories/library-data-repo'
 import { getSeedStoryRow } from '../repositories/seed-story-repo'
@@ -37,6 +38,7 @@ import { exportBookPdfs, type PdfFonts } from './pdf-export'
 //       O Último Dragão (EN).pdf
 //       Notas, personagens e linha do tempo.txt
 //       Ilustrações\Mapa de Arken.jpg
+//       Capa.jpg e Contracapa.jpg (só as que ela subiu)
 //     Stories Board e Commonplace.txt
 //
 // O texto de cada .txt é o mesmo do Markdown do backup (mesma ordem, mesmos títulos,
@@ -177,6 +179,19 @@ export function illustrationFiles(db: DatabaseSync): { fileName: string; data: U
 
 const IMAGE_EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png' }
 
+/** A imagem da capa e a da contracapa (as que ela subiu), com o nome do arquivo de cada. */
+export function coverFiles(db: DatabaseSync): { fileName: string; data: Uint8Array }[] {
+  const files: { fileName: string; data: Uint8Array }[] = []
+  for (const [side, name] of [
+    ['front', 'Capa'],
+    ['back', 'Contracapa']
+  ] as const) {
+    const image = getCoverImage(db, side)
+    if (image) files.push({ fileName: `${name}.${IMAGE_EXTENSIONS[image.type] ?? 'jpg'}`, data: image.data })
+  }
+  return files
+}
+
 /**
  * Grava a cópia legível de um livro na pasta "bookDir" e devolve os arquivos gravados
  * (com "Ilustrações\" na frente das imagens). "folderName" dá o nome dos arquivos
@@ -211,6 +226,10 @@ export async function writeReadableBook(
       writeFileSync(join(bookDir, ILLUSTRATIONS_DIR_NAME, fileName), data)
       written.push(`${ILLUSTRATIONS_DIR_NAME}\\${fileName}`)
     }
+  }
+  for (const { fileName, data } of coverFiles(db)) {
+    writeFileSync(join(bookDir, fileName), data)
+    written.push(fileName)
   }
 
   for (const { language, pdf } of await exportBookPdfs(db, book, fonts)) {

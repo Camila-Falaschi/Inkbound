@@ -57,9 +57,12 @@ import type {
   CreateBookResult,
   ListBooksResult,
   MoveBookToShelfResult,
+  RemoveCoverImageResult,
   RestoreBookResult,
+  RestoreCoverImageResult,
   RestoreSafetyCopyResult,
   SafetyCopyInfoResult,
+  SetCoverImageResult,
   TrashBookResult,
   UpdateBookResult
 } from '../shared/book'
@@ -179,6 +182,8 @@ import { StorageError } from './storage/errors'
 import { currentTheme, setTheme, toggleTheme } from './theme'
 import { PORTRAIT_EXTENSIONS, readPortrait } from './portrait-image'
 import { prepareIllustration } from './illustration-image'
+import { prepareCoverImage } from './cover-image'
+import { removeBookCoverImage, restoreBookCoverImage, setBookCoverImage } from './services/cover-image-service'
 import type { GrammarServer } from './grammar/grammar-server'
 import type {
   AddGrammarExceptionResult,
@@ -489,6 +494,34 @@ export function registerIpcHandlers(context: IpcContext): void {
       return { status: 'failed', message: describeError(error) }
     }
   })
+
+  // A imagem de capa ou de contracapa (ajuste 24). Ela chega da tela como data URL (o
+  // campo de arquivo leu o arquivo escolhido) e é reduzida aqui antes de ir para o livro.
+  ipcMain.handle(
+    'books:cover-image:set',
+    (_event, folderName: unknown, side: unknown, dataUrl: unknown): SetCoverImageResult =>
+      failSafe('guardar a imagem da capa', () => {
+        const prepared = prepareCoverImage(dataUrl)
+        if (!prepared) return { status: 'failed', message: 'Não foi possível ler essa imagem.' }
+        return { status: 'saved', images: setBookCoverImage(context.libraryDir, folderName, side, prepared) }
+      })
+  )
+
+  ipcMain.handle('books:cover-image:remove', (_event, folderName: unknown, side: unknown): RemoveCoverImageResult =>
+    failSafe('tirar a imagem da capa', () => ({
+      status: 'removed',
+      ...removeBookCoverImage(context.libraryDir, folderName, side)
+    }))
+  )
+
+  ipcMain.handle(
+    'books:cover-image:restore',
+    (_event, folderName: unknown, side: unknown, removedAt: unknown): RestoreCoverImageResult =>
+      failSafe('desfazer a retirada da imagem da capa', () => ({
+        status: 'restored',
+        images: restoreBookCoverImage(context.libraryDir, folderName, side, removedAt)
+      }))
+  )
 
   // Mudar de estante (V4), pelo menu do livro em Meus livros.
   ipcMain.handle('books:move-to-shelf', (_event, folderName: unknown, shelf: unknown): MoveBookToShelfResult => {
