@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Book, LibraryEntry, Shelf } from '../../../../shared/book'
+import { DEFAULT_COVER_DESIGN, type Book, type LibraryEntry, type Shelf } from '../../../../shared/book'
 import { booksPerRow, groupByShelf, splitIntoRows } from './shelves'
 
 function entry(folderName: string, shelf: Shelf): LibraryEntry {
@@ -8,6 +8,7 @@ function entry(folderName: string, shelf: Shelf): LibraryEntry {
     genre: '',
     languages: ['pt-BR'],
     coverColor: 'clay',
+    cover: DEFAULT_COVER_DESIGN,
     shelf,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z'

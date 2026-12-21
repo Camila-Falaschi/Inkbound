@@ -77,7 +77,7 @@ export function siblingPlace(nodes: StructureNode[], id: string): { isFirst: boo
   return { isFirst: index === 0, isLast: index === siblings.length - 1 }
 }
 
-const LANGUAGE_IN: Record<Language, string> = { 'pt-BR': 'em português', 'en-US': 'em inglês' }
+const LANGUAGE_IN: Record<Language, string> = { 'pt-BR': 'em português', 'en-US': 'em inglês', 'it-IT': 'em italiano' }
 
 /**
  * Frase da confirmação de exclusão: "Ele tem 2 cenas e 5.230 palavras."

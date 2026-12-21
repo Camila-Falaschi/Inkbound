@@ -32,6 +32,13 @@ export function OverviewScreen() {
  * Quando o livro não abre (danificado, apagado por fora...): mostra o motivo e,
  * se houver cópia de segurança automática, oferece restaurar a mais recente.
  */
+/** O título do quadro dos idiomas: "IDIOMA", "DUAS VERSÕES", "TRÊS VERSÕES"... */
+function versionsHeading(count: number): string {
+  if (count < 2) return 'IDIOMA'
+  const words = ['DUAS', 'TRÊS', 'QUATRO', 'CINCO', 'SEIS']
+  return `${words[count - 2] ?? count} VERSÕES`
+}
+
 export function BookUnavailable({ message }: { message: string }) {
   const { folderName, reload } = useOpenBook()
   const library = useLibrary()
@@ -107,7 +114,7 @@ function Overview({ overview }: { overview: BookOverview }) {
     <div className={styles.screen}>
       <section className={styles.hero}>
         <div className={styles.cover}>
-          <BookCover title={book.title} color={book.coverColor} shelf={book.shelf} />
+          <BookCover title={book.title} color={book.coverColor} shelf={book.shelf} cover={book.cover} />
         </div>
         <div className={styles.heroText}>
           <span className={styles.label}>{label.toUpperCase()}</span>
@@ -139,7 +146,7 @@ function Overview({ overview }: { overview: BookOverview }) {
 
         <section aria-label="Idiomas" className={styles.languages}>
           <span className={styles.cardLabel}>
-            {stats.wordsByLanguage.length > 1 ? 'DUAS VERSÕES' : 'IDIOMA'}
+            {versionsHeading(stats.wordsByLanguage.length)}
           </span>
           {stats.wordsByLanguage.map(({ language, words }) => (
             <div key={language} className={styles.languageRow}>

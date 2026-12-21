@@ -115,7 +115,9 @@ export function formatLanguages(languages: Language[], separator = ' · '): stri
   return languages.map((language) => language.slice(0, 2).toUpperCase()).join(separator)
 }
 
-/** ["pt-BR", "en-US"] → "Português & English" */
+/** ["pt-BR", "en-US"] → "Português & English"; com três: "Português, English & Italiano". */
 export function formatLanguageNames(languages: Language[]): string {
-  return languages.map((language) => LANGUAGE_NAMES[language]).join(' & ')
+  const names = languages.map((language) => LANGUAGE_NAMES[language])
+  const last = names.pop()
+  return names.length > 0 ? `${names.join(', ')} & ${last}` : (last ?? '')
 }

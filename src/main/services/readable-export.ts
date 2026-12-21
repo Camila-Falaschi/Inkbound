@@ -47,7 +47,7 @@ import { exportBookPdfs, type PdfFonts } from './pdf-export'
 // jeito de abrir certo, com acentos, em qualquer Bloco de Notas.
 
 /** O código de cada idioma no nome do arquivo: "O Último Dragão (PT).txt". */
-export const LANGUAGE_CODES: Record<Language, string> = { 'pt-BR': 'PT', 'en-US': 'EN' }
+export const LANGUAGE_CODES: Record<Language, string> = { 'pt-BR': 'PT', 'en-US': 'EN', 'it-IT': 'IT' }
 
 /** O arquivo com personagens, linha do tempo, lugares, notas e Brainstorm de um livro. */
 export const NOTES_FILE_NAME = 'Notas, personagens e linha do tempo.txt'

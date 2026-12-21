@@ -26,7 +26,7 @@ export function BackupScreen() {
       <div className={styles.heading}>
         <h1 className={styles.pageTitle}>Backup</h1>
         <p className={styles.tagline}>
-          Um backup é uma cópia completa dos seus livros — manuscrito, os dois idiomas, notas, imagens e
+          Um backup é uma cópia completa dos seus livros — manuscrito em todos os idiomas, notas, imagens e
           histórico — guardada num disco que você escolhe.
         </p>
       </div>

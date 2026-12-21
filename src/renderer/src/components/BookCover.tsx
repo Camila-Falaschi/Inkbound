@@ -1,12 +1,22 @@
 import { useId } from 'react'
-import type { CoverColor, Shelf } from '../../../shared/book'
+import { DEFAULT_COVER_DESIGN, type CoverColor, type CoverDesign, type Shelf } from '../../../shared/book'
 import styles from './BookCover.module.css'
+import {
+  BOTTOM_SHIFT_WITH_ART,
+  artScale,
+  coverArtSvg,
+  coverBottomSvg,
+  coverFrameSvg,
+  coverTopSvg,
+  type OrnamentColors
+} from './coverOrnaments'
 import { WAX_SEAL_PATH } from './waxSeal'
 
 // Capa tipográfica: quando o livro não tem imagem, a capa é feita com o título
 // sobre uma cor. O desenho é a "capa dourada" do design de dezembro
-// (NewBook.dc.html): contracapa, bloco de páginas, fita marcadora, a capa com
-// moldura dupla dourada, um arco no alto e uma estrela embaixo.
+// (NewBook.dc.html): contracapa, bloco de páginas, fita marcadora e a capa.
+// Os enfeites da capa (o desenho do meio, a moldura, o de cima e o de baixo) cada livro
+// escolhe em Editar informações (ajuste 22); os desenhos estão em coverOrnaments.ts.
 // As cores da capa são fixas, iguais nos temas claro e escuro, como um livro de verdade.
 //
 // A estante muda a capa (V4, design: Library.dc.html): um livro concluído ganha o
@@ -16,8 +26,8 @@ export interface CoverPalette {
   label: string
   background: string // a capa
   back: string // contracapa, que aparece atrás das páginas
-  ink: string // filetes e arco (também a linha da minicapa da barra lateral)
-  title: string // título e estrela
+  ink: string // filetes e ramos (também a linha da minicapa da barra lateral)
+  title: string // título, estrelas e brilhos
   ribbon: string // fita marcadora
   glow: string // brilho em volta do livro
 }
@@ -108,9 +118,11 @@ interface BookCoverProps {
   color: CoverColor
   /** Em que estante o livro está. Sem estante (ex.: a prévia do Novo livro) = Em andamento. */
   shelf?: Shelf
+  /** Os enfeites. Sem eles, a combinação padrão. */
+  cover?: CoverDesign
 }
 
-export function BookCover({ title, color, shelf = 'writing' }: BookCoverProps) {
+export function BookCover({ title, color, shelf = 'writing', cover = DEFAULT_COVER_DESIGN }: BookCoverProps) {
   const archived = shelf === 'archived'
   const palette = coverPalette(color, shelf)
   const metal = archived ? SILVER : GOLD
@@ -126,7 +138,9 @@ export function BookCover({ title, color, shelf = 'writing' }: BookCoverProps) {
     '--cover-glow': palette.glow
   } as React.CSSProperties
   const hasTitle = title.trim() !== ''
+  const hasArt = cover.art !== 'none'
   // Título longo (mais de 24 letras) usa letra menor, para caber em até 5 linhas.
+  // Com desenho, o título desce para baixo dele e fica um pouco menor.
   const titleClass = [
     styles.title,
     hasTitle ? '' : styles.untitled,
@@ -134,6 +148,19 @@ export function BookCover({ title, color, shelf = 'writing' }: BookCoverProps) {
   ]
     .filter(Boolean)
     .join(' ')
+  const ornamentColors: OrnamentColors = {
+    background: palette.background,
+    ink: palette.ink,
+    title: palette.title,
+    metal: metalFill,
+    line: metal.line
+  }
+  // Os enfeites chegam prontos em SVG (texto feito só com números e as cores acima).
+  const ornaments =
+    coverFrameSvg(cover.frame, ornamentColors, hasArt) +
+    coverTopSvg(cover.top, ornamentColors) +
+    coverArtSvg(cover.art, ornamentColors, artScale(cover.frame)) +
+    `<g transform="translate(0 ${hasArt ? BOTTOM_SHIFT_WITH_ART : 0})">${coverBottomSvg(cover.bottom, ornamentColors)}</g>`
 
   return (
     <div className={styles.container} style={colors}>
@@ -158,14 +185,8 @@ export function BookCover({ title, color, shelf = 'writing' }: BookCoverProps) {
         {/* A capa, com a lombada mais escura à esquerda. */}
         <rect x="0" y="0" width="136" height="200" rx="3" fill={palette.background} />
         <rect x="0" y="0" width="10" height="200" rx="2" fill="rgba(0, 0, 0, 0.22)" />
-        {/* Moldura dupla de metal. */}
-        <rect x="18" y="12" width="108" height="176" rx="2" fill="none" stroke={metalFill} strokeWidth="1.4" />
-        <rect x="22" y="16" width="100" height="168" fill="none" stroke={metal.line} strokeWidth="0.5" />
-        {/* Arco no alto, com um losango de metal. */}
-        <path d="M52 36 V24 A20 20 0 0 1 92 24 V36" fill="none" stroke={palette.ink} strokeWidth="1" />
-        <path d="M72 18 L75 22 L72 26 L69 22 Z" fill={metalFill} />
-        {/* Estrela de quatro pontas embaixo. */}
-        <path d="M72 158 Q72 164 78 164 Q72 164 72 170 Q72 164 66 164 Q72 164 72 158 Z" fill={palette.title} />
+        {/* Moldura, enfeite de cima, desenho do meio e enfeite de baixo. */}
+        <g dangerouslySetInnerHTML={{ __html: ornaments }} />
         {/* Livro concluído: o selo dourado "FIM" no canto de baixo (o "THE END" do design). */}
         {shelf === 'completed' && (
           <g transform="translate(88 150) scale(0.52)">
@@ -179,7 +200,7 @@ export function BookCover({ title, color, shelf = 'writing' }: BookCoverProps) {
       </svg>
       {/* O título fica em HTML por cima do desenho: assim um título longo quebra
           em linhas e, se não couber, termina com "…". */}
-      <div className={styles.titleArea}>
+      <div className={`${styles.titleArea} ${hasArt ? styles.withArt : ''}`}>
         <span className={styles.rule} />
         <span className={titleClass}>{hasTitle ? title : 'Sem título'}</span>
         <span className={styles.rule} />

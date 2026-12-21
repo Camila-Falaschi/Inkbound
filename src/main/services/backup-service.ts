@@ -474,7 +474,7 @@ function readme(libraryDir: string, now: Date): string {
     'LEIA PRIMEIRO — backup do Inkbound',
     `Feito em ${madeAt}.`,
     '',
-    'Este backup tem tudo o que estava no Inkbound: os livros nos dois idiomas, com',
+    'Este backup tem tudo o que estava no Inkbound: os livros em todos os idiomas, com',
     'personagens, linha do tempo, lugares, notas, comentários, ilustrações e o',
     'histórico de versões, e também o Stories Board e o Commonplace.',
     '',

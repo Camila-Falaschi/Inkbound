@@ -1,4 +1,4 @@
-import { DEFAULT_COVER_COLOR, type BookInfo } from '../../../../shared/book'
+import { DEFAULT_COVER_COLOR, DEFAULT_COVER_DESIGN, type BookInfo } from '../../../../shared/book'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { BookForm, GENRES, type FormOutcome } from '../book/BookForm'
@@ -7,13 +7,14 @@ import { useLibrary } from './LibraryProvider'
 // Tela "Novo livro" (design: NewBook.dc.html).
 // Diferenças em relação ao design, combinadas antes:
 // - sem "Choose folder": todo livro vai para a biblioteca única;
-// - sem imagem de capa por enquanto: só a capa tipográfica.
+// - sem imagem de capa por enquanto: só a capa tipográfica, com os enfeites (ajuste 22).
 
 const NEW_BOOK: BookInfo = {
   title: '',
   genre: GENRES[0] ?? '',
   languages: ['pt-BR', 'en-US'],
-  coverColor: DEFAULT_COVER_COLOR
+  coverColor: DEFAULT_COVER_COLOR,
+  cover: DEFAULT_COVER_DESIGN
 }
 
 export function NewBookScreen() {

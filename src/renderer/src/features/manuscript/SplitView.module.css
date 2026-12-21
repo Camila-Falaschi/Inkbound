@@ -26,7 +26,8 @@
   color: var(--color-text-secondary);
 }
 
-/* As duas colunas, do mesmo tamanho, numa rolagem só (a da área principal). */
+/* As colunas (uma por idioma), do mesmo tamanho, numa rolagem só (a da área principal).
+   Quantas são vem do SplitView: o "1fr 1fr" daqui vale para os livros com dois idiomas. */
 .columns {
   flex: 1;
   display: grid;

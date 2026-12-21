@@ -51,8 +51,11 @@ export type GrammarCheckResult =
 /** O maior texto aceito numa revisão (um parágrafo enorme ainda cabe com folga). */
 export const MAX_GRAMMAR_TEXT = 50_000
 
-/** Os idiomas do livro com os códigos da LanguageTool (os mesmos). */
-export const GRAMMAR_LANGUAGE: Record<Language, string> = { 'pt-BR': 'pt-BR', 'en-US': 'en-US' }
+/**
+ * Os idiomas do livro com os códigos da LanguageTool. O italiano é só "it" (ela aceita
+ * também "it-IT", mas responde com "it": conferido no corretor instalado em 2026-12-21).
+ */
+export const GRAMMAR_LANGUAGE: Record<Language, string> = { 'pt-BR': 'pt-BR', 'en-US': 'en-US', 'it-IT': 'it' }
 
 // --- O que não é erro (G3) ---------------------------------------------------------------
 //

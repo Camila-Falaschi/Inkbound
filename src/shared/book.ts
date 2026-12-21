@@ -7,8 +7,66 @@ export type CoverColor = (typeof COVER_COLORS)[number]
 /** A cor de capa de um livro novo (no formulário e ao promover uma seed a livro). */
 export const DEFAULT_COVER_COLOR: CoverColor = 'clay'
 
+/*
+ * Os enfeites da capa (ajuste 22), escolhidos livro a livro em Editar informações: o
+ * desenho do meio, a moldura, o enfeite de cima e o de baixo. Ela escolheu cada opção em
+ * dois provadores (2026-12-20 e 21). O nome é o que fica salvo; o desenho de cada um está
+ * em components/coverOrnaments.ts.
+ */
+export const COVER_ARTS = [
+  'lilies',
+  'guide-star',
+  'rain',
+  'star-shower',
+  'constellation',
+  'planet',
+  'moon',
+  'sun',
+  'quill',
+  'key',
+  'none'
+] as const
+export type CoverArt = (typeof COVER_ARTS)[number]
+
+export const COVER_FRAMES = [
+  'double',
+  'single',
+  'corners',
+  'double-diamonds',
+  'lace',
+  'art-deco',
+  'sparkles',
+  'medallion',
+  'none'
+] as const
+export type CoverFrame = (typeof COVER_FRAMES)[number]
+
+export const COVER_TOPS = ['laurel', 'fillets', 'sunrise', 'none'] as const
+export type CoverTop = (typeof COVER_TOPS)[number]
+
+export const COVER_BOTTOMS = ['star', 'three-stars', 'leaves', 'none'] as const
+export type CoverBottom = (typeof COVER_BOTTOMS)[number]
+
+export interface CoverDesign {
+  art: CoverArt
+  frame: CoverFrame
+  top: CoverTop
+  bottom: CoverBottom
+}
+
+/**
+ * A combinação preferida dela: constelação, moldura simples, ramo de louro em cima e
+ * estrela embaixo. É a de todo livro novo e a que os livros antigos ganharam (migração 021).
+ */
+export const DEFAULT_COVER_DESIGN: CoverDesign = {
+  art: 'constellation',
+  frame: 'single',
+  top: 'laurel',
+  bottom: 'star'
+}
+
 /** Idiomas em que um livro pode ser escrito. */
-export const LANGUAGES = ['pt-BR', 'en-US'] as const
+export const LANGUAGES = ['pt-BR', 'en-US', 'it-IT'] as const
 export type Language = (typeof LANGUAGES)[number]
 
 /**
@@ -21,6 +79,8 @@ export interface BookInfo {
   genre: string
   languages: Language[]
   coverColor: CoverColor
+  /** Os enfeites da capa. Ao criar sem eles, o livro fica com DEFAULT_COVER_DESIGN. */
+  cover?: CoverDesign
 }
 
 /**
@@ -32,6 +92,8 @@ export type Shelf = (typeof SHELVES)[number]
 
 /** Um livro salvo: as informações, a estante e as datas (ISO 8601, UTC). */
 export interface Book extends BookInfo {
+  /** Um livro salvo sempre tem os enfeites (os antigos ganharam os da migração 021). */
+  cover: CoverDesign
   /** Muda pelo menu do livro na estante, não pelo formulário. */
   shelf: Shelf
   createdAt: string

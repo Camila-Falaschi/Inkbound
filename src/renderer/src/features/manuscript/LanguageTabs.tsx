@@ -4,8 +4,8 @@ import { useNavigation } from '../../navigation/NavigationProvider'
 import { useStructure } from './StructureProvider'
 import styles from './LanguageTabs.module.css'
 
-// Abas Português | English | Lado a lado no topo do Manuscrito (design: Main.dc.html
-// e Bilingual.dc.html). Só aparecem em livros com os dois idiomas. As versões são
+// Abas Português | English | Italiano | Lado a lado no topo do Manuscrito (design: Main.dc.html
+// e Bilingual.dc.html). Só aparecem em livros com mais de um idioma. As versões são
 // independentes: trocar de aba mostra o outro texto, nada é traduzido.
 // Fora do Manuscrito (na tela de Comentários), withSideBySide={false}: só os idiomas,
 // e trocar não mexe no lado a lado do Manuscrito.
@@ -36,7 +36,7 @@ export function LanguageTabs({ withSideBySide = true }: { withSideBySide?: boole
           type="button"
           className={styles.tab}
           aria-pressed={sideBySide}
-          title="As duas versões, uma ao lado da outra"
+          title={languages.length > 2 ? "Todas as versões, uma ao lado da outra" : "As duas versões, uma ao lado da outra"}
           onClick={() => setSideBySide(true)}
         >
           Lado a lado
@@ -46,7 +46,8 @@ export function LanguageTabs({ withSideBySide = true }: { withSideBySide?: boole
   )
 }
 
-// Ctrl+Shift+L troca entre os dois idiomas do livro (atalho do design).
+// Ctrl+Shift+L passa para o próximo idioma do livro (atalho do design); depois do último,
+// volta para o primeiro.
 // Vale em qualquer tela do livro: a árvore da sidebar também segue o idioma.
 // Com o lado a lado na tela, quem cuida do atalho é o SplitView (leva o cursor
 // para a outra coluna).
@@ -60,8 +61,10 @@ export function useLanguageShortcut(): void {
     function onKeyDown(event: KeyboardEvent) {
       if (event.ctrlKey && event.shiftKey && !event.altKey && event.code === 'KeyL') {
         event.preventDefault()
-        const other = languages.find((option) => option !== language)
-        if (other) setLanguage(other)
+        if (languages.length < 2) return
+        const index = language ? languages.indexOf(language) : -1
+        const next = languages[(index + 1) % languages.length]
+        if (next) setLanguage(next)
       }
     }
     window.addEventListener('keydown', onKeyDown)

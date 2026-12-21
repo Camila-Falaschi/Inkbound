@@ -1,5 +1,7 @@
 import { rm } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { DatabaseSync } from 'node:sqlite'
+import type { BookInfo } from '../shared/book'
 import type { PdfFonts } from './services/pdf-export'
 
 // Só para os testes: as fontes do PDF direto da pasta do projeto (no app, elas
@@ -23,4 +25,22 @@ export const TEST_PDF_FONTS: PdfFonts = {
 // tentativas nesse erro e falha na hora.
 export function removeTempDir(dir: string): Promise<void> {
   return rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+}
+
+/**
+ * Só para os testes de livros antigos: grava o livro só com as colunas que a tabela "book"
+ * tem desde a versão 1. (O insertBook usa também as colunas novas, como as dos enfeites
+ * da capa, que um livro antigo ainda não tem.)
+ */
+export function insertOldBook(db: DatabaseSync, info: BookInfo, now: Date): void {
+  db.prepare(
+    `INSERT INTO book (id, title, genre, languages, cover_color, created_at, updated_at)
+     VALUES (1, :title, :genre, :languages, :coverColor, :now, :now)`
+  ).run({
+    title: info.title,
+    genre: info.genre,
+    languages: JSON.stringify(info.languages),
+    coverColor: info.coverColor,
+    now: now.toISOString()
+  })
 }

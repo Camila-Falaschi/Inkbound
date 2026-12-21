@@ -125,7 +125,11 @@ export function bookBlocks(book: BookForExport): BookBlock[] {
 }
 
 /** "Ilustração" no idioma do texto (no Markdown e no .txt: "[Ilustração: Mapa de Arken]"). */
-export const ILLUSTRATION_WORD: Record<Language, string> = { 'pt-BR': 'Ilustração', 'en-US': 'Illustration' }
+export const ILLUSTRATION_WORD: Record<Language, string> = {
+  'pt-BR': 'Ilustração',
+  'en-US': 'Illustration',
+  'it-IT': 'Illustrazione'
+}
 
 const UNREADABLE = '\\[Este texto não pôde ser lido.\\]'
 

@@ -21,7 +21,7 @@
   filter: drop-shadow(0 0 11cqw var(--cover-glow)) drop-shadow(0 7cqw 7cqw rgba(22, 32, 59, 0.25));
 }
 
-/* Área do título, entre o arco e a estrela, por dentro da moldura:
+/* Área do título, entre o enfeite de cima e o de baixo, por dentro da moldura:
    x de 28 a 116 e y de 42 a 154 nas unidades do desenho. */
 .titleArea {
   position: absolute;
@@ -34,6 +34,13 @@
   align-items: center;
   justify-content: center;
   gap: 6cqw;
+}
+
+/* Com desenho no meio, o título fica embaixo dele: y de 104 a 168 (o centro em 136,
+   como no provador em que ela escolheu os enfeites). */
+.withArt {
+  top: 69.33cqw;
+  height: 42.67cqw;
 }
 
 /* Filete acima e abaixo do título (40 unidades de largura). */
@@ -65,6 +72,16 @@
 .long {
   font-size: 9.33cqw;
   -webkit-line-clamp: 5;
+}
+
+/* Com desenho, menos lugar: 15 unidades (12 se longo) e até 3 linhas. */
+.withArt .title {
+  font-size: 10cqw;
+  -webkit-line-clamp: 3;
+}
+
+.withArt .long {
+  font-size: 8cqw;
 }
 
 .untitled {

@@ -8,7 +8,8 @@ import type { ItemKind, StructureNode } from './manuscript'
 /** Nome de cada idioma escrito nele mesmo, como no design. */
 export const LANGUAGE_NAMES: Record<Language, string> = {
   'pt-BR': 'Português',
-  'en-US': 'English'
+  'en-US': 'English',
+  'it-IT': 'Italiano'
 }
 
 /** 1 → "I", 4 → "IV", 14 → "XIV". Partes usam algarismos romanos, como no design. */
@@ -43,10 +44,11 @@ export function toRoman(value: number): string {
 // continua em português; a folha é o livro, então segue o idioma em que se escreve.
 const PAPER_WORDS: Record<Language, Record<ItemKind, string>> = {
   'pt-BR': { part: 'Parte', chapter: 'Capítulo', scene: 'Cena' },
-  'en-US': { part: 'Part', chapter: 'Chapter', scene: 'Scene' }
+  'en-US': { part: 'Part', chapter: 'Chapter', scene: 'Scene' },
+  'it-IT': { part: 'Parte', chapter: 'Capitolo', scene: 'Scena' }
 }
 
-/** Rótulo na folha, no idioma do texto: "Capítulo 3" · "Chapter 3" · "Scene 2" · "Part IV". */
+/** Rótulo na folha, no idioma do texto: "Capítulo 3" · "Chapter 3" · "Capitolo 3" · "Part IV". */
 export function paperLabel(node: StructureNode, language: Language): string {
   const number = node.kind === 'part' ? toRoman(node.number) : String(node.number)
   return `${PAPER_WORDS[language][node.kind]} ${number}`

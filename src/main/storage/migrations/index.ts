@@ -22,9 +22,10 @@ import characterPortrait from './017_character_portrait.sql?raw'
 import illustrations from './018_illustrations.sql?raw'
 import grammarExceptions from './019_grammar_exceptions.sql?raw'
 import shelf from './020_shelf.sql?raw'
+import coverDesign from './021_cover_design.sql?raw'
 
 // Todas as migrações do arquivo de livro, em ordem.
-// Para mudar o banco: criar 021_....sql e acrescentar uma linha aqui.
+// Para mudar o banco: criar 022_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: '001_init', sql: init },
@@ -46,5 +47,6 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 17, name: '017_character_portrait', sql: characterPortrait },
   { version: 18, name: '018_illustrations', sql: illustrations },
   { version: 19, name: '019_grammar_exceptions', sql: grammarExceptions },
-  { version: 20, name: '020_shelf', sql: shelf }
+  { version: 20, name: '020_shelf', sql: shelf },
+  { version: 21, name: '021_cover_design', sql: coverDesign }
 ]

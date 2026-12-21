@@ -23,6 +23,14 @@ describe('LanguageTool: pedido e resposta', () => {
     })
   })
 
+  it('no italiano, usa o código "it" da LanguageTool e também diz que a língua materna é o português', () => {
+    expect(Object.fromEntries(new URLSearchParams(checkForm('Sono andatto.', 'it-IT')))).toEqual({
+      text: 'Sono andatto.',
+      language: 'it',
+      motherTongue: 'pt-BR'
+    })
+  })
+
   it('lê os problemas: ortografia ou gramática, no máximo 5 sugestões, pula o que não cabe no texto', () => {
     const response = {
       matches: [

@@ -32,9 +32,9 @@ interface Structure {
   language: Language | null
   /** Idiomas do livro, na ordem dele. */
   languages: Language[]
-  /** Troca o idioma (abas Português | English, Ctrl+Shift+L). */
+  /** Troca o idioma (abas Português | English | Italiano, Ctrl+Shift+L). */
   setLanguage(language: Language): void
-  /** Manuscrito com os dois idiomas lado a lado (só em livros com dois idiomas). */
+  /** Manuscrito com os idiomas lado a lado (só em livros com mais de um idioma). */
   sideBySide: boolean
   setSideBySide(on: boolean): void
   /** Manuscrito com o Brainstorm ao lado, só para consultar. Ligar um desliga o outro. */
@@ -132,7 +132,7 @@ export function StructureProvider({ children }: { children: React.ReactNode }) {
   const [collapsedByHer, setCollapsedByHer] = useState(() => readFlag('sidebarCollapsed', false))
   const [autoRail, setAutoRail] = useState(false)
   const [alignParagraphs, setAlignState] = useState(() => readFlag('alignParagraphs', true))
-  // Lado a lado: só vale enquanto o livro tiver os dois idiomas.
+  // Lado a lado: só vale enquanto o livro tiver mais de um idioma (todos ficam lado a lado).
   const sideBySide = beside === 'otherLanguage' && languages.length > 1
   const brainstormOpen = beside === 'brainstorm'
   const commonplaceOpen = beside === 'commonplace'

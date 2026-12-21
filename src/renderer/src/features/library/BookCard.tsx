@@ -34,7 +34,7 @@ export function BookCard({ folderName, book, onOpen, onMenu }: BookCardProps) {
       }}
     >
       <div className={styles.coverWrap}>
-        <BookCover title={book.title} color={book.coverColor} shelf={book.shelf} />
+        <BookCover title={book.title} color={book.coverColor} shelf={book.shelf} cover={book.cover} />
       </div>
       <div className={styles.meta}>
         {/* O título é um botão que cobre o cartão inteiro (ver .openButton no CSS):

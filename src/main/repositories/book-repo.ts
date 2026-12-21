@@ -1,5 +1,17 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { Book, BookInfo, CoverColor, Language, Shelf } from '../../shared/book'
+import {
+  COVER_ARTS,
+  COVER_BOTTOMS,
+  COVER_FRAMES,
+  COVER_TOPS,
+  DEFAULT_COVER_DESIGN,
+  type Book,
+  type BookInfo,
+  type CoverColor,
+  type CoverDesign,
+  type Language,
+  type Shelf
+} from '../../shared/book'
 
 // Leitura e escrita da tabela "book". Só SQL e conversão de formato:
 // as regras (validação, onde criar a pasta etc.) ficam nos services.
@@ -10,6 +22,10 @@ interface BookRow {
   genre: string
   languages: string
   cover_color: string
+  cover_art: string
+  cover_frame: string
+  cover_top: string
+  cover_bottom: string
   shelf: string
   created_at: string
   updated_at: string
@@ -17,21 +33,25 @@ interface BookRow {
 
 export function insertBook(db: DatabaseSync, info: BookInfo, now: Date): Book {
   const timestamp = now.toISOString()
+  const cover = info.cover ?? DEFAULT_COVER_DESIGN
   // Os ":nomes" são parâmetros: o SQLite recebe os valores separados do comando,
   // então um título com aspas ou ponto e vírgula nunca vira SQL.
   // O autor não vai no INSERT: a coluna fica com o padrão '' (o nome agora fica nas Configurações).
   db.prepare(
-    `INSERT INTO book (id, title, genre, languages, cover_color, created_at, updated_at)
-     VALUES (1, :title, :genre, :languages, :coverColor, :now, :now)`
+    `INSERT INTO book (id, title, genre, languages, cover_color, cover_art, cover_frame, cover_top,
+                       cover_bottom, created_at, updated_at)
+     VALUES (1, :title, :genre, :languages, :coverColor, :coverArt, :coverFrame, :coverTop,
+             :coverBottom, :now, :now)`
   ).run({
     title: info.title,
     genre: info.genre,
     languages: JSON.stringify(info.languages),
     coverColor: info.coverColor,
+    ...coverParams(cover),
     now: timestamp
   })
   // A estante não vai no INSERT: a coluna já começa em 'writing' (Em andamento).
-  return { ...info, shelf: 'writing', createdAt: timestamp, updatedAt: timestamp }
+  return { ...info, cover, shelf: 'writing', createdAt: timestamp, updatedAt: timestamp }
 }
 
 /** Marca o livro como editado agora (ex.: ao gravar um texto), para a estante mostrar "Editado agora". */
@@ -50,6 +70,7 @@ export function setBookShelf(db: DatabaseSync, shelf: Shelf): void {
 /**
  * Troca as informações do livro. A data de criação fica; a de edição vira "now".
  * O autor antigo, se houver, fica como está no arquivo (não é mais editado nem lido).
+ * Sem "cover", os enfeites ficam como estão.
  */
 export function updateBook(db: DatabaseSync, info: BookInfo, now: Date): void {
   db.prepare(
@@ -64,12 +85,45 @@ export function updateBook(db: DatabaseSync, info: BookInfo, now: Date): void {
     coverColor: info.coverColor,
     now: now.toISOString()
   })
+  if (info.cover) {
+    db.prepare(
+      `UPDATE book
+       SET cover_art = :coverArt, cover_frame = :coverFrame, cover_top = :coverTop,
+           cover_bottom = :coverBottom
+       WHERE id = 1`
+    ).run(coverParams(info.cover))
+  }
+}
+
+function coverParams(cover: CoverDesign): Record<string, string> {
+  return {
+    coverArt: cover.art,
+    coverFrame: cover.frame,
+    coverTop: cover.top,
+    coverBottom: cover.bottom
+  }
+}
+
+/**
+ * Os enfeites como estão no arquivo. Um nome desconhecido (não deveria acontecer: o
+ * library-service só grava os conhecidos) vira o da combinação padrão, em vez de quebrar a capa.
+ */
+function coverFromRow(row: BookRow): CoverDesign {
+  const pick = <T extends string>(options: readonly T[], value: string, fallback: T): T =>
+    options.find((option) => option === value) ?? fallback
+  return {
+    art: pick(COVER_ARTS, row.cover_art, DEFAULT_COVER_DESIGN.art),
+    frame: pick(COVER_FRAMES, row.cover_frame, DEFAULT_COVER_DESIGN.frame),
+    top: pick(COVER_TOPS, row.cover_top, DEFAULT_COVER_DESIGN.top),
+    bottom: pick(COVER_BOTTOMS, row.cover_bottom, DEFAULT_COVER_DESIGN.bottom)
+  }
 }
 
 export function getBook(db: DatabaseSync): Book | null {
   const row = db
     .prepare(
-      `SELECT title, genre, languages, cover_color, shelf, created_at, updated_at
+      `SELECT title, genre, languages, cover_color, cover_art, cover_frame, cover_top, cover_bottom,
+              shelf, created_at, updated_at
        FROM book WHERE id = 1`
     )
     .get() as BookRow | undefined
@@ -81,6 +135,7 @@ export function getBook(db: DatabaseSync): Book | null {
     genre: row.genre,
     languages: JSON.parse(row.languages) as Language[],
     coverColor: row.cover_color as CoverColor,
+    cover: coverFromRow(row),
     shelf: row.shelf as Shelf,
     createdAt: row.created_at,
     updatedAt: row.updated_at

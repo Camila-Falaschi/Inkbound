@@ -53,7 +53,8 @@ const FIRST_LINE_INDENT = 15
 
 const UNREADABLE: Record<Language, string> = {
   'pt-BR': '[Este texto não pôde ser lido.]',
-  'en-US': '[This text could not be read.]'
+  'en-US': '[This text could not be read.]',
+  'it-IT': '[Non è stato possibile leggere questo testo.]'
 }
 
 /** Os PDFs do livro aberto, um por idioma do livro. */

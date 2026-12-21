@@ -4,12 +4,12 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { BookInfo, CreateBookResult } from '../../shared/book'
 import type { RichTextDoc } from '../../shared/rich-text'
-import { getBook, insertBook } from '../repositories/book-repo'
+import { getBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME } from '../storage/book-file'
 import { openDatabase } from '../storage/database'
 import { migrate } from '../storage/migrate'
 import { MIGRATIONS } from '../storage/migrations'
-import { removeTempDir } from '../test-helpers'
+import { insertOldBook, removeTempDir } from '../test-helpers'
 import { getBookBrainstorm, saveBookBrainstorm } from './brainstorm-service'
 import { createBook, withBook } from './library-service'
 import { StructureError } from './manuscript-service'
@@ -76,7 +76,7 @@ describe('Brainstorm do livro', () => {
     mkdirSync(folder)
     const old = openDatabase(join(folder, BOOK_FILE_NAME))
     migrate(old, MIGRATIONS.slice(0, 3))
-    insertBook(old, { ...info, title: 'Livro Antigo' }, new Date())
+    insertOldBook(old, { ...info, title: 'Livro Antigo' }, new Date())
     old.close()
 
     expect(getBookBrainstorm(libraryDir, 'Livro Antigo')).toEqual({ doc: null, wordCount: 0 })

@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
 import {
   COVER_COLORS,
+  DEFAULT_COVER_DESIGN,
   type BookInfo,
   type BookInfoErrors,
   type CoverColor,
+  type CoverDesign,
   type Language
 } from '../../../../shared/book'
 import { BookCover, COVER_PALETTES } from '../../components/BookCover'
@@ -11,6 +13,7 @@ import { Button } from '../../components/Button'
 import { LockIcon } from '../../components/icons'
 import { LANGUAGE_NAMES } from '../../lib/format'
 import styles from './BookForm.module.css'
+import { CoverPicker } from './CoverPicker'
 
 // Formulário das informações de um livro (design: NewBook.dc.html).
 // Usado para criar (NewBookScreen) e para editar (EditBookScreen): o formulário
@@ -29,7 +32,8 @@ export const GENRES = [
 
 const LANGUAGE_OPTIONS: { code: Language; tag: string }[] = [
   { code: 'pt-BR', tag: 'PT-BR' },
-  { code: 'en-US', tag: 'EN-US' }
+  { code: 'en-US', tag: 'EN-US' },
+  { code: 'it-IT', tag: 'IT-IT' }
 ]
 
 /** O que o envio do formulário deu: pronto, dados com problema ou falha ao gravar. */
@@ -59,6 +63,7 @@ export function BookForm(props: BookFormProps) {
   const [genre, setGenre] = useState(initial.genre)
   const [languages, setLanguages] = useState<Language[]>(initial.languages)
   const [coverColor, setCoverColor] = useState<CoverColor>(initial.coverColor)
+  const [cover, setCover] = useState<CoverDesign>(initial.cover ?? DEFAULT_COVER_DESIGN)
 
   const [errors, setErrors] = useState<BookInfoErrors>({}) // erros por campo
   const [failure, setFailure] = useState<string | null>(null) // falha ao gravar
@@ -87,7 +92,7 @@ export function BookForm(props: BookFormProps) {
     setFailure(null)
     try {
       // A validação de verdade acontece no processo principal (library-service.ts).
-      const outcome = await onSubmit({ title, genre, languages, coverColor })
+      const outcome = await onSubmit({ title, genre, languages, coverColor, cover })
       if (outcome.status === 'invalid') {
         setErrors(outcome.errors)
         if (outcome.errors.title) titleRef.current?.focus()
@@ -178,6 +183,16 @@ export function BookForm(props: BookFormProps) {
           </div>
         </div>
 
+        <CoverPicker
+          color={coverColor}
+          value={cover}
+          onChange={(next) => {
+            clearError('cover')
+            setCover(next)
+          }}
+        />
+        {errors.cover && <span className={styles.error}>{errors.cover}</span>}
+
         <p className={styles.localNote}>
           <LockIcon />
           Seu livro fica guardado neste computador.
@@ -203,10 +218,10 @@ export function BookForm(props: BookFormProps) {
       <aside className={styles.preview} aria-label="Prévia da capa">
         <span className={styles.previewLabel}>PRÉVIA</span>
         <div className={styles.previewCover}>
-          <BookCover title={title} color={coverColor} />
+          <BookCover title={title} color={coverColor} cover={cover} />
         </div>
         <p className={styles.previewNote}>
-          Sem imagem, uma capa tipográfica é criada a partir do título. Você pode mudá-la quando
+          A capa é feita com o título, a cor e os enfeites que você escolher. Dá para mudar quando
           quiser.
         </p>
         <div role="radiogroup" aria-label="Cor da capa" className={styles.swatches}>

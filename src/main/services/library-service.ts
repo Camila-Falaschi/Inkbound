@@ -2,7 +2,11 @@ import { existsSync, mkdirSync, readdirSync, rmdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
 import {
+  COVER_ARTS,
+  COVER_BOTTOMS,
   COVER_COLORS,
+  COVER_FRAMES,
+  COVER_TOPS,
   LANGUAGES,
   SHELVES,
   type Book,
@@ -10,6 +14,7 @@ import {
   type BookOverview,
   type BookInfoErrors,
   type CoverColor,
+  type CoverDesign,
   type CreateBookResult,
   type LibraryEntry,
   type SafetyCopyInfo
@@ -57,6 +62,11 @@ export function validateBookInfo(
   const coverColor = COVER_COLORS.find((color) => color === raw['coverColor'])
   if (!coverColor) errors.coverColor = 'Escolha uma cor para a capa.'
 
+  // Os enfeites da capa (ajuste 22). Sem eles, o livro fica com os que já tem (ou, ao
+  // criar, com a combinação padrão); com eles, cada um tem de ser um dos conhecidos.
+  const cover = raw['cover'] === undefined ? undefined : validCoverDesign(raw['cover'])
+  if (cover === null) errors.cover = 'Escolha os enfeites da capa entre as opções.'
+
   if (Object.keys(errors).length > 0) return { status: 'invalid', errors }
 
   return {
@@ -65,9 +75,20 @@ export function validateBookInfo(
       title,
       genre: asTrimmedString(raw['genre']),
       languages,
-      coverColor: coverColor as CoverColor
+      coverColor: coverColor as CoverColor,
+      ...(cover ? { cover } : {})
     }
   }
+}
+
+/** Os enfeites, se todos forem conhecidos; null se algum não for. */
+function validCoverDesign(input: unknown): CoverDesign | null {
+  const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
+  const art = COVER_ARTS.find((option) => option === raw['art'])
+  const frame = COVER_FRAMES.find((option) => option === raw['frame'])
+  const top = COVER_TOPS.find((option) => option === raw['top'])
+  const bottom = COVER_BOTTOMS.find((option) => option === raw['bottom'])
+  return art && frame && top && bottom ? { art, frame, top, bottom } : null
 }
 
 function asTrimmedString(value: unknown): string {

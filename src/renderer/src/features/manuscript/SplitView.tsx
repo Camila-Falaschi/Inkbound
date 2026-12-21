@@ -152,8 +152,13 @@ export function SplitView({ path }: { path: StructureNode[] }) {
           </>
         }
       />
-      <p className={styles.notice}>Duas versões independentes: editar uma nunca muda a outra. Nada é traduzido.</p>
-      <div className={styles.columns}>
+      <p className={styles.notice}>
+        {languages.length > 2
+          ? 'Versões independentes: editar uma nunca muda as outras. Nada é traduzido.'
+          : 'Duas versões independentes: editar uma nunca muda a outra. Nada é traduzido.'}
+      </p>
+      {/* Uma coluna por idioma, todas na mesma linha (com três idiomas, três colunas). */}
+      <div className={styles.columns} style={{ gridTemplateColumns: `repeat(${languages.length}, minmax(0, 1fr))` }}>
         {languages.map((language) => (
           <SplitColumn key={language} path={path} language={language} onEditor={registerEditor} />
         ))}

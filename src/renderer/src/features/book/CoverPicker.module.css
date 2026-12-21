@@ -1,0 +1,108 @@
+/* Os enfeites da capa (ajuste 22): quatro grupos de miniaturas. */
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* O SVG só com o degradê: não ocupa lugar. */
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.groupLabel {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+/* "Em cima" e "Embaixo" lado a lado. */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+}
+
+.thumb {
+  display: block;
+  width: 56px;
+  height: 52px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+}
+
+.tall {
+  width: 40px;
+  height: 58px;
+}
+
+.wide {
+  width: 60px;
+  height: 30px;
+}
+
+.name {
+  font-size: 11px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.option:hover .name {
+  color: var(--color-text);
+}
+
+/* A opção escolhida: anel na cor de destaque em volta da miniatura. */
+.option[aria-checked='true'] .thumb {
+  border-color: var(--color-bg);
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.option[aria-checked='true'] .name {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.option:focus-visible {
+  outline: none;
+}
+
+.option:focus-visible .thumb {
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
+  outline-offset: 3px;
+}

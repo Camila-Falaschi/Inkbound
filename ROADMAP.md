@@ -87,6 +87,8 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ19 | O cursor não pula mais para a linha de baixo: escrevendo no meio de um parágrafo, quando um espaço cai bem no fim da linha, o cursor fica no fim dessa linha, onde está o que se acabou de escrever, em vez de aparecer no começo da de baixo (o Chromium desenhava ali, e a letra seguinte voltava para cima). A posição no texto não muda, só onde o cursor aparece. Vale em todos os editores (manuscrito, Lado a lado, Brainstorm); no fim do parágrafo nada muda |
 | AJ20 | "Pegue essa quest" cria o livro na hora: pergunta antes ("Começar o livro “…”?", com "Agora não" e "Criar o livro"), cria o livro com o título da quest (sem título, "Sem título"), em Português, e abre o Brainstorm dele com a ideia, a inspiração e os fragmentos em itálico e o cursor num parágrafo novo, sem itálico; a quest sai do quadro. A tela do conto saiu do app (com a gaveta do Commonplace e o "Promover a livro" que ficavam nela). Uma quest antiga com um conto começado mostra "Conto começado em … · N palavras" e o carimbo "aceita", e o conto vai junto para o Brainstorm; um conto sem texto não conta (a quest volta a poder ser a quest do dia). Os contos começados continuam no backup |
 | AJ21 | A linha que separa ideias: cinco hífens sozinhos num parágrafo viram uma linha fina de uma margem à outra (o "--" já virou travessão, então a conta vê "——-" como cinco), e o cursor desce para o parágrafo de baixo; Ctrl+Z logo depois devolve os hífens, e Backspace no começo do parágrafo de baixo apaga a linha. Vale no manuscrito, no Lado a lado e no Brainstorm (separator-line.ts; a linha é a "horizontalRule" do TipTap, agora ligada). Sai no PDF como um fio fino e vira "---" no Markdown e no .txt; não conta palavras nem conta como parágrafo no "parágrafo N" dos comentários, das referências e da busca. Um livro com a linha não abre numa versão anterior do app (ela avisa e não mexe no arquivo) |
+| AJ22 | Os enfeites da capa, livro por livro (item 9): em Editar informações e no Novo livro, "Enfeites da capa" com miniaturas na cor da capa, em quatro grupos: Desenho (Lírios, Estrela-guia, Chuva, Chuva de estrelas, Constelação, Planeta, Lua e estrelas, Sol, Pena, Chave ou Nenhum), Moldura (Dupla, Simples, Cantoneiras, Dupla com losangos, Rendada, Art déco, Brilhos, Medalhão ou Sem moldura), Em cima (Ramo de louro, Losango e filetes, Sol nascendo ou Nada) e Embaixo (Estrela, Três estrelas, Folhas ou Nada). O arco saiu. Com desenho, o título desce para baixo dele e fica um pouco menor; no Medalhão sem desenho, o oval fica em volta do título. Os livros que já existiam e os novos começam com a combinação preferida dela (constelação, moldura simples, ramo de louro e estrela; a cor de cada um fica). A prévia acompanha a escolha e fica à vista enquanto ela desce pelas opções. Vale na estante, na Visão geral e na prévia; no livro arquivado, o metal é prata. Guardado no livro (migração 021); um nome desconhecido no arquivo vira o da combinação padrão. Os desenhos estão em coverOrnaments.ts, iguais aos do provador em que ela escolheu |
+| AJ23 | Italiano como idioma do livro (item 22): "Italiano IT-IT" em Editar informações e no Novo livro, sozinho ou com os outros (sempre na ordem PT, EN, IT). Na folha, "Capitolo", "Scena" e "Parte"; nas cópias, "Illustrazione" e o código IT. O Corretor revisa o italiano (a LanguageTool instalada tem o italiano: pega bem a ortografia, mas tem menos regras de gramática que o português). Com três idiomas, o Lado a lado mostra as três colunas na mesma linha, as abas ganham "Italiano", Ctrl+Shift+L passa para o próximo idioma (do último volta ao primeiro), e a Visão geral mostra "Português, English & Italiano" e "Três versões". O japonês ficou para depois |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -221,6 +223,26 @@ plano: cada um traz as decisões dele antes do código.
    existe. Antes do código: mostrar os enfeites desenhados para ela escolher quais entram, e
    decidir onde a imagem aparece (estante, Visão geral, PDF), como ela cabe no formato do livro e
    onde se vê a contracapa.
+   Escolhido com ela em 2026-12-20, em dois provadores e com prints de referência ("o intuito não
+   é montar a capa, e sim ter alguns elementos"). DESENHO, um por livro: Lírios, Estrela-guia,
+   Chuva (fios de contas), Chuva de estrelas, Constelação, Planeta, Lua e estrelas, Sol, Pena,
+   Chave ou nenhum. MOLDURA: Dupla, Simples, Cantoneiras, Dupla com losangos, Rendada, Art déco,
+   Celeste, Brilhos, Medalhão ou nenhuma. EM CIMA: Ramo de louro, Losango e filetes, Sol nascendo
+   ou nada. EMBAIXO: Estrela, Três estrelas, Folhas ou nada. O arco sai. Ficaram de fora o
+   dragão, a rosa, a borboleta, a lua pequena de cima e a pena pequena de baixo. A combinação
+   preferida dela: constelação, moldura simples, ramo de louro em cima e estrela embaixo, no
+   Verde biblioteca. Imagem: valem as recomendações (aparece onde a capa aparece e no PDF, com a
+   capa na primeira página e a contracapa na última; preenche a capa e corta as sobras, na
+   proporção 2:3; sem título nem enfeites por cima; a contracapa se vê na Visão geral, virando o
+   livro).
+   Em 2026-12-21 ela confirmou: a imagem da capa já vem com o título, e a contracapa só existe
+   quando ela sobe a imagem dela (antes disso, não há o que virar nem página no fim do PDF). O
+   dragão e a rosa saíram porque o desenho não agradou ("o dragão parecia uma mariposa"); foram
+   redesenhados (dragão de lado, voando; rosa com pétalas em volta de um miolo em espiral), mas
+   ela decidiu que nenhum dos dois entra ("pode esquecer"). A moldura Celeste também saiu. Os
+   livros que já existem e os novos começam com a combinação preferida dela (a cor de cada um
+   fica). Os enfeites foram feitos em 2026-12-21 (AJ22 no Concluído). Falta a imagem de capa e
+   contracapa (AJ24, com a migração 022).
 10. ~~No manuscrito, a barra de cima (idiomas, Brainstorm, Commonplace, Personagens, Alinhar
     parágrafos) e a barra de formatação rolam junto com o texto: no fim de um capítulo longo é
     preciso subir tudo para usá-las. Devem ficar fixas no alto; no Lado a lado, também os títulos
@@ -279,10 +301,24 @@ plano: cada um traz as decisões dele antes do código.
     atalho para as próximas vezes (ela separa ideias com riscos feitos à mão); os riscos que já
     estão nos textos ficam como estão. Vale só com os hífens sozinhos na linha; no meio de uma
     frase, continuam travessões.
+22. ~~Italiano como idioma do livro~~ (pedido em 2026-12-21; o japonês fica para depois). Ela vai escrever nos dois no
+    futuro, ainda sem domínio completo, então só em alguns livros. Hoje o livro só pode ser em
+    Português e English (LANGUAGES em shared/book.ts). O que muda com eles: os nomes de Parte,
+    Capítulo e Cena em cada idioma (em japonês o número vem no meio, como em 第1章); a contagem
+    (o japonês não separa as palavras com espaço, então contar palavras não serve: o normal lá é
+    contar caracteres); a letra (a Literata não tem os caracteres japoneses: no app, cai na fonte
+    do Windows, como a Yu Mincho; o PDF precisa de uma fonte japonesa embutida); o Corretor (o
+    LanguageTool instalado tem o italiano, mas não tem o japonês); e o teclado japonês (IME), que
+    as regras de digitação já respeitam, mas que precisa ser testado. Decidido com ela: "o livro
+    pode ter quantos idiomas eu souber", mas por enquanto entra só o italiano; o japonês fica de
+    lado (as perguntas dele, contagem por caracteres e texto na horizontal ou na vertical, ficam
+    para quando ele voltar). O italiano foi feito no mesmo dia (AJ23 no Concluído); o japonês
+    continua aberto.
 
-Ordem sugerida: 9 (as capas, com as opções desenhadas antes), depois 6 e 8. O 1 fica aberto até
-ela ver de novo (o aberturas.log diz o que aconteceu). Os urgentes 2, 11 e 12, o 13, o 10, o 4,
-o 3, o 5, o 7 e os 14 a 21 já foram feitos.
+Ordem sugerida: o resto do 9 (a imagem de capa e contracapa), depois 6 e 8; o japonês do 22
+quando ela pedir. O 1 fica aberto até ela ver de novo (o aberturas.log diz o que aconteceu). Os
+urgentes 2, 11 e 12, o 13, o 10, o 4, o 3, o 5, o 7, os enfeites do 9, os 14 a 21 e o italiano do
+22 já foram feitos.
 
 ## Cópia legível no backup
 

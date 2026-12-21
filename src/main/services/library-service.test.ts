@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from '
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { BookInfo } from '../../shared/book'
+import { DEFAULT_COVER_DESIGN, type BookInfo, type CoverDesign } from '../../shared/book'
 import { getBook } from '../repositories/book-repo'
 import { BOOK_FILE_NAME, openBookFile } from '../storage/book-file'
 import { StorageError } from '../storage/errors'
@@ -51,9 +51,38 @@ describe('validateBookInfo', () => {
     expect(result.status === 'valid' && result.info.languages).toEqual(['pt-BR', 'en-US'])
   })
 
+  it('aceita o italiano, sozinho ou com os outros idiomas (PT, EN, IT)', () => {
+    const alone = validateBookInfo({ ...info, languages: ['it-IT'] })
+    expect(alone.status === 'valid' && alone.info.languages).toEqual(['it-IT'])
+    const all = validateBookInfo({ ...info, languages: ['it-IT', 'pt-BR', 'en-US'] })
+    expect(all.status === 'valid' && all.info.languages).toEqual(['pt-BR', 'en-US', 'it-IT'])
+  })
+
   it('recusa cor de capa desconhecida', () => {
     const result = validateBookInfo({ ...info, coverColor: 'roxo' })
     expect(result).toEqual({ status: 'invalid', errors: { coverColor: 'Escolha uma cor para a capa.' } })
+  })
+
+  it('aceita os enfeites da capa conhecidos', () => {
+    const cover: CoverDesign = { art: 'rain', frame: 'medallion', top: 'none', bottom: 'leaves' }
+    expect(validateBookInfo({ ...info, cover })).toEqual({ status: 'valid', info: { ...info, cover } })
+  })
+
+  it('recusa enfeite de capa desconhecido (o dragão e a moldura celeste ficaram de fora)', () => {
+    for (const cover of [
+      { ...DEFAULT_COVER_DESIGN, art: 'dragon' },
+      { ...DEFAULT_COVER_DESIGN, frame: 'celestial' },
+      { ...DEFAULT_COVER_DESIGN, top: 'arc' },
+      { art: 'constellation' },
+      'constellation',
+      null
+    ]) {
+      const result = validateBookInfo({ ...info, cover })
+      expect(result).toEqual({
+        status: 'invalid',
+        errors: { cover: 'Escolha os enfeites da capa entre as opções.' }
+      })
+    }
   })
 
   it('mostra todos os problemas de uma vez', () => {
@@ -128,6 +157,7 @@ describe('createBook', () => {
       folderName: 'O Último Dragão',
       book: {
         ...info,
+        cover: DEFAULT_COVER_DESIGN,
         shelf: 'writing',
         createdAt: '2026-10-03T12:00:00.000Z',
         updatedAt: '2026-10-03T12:00:00.000Z'
@@ -286,11 +316,21 @@ describe('updateBookInfo', () => {
         title: 'O Último Dragão — edição revista',
         languages: ['pt-BR'],
         coverColor: 'ochre',
+        cover: DEFAULT_COVER_DESIGN,
         shelf: 'writing',
         createdAt: '2026-10-01T10:00:00.000Z',
         updatedAt: '2026-10-03T15:00:00.000Z'
       }
     })
+  })
+
+  it('salva os enfeites da capa; sem eles, os que o livro já tinha ficam', () => {
+    const cover: CoverDesign = { art: 'lilies', frame: 'lace', top: 'sunrise', bottom: 'three-stars' }
+    const saved = updateBookInfo(libraryDir, 'O Último Dragão', { ...info, cover })
+    expect(saved.status === 'saved' && saved.book.cover).toEqual(cover)
+
+    const again = updateBookInfo(libraryDir, 'O Último Dragão', { ...info, title: 'Outro título' })
+    expect(again.status === 'saved' && again.book.cover).toEqual(cover)
   })
 
   it('o autor antigo, guardado no arquivo, não é apagado ao editar (o nome agora fica nas Configurações)', () => {

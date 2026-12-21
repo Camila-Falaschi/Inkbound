@@ -59,12 +59,15 @@ describe('formatLanguages', () => {
   it('mostra os idiomas como no design', () => {
     expect(formatLanguages(['pt-BR', 'en-US'])).toBe('PT · EN')
     expect(formatLanguages(['en-US'])).toBe('EN')
+    expect(formatLanguages(['pt-BR', 'en-US', 'it-IT'])).toBe('PT · EN · IT')
     expect(formatLanguages(['pt-BR', 'en-US'], ' / ')).toBe('PT / EN')
   })
 
   it('nomes por extenso', () => {
     expect(formatLanguageNames(['pt-BR', 'en-US'])).toBe('Português & English')
     expect(formatLanguageNames(['pt-BR'])).toBe('Português')
+    expect(formatLanguageNames(['pt-BR', 'en-US', 'it-IT'])).toBe('Português, English & Italiano')
+    expect(formatLanguageNames([])).toBe('')
   })
 })
 

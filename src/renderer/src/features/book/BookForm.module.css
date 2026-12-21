@@ -195,6 +195,10 @@
   flex-direction: column;
   gap: 14px;
   padding-top: 68px;
+  /* Fica à vista enquanto a pessoa desce pelos enfeites da capa. */
+  position: sticky;
+  top: -44px;
+  align-self: flex-start;
 }
 
 .previewLabel {

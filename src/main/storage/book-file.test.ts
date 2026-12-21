@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { BookInfo } from '../../shared/book'
-import { getBook, insertBook } from '../repositories/book-repo'
-import { removeTempDir } from '../test-helpers'
+import { DEFAULT_COVER_DESIGN, type BookInfo } from '../../shared/book'
+import { getBook } from '../repositories/book-repo'
+import { insertOldBook, removeTempDir } from '../test-helpers'
 import { createBookFile, openBookFile } from './book-file'
 import { openDatabase } from './database'
 import { StorageError, type StorageErrorCode } from './errors'
@@ -59,6 +59,7 @@ describe('createBookFile', () => {
     const db = keep(openBookFile(file))
     expect(getBook(db)).toEqual({
       ...info,
+      cover: DEFAULT_COVER_DESIGN, // sem enfeites escolhidos, a combinação preferida dela
       shelf: 'writing', // todo livro começa em Em andamento
       createdAt: '2026-10-03T12:00:00.000Z',
       updatedAt: '2026-10-03T12:00:00.000Z'
@@ -127,7 +128,7 @@ describe('openBookFile', () => {
     // Monta um livro como ele era antes da migração 002.
     const old = openDatabase(file)
     migrate(old, MIGRATIONS.slice(0, 1))
-    insertBook(old, info, createdAt)
+    insertOldBook(old, info, createdAt)
     old.close()
 
     const db = keep(openBookFile(file))
@@ -144,13 +145,33 @@ describe('openBookFile', () => {
   it('livro de antes das estantes (versão 19) abre em Em andamento', () => {
     const old = openDatabase(file)
     migrate(old, MIGRATIONS.slice(0, 19))
-    insertBook(old, info, createdAt)
+    insertOldBook(old, info, createdAt)
     old.close()
 
     const db = keep(openBookFile(file))
     expect(getBook(db)?.shelf).toBe('writing')
     // O banco também recusa uma estante que não existe (a última linha de defesa).
     expect(() => db.exec("UPDATE book SET shelf = 'lixo' WHERE id = 1")).toThrow(/CHECK/)
+  })
+
+  it('livro de antes dos enfeites da capa (versão 20) ganha a combinação preferida dela', () => {
+    const old = openDatabase(file)
+    migrate(old, MIGRATIONS.slice(0, 20))
+    insertOldBook(old, { ...info, coverColor: 'night' }, createdAt)
+    old.close()
+
+    const db = keep(openBookFile(file))
+    const book = getBook(db)
+    // A cor de cada livro fica; os enfeites são os da combinação preferida.
+    expect(book?.coverColor).toBe('night')
+    expect(book?.cover).toEqual({ art: 'constellation', frame: 'single', top: 'laurel', bottom: 'star' })
+    expect(book?.cover).toEqual(DEFAULT_COVER_DESIGN)
+  })
+
+  it('um enfeite desconhecido no arquivo vira o da combinação padrão, sem quebrar a capa', () => {
+    const db = keep(createBookFile(file, info))
+    db.exec("UPDATE book SET cover_art = 'dragao', cover_frame = 'celeste' WHERE id = 1")
+    expect(getBook(db)?.cover).toEqual(DEFAULT_COVER_DESIGN)
   })
 
   it('reconhece um livro gravado por uma versão mais nova do app', () => {
