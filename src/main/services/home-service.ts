@@ -1,14 +1,18 @@
 import type { Language } from '../../shared/book'
-import type { ContinueWriting } from '../../shared/home'
+import type { ContinueWriting, PastWeek } from '../../shared/home'
 import { paperLabel } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
 import { docParagraphs, isRichTextDoc } from '../../shared/rich-text'
-import { latestSceneText } from '../repositories/manuscript-repo'
+import { writingDaysFrom } from '../repositories/library-data-repo'
+import { latestSceneText, textSavedTimes } from '../repositories/manuscript-repo'
+import { seedStorySavedTimes } from '../repositories/seed-story-repo'
+import { localDateKey } from './fragment-of-the-day'
+import { lastSevenDays, withLibrary } from './library-data-service'
 import { listBooks, withBook } from './library-service'
 import { getStructure } from './manuscript-service'
 
-// O Início: "Continuar escrevendo" (onde ela parou). Os dias de escrita ficam no
-// library-data-service; a quest do dia é sorteada no ipc, como o fragmento do dia.
+// O Início: "Continuar escrevendo" (onde ela parou) e as semanas passadas da constelação.
+// Os dias de escrita ficam no library-data-service; a quest do dia é sorteada no ipc, como o fragmento do dia.
 
 /** Uma frase mais longa que isto aparece encurtada, com "…". */
 const MAX_SENTENCE_LENGTH = 90
@@ -107,4 +111,36 @@ interface LatestText {
   language: Language
   body: string
   updatedAt: string
+}
+
+/**
+ * Uma semana passada da constelação (ajuste 31): 1 = os 7 dias antes dos últimos 7. Além
+ * dos dias anotados ao salvar (desde 2026-12-08), conta os de antes, pelo histórico dos
+ * textos: cada livro guarda quando as versões foram salvas. Só lê; não grava nada.
+ */
+export function pastWritingWeek(libraryDir: string, weeksAgo: unknown, now = new Date()): PastWeek {
+  if (!Number.isInteger(weeksAgo) || (weeksAgo as number) < 1) throw new Error('Pedido inválido: semana.')
+  const last = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7 * (weeksAgo as number))
+  const days = lastSevenDays(last)
+  const written = allWritingDays(libraryDir)
+  return {
+    week: days.map((date) => ({ date, wrote: written.has(date) })),
+    hasEarlier: [...written].some((day) => day < days[0]!)
+  }
+}
+
+function allWritingDays(libraryDir: string): Set<string> {
+  const toDay = (at: string) => localDateKey(new Date(at))
+  const days = new Set(
+    withLibrary(libraryDir, (db) => [...writingDaysFrom(db, ''), ...seedStorySavedTimes(db).map(toDay)])
+  )
+  for (const entry of listBooks(libraryDir)) {
+    if (entry.status !== 'ok') continue
+    try {
+      for (const at of withBook(libraryDir, entry.folderName, textSavedTimes)) days.add(toDay(at))
+    } catch {
+      // livro que não abre: a estante já mostra o problema; os outros contam
+    }
+  }
+  return days
 }

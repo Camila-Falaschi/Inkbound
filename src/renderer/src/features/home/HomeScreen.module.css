@@ -93,9 +93,49 @@
   top: 34px;
   right: 48px;
   width: min(560px, 46%);
+}
+
+.weekSky {
+  display: block;
+  width: 100%;
   height: auto;
   overflow: visible;
   font-family: inherit;
+}
+
+/* As setas para as semanas de antes (ajuste 31), no canto da constelação. */
+.weekNav {
+  position: absolute;
+  top: -8px;
+  right: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.weekButton {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--home-sky-ink) 45%, transparent);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--home-sky-ink);
+}
+
+.weekButton:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--home-sky-ink) 14%, transparent);
+}
+
+.weekButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.weekButton:focus-visible {
+  outline: 2px solid var(--home-sky-ink);
+  outline-offset: 2px;
 }
 
 .weekTitle {
@@ -148,7 +188,8 @@
 
 @media (max-width: 1240px) {
   .week {
-    position: static;
+    position: relative;
+    inset: auto;
     width: min(560px, 100%);
     margin-top: 18px;
   }

@@ -8,6 +8,7 @@ import {
 import { CloseIcon, PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { LANGUAGE_NAMES } from '../../lib/format'
+import { IMAGE_ACCEPT, readImageFile } from '../../lib/image-file'
 import { useDraftSaver, type SaveStatus } from '../../lib/useDraftSaver'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import type { BookRoute } from '../../navigation/routes'
@@ -99,12 +100,7 @@ export function IllustrationsScreen({ route }: { route: IllustrationsRoute }) {
   async function addFile(file: File) {
     setAdding(true)
     try {
-      const dataUrl = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(String(reader.result))
-        reader.onerror = () => reject(reader.error)
-        reader.readAsDataURL(file)
-      })
+      const dataUrl = await readImageFile(file)
       const result = await window.inkbound.addIllustration(folderName, dataUrl, file.name.replace(/\.[^.]+$/, ''))
       if (result.status === 'failed') {
         showToast(`Não foi possível guardar a imagem. ${result.message}`, { tone: 'error' })
@@ -113,7 +109,7 @@ export function IllustrationsScreen({ route }: { route: IllustrationsRoute }) {
       put(result.illustration)
       replace({ ...route, illustrationId: result.illustration.id })
     } catch (error) {
-      showToast(`Não foi possível ler a imagem. ${String(error)}`, { tone: 'error' })
+      showToast((error as Error).message, { tone: 'error' })
     } finally {
       setAdding(false)
     }
@@ -238,7 +234,7 @@ export function IllustrationsScreen({ route }: { route: IllustrationsRoute }) {
           <input
             ref={fileInput}
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif,image/bmp"
+            accept={IMAGE_ACCEPT}
             hidden
             aria-label="Arquivo da ilustração"
             onChange={(event) => {

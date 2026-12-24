@@ -95,6 +95,8 @@ Tudo continua 100% offline: sem rede, nuvem ou telemetria.
 | AJ27 | O Progresso da Visão geral, que dizia sempre "Ainda não há capítulos." (texto fixo do começo do app): uma linha por capítulo, com o nome, uma barra e as palavras. O mais longo enche a barra, e os outros são comparados com ele. Clicar abre o capítulo. Acima de 8 capítulos, "Mostrar os 18 capítulos". Num livro com mais de um idioma, diz de qual são as palavras (o escolhido no Manuscrito). O estado de cada capítulo do design (rascunho, revisão, final) não existe no app |
 | AJ28 | Várias inspirações na quest: um campo para cada uma, com "+ Mais uma inspiração" e × para tirar; o campo cresce, e um link comprido aparece inteiro. Enter continua salvando a quest; Shift+Enter ou colar várias linhas abre outro campo. Na folha da quest, na cópia para ler, no Markdown e no Brainstorm do livro novo vão todas. Guardadas no mesmo lugar de antes, uma por linha (sem migração): as quests antigas ficam como estão |
 | AJ29 | Os links das inspirações abrem com um clique, na folha da quest: no navegador dela, fora do Inkbound, que continua sem acessar a internet. Só sites (http e https, ou www.); arquivos, programas e endereços com usuário e senha ficam como texto, e o processo principal confere de novo antes de abrir. O endereço aparece inteiro, como ela escreveu. Se não abrir, um aviso |
+| AJ30 | Imagens em WebP, GIF e BMP nas Ilustrações e no retrato dos personagens. A janela deixava escolher esses tipos, mas o app só sabia guardar PNG e JPEG, e dava "Não foi possível ler essa imagem." Agora eles viram PNG antes de guardar, como já era na capa (AJ24): a leitura do arquivo é uma só para os três lugares (lib/image-file.ts). O tipo vem do conteúdo do arquivo, não do nome: uma imagem WebP baixada como "foto.jpg" também entra. De um GIF animado fica só o primeiro quadro |
+| AJ31 | As semanas de antes na constelação do Início (item 8): duas setas no canto, uma volta e a outra avança uma semana, até a primeira em que houve escrita; o título diz os dias ("2 A 8 DE DEZEMBRO, EM ESTRELAS"). Os dias de antes de 2026-12-08 vêm do histórico de versões dos livros (também os arquivados) e do texto atual de cada cena. É uma leitura: nada é gravado, sem migração. Pode faltar um dia, porque o histórico não guarda todos os salvamentos (o primeiro de um texto, por exemplo) |
 
 O MVP ficou completo em 2026-10-06.
 
@@ -122,7 +124,7 @@ altura do parágrafo 3 do outro) e recolher a sidebar para ganhar espaço. Entra
 
 Fora por enquanto: "Mover para…" (levar um capítulo para dentro de uma parte, ou uma cena para
 outro capítulo). O livro deve ter só capítulos, e "Mover para cima/baixo" já reordena.
-Se fizer falta, entra junto com o arrastar e soltar na árvore.
+Ela confirmou em 2026-12-24 que não é necessário.
 
 ---
 
@@ -152,7 +154,7 @@ Decisões:
 - Nada a baixar: Literata e Hanken Grotesk já estão no app.
 - Continua fora (decidido em 2026-10-04 e confirmado em 2026-12-08): abas de estado das quests
   (On the board / Taken / Written / Released) e juntar quests arrastando uma sobre a outra.
-- Arrastar um livro de uma estante para outra fica para depois, se fizer falta.
+- Arrastar um livro de uma estante para outra: ela decidiu que não é necessário (2026-12-24).
 - Cores de destaque antigas: Verde (a padrão antiga) e Azul viram Azul-marinho, Ocre vira
   Terracota (decidido em 2026-12-08).
 - Livros (decidido em 2026-12-08): ficam as 5 cores de capa (Argila, Verde biblioteca, Azul noite,
@@ -185,12 +187,13 @@ Decisões:
 Anotados pela Camila em 2026-12-08, ao usar a versão real com o visual novo (V1–V6). Ainda sem
 plano: cada um traz as decisões dele antes do código.
 
-1. O app abre mais de uma vez quando ela clica várias vezes no ícone. O código já pede a trava de
+1. ~~O app abre mais de uma vez quando ela clica várias vezes no ícone.~~ O código já pede a trava de
    "uma instância só" (main/index.ts), mas na prática não segurou: descobrir por quê. Duas janelas
    podem gravar uma por cima da outra no mesmo livro. Investigado em 2026-12-13 (AJ1 no
    Concluído): não deu para repetir duas janelas (a trava segurou com 5 cliques em 0,16 s e com o
    app ocupado), mas apareceu um defeito vizinho, já corrigido, e as aberturas passaram a ser
-   anotadas. Fica aberto até ela ver de novo: aí o aberturas.log diz o que aconteceu.
+   anotadas. Fechado em 2026-12-24: ela disse que não acontece mais. O registro das aberturas
+   (aberturas.log) continua.
 2. ~~A ideia da quest não pode ter limite de letras: tirar o limite de 1.500 do V5 (hoje ele impede
    salvar a quest dela de 1.918 letras).~~ Feito em 2026-12-12 (AJ2 no Concluído): saíram o limite
    e o contador.
@@ -217,9 +220,10 @@ plano: cada um traz as decisões dele antes do código.
 7. ~~A barra de rolagem cinza do Windows (com setas) aparece na sidebar do livro e destoa: trocar por
    uma barra fina no estilo do app.~~ Resolvido junto com o 16 (AJ16): a barra nova vale em todas
    as áreas que rolam, também na sidebar do livro.
-8. A constelação do Início só conta a partir da atualização (decidido no V6). Dá para preencher os
+8. ~~A constelação do Início só conta a partir da atualização (decidido no V6). Dá para preencher os
    dias passados com o histórico de versões (as fotografias de hora em hora guardam quando o texto
-   foi salvo): só se ela quiser.
+   foi salvo): só se ela quiser.~~ Pedido por ela e feito em 2026-12-24 (AJ31 no Concluído). Como
+   a constelação só mostrava os últimos 7 dias, vieram junto as setas para as semanas de antes.
 9. ~~Desenho novo: o arco em cima da capa dos livros fica estranho (pensar outro, talvez com a opção
    de escolher os enfeites da capa) e as nuvens do Início também (pensar outro desenho). Trazer
    opções desenhadas para ela escolher.~~ As nuvens já foram (18, AJ18). Sobre as capas, ela pediu em
@@ -308,7 +312,7 @@ plano: cada um traz as decisões dele antes do código.
     atalho para as próximas vezes (ela separa ideias com riscos feitos à mão); os riscos que já
     estão nos textos ficam como estão. Vale só com os hífens sozinhos na linha; no meio de uma
     frase, continuam travessões.
-22. ~~Italiano como idioma do livro~~ (pedido em 2026-12-21; o japonês fica para depois). Ela vai escrever nos dois no
+22. ~~Italiano como idioma do livro~~ (pedido em 2026-12-21; o japonês saiu da lista). Ela vai escrever nos dois no
     futuro, ainda sem domínio completo, então só em alguns livros. Hoje o livro só pode ser em
     Português e English (LANGUAGES em shared/book.ts). O que muda com eles: os nomes de Parte,
     Capítulo e Cena em cada idioma (em japonês o número vem no meio, como em 第1章); a contagem
@@ -319,14 +323,14 @@ plano: cada um traz as decisões dele antes do código.
     as regras de digitação já respeitam, mas que precisa ser testado. Decidido com ela: "o livro
     pode ter quantos idiomas eu souber", mas por enquanto entra só o italiano; o japonês fica de
     lado (as perguntas dele, contagem por caracteres e texto na horizontal ou na vertical, ficam
-    para quando ele voltar). O italiano foi feito no mesmo dia (AJ23 no Concluído); o japonês
-    continua aberto.
+    para quando ele voltar). O italiano foi feito no mesmo dia (AJ23 no Concluído). O japonês
+    saiu da lista em 2026-12-24, a pedido dela; as notas acima ficam para o caso de ela mudar de ideia.
 23. ~~Sinopse dos livros~~. Pedida em 2026-12-23. Decisões dela: escreve em Editar informações, uma por
     idioma, e sai só na cópia para ler (não no PDF). Feita em 2026-12-24 (AJ26).
 
-Ordem sugerida: 8; o japonês do 22 quando ela pedir. O 1 fica aberto até ela ver de novo (o aberturas.log diz o que aconteceu). Os
-urgentes 2, 11 e 12, o 13, o 10, o 4, o 3, o 5, o 6, o 7, o 9 (nuvens, enfeites e imagem de capa),
-os 14 a 21, o italiano do 22 e o 23 já foram feitos.
+Os 23 itens estão fechados (2026-12-24). Ela também decidiu que não são necessários: o Corretor nos
+fragmentos do tipo Palavra, arrastar um livro de uma estante para outra e "Mover para…" (um capítulo
+para dentro de uma parte, uma cena para outro capítulo).
 
 ## Cópia legível no backup
 

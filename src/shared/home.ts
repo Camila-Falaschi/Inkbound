@@ -41,4 +41,14 @@ export interface BackupReminder {
   daysSince: number | null
 }
 
+/** Uma semana passada da constelação (ajuste 31). */
+export interface PastWeek {
+  /** Os 7 dias, do mais antigo ao mais novo. */
+  week: WritingDay[]
+  /** Se há algum dia escrito antes desta semana (a seta de voltar). */
+  hasEarlier: boolean
+}
+
+export type PastWeekResult = ({ status: 'ok' } & PastWeek) | { status: 'failed'; message: string }
+
 export type HomeResult = ({ status: 'ok' } & HomeData) | { status: 'failed'; message: string }

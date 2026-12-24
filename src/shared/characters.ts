@@ -93,10 +93,9 @@ export type CharacterListResult = { status: 'ok'; characters: BookCharacter[] } 
 /** Tipos de imagem guardados no retrato (a imagem é reduzida e regravada num destes). */
 export const PORTRAIT_TYPES = ['image/jpeg', 'image/png'] as const
 
-/** Resposta ao escolher a imagem do retrato: cancelled = ela fechou a janela sem escolher. */
+/** Resposta ao pôr, trocar ou tirar a imagem do retrato. */
 export type PortraitResult =
   | { status: 'saved'; character: BookCharacter }
-  | { status: 'cancelled' }
   | { status: 'failed'; message: string }
 
 export type SaveCharacterResult = { status: 'saved'; character: BookCharacter } | { status: 'failed'; message: string }

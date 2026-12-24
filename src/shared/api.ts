@@ -51,7 +51,7 @@ import type {
   GrammarWordsResult,
   RemoveGrammarExceptionResult
 } from './grammar'
-import type { HomeResult } from './home'
+import type { HomeResult, PastWeekResult } from './home'
 import type { TextSearchResult } from './quick-jump'
 import type { BookReferencesResult } from './references'
 import type { RecordKind, RestoreRecordResult, TrashedRecordsResult } from './trash'
@@ -167,6 +167,8 @@ export interface InkboundApi {
   drawAnotherFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
   /** O Início: a semana em estrelas, onde ela parou, a quest do dia e o lembrete de backup. */
   getHome(): Promise<HomeResult>
+  /** A constelação de uma semana passada: 1 = os 7 dias antes dos últimos 7, e assim por diante. */
+  getPastWeek(weeksAgo: number): Promise<PastWeekResult>
   /** "Agora não" no lembrete de backup do Início: esconde até o dia seguinte. */
   dismissBackupReminder(): Promise<void>
   /** As seeds do quadro: as que mais puxam primeiro. */
@@ -292,8 +294,8 @@ export interface InkboundApi {
   relateCharacters(folderName: string, relation: RelationInput): Promise<RelationChangeResult>
   /** Tira uma relação. Devolve os personagens de novo e a relação como estava (para o Desfazer). */
   unrelateCharacters(folderName: string, relationId: string): Promise<RelationChangeResult>
-  /** Abre a janela do Windows para escolher a imagem do retrato (reduzida e guardada no livro). */
-  choosePortrait(folderName: string, id: string): Promise<PortraitResult>
+  /** Põe no retrato a imagem que ela escolheu (um data URL; é reduzida e guardada no livro). */
+  choosePortrait(folderName: string, id: string, dataUrl: string): Promise<PortraitResult>
   /** Troca a imagem do retrato pela de um data URL, ou tira (null) — usado por "Tirar" e pelo Desfazer. */
   setPortrait(folderName: string, id: string, dataUrl: string | null): Promise<PortraitResult>
   /**

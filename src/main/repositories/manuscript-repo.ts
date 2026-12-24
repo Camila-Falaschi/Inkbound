@@ -283,3 +283,19 @@ export function childrenInState(db: DatabaseSync, parentId: string, deletedAt: s
     )
     .all({ parentId, deletedAt }) as unknown as ItemRow[]
 }
+
+/**
+ * Quando os textos do livro foram salvos (ISO 8601), pelo que o arquivo guarda: a data do
+ * texto atual de cada cena e a das versões automáticas, que nascem num salvamento. Não são
+ * todos os salvamentos: o primeiro de um texto, por exemplo, não guarda versão. Inclui o
+ * que está na lixeira.
+ */
+export function textSavedTimes(db: DatabaseSync): string[] {
+  const rows = db
+    .prepare(
+      `SELECT created_at AS at FROM text_version WHERE reason = 'auto'
+       UNION SELECT updated_at FROM item_text WHERE body IS NOT NULL`
+    )
+    .all() as { at: string }[]
+  return rows.map((row) => row.at)
+}

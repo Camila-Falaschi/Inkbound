@@ -3,7 +3,7 @@ import type { CoverPalette } from '../../components/BookCover'
 import { GOLD } from '../../components/BookCover'
 import { WAX_SEAL_PATH } from '../../components/waxSeal'
 import type { WritingDay } from '../../../../shared/library-data'
-import { starLabel, starPath, weekSummary } from './home'
+import { starLabel, starPath, weekSummary, weekTitle } from './home'
 import styles from './HomeScreen.module.css'
 
 // Os desenhos do Início (design: Home.dc.html), em SVG: o céu em aquarela, a semana
@@ -198,21 +198,21 @@ const STAR_POINTS: [number, number][] = [
 /**
  * A semana como constelação: os dias escritos são estrelas douradas ligadas por um
  * fio de ouro; os outros, pontinhos; hoje tem um aro tracejado. O leitor de tela lê
- * a frase de weekSummary.
+ * a frase de weekSummary. past: uma semana de antes, em que o último dia não é hoje.
  */
-export function WeekStars({ week }: { week: readonly WritingDay[] }) {
+export function WeekStars({ week, past }: { week: readonly WritingDay[]; past: boolean }) {
   const id = useSvgId()
-  const points = week.map((day, index) => ({ day, point: STAR_POINTS[index]!, today: index === week.length - 1 }))
+  const points = week.map((day, index) => ({ day, point: STAR_POINTS[index]!, today: !past && index === week.length - 1 }))
   const written = points.filter(({ day }) => day.wrote)
   const line = (list: typeof points) => `M${list.map(({ point }) => point.join(' ')).join(' L')}`
 
   return (
-    <svg className={styles.week} viewBox="0 0 560 140" role="img" aria-label={weekSummary(week)}>
+    <svg className={styles.weekSky} viewBox="0 0 560 140" role="img" aria-label={weekSummary(week, past)}>
       <defs>
         <GlowFilter id={`${id}-glow`} />
       </defs>
       <text x="0" y="14" className={styles.weekTitle}>
-        ESTA SEMANA, EM ESTRELAS
+        {weekTitle(week, past)}
       </text>
       <path d={line(points)} className={styles.weekPath} />
       {written.length > 1 && <path d={line(written)} className={styles.weekGold} filter={`url(#${id}-glow)`} />}

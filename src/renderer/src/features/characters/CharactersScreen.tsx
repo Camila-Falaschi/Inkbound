@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { characterName, type BookCharacter, type RelationInput } from '../../../../shared/characters'
 import { PlusIcon, SearchIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
+import { readImageFile } from '../../lib/image-file'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import type { BookRoute } from '../../navigation/routes'
 import { BookUnavailable } from '../book/OverviewScreen'
@@ -171,11 +172,10 @@ export function CharactersScreen({ route }: { route: CharactersRoute }) {
     )
   }
 
-  async function choosePortrait(character: BookCharacter) {
-    const result = await window.inkbound
-      .choosePortrait(folderName, character.id)
-      .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
-    if (result.status === 'cancelled') return
+  async function choosePortrait(character: BookCharacter, file: File) {
+    const result = await readImageFile(file)
+      .then((dataUrl) => window.inkbound.choosePortrait(folderName, character.id, dataUrl))
+      .catch((error: unknown) => ({ status: 'failed' as const, message: (error as Error).message }))
     if (result.status === 'failed') {
       showToast(`Não foi possível pôr a imagem. ${result.message}`, { tone: 'error' })
       return
@@ -189,7 +189,7 @@ export function CharactersScreen({ route }: { route: CharactersRoute }) {
       .setPortrait(folderName, character.id, null)
       .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
     if (result.status !== 'saved') {
-      showToast(`Não foi possível tirar a imagem. ${result.status === 'failed' ? result.message : ''}`, { tone: 'error' })
+      showToast(`Não foi possível tirar a imagem. ${result.message}`, { tone: 'error' })
       return
     }
     takePortrait(character.id, null)
@@ -301,7 +301,7 @@ export function CharactersScreen({ route }: { route: CharactersRoute }) {
             onOpen={select}
             onRelate={(toId, label, backLabel) => relate({ fromId: selected.id, toId, label, backLabel })}
             onOpenTimeline={() => navigate({ name: 'book', folderName, view: 'timeline', characterId: selected.id })}
-            onChoosePortrait={() => void choosePortrait(selected)}
+            onChoosePortrait={(file) => void choosePortrait(selected, file)}
             onRemovePortrait={() => void removePortrait(selected)}
             onUnrelate={(relationId) => {
               const relation = selected.relations.find((item) => item.id === relationId)

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { characterName, type BookCharacter } from '../../../../shared/characters'
 import { CloseIcon, PlusIcon } from '../../components/icons'
+import { IMAGE_ACCEPT } from '../../lib/image-file'
 import { AliasField } from './AliasField'
 import { Appearances } from './Appearances'
 import { Avatar } from './Avatar'
@@ -30,8 +31,8 @@ interface Props {
   onUnrelate(relationId: string): void
   /** Abre a linha do tempo só com os eventos deste personagem. */
   onOpenTimeline(): void
-  /** Escolher uma imagem para o retrato (a janela do Windows) e tirar a imagem (D7). */
-  onChoosePortrait(): void
+  /** Pôr a imagem do arquivo que ela escolheu no retrato, e tirar a imagem (D7). */
+  onChoosePortrait(file: File): void
   onRemovePortrait(): void
 }
 
@@ -46,6 +47,7 @@ export function CharacterPage(props: Props) {
     props
   const { onChoosePortrait, onRemovePortrait } = props
   const nameRef = useRef<HTMLInputElement>(null)
+  const portraitFile = useRef<HTMLInputElement>(null)
   const [picking, setPicking] = useState(false)
   const byId = new Map(characters.map((other) => [other.id, other]))
   // Uma relação com alguém que acabou de ir para a lixeira some na hora.
@@ -65,7 +67,7 @@ export function CharacterPage(props: Props) {
         <Avatar id={character.id} name={character.name} portrait={character.portrait} size="large" />
         {/* A imagem do retrato (D7): centralizada no círculo, guardada dentro do livro. */}
         <div className={styles.portraitActions}>
-          <button type="button" className={styles.portraitButton} onClick={onChoosePortrait}>
+          <button type="button" className={styles.portraitButton} onClick={() => portraitFile.current?.click()}>
             {character.portrait ? 'Trocar a imagem' : 'Escolher imagem…'}
           </button>
           {character.portrait && (
@@ -73,6 +75,18 @@ export function CharacterPage(props: Props) {
               Tirar a imagem
             </button>
           )}
+          <input
+            ref={portraitFile}
+            type="file"
+            accept={IMAGE_ACCEPT}
+            hidden
+            aria-label="Arquivo da imagem do retrato"
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              event.target.value = '' // escolher o mesmo arquivo de novo também conta
+              if (file) onChoosePortrait(file)
+            }}
+          />
         </div>
       </div>
 

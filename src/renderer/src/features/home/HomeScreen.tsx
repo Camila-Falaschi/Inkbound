@@ -18,10 +18,10 @@ import {
   QuestFrame,
   RedSeal,
   Sky,
-  SmallFlourish,
-  WeekStars
+  SmallFlourish
 } from './HomeArt'
 import { homeDate } from './home'
+import { WeekConstellation } from './WeekConstellation'
 import styles from './HomeScreen.module.css'
 
 // O Início (V6, design: Home.dc.html), a tela que abre o app: o céu com a semana em
@@ -80,7 +80,7 @@ export function HomeScreen() {
             às suas histórias
           </h1>
           <Flourish />
-          {data && <WeekStars week={data.week} />}
+          {data && <WeekConstellation week={data.week} />}
           {home?.status === 'failed' && (
             <p className={styles.failure} role="alert">
               Não foi possível montar o Início. {home.message}

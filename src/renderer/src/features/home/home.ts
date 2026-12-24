@@ -24,16 +24,33 @@ export function starLabel(date: string, isToday: boolean): string {
   return isToday ? 'hoje' : WEEKDAYS_SHORT[dayOf(date).getDay()]!
 }
 
+/** Os dias de uma semana: "10 a 16 de dezembro", "28 de novembro a 4 de dezembro". */
+export function weekRange(week: readonly WritingDay[], now = new Date()): string {
+  const first = dayOf(week[0]!.date)
+  const last = dayOf(week.at(-1)!.date)
+  const month = (date: Date) => new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date)
+  const start = first.getMonth() === last.getMonth() ? `${first.getDate()}` : `${first.getDate()} de ${month(first)}`
+  // O ano só aparece quando não é o de agora.
+  const year = last.getFullYear() === now.getFullYear() ? '' : ` de ${last.getFullYear()}`
+  return `${start} a ${last.getDate()} de ${month(last)}${year}`
+}
+
+/** O título em cima da constelação. past: uma semana de antes. */
+export function weekTitle(week: readonly WritingDay[], past: boolean, now = new Date()): string {
+  return past ? `${weekRange(week, now).toUpperCase()}, EM ESTRELAS` : 'ESTA SEMANA, EM ESTRELAS'
+}
+
 /**
  * O que o leitor de tela lê no lugar da constelação: "Últimos 7 dias: você escreveu
- * no domingo, na segunda e hoje." (a semana vem do mais antigo a hoje).
+ * no domingo, na segunda e hoje." (a semana vem do mais antigo ao mais novo).
  */
-export function weekSummary(week: readonly WritingDay[]): string {
+export function weekSummary(week: readonly WritingDay[], past = false, now = new Date()): string {
   const written = week
-    .map((day, index) => (day.wrote ? (index === week.length - 1 ? 'hoje' : withArticle(day.date)) : null))
+    .map((day, index) => (day.wrote ? (!past && index === week.length - 1 ? 'hoje' : withArticle(day.date)) : null))
     .filter((name): name is string => name !== null)
-  if (written.length === 0) return 'Últimos 7 dias: nenhum dia escrito ainda.'
-  return `Últimos 7 dias: você escreveu ${new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(written)}.`
+  const when = past ? `De ${weekRange(week, now)}` : 'Últimos 7 dias'
+  if (written.length === 0) return `${when}: nenhum dia escrito${past ? '' : ' ainda'}.`
+  return `${when}: você escreveu ${new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(written)}.`
 }
 
 // "no domingo", "na segunda" (sábado e domingo são masculinos).

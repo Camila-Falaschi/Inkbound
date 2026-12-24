@@ -52,7 +52,7 @@ import type {
   TrashFragmentResult,
   TrashSeedResult
 } from '../shared/library-data'
-import type { HomeResult } from '../shared/home'
+import type { HomeResult, PastWeekResult } from '../shared/home'
 import type {
   BookOverviewResult,
   CreateBookResult,
@@ -176,12 +176,12 @@ import {
   writingWeek
 } from './services/library-data-service'
 import { chooseFragmentOfTheDay, chooseOfTheDay, localDateKey } from './services/fragment-of-the-day'
-import { findContinueWriting } from './services/home-service'
+import { findContinueWriting, pastWritingWeek } from './services/home-service'
 import { moveBookToTrash, restoreBookFromTrash } from './services/trash-service'
 import { cleanAuthorName, saveSettings, type Settings } from './settings'
 import { StorageError } from './storage/errors'
 import { currentTheme, setTheme, toggleTheme } from './theme'
-import { PORTRAIT_EXTENSIONS, readPortrait } from './portrait-image'
+import { preparePortrait } from './portrait-image'
 import { prepareIllustration } from './illustration-image'
 import { prepareCoverImage } from './cover-image'
 import { removeBookCoverImage, restoreBookCoverImage, setBookCoverImage } from './services/cover-image-service'
@@ -330,6 +330,11 @@ export function registerIpcHandlers(context: IpcContext): void {
       quest: questOfTheDay(context),
       backupReminder: findBackupReminder(context.libraryDir, context.settings) // nunca dá erro
     }))
+  )
+
+  // As setas da constelação: as semanas de antes, contadas pelo histórico dos textos.
+  ipcMain.handle('home:past-week', (_event, weeksAgo: unknown): PastWeekResult =>
+    failSafe('ver a semana', () => ({ status: 'ok', ...pastWritingWeek(context.libraryDir, weeksAgo) }))
   )
 
   // "Agora não" no lembrete de backup: guarda o dia de hoje, e o lembrete volta amanhã.
@@ -780,27 +785,15 @@ export function registerIpcHandlers(context: IpcContext): void {
     failSafe('ligar os personagens', () => ({ status: 'ok', ...relateBookCharacters(libraryDir, folderName, input) }))
   )
 
-  // O retrato (D7): escolher a imagem (a janela do Windows; ela é reduzida e vai para
+  // O retrato (D7): pôr a imagem que ela escolheu na tela (ela é reduzida e vai para
   // dentro do livro), tirar, ou devolver a que estava (o Desfazer de tirar).
-  ipcMain.handle('characters:choose-portrait', async (event, folderName: unknown, id: unknown): Promise<PortraitResult> => {
-    try {
-      const window = BrowserWindow.fromWebContents(event.sender)
-      const options: OpenDialogOptions = {
-        title: 'Escolha a imagem do retrato',
-        properties: ['openFile'],
-        filters: [{ name: 'Imagens', extensions: PORTRAIT_EXTENSIONS }]
-      }
-      const choice = window ? await dialog.showOpenDialog(window, options) : await dialog.showOpenDialog(options)
-      const chosen = choice.filePaths[0]
-      if (choice.canceled || !chosen) return { status: 'cancelled' }
-      const image = readPortrait(chosen)
+  ipcMain.handle('characters:choose-portrait', (_event, folderName: unknown, id: unknown, dataUrl: unknown): PortraitResult =>
+    failSafe('pôr a imagem do retrato', () => {
+      const image = preparePortrait(dataUrl)
       if (!image) return { status: 'failed', message: 'Não foi possível ler essa imagem.' }
       return { status: 'saved', character: setBookPortrait(libraryDir, folderName, id, image) }
-    } catch (error) {
-      console.error('[inkbound] erro ao pôr a imagem do retrato:', error)
-      return { status: 'failed', message: describeError(error) }
-    }
-  })
+    })
+  )
 
   ipcMain.handle('characters:set-portrait', (_event, folderName: unknown, id: unknown, dataUrl: unknown): PortraitResult =>
     failSafe('trocar a imagem do retrato', () => ({

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { backupReminderText, backupUnavailableText, homeDate, starLabel, starPath, weekSummary } from './home'
+import {
+  backupReminderText,
+  backupUnavailableText,
+  homeDate,
+  starLabel,
+  starPath,
+  weekRange,
+  weekSummary,
+  weekTitle
+} from './home'
 
 // 2 a 8 de dezembro de 2026: quarta a terça.
 const week = ['2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08']
@@ -26,6 +35,25 @@ describe('Início', () => {
     expect(weekSummary(wrote([]))).toBe('Últimos 7 dias: nenhum dia escrito ainda.')
     expect(weekSummary(wrote([3, 4, 6]))).toBe('Últimos 7 dias: você escreveu no sábado, no domingo e hoje.')
     expect(weekSummary(wrote([0]))).toBe('Últimos 7 dias: você escreveu na quarta.')
+  })
+
+  it('uma semana de antes diz de que dias é, e o último dia não é "hoje"', () => {
+    const now = new Date(2026, 11, 24)
+    const days = (first: Date, wrote: number[]) =>
+      Array.from({ length: 7 }, (_, index) => {
+        const day = new Date(first.getFullYear(), first.getMonth(), first.getDate() + index)
+        const pad = (value: number) => String(value).padStart(2, '0')
+        return { date: `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`, wrote: wrote.includes(index) }
+      })
+    const december = days(new Date(2026, 11, 2), [6])
+    expect(weekRange(december, now)).toBe('2 a 8 de dezembro')
+    expect(weekSummary(december, true, now)).toBe('De 2 a 8 de dezembro: você escreveu na terça.')
+    expect(weekTitle(december, true, now)).toBe('2 A 8 DE DEZEMBRO, EM ESTRELAS')
+    expect(weekTitle(december, false, now)).toBe('ESTA SEMANA, EM ESTRELAS')
+    expect(weekRange(days(new Date(2026, 10, 28), []), now)).toBe('28 de novembro a 4 de dezembro')
+    expect(weekRange(days(new Date(2025, 11, 28), []), now)).toBe('28 de dezembro a 3 de janeiro')
+    expect(weekRange(days(new Date(2025, 11, 28), []), new Date(2027, 0, 5))).toBe('28 de dezembro a 3 de janeiro de 2026')
+    expect(weekSummary(days(new Date(2026, 11, 2), []), true, now)).toBe('De 2 a 8 de dezembro: nenhum dia escrito.')
   })
 
   it('o lembrete de backup: há quantos dias, ou nenhum backup ainda', () => {
