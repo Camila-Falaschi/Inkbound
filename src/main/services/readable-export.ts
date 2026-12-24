@@ -5,6 +5,7 @@ import type { Book, Language } from '../../shared/book'
 import {
   fragmentLine,
   FRAGMENT_KIND_LABELS,
+  inspirationList,
   questLongDate,
   SEED_SIZE_LABELS,
   seedName
@@ -36,6 +37,7 @@ import { exportBookPdfs, type PdfFonts } from './pdf-export'
 //       O Último Dragão (EN).txt
 //       O Último Dragão (PT).pdf
 //       O Último Dragão (EN).pdf
+//       Sinopse (PT).txt (só nos idiomas em que ela escreveu uma)
 //       Notas, personagens e linha do tempo.txt
 //       Ilustrações\Mapa de Arken.jpg
 //       Capa.jpg e Contracapa.jpg (só as que ela subiu)
@@ -141,6 +143,14 @@ export function exportBookText(db: DatabaseSync, book: BookWithAuthor): { langua
   return exportBookMarkdown(db, book).map(({ language, markdown }) => ({ language, text: markdownToText(markdown) }))
 }
 
+/** A sinopse de cada idioma do livro que tem uma (ajuste 26). Fica fora do PDF, a pedido dela. */
+export function exportSynopsisText(book: Book): { language: Language; text: string }[] {
+  return book.languages.flatMap((language) => {
+    const text = book.synopsis[language]
+    return text ? [{ language, text: `${book.title} — Sinopse\n\n${text}\n` }] : []
+  })
+}
+
 /**
  * Personagens, linha do tempo, lugares, notas e Brainstorm do livro num texto só, cada
  * parte com o seu título ("O Último Dragão — Personagens"); null se o livro não tem nada disso.
@@ -216,6 +226,9 @@ export async function writeReadableBook(
   for (const { language, text } of exportBookText(db, book)) {
     writeText(`${folderName} (${LANGUAGE_CODES[language]}).txt`, text)
   }
+  for (const { language, text } of exportSynopsisText(book)) {
+    writeText(`Sinopse (${LANGUAGE_CODES[language]}).txt`, text)
+  }
   const notes = exportBookNotesText(db, book)
   if (notes) writeText(NOTES_FILE_NAME, notes)
 
@@ -262,7 +275,9 @@ export function exportLibraryText(db: DatabaseSync): string {
     // "Conto" (o tamanho)
     blocks.push({ text: seed.size ? SEED_SIZE_LABELS[seed.size] : 'Tamanho ainda não decidido' })
     if (seed.premise.trim()) blocks.push({ text: seed.premise.trim() })
-    if (seed.inspiration) blocks.push({ text: `Inspiração: ${seed.inspiration}` })
+    const inspirations = inspirationList(seed.inspiration)
+    if (inspirations.length === 1) blocks.push({ text: `Inspiração: ${inspirations[0]}` })
+    if (inspirations.length > 1) blocks.push({ text: ['Inspirações:', ...inspirations.map((line) => `- ${line}`)].join('\n') })
     if (seed.fragments.length > 0) {
       blocks.push({ text: ['Fragmentos anexados:', ...seed.fragments.map((f) => `- ${fragmentLine(f)}`)].join('\n') })
     }

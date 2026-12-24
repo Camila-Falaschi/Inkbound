@@ -15,7 +15,7 @@ import { addCharacter, saveCharacter } from './character-service'
 import { removeCoverImage, setCoverImage } from './cover-image-service'
 import { addIllustration, saveIllustration } from './illustration-service'
 import { addFragment, addSeed, openSeedStory, saveSeedStoryDetails, saveSeedStoryText } from './library-data-service'
-import { createBook, withBook } from './library-service'
+import { createBook, updateBookInfo, withBook } from './library-service'
 import { addChapter, addPart, addScene, getSceneText, getStructure, renameItem, saveSceneText } from './manuscript-service'
 import { addNote, saveNote } from './note-service'
 import { addPlace, savePlace } from './place-service'
@@ -436,6 +436,23 @@ describe('backup: a cópia legível ("Para ler")', () => {
     ])
   })
 
+  it('a sinopse vai num .txt por idioma escrito, e fica fora do PDF (ajuste 26)', async () => {
+    const folderName = bookWithText()
+    updateBookInfo(libraryDir, folderName, {
+      ...info,
+      synopsis: { 'pt-BR': 'Kael volta para casa.\n\nO dragão, não.', 'it-IT': 'Kael torna.' }
+    })
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
+    const bookDir = join(backupDir, report.folderName, 'Para ler', folderName)
+    const files = readdirSync(bookDir)
+    // Em inglês ela não escreveu; o italiano não é um idioma deste livro.
+    expect(files.filter((name) => name.startsWith('Sinopse'))).toEqual(['Sinopse (PT).txt'])
+    expect(readFileSync(join(bookDir, 'Sinopse (PT).txt'), 'utf8')).toBe(
+      '\uFEFFO Último Dragão — Sinopse\r\n\r\nKael volta para casa.\r\n\r\nO dragão, não.\r\n'
+    )
+    expect(readFileSync(join(bookDir, `${folderName} (PT).txt`), 'utf8')).not.toContain('Kael volta para casa.')
+  })
+
   it('as ilustrações vão como imagens, com o nome que aparece no texto', async () => {
     const folderName = created(createBook(libraryDir, info))
     const image = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3])
@@ -578,6 +595,19 @@ describe('backup: a cópia legível ("Para ler")', () => {
       'Citação',
       'A esperança é a coisa com penas. — Emily Dickinson'
     ])
+  })
+
+  it('uma quest com várias inspirações leva todas, uma por linha (ajuste 28)', async () => {
+    addSeed(libraryDir, {
+      title: '',
+      premise: 'Um faroleiro.',
+      inspiration: 'Full Bloom - https://youtu.be/x?si=1\nUma cena no ônibus',
+      size: null,
+      fragmentIds: []
+    })
+    const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
+    const content = readWindowsText(join(backupDir, report.folderName, 'Para ler', 'Stories Board e Commonplace.txt'))
+    expect(content).toContain('Inspirações:\n- Full Bloom - https://youtu.be/x?si=1\n- Uma cena no ônibus')
   })
 
   it('quadro e Commonplace vazios também ganham o .txt, dizendo que estão vazios', async () => {

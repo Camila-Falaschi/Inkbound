@@ -4,6 +4,7 @@ import { Button } from '../../components/Button'
 import { PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
 import { isSaveKey } from '../../lib/keyboard'
+import { GrammarFieldBar, GrammarFieldBox, useFieldGrammar } from '../grammar/useFieldGrammar'
 import { EMPTY_DRAFT, ExtraField, KindPicker, PLACEHOLDERS } from './FragmentFields'
 import styles from './FragmentCapture.module.css'
 
@@ -11,6 +12,7 @@ import styles from './FragmentCapture.module.css'
 // O design só mostra o campo. Ao clicar nele, aparece embaixo a escolha do tipo
 // (Frase vem marcada), na citação e na palavra o campo extra (Fonte, Significado)
 // e os humores. Enter guarda; Shift+Enter quebra a linha (um diálogo pode ter duas falas).
+// O texto tem o corretor (ajuste 25), menos na Palavra: ela guarda justamente as raras.
 
 export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void }) {
   const showToast = useToast()
@@ -18,6 +20,7 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
   const [saving, setSaving] = useState(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const empty = draft.text.trim() === ''
+  const grammar = useFieldGrammar({ field: textRef, text: draft.text, enabled: draft.kind !== 'word' })
 
   function update(changes: Partial<FragmentInput>) {
     setDraft((previous) => ({ ...previous, ...changes }))
@@ -59,16 +62,18 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
         <span className={styles.plus}>
           <PlusIcon />
         </span>
-        <textarea
-          ref={textRef}
-          rows={1}
-          className={styles.text}
-          value={draft.text}
-          placeholder={PLACEHOLDERS[draft.kind]}
-          aria-label="Novo fragmento"
-          onChange={(event) => update({ text: event.target.value })}
-          onKeyDown={saveOnEnter}
-        />
+        <GrammarFieldBox grammar={grammar} className={styles.textBox}>
+          <textarea
+            ref={textRef}
+            rows={1}
+            className={styles.text}
+            value={draft.text}
+            placeholder={PLACEHOLDERS[draft.kind]}
+            aria-label="Novo fragmento"
+            onChange={(event) => update({ text: event.target.value })}
+            onKeyDown={saveOnEnter}
+          />
+        </GrammarFieldBox>
       </div>
 
       <div className={styles.options}>
@@ -77,6 +82,7 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
           <ExtraField draft={draft} onChange={update} onKeyDown={saveOnEnter} />
         </div>
         <div className={styles.row}>
+          <GrammarFieldBar grammar={grammar} />
           <span className={styles.hint}>Enter guarda · Shift+Enter quebra a linha</span>
           <Button onClick={() => void save()} disabled={saving || empty}>
             {saving ? 'Guardando…' : 'Guardar'}

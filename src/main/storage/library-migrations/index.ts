@@ -8,10 +8,11 @@ import seedStory from './005_seed_story.sql?raw'
 import seedNumber from './006_seed_number.sql?raw'
 import writingDay from './007_writing_day.sql?raw'
 import seedInspiration from './008_seed_inspiration.sql?raw'
+import grammarExceptions from './009_grammar_exceptions.sql?raw'
 
 // Migrações do banco da biblioteca (Stories Board e Commonplace), em ordem.
 // São separadas das do livro: cada arquivo tem a própria versão.
-// Para mudar o banco: criar 009_....sql e acrescentar uma linha aqui.
+// Para mudar o banco: criar 010_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.
 export const LIBRARY_MIGRATIONS: readonly Migration[] = [
   { version: 1, name: '001_library', sql: library },
@@ -21,5 +22,6 @@ export const LIBRARY_MIGRATIONS: readonly Migration[] = [
   { version: 5, name: '005_seed_story', sql: seedStory },
   { version: 6, name: '006_seed_number', sql: seedNumber },
   { version: 7, name: '007_writing_day', sql: writingDay },
-  { version: 8, name: '008_seed_inspiration', sql: seedInspiration }
+  { version: 8, name: '008_seed_inspiration', sql: seedInspiration },
+  { version: 9, name: '009_grammar_exceptions', sql: grammarExceptions }
 ]

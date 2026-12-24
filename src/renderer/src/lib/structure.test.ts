@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ItemKind, StructureNode, TrashSummary } from '../../../shared/manuscript'
 import {
+  bookChapters,
   defaultLabel,
   findPath,
   firstSceneId,
@@ -162,5 +163,12 @@ describe('trashMessage', () => {
 
   it('texto num idioma que saiu do livro também aparece, com o nome do idioma', () => {
     expect(trashMessage(node('s', 'scene', 1), summary(0, 1, [en(7)]), ['pt-BR'])).toBe('Ela tem 7 palavras em inglês.')
+  })
+})
+
+describe('bookChapters', () => {
+  it('os capítulos na ordem de leitura, dentro e fora das partes, sem as cenas', () => {
+    expect(bookChapters(book).map((item) => item.id)).toEqual(['c1', 'c2', 'c3'])
+    expect(bookChapters([])).toEqual([])
   })
 })

@@ -1,13 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
-import type { Language } from '../../shared/book'
+import { LANGUAGES, type Language } from '../../shared/book'
 import {
   GRAMMAR_CONTEXT,
   GRAMMAR_EXCEPTION_KINDS,
   type BookGrammarWords,
   type GrammarException,
-  type GrammarExceptionInput
+  type GrammarExceptionInput,
+  type GrammarScope
 } from '../../shared/grammar'
+import { withLibrary } from './library-data-service'
 import { withBook } from './library-service'
 import { StructureError } from './manuscript-service'
 import { asRecordId } from './text-input'
@@ -16,6 +18,10 @@ import { asRecordId } from './text-input'
 // shared/grammar.ts). As poucas consultas ficam aqui mesmo (não precisam de um repo).
 // A tela filtra os erros com isto: tirar ou pôr algo muda os sublinhados na hora, sem
 // revisar de novo.
+//
+// O Stories Board e o Commonplace (ajuste 25) têm uma lista só deles, no banco da
+// biblioteca (migração 009 de lá, a mesma tabela): o escopo null. Não há nomes de
+// personagens nem lugares ali, e vale qualquer idioma do app.
 
 /** O maior trecho, palavra ou id de regra aceito (um erro de verdade é bem menor). */
 const MAX_VALUE = 200
@@ -26,11 +32,15 @@ const COLUMNS = `id, kind, language, value, rule_id AS ruleId, before, after, la
 
 // --- Regras, com o livro já aberto -----------------------------------------------------
 
-/** Tudo o que não é erro, na ordem em que foi guardado, e os nomes do livro. */
-export function grammarWords(db: DatabaseSync): BookGrammarWords {
-  const exceptions = db
+/** As exceções guardadas (num livro ou na biblioteca), na ordem em que entraram. */
+export function listGrammarExceptions(db: DatabaseSync): GrammarException[] {
+  return db
     .prepare(`SELECT ${COLUMNS} FROM grammar_exception ORDER BY created_at, rowid`)
     .all() as unknown as GrammarException[]
+}
+
+/** Tudo o que não é erro no livro: as exceções e os nomes dele. */
+export function grammarWords(db: DatabaseSync): BookGrammarWords {
   const names = db
     .prepare(
       `SELECT name FROM character WHERE deleted_at IS NULL AND trim(name) <> ''
@@ -38,7 +48,7 @@ export function grammarWords(db: DatabaseSync): BookGrammarWords {
        UNION SELECT name FROM place WHERE deleted_at IS NULL AND trim(name) <> ''`
     )
     .all() as unknown as { name: string }[]
-  return { exceptions, names: names.map((row) => row.name.trim()) }
+  return { exceptions: listGrammarExceptions(db), names: names.map((row) => row.name.trim()) }
 }
 
 /** Guarda uma exceção. Se a mesma já existe, devolve a que já estava. */
@@ -63,21 +73,30 @@ export function removeGrammarException(db: DatabaseSync, id: string): void {
   db.prepare('DELETE FROM grammar_exception WHERE id = ?').run(id)
 }
 
-// --- No livro (abre, faz, fecha) -------------------------------------------------------
+// --- No livro ou na biblioteca (abre, faz, fecha) ---------------------------------------
+//
+// "scope" vem da tela: a pasta do livro, ou null = o Stories Board e o Commonplace.
+// Qualquer outra coisa (undefined, número...) vai para o withBook, que recusa.
 
-export function bookGrammarWords(libraryDir: string, folderName: unknown): BookGrammarWords {
-  return withBook(libraryDir, folderName, (db) => grammarWords(db))
+const isLibrary = (scope: unknown): scope is Extract<GrammarScope, null> => scope === null
+
+export function scopeGrammarWords(libraryDir: string, scope: unknown): BookGrammarWords {
+  if (isLibrary(scope)) return withLibrary(libraryDir, (db) => ({ exceptions: listGrammarExceptions(db), names: [] }))
+  return withBook(libraryDir, scope, (db) => grammarWords(db))
 }
 
-export function addBookGrammarException(libraryDir: string, folderName: unknown, input: unknown): GrammarException {
-  return withBook(libraryDir, folderName, (db, book) =>
-    addGrammarException(db, asGrammarExceptionInput(input, book.languages))
-  )
+export function addScopeGrammarException(libraryDir: string, scope: unknown, input: unknown): GrammarException {
+  if (isLibrary(scope)) {
+    const exception = asGrammarExceptionInput(input, [...LANGUAGES])
+    return withLibrary(libraryDir, (db) => addGrammarException(db, exception))
+  }
+  return withBook(libraryDir, scope, (db, book) => addGrammarException(db, asGrammarExceptionInput(input, book.languages)))
 }
 
-export function removeBookGrammarException(libraryDir: string, folderName: unknown, id: unknown): void {
+export function removeScopeGrammarException(libraryDir: string, scope: unknown, id: unknown): void {
   const exceptionId = asRecordId(id, 'exceção')
-  withBook(libraryDir, folderName, (db) => removeGrammarException(db, exceptionId))
+  if (isLibrary(scope)) withLibrary(libraryDir, (db) => removeGrammarException(db, exceptionId))
+  else withBook(libraryDir, scope, (db) => removeGrammarException(db, exceptionId))
 }
 
 // --- Conferências -------------------------------------------------------------------

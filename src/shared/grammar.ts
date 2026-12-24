@@ -91,6 +91,12 @@ export interface GrammarException extends GrammarExceptionInput {
   createdAt: string
 }
 
+/**
+ * De quem é a lista do que não é erro: a pasta de um livro, ou null = a do Stories Board e
+ * do Commonplace (ajuste 25), que não são de nenhum livro e não têm nomes.
+ */
+export type GrammarScope = string | null
+
 /** O que o livro diz que não é erro: as exceções guardadas e os nomes. */
 export interface BookGrammarWords {
   exceptions: GrammarException[]

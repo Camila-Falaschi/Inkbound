@@ -95,8 +95,13 @@
   gap: 6px;
 }
 
-.inspiration p {
+.inspiration ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin: 0;
+  padding: 0;
+  list-style: none;
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 15.5px;

@@ -158,6 +158,7 @@ describe('createBook', () => {
       book: {
         ...info,
         cover: DEFAULT_COVER_DESIGN,
+        synopsis: {},
         shelf: 'writing',
         createdAt: '2026-10-03T12:00:00.000Z',
         updatedAt: '2026-10-03T12:00:00.000Z'
@@ -317,6 +318,7 @@ describe('updateBookInfo', () => {
         languages: ['pt-BR'],
         coverColor: 'ochre',
         cover: DEFAULT_COVER_DESIGN,
+        synopsis: {},
         shelf: 'writing',
         createdAt: '2026-10-01T10:00:00.000Z',
         updatedAt: '2026-10-03T15:00:00.000Z'
@@ -331,6 +333,32 @@ describe('updateBookInfo', () => {
 
     const again = updateBookInfo(libraryDir, 'O Último Dragão', { ...info, title: 'Outro título' })
     expect(again.status === 'saved' && again.book.cover).toEqual(cover)
+  })
+
+  it('salva a sinopse em cada idioma; sem ela no pedido, a que o livro tem fica (ajuste 26)', () => {
+    const saved = updateBookInfo(libraryDir, 'O Último Dragão', {
+      ...info,
+      synopsis: { 'pt-BR': '  Kael volta.\r\n\r\nO dragão, não.  ', 'en-US': 'Kael returns.', 'fr-FR': 'x', 'it-IT': 3 }
+    })
+    const both = { 'pt-BR': 'Kael volta.\n\nO dragão, não.', 'en-US': 'Kael returns.' }
+    expect(saved.status === 'saved' && saved.book.synopsis).toEqual(both)
+
+    // Outro pedido sem a sinopse (ou só com um idioma) não apaga o que já estava.
+    const other = updateBookInfo(libraryDir, 'O Último Dragão', { ...info, title: 'Outro título' })
+    expect(other.status === 'saved' && other.book.synopsis).toEqual(both)
+    const one = updateBookInfo(libraryDir, 'O Último Dragão', { ...info, synopsis: { 'en-US': 'He returns.' } })
+    expect(one.status === 'saved' && one.book.synopsis).toEqual({ ...both, 'en-US': 'He returns.' })
+
+    // Texto vazio tira a daquele idioma.
+    const cleared = updateBookInfo(libraryDir, 'O Último Dragão', { ...info, synopsis: { 'en-US': '   ' } })
+    expect(cleared.status === 'saved' && cleared.book.synopsis).toEqual({ 'pt-BR': both['pt-BR'] })
+  })
+
+  it('tirar um idioma do livro não apaga a sinopse dele: ela volta com o idioma', () => {
+    updateBookInfo(libraryDir, 'O Último Dragão', { ...info, synopsis: { 'en-US': 'Kael returns.' } })
+    updateBookInfo(libraryDir, 'O Último Dragão', { ...info, languages: ['pt-BR'] })
+    const back = updateBookInfo(libraryDir, 'O Último Dragão', { ...info, languages: ['pt-BR', 'en-US'] })
+    expect(back.status === 'saved' && back.book.synopsis).toEqual({ 'en-US': 'Kael returns.' })
   })
 
   it('o autor antigo, guardado no arquivo, não é apagado ao editar (o nome agora fica nas Configurações)', () => {

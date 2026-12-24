@@ -5,15 +5,17 @@ import {
   COVER_FRAMES,
   COVER_TOPS,
   DEFAULT_COVER_DESIGN,
+  LANGUAGES,
   type Book,
   type BookInfo,
   type CoverColor,
   type CoverDesign,
   type Language,
-  type Shelf
+  type Shelf,
+  type Synopsis
 } from '../../shared/book'
 
-// Leitura e escrita da tabela "book". Só SQL e conversão de formato:
+// Leitura e escrita da tabela "book" (e da sinopse, em "book_synopsis"). Só SQL e conversão de formato:
 // as regras (validação, onde criar a pasta etc.) ficam nos services.
 
 // Como a linha chega do SQLite: nomes em snake_case e idiomas como texto JSON.
@@ -50,8 +52,9 @@ export function insertBook(db: DatabaseSync, info: BookInfo, now: Date): Book {
     ...coverParams(cover),
     now: timestamp
   })
+  if (info.synopsis) saveSynopsis(db, info.synopsis, now)
   // A estante não vai no INSERT: a coluna já começa em 'writing' (Em andamento).
-  return { ...info, cover, shelf: 'writing', createdAt: timestamp, updatedAt: timestamp }
+  return { ...info, cover, synopsis: getSynopsis(db), shelf: 'writing', createdAt: timestamp, updatedAt: timestamp }
 }
 
 /** Marca o livro como editado agora (ex.: ao gravar um texto), para a estante mostrar "Editado agora". */
@@ -70,7 +73,7 @@ export function setBookShelf(db: DatabaseSync, shelf: Shelf): void {
 /**
  * Troca as informações do livro. A data de criação fica; a de edição vira "now".
  * O autor antigo, se houver, fica como está no arquivo (não é mais editado nem lido).
- * Sem "cover", os enfeites ficam como estão.
+ * Sem "cover", os enfeites ficam como estão; o mesmo para a sinopse.
  */
 export function updateBook(db: DatabaseSync, info: BookInfo, now: Date): void {
   db.prepare(
@@ -93,6 +96,28 @@ export function updateBook(db: DatabaseSync, info: BookInfo, now: Date): void {
        WHERE id = 1`
     ).run(coverParams(info.cover))
   }
+  if (info.synopsis) saveSynopsis(db, info.synopsis, now)
+}
+
+/** Grava a sinopse dos idiomas dados (texto vazio: tira a linha). Os outros idiomas ficam. */
+function saveSynopsis(db: DatabaseSync, synopsis: Synopsis, now: Date): void {
+  for (const language of LANGUAGES) {
+    const text = synopsis[language]
+    if (text === undefined) continue
+    if (text === '') {
+      db.prepare('DELETE FROM book_synopsis WHERE language = ?').run(language)
+      continue
+    }
+    db.prepare(
+      `INSERT INTO book_synopsis (language, text, updated_at) VALUES (:language, :text, :now)
+       ON CONFLICT (language) DO UPDATE SET text = :text, updated_at = :now WHERE text <> :text`
+    ).run({ language, text, now: now.toISOString() })
+  }
+}
+
+function getSynopsis(db: DatabaseSync): Synopsis {
+  const rows = db.prepare('SELECT language, text FROM book_synopsis').all() as { language: Language; text: string }[]
+  return Object.fromEntries(rows.map((row) => [row.language, row.text]))
 }
 
 function coverParams(cover: CoverDesign): Record<string, string> {
@@ -136,6 +161,7 @@ export function getBook(db: DatabaseSync): Book | null {
     languages: JSON.parse(row.languages) as Language[],
     coverColor: row.cover_color as CoverColor,
     cover: coverFromRow(row),
+    synopsis: getSynopsis(db),
     shelf: row.shelf as Shelf,
     createdAt: row.created_at,
     updatedAt: row.updated_at

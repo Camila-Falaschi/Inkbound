@@ -81,7 +81,15 @@ export interface BookInfo {
   coverColor: CoverColor
   /** Os enfeites da capa. Ao criar sem eles, o livro fica com DEFAULT_COVER_DESIGN. */
   cover?: CoverDesign
+  /**
+   * A sinopse (ajuste 26), em cada idioma. Sem ela aqui, ou sem um dos idiomas, a que o
+   * livro já tem fica como está; um texto vazio tira a daquele idioma.
+   */
+  synopsis?: Synopsis
 }
+
+/** A sinopse em cada idioma, em texto simples. O idioma que falta não tem sinopse. */
+export type Synopsis = Partial<Record<Language, string>>
 
 /**
  * As estantes de Meus livros (V4): Em andamento, Concluídos e Arquivados.
@@ -94,6 +102,8 @@ export type Shelf = (typeof SHELVES)[number]
 export interface Book extends BookInfo {
   /** Um livro salvo sempre tem os enfeites (os antigos ganharam os da migração 021). */
   cover: CoverDesign
+  /** As sinopses escritas (também a de um idioma que saiu do livro: ela volta com ele). */
+  synopsis: Synopsis
   /** Muda pelo menu do livro na estante, não pelo formulário. */
   shelf: Shelf
   createdAt: string

@@ -138,6 +138,7 @@ export function EditBookScreen() {
         onSubmit={save}
         onCancel={cancel}
         initialImages={coverImages}
+        synopsisOf={folderName}
         extraAction={
           <button type="button" className={styles.trashButton} onClick={() => setConfirmingTrash(true)}>
             Excluir livro

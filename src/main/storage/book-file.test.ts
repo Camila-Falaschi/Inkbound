@@ -60,6 +60,7 @@ describe('createBookFile', () => {
     expect(getBook(db)).toEqual({
       ...info,
       cover: DEFAULT_COVER_DESIGN, // sem enfeites escolhidos, a combinação preferida dela
+      synopsis: {},
       shelf: 'writing', // todo livro começa em Em andamento
       createdAt: '2026-10-03T12:00:00.000Z',
       updatedAt: '2026-10-03T12:00:00.000Z'
@@ -166,6 +167,16 @@ describe('openBookFile', () => {
     expect(book?.coverColor).toBe('night')
     expect(book?.cover).toEqual({ art: 'constellation', frame: 'single', top: 'laurel', bottom: 'star' })
     expect(book?.cover).toEqual(DEFAULT_COVER_DESIGN)
+  })
+
+  it('livro de antes da sinopse (versão 22) abre sem nenhuma, com o resto como estava', () => {
+    const old = openDatabase(file)
+    migrate(old, MIGRATIONS.slice(0, 22))
+    insertOldBook(old, info, createdAt)
+    old.close()
+
+    const db = keep(openBookFile(file))
+    expect(getBook(db)).toMatchObject({ title: info.title, languages: info.languages, synopsis: {} })
   })
 
   it('um enfeite desconhecido no arquivo vira o da combinação padrão, sem quebrar a capa', () => {

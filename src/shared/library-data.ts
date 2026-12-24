@@ -101,7 +101,7 @@ export interface Seed {
   title: string
   /** A ideia, em uma ou duas linhas. */
   premise: string
-  /** Opcional: o que deu a ideia (a música que tocava, uma cena). Vazio = não anotada. */
+  /** Opcional: o que deu a ideia (a música que tocava, uma cena), uma por linha. Vazio = não anotada. */
   inspiration: string
   /** null = ainda não sei. */
   size: SeedSize | null

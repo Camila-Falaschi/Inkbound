@@ -13,6 +13,7 @@ import {
   type SeedStory,
   type WritingDay
 } from '../../shared/library-data'
+import { inspirationList } from '../../shared/labels'
 import { docWordCount, isRichTextDoc, type RichTextDoc } from '../../shared/rich-text'
 import {
   activeFragmentIds,
@@ -285,7 +286,7 @@ function asSeedInput(input: unknown): SeedInput {
   return {
     title: asTrimmedString(raw['title']),
     premise,
-    inspiration: asTrimmedString(raw['inspiration']),
+    inspiration: inspirationList(asTrimmedString(raw['inspiration'])).join('\n'),
     size,
     fragmentIds
   }
@@ -463,8 +464,8 @@ export function writingWeek(libraryDir: string, now = new Date()): WritingDay[] 
   return days.map((date) => ({ date, wrote: written.has(date) }))
 }
 
-// Abre o banco da biblioteca, faz o trabalho e fecha, mesmo se der erro.
-function withLibrary<T>(libraryDir: string, work: (db: DatabaseSync) => T): T {
+/** Abre o banco da biblioteca, faz o trabalho e fecha, mesmo se der erro. */
+export function withLibrary<T>(libraryDir: string, work: (db: DatabaseSync) => T): T {
   const db = openLibraryFile(libraryDir)
   try {
     return work(db)

@@ -3,7 +3,9 @@ import { SEED_SIZES, type SeedFragment, type SeedInput, type SeedSize } from '..
 import { Button } from '../../components/Button'
 import { CloseIcon } from '../../components/icons'
 import { isSaveKey } from '../../lib/keyboard'
+import { GrammarFieldBar, GrammarFieldBox, useFieldGrammar } from '../grammar/useFieldGrammar'
 import { FragmentPicker } from './FragmentPicker'
+import { InspirationFields } from './InspirationFields'
 import { SIZE_LABELS } from './labels'
 import { SEALS } from './notice'
 import styles from './SeedForm.module.css'
@@ -12,11 +14,12 @@ import styles from './SeedForm.module.css'
 // pregar uma quest nova, e na tela da quest, para editar (desde o ajuste 3)
 // (design: StorySeeds.dc.html, "Pin a new quest"). Campos: a ideia (obrigatória, do
 // tamanho que for: sem limite nem contador desde 2026-12-12), o título (opcional), a
-// inspiração (opcional, desde 2026-12-17: o que deu a ideia, como a música que tocava), o
-// tamanho pela cor do selo (ou "Ainda não sei") e os fragmentos anexados (com × para
+// inspiração (opcional, desde 2026-12-17: o que deu a ideia, como a música que tocava;
+// quantas ela quiser desde o ajuste 28, ver InspirationFields), o tamanho pela cor do selo (ou "Ainda não sei") e os fragmentos anexados (com × para
 // desanexar e a busca para anexar). O pull e os humores saíram no ajuste 4 (2026-12-14).
 // Enter salva (Shift+Enter quebra a linha da ideia); Esc, × ou Cancelar descarta.
 // Clicar fora não fecha: nada se perde sem querer (como nos fragmentos).
+// A ideia tem o corretor (ajuste 25), com a barra dele embaixo do campo.
 
 /** Seed nova: sem tamanho ("ainda não sei"), sem inspiração e sem fragmentos. */
 export const EMPTY_SEED: SeedInput = { title: '', premise: '', inspiration: '', size: null, fragmentIds: [] }
@@ -43,6 +46,7 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
   const premiseRef = useRef<HTMLTextAreaElement>(null)
   const ids = useId()
   const empty = draft.premise.trim() === ''
+  const grammar = useFieldGrammar({ field: premiseRef, text: draft.premise })
 
   // Ao abrir, o cursor vai para o fim da ideia (e o navegador rola até o formulário).
   useEffect(() => {
@@ -99,7 +103,7 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
         <label htmlFor={`${ids}-premise`} className={styles.label}>
           A ideia
         </label>
-        <div className={styles.ideaBox}>
+        <GrammarFieldBox grammar={grammar} className={styles.ideaBox}>
           <textarea
             id={`${ids}-premise`}
             ref={premiseRef}
@@ -109,7 +113,8 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
             onChange={(event) => update({ premise: event.target.value })}
             onKeyDown={saveOnEnter}
           />
-        </div>
+        </GrammarFieldBox>
+        <GrammarFieldBar grammar={grammar} />
       </div>
 
       <div className={styles.field}>
@@ -125,19 +130,11 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
         />
       </div>
 
-      <div className={styles.field}>
-        <label htmlFor={`${ids}-inspiration`} className={styles.label}>
-          Inspiração <span className={styles.optional}>(opcional)</span>
-        </label>
-        <input
-          id={`${ids}-inspiration`}
-          className={styles.title}
-          value={draft.inspiration}
-          placeholder="A música que tocava, a cena que você viu…"
-          onChange={(event) => update({ inspiration: event.target.value })}
-          onKeyDown={saveOnEnter}
-        />
-      </div>
+      <InspirationFields
+        value={draft.inspiration}
+        onChange={(inspiration) => update({ inspiration })}
+        onKeyDown={saveOnEnter}
+      />
 
       <SizePicker size={draft.size} onChange={(size) => update({ size })} />
       <FragmentPicker

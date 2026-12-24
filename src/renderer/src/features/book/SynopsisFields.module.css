@@ -1,0 +1,31 @@
+/* A sinopse em Editar informações (ajuste 26). O campo cresce com o texto. */
+
+.text {
+  min-height: 112px;
+  max-height: 320px;
+  field-sizing: content;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-input);
+  resize: none;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+/* O mesmo anel dos outros campos do formulário. */
+.text:focus {
+  border-color: var(--color-border-strong);
+  outline: 2px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
+  outline-offset: 1px;
+}
+
+.text::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.optional {
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}

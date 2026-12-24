@@ -5,7 +5,8 @@ import {
   type BookGrammarWords,
   type GrammarException,
   type GrammarExceptionInput,
-  type GrammarIssue
+  type GrammarIssue,
+  type GrammarScope
 } from '../../../../shared/grammar'
 
 // O que não é erro neste livro (G3), do lado da tela:
@@ -14,6 +15,8 @@ import {
 //   LanguageTool respondeu) não mudam: pôr ou tirar algo redesenha na hora, sem revisar;
 // - a memória do livro aberto (useGrammarWords), a mesma para as duas colunas do lado a
 //   lado: pôr algo numa coluna vale na outra (no mesmo idioma).
+//
+// O Stories Board e o Commonplace têm a lista deles (ajuste 25): o escopo null.
 
 /** Os erros de um parágrafo que continuam aparecendo. */
 export type IssueFilter = (paragraph: string, issues: GrammarIssue[]) => GrammarIssue[]
@@ -79,11 +82,35 @@ export function exceptionFor(
   return { ...base, kind: 'rule', value: issue.ruleId, label: issue.message }
 }
 
+/** Os textos da tela que dizem onde "não é erro" vale: no livro, ou nas quests e nos fragmentos. */
+export function scopeWording(scope: GrammarScope) {
+  const book = scope !== null
+  return {
+    dictionary: book ? 'Dicionário do livro' : 'Dicionário',
+    listTitle: book ? 'O que não é erro neste livro' : 'O que não é erro nas quests e nos fragmentos',
+    listNote: book
+      ? 'Os nomes dos personagens (e apelidos) e dos lugares nunca são marcados. Tirar daqui faz o erro voltar a aparecer.'
+      : 'Vale no Stories Board e no Commonplace. Cada livro tem a própria lista. Tirar daqui faz o erro voltar a aparecer.',
+    listHint: book ? 'dicionário do livro, ignorados, regras desligadas' : 'dicionário, ignorados, regras desligadas',
+    reviewHint: book ? 'o texto desta página, agora' : 'o que está escrito aqui, agora',
+    wordHint: book ? 'Não é erro em nenhum lugar do livro' : 'Não é erro em nenhuma quest nem fragmento',
+    ruleHint: book
+      ? 'Nenhum erro deste tipo aparece neste livro'
+      : 'Nenhum erro deste tipo aparece nas quests e nos fragmentos',
+    /** O aviso depois de cada botão do quadrinho. */
+    done(action: 'ignore' | 'word' | 'rule', value: string): string {
+      if (action === 'ignore') return 'Ignorado aqui'
+      if (action === 'word') return `“${value}” no dicionário ${book ? 'do livro' : 'das quests e dos fragmentos'}`
+      return `Regra desligada ${book ? 'neste livro' : 'nas quests e nos fragmentos'}`
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
-// A memória do livro aberto
+// A memória do livro aberto (ou do Stories Board e do Commonplace: scope null)
 // ---------------------------------------------------------------------------
 
-let current: { folderName: string; words: BookGrammarWords } | null = null
+let current: { scope: GrammarScope; words: BookGrammarWords } | null = null
 const listeners = new Set<() => void>()
 
 function publish(next: typeof current) {
@@ -92,33 +119,33 @@ function publish(next: typeof current) {
 }
 
 /** Lê de novo do livro (ao abrir uma folha: os nomes podem ter mudado). */
-export async function loadGrammarWords(folderName: string): Promise<void> {
-  const result = await window.inkbound.getGrammarWords(folderName)
-  if (result.status === 'ok') publish({ folderName, words: { exceptions: result.exceptions, names: result.names } })
+export async function loadGrammarWords(scope: GrammarScope): Promise<void> {
+  const result = await window.inkbound.getGrammarWords(scope)
+  if (result.status === 'ok') publish({ scope, words: { exceptions: result.exceptions, names: result.names } })
 }
 
 /** Guarda e já mostra. Devolve o que foi guardado (para Desfazer) ou a mensagem do problema. */
 export async function addGrammarException(
-  folderName: string,
+  scope: GrammarScope,
   input: GrammarExceptionInput
 ): Promise<GrammarException | string> {
-  const result = await window.inkbound.addGrammarException(folderName, input)
+  const result = await window.inkbound.addGrammarException(scope, input)
   if (result.status !== 'ok') return result.message
-  if (current?.folderName === folderName) {
+  if (current && current.scope === scope) {
     const exceptions = current.words.exceptions.filter((item) => item.id !== result.exception.id)
-    publish({ folderName, words: { ...current.words, exceptions: [...exceptions, result.exception] } })
+    publish({ scope, words: { ...current.words, exceptions: [...exceptions, result.exception] } })
   } else {
-    await loadGrammarWords(folderName)
+    await loadGrammarWords(scope)
   }
   return result.exception
 }
 
 /** Tira da lista e já mostra o erro de novo. Devolve a mensagem do problema, se não deu. */
-export async function removeGrammarException(folderName: string, id: string): Promise<string | null> {
-  const result = await window.inkbound.removeGrammarException(folderName, id)
+export async function removeGrammarException(scope: GrammarScope, id: string): Promise<string | null> {
+  const result = await window.inkbound.removeGrammarException(scope, id)
   if (result.status !== 'removed') return result.message
-  if (current?.folderName === folderName) {
-    publish({ folderName, words: { ...current.words, exceptions: current.words.exceptions.filter((item) => item.id !== id) } })
+  if (current && current.scope === scope) {
+    publish({ scope, words: { ...current.words, exceptions: current.words.exceptions.filter((item) => item.id !== id) } })
   }
   return null
 }
@@ -131,6 +158,6 @@ function subscribe(listener: () => void) {
 }
 
 /** O que não é erro no livro aberto (null enquanto não leu). */
-export function useGrammarWords(folderName: string): BookGrammarWords | null {
-  return useSyncExternalStore(subscribe, () => (current?.folderName === folderName ? current.words : null))
+export function useGrammarWords(scope: GrammarScope): BookGrammarWords | null {
+  return useSyncExternalStore(subscribe, () => (current && current.scope === scope ? current.words : null))
 }

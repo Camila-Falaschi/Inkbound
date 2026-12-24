@@ -9,6 +9,7 @@ function entry(folderName: string, shelf: Shelf): LibraryEntry {
     languages: ['pt-BR'],
     coverColor: 'clay',
     cover: DEFAULT_COVER_DESIGN,
+    synopsis: {},
     shelf,
     createdAt: '2026-12-01T10:00:00.000Z',
     updatedAt: '2026-12-01T10:00:00.000Z'

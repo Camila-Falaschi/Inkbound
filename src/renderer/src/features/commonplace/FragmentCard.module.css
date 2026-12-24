@@ -26,6 +26,11 @@
     0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
+/* Em edição, por cima dos vizinhos: o menu do corretor pode passar da borda do papel. */
+.card[data-editing] {
+  z-index: 1;
+}
+
 /* A borda verde já mostra a seleção: sem o contorno de foco geral. */
 .card:focus-visible {
   outline: none;

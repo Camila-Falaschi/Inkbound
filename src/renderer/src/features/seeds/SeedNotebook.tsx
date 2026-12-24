@@ -1,6 +1,8 @@
+import { inspirationList } from '../../../../shared/labels'
 import type { Seed } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { SparkleIcon, TrashIcon } from '../../components/icons'
+import { LinkedText } from '../../components/LinkedText'
 import { formatNumber, formatSince, plural } from '../../lib/format'
 import { fragmentLine } from '../commonplace/fragmentLine'
 import { questDateLabel, questLongDate, SIZE_LABELS } from './labels'
@@ -24,6 +26,8 @@ interface SeedNotebookProps {
 }
 
 export function SeedNotebook({ seed, onTakeQuest, taking = false, onEdit, onTrash }: SeedNotebookProps) {
+  const inspirations = inspirationList(seed.inspiration)
+  const inspirationLabel = plural(inspirations.length, 'Inspiração', 'Inspirações')
   // Um conto começado, de antes da quest virar livro direto (um conto sem texto não conta).
   const story = seed.story && seed.story.wordCount > 0 ? seed.story : null
   return (
@@ -47,12 +51,18 @@ export function SeedNotebook({ seed, onTakeQuest, taking = false, onEdit, onTras
       <p className={styles.premise}>{seed.premise}</p>
 
       {/* O que deu a ideia (desde 2026-12-17): logo abaixo dela. */}
-      {seed.inspiration && (
-        <section className={styles.inspiration} aria-label="Inspiração">
+      {inspirations.length > 0 && (
+        <section className={styles.inspiration} aria-label={inspirationLabel}>
           <span className={styles.label} aria-hidden="true">
-            Inspiração
+            {inspirationLabel}
           </span>
-          <p>{seed.inspiration}</p>
+          <ul>
+            {inspirations.map((line, index) => (
+              <li key={index}>
+                <LinkedText text={line} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
-import type { GrammarIssue } from '../../../../shared/grammar'
+import type { GrammarIssue, GrammarScope } from '../../../../shared/grammar'
 import { CloseIcon } from '../../components/icons'
 import popover from '../comments/CommentPopover.module.css'
+import { scopeWording } from './grammar-words'
 import styles from './GrammarCard.module.css'
 
 // O quadrinho de um erro (G2; design: Bilingual.dc.html, "Grammar suggestion"):
@@ -9,7 +10,8 @@ import styles from './GrammarCard.module.css'
 // explicação; as outras sugestões; "Aceitar" troca pelo que está em destaque.
 // Clicar numa das outras sugestões troca por ela. Esc ou clicar fora fecha.
 // O que não é erro (G3): "Ignorar" (só aqui), "Adicionar ao dicionário" (na ortografia) e
-// "Desligar esta regra" (na gramática), os dois últimos valendo no livro todo.
+// "Desligar esta regra" (na gramática), os dois últimos valendo no livro todo (ou em todas
+// as quests e fragmentos: scope null).
 
 interface GrammarCardProps {
   issue: GrammarIssue
@@ -17,6 +19,7 @@ interface GrammarCardProps {
   original: string
   languageName: string
   width: number
+  scope: GrammarScope
   onAccept(replacement: string): void
   onIgnore(): void
   onAddWord(): void
@@ -29,6 +32,7 @@ export function GrammarCard({
   original,
   languageName,
   width,
+  scope,
   onAccept,
   onIgnore,
   onAddWord,
@@ -36,6 +40,7 @@ export function GrammarCard({
   onClose
 }: GrammarCardProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const wording = scopeWording(scope)
   const [best, ...others] = issue.replacements
 
   useEffect(() => {
@@ -112,11 +117,11 @@ export function GrammarCard({
           Ignorar
         </button>
         {issue.kind === 'spelling' ? (
-          <button type="button" className={popover.secondary} onClick={onAddWord} title="Não é erro em nenhum lugar do livro">
+          <button type="button" className={popover.secondary} onClick={onAddWord} title={wording.wordHint}>
             Adicionar ao dicionário
           </button>
         ) : (
-          <button type="button" className={styles.quiet} onClick={onDisableRule} title="Nenhum erro deste tipo aparece neste livro">
+          <button type="button" className={styles.quiet} onClick={onDisableRule} title={wording.ruleHint}>
             Desligar esta regra
           </button>
         )}

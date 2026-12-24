@@ -109,6 +109,57 @@
   margin-top: 8px;
 }
 
+/* A sinopse (ajuste 26): na letra dos livros, numa largura boa de ler */
+
+.synopsis {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.synopsisHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.synopsisLanguages {
+  display: flex;
+  gap: 4px;
+}
+
+.synopsisLanguage {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+}
+
+.synopsisLanguage:hover {
+  background: var(--color-hover);
+}
+
+.synopsisLanguage[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* pre-line mantém os parágrafos que ela separou. */
+.synopsisText {
+  max-width: 68ch;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 /* Números do livro, em linha, separados por filetes */
 
 .stats {
@@ -152,22 +203,10 @@
   gap: 56px;
 }
 
-.progress {
-  flex: 3 1 420px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .sectionTitle {
   font-family: var(--font-serif);
   font-size: 20px;
   font-weight: 500;
-}
-
-.emptyText {
-  font-size: 13.5px;
-  color: var(--color-text-secondary);
 }
 
 .languages {

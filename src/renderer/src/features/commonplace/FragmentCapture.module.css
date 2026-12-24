@@ -27,9 +27,12 @@
   color: var(--color-text-secondary);
 }
 
+.textBox {
+  flex: 1;
+}
+
 /* field-sizing: content faz o campo crescer com o texto, sem JavaScript. */
 .text {
-  flex: 1;
   min-height: 40px;
   max-height: 240px;
   field-sizing: content;

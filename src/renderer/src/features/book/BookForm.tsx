@@ -7,7 +7,8 @@ import {
   type CoverColor,
   type CoverDesign,
   type CoverImages,
-  type Language
+  type Language,
+  type Synopsis
 } from '../../../../shared/book'
 import { BookCover, COVER_PALETTES } from '../../components/BookCover'
 import { Button } from '../../components/Button'
@@ -16,6 +17,7 @@ import { LANGUAGE_NAMES } from '../../lib/format'
 import styles from './BookForm.module.css'
 import { CoverImagePicker } from './CoverImagePicker'
 import { CoverPicker } from './CoverPicker'
+import { SynopsisFields } from './SynopsisFields'
 
 // Formulário das informações de um livro (design: NewBook.dc.html).
 // Usado para criar (NewBookScreen) e para editar (EditBookScreen): o formulário
@@ -59,6 +61,11 @@ interface BookFormProps {
    * (só em Editar informações: no Novo livro o livro ainda não existe).
    */
   initialImages?: CoverImages
+  /**
+   * A pasta do livro: com ela, o formulário mostra a sinopse (ajuste 26; só em Editar
+   * informações, como ela escolheu).
+   */
+  synopsisOf?: string
   /** Ação extra à esquerda dos botões (ex.: "Excluir livro" na edição). */
   extraAction?: React.ReactNode
 }
@@ -72,6 +79,7 @@ export function BookForm(props: BookFormProps) {
   const [languages, setLanguages] = useState<Language[]>(initial.languages)
   const [coverColor, setCoverColor] = useState<CoverColor>(initial.coverColor)
   const [cover, setCover] = useState<CoverDesign>(initial.cover ?? DEFAULT_COVER_DESIGN)
+  const [synopsis, setSynopsis] = useState<Synopsis>(initial.synopsis ?? {})
   const [images, setImages] = useState<CoverImages>(props.initialImages ?? {})
 
   const [errors, setErrors] = useState<BookInfoErrors>({}) // erros por campo
@@ -101,7 +109,10 @@ export function BookForm(props: BookFormProps) {
     setFailure(null)
     try {
       // A validação de verdade acontece no processo principal (library-service.ts).
-      const outcome = await onSubmit({ title, genre, languages, coverColor, cover }, images)
+      const outcome = await onSubmit(
+        { title, genre, languages, coverColor, cover, ...(props.synopsisOf ? { synopsis } : {}) },
+        images
+      )
       if (outcome.status === 'invalid') {
         setErrors(outcome.errors)
         if (outcome.errors.title) titleRef.current?.focus()
@@ -191,6 +202,15 @@ export function BookForm(props: BookFormProps) {
             </select>
           </div>
         </div>
+
+        {props.synopsisOf && (
+          <SynopsisFields
+            folderName={props.synopsisOf}
+            languages={languages}
+            value={synopsis}
+            onChange={setSynopsis}
+          />
+        )}
 
         <CoverPicker
           color={coverColor}

@@ -45,6 +45,11 @@ describe('Brainstorm do livro promovido', () => {
     })
   })
 
+  it('várias inspirações: uma nota para cada (ajuste 28)', () => {
+    const doc = brainstormFromSeed({ title: '', premise: 'Uma ideia.', inspiration: 'Full Bloom\nUma cena', fragments: [] }, null)
+    expect(doc.content?.slice(1, 3)).toEqual([italic('Inspiração: Full Bloom'), italic('Inspiração: Uma cena')])
+  })
+
   it('seed com título: o título entra na nota da ideia', () => {
     const doc = brainstormFromSeed({ title: 'O Mapa', premise: 'Duas irmãs e um mapa.', inspiration: '', fragments: [] }, null)
     // Termina num parágrafo vazio, sem itálico: é ali que ela começa a escrever.

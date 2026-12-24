@@ -22,6 +22,12 @@
   font-family: var(--font-ui);
 }
 
+/* Na barra de um campo (quest, fragmento, sinopse), o botão fica no começo da linha. */
+.menu[data-side='left'] {
+  right: auto;
+  left: 0;
+}
+
 .option,
 .action {
   display: flex;

@@ -118,6 +118,17 @@ export function promotedBookTitle(seed: { title: string }, story: { title: strin
   return story?.title.trim() || seed.title.trim() || UNTITLED_BOOK
 }
 
+/**
+ * As inspirações de uma quest (ajuste 28). Ficam guardadas num texto só, uma por linha;
+ * uma quest de antes tem uma linha só.
+ */
+export function inspirationList(inspiration: string): string[] {
+  return inspiration
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+}
+
 /** Quantas letras da ideia fazem as vezes de nome, quando a seed não tem título. */
 const SEED_NAME_LENGTH = 48
 

@@ -382,7 +382,7 @@ describe('Stories Board: o quadro', () => {
       db.close()
     }
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
-    expect(safety.some((name) => name.endsWith('antes-da-versao-8.inkbound'))).toBe(true)
+    expect(safety.some((name) => name.endsWith(`antes-da-versao-${LIBRARY_MIGRATIONS.length}.inkbound`))).toBe(true)
   })
 
   it('a inspiração é opcional e guardada sem os espaços das pontas', () => {
@@ -393,6 +393,15 @@ describe('Stories Board: o quadro', () => {
     expect(editSeed(libraryDir, withIt.id, idea('Uma ponte na neblina.', { inspiration: 'Uma cena no ônibus' })).inspiration).toBe(
       'Uma cena no ônibus'
     )
+  })
+
+  it('várias inspirações: uma por linha, sem as vazias nem os espaços (ajuste 28)', () => {
+    const seed = addSeed(
+      libraryDir,
+      idea('Uma ponte na neblina.', { inspiration: ' Full Bloom (Ahn Ye-eun) \n\n  Uma cena no ônibus\r\n \n' })
+    )
+    expect(seed.inspiration).toBe('Full Bloom (Ahn Ye-eun)\nUma cena no ônibus')
+    expect(addSeed(libraryDir, idea('Um relojoeiro.', { inspiration: ' \n \n' })).inspiration).toBe('')
   })
 })
 

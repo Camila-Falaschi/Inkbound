@@ -17,7 +17,8 @@ import {
   type CoverDesign,
   type CreateBookResult,
   type LibraryEntry,
-  type SafetyCopyInfo
+  type SafetyCopyInfo,
+  type Synopsis
 } from '../../shared/book'
 import { getBook, setBookShelf, updateBook } from '../repositories/book-repo'
 import { getCoverThumbs, getFrontCoverThumb } from '../repositories/cover-image-repo'
@@ -77,9 +78,21 @@ export function validateBookInfo(
       genre: asTrimmedString(raw['genre']),
       languages,
       coverColor: coverColor as CoverColor,
-      ...(cover ? { cover } : {})
+      ...(cover ? { cover } : {}),
+      ...(raw['synopsis'] === undefined ? {} : { synopsis: validSynopsis(raw['synopsis']) })
     }
   }
+}
+
+/** A sinopse dos idiomas conhecidos, sem os espaços das pontas; o que não for texto fica de fora. */
+function validSynopsis(input: unknown): Synopsis {
+  const raw = (typeof input === 'object' && input !== null ? input : {}) as Record<string, unknown>
+  const synopsis: Synopsis = {}
+  for (const language of LANGUAGES) {
+    const text = raw[language]
+    if (typeof text === 'string') synopsis[language] = text.replace(/\r\n?/g, '\n').trim()
+  }
+  return synopsis
 }
 
 /** Os enfeites, se todos forem conhecidos; null se algum não for. */
@@ -289,7 +302,7 @@ export function getBookOverview(
 // ---------------------------------------------------------------------------
 
 /**
- * Salva título, autor, gênero, idiomas e cor da capa.
+ * Salva título, gênero, idiomas, sinopse, cor e enfeites da capa.
  * A pasta do livro NÃO é renomeada quando o título muda: o nome da pasta é a
  * identidade do livro na biblioteca, e mudá-lo à toa complicaria backups e atalhos.
  */

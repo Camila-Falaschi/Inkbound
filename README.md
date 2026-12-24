@@ -6,6 +6,7 @@ Aplicativo pessoal e offline para escrever e planejar livros, em português e in
 
 - **Tudo fica neste computador.** Sem nuvem, login, telemetria, analytics ou serviços de IA.
 - **O app bloqueia acesso à internet** por código: ver `src/main/network-policy.ts` e seus testes.
+  Um link clicado numa inspiração abre no navegador, fora do app (só http e https: `src/shared/links.ts`).
 - **Os livros ficam fora deste repositório.** O código vai para o GitHub; os livros, nunca.
 
 ## Requisitos

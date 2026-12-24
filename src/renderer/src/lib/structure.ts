@@ -67,6 +67,11 @@ export function firstSceneId(nodes: StructureNode[]): string | null {
   return null
 }
 
+/** Todos os capítulos, na ordem de leitura, dentro ou fora de partes. */
+export function bookChapters(nodes: StructureNode[]): StructureNode[] {
+  return nodes.flatMap((node) => (node.kind === 'chapter' ? [node] : bookChapters(node.children)))
+}
+
 /** Lugar do item entre os irmãos (para saber se dá para subir ou descer). */
 export function siblingPlace(nodes: StructureNode[], id: string): { isFirst: boolean; isLast: boolean } | null {
   const path = findPath(nodes, id)

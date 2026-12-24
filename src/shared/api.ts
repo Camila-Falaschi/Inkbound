@@ -46,6 +46,7 @@ import type {
   AddGrammarExceptionResult,
   GrammarCheckResult,
   GrammarExceptionInput,
+  GrammarScope,
   GrammarStatus,
   GrammarWordsResult,
   RemoveGrammarExceptionResult
@@ -219,6 +220,8 @@ export interface InkboundApi {
   saveReadableCopy(folderName: string | null): Promise<SaveReadableCopyResult>
   /** Abre no Explorer a pasta da última cópia para ler salva. */
   openReadableCopyFolder(): Promise<void>
+  /** Abre um site no navegador dela, fora do app (só http e https). Devolve se abriu. */
+  openLink(url: string): Promise<boolean>
 
   // Estrutura do livro (árvore ESTRUTURA): partes, capítulos e cenas.
   // Títulos e textos são de um idioma (um dos idiomas do livro): as versões são independentes.
@@ -318,12 +321,15 @@ export interface InkboundApi {
   grammarStatus(): Promise<GrammarStatus>
   /** Revisa um texto (um parágrafo) num idioma do livro. Liga o corretor antes, se preciso. */
   checkGrammar(text: string, language: Language): Promise<GrammarCheckResult>
-  /** O que não é erro neste livro (G3): ignorados, dicionário, regras desligadas e os nomes. */
-  getGrammarWords(folderName: string): Promise<GrammarWordsResult>
+  /**
+   * O que não é erro neste livro (G3): ignorados, dicionário, regras desligadas e os nomes.
+   * scope: a pasta do livro, ou null = o Stories Board e o Commonplace (ajuste 25).
+   */
+  getGrammarWords(scope: GrammarScope): Promise<GrammarWordsResult>
   /** Guarda um "Ignorar", uma palavra do dicionário ou uma regra desligada. */
-  addGrammarException(folderName: string, input: GrammarExceptionInput): Promise<AddGrammarExceptionResult>
+  addGrammarException(scope: GrammarScope, input: GrammarExceptionInput): Promise<AddGrammarExceptionResult>
   /** Tira da lista (o erro volta a aparecer). */
-  removeGrammarException(folderName: string, id: string): Promise<RemoveGrammarExceptionResult>
+  removeGrammarException(scope: GrammarScope, id: string): Promise<RemoveGrammarExceptionResult>
 
   // Ilustrações do livro (D8a): a imagem é a mesma nos dois idiomas; a legenda, uma por idioma.
 

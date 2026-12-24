@@ -1,22 +1,19 @@
 import type { Editor } from '@tiptap/react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Language } from '../../../../shared/book'
-import type { GrammarIssue } from '../../../../shared/grammar'
-import { MAX_GRAMMAR_TEXT } from '../../../../shared/grammar'
 import { useToast } from '../../components/Toast'
 import { LANGUAGE_NAMES } from '../../lib/format'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { GrammarCard } from './GrammarCard'
 import {
-  batchParagraphs,
   GrammarMarks,
   paragraphsIn,
   refreshGrammar,
-  splitBatchIssues,
   visibleGrammarRanges,
   type GrammarLookup,
   type GrammarRange
 } from './grammar-marks'
+import { PAUSE_MS, pendingTexts, reviewedIssues, reviewTexts } from './grammar-review'
 import { onReviewAll, useGrammarAuto } from './grammar-settings'
 import {
   addGrammarException,
@@ -25,6 +22,7 @@ import {
   keepAll,
   loadGrammarWords,
   removeGrammarException,
+  scopeWording,
   useGrammarWords
 } from './grammar-words'
 
@@ -38,34 +36,7 @@ import {
 // - "Revisar tudo": o texto inteiro agora, mesmo com a revisão enquanto escreve desligada.
 //   Desligada, os sublinhados ficam até o trecho mudar (ele não é revisado de novo sozinho).
 
-/** Espera depois da última tecla antes de revisar (para não revisar no meio da palavra). */
-const PAUSE_MS = 1200
-/** Tamanho de cada pedido ao corretor: vários parágrafos juntos, com folga sob o máximo. */
-const BATCH_MAX = Math.floor(MAX_GRAMMAR_TEXT * 0.6)
-/** Quantos parágrafos revisados ficam guardados por idioma (os mais antigos saem). */
-const CACHE_LIMIT = 5000
 const POPOVER_WIDTH = 340
-
-// Os parágrafos já revisados, pelo texto, em cada idioma. Ficam enquanto o app está
-// aberto: voltar a um capítulo já revisado mostra os sublinhados na hora.
-const caches = new Map<Language, Map<string, GrammarIssue[]>>()
-
-function cacheOf(language: Language): Map<string, GrammarIssue[]> {
-  let cache = caches.get(language)
-  if (!cache) {
-    cache = new Map()
-    caches.set(language, cache)
-  }
-  return cache
-}
-
-function remember(cache: Map<string, GrammarIssue[]>, text: string, issues: GrammarIssue[]) {
-  cache.delete(text) // volta para o fim da fila
-  cache.set(text, issues)
-  if (cache.size > CACHE_LIMIT) {
-    for (const old of [...cache.keys()].slice(0, cache.size - CACHE_LIMIT)) cache.delete(old)
-  }
-}
 
 /** Antes de criar o editor: a extensão dos sublinhados desta folha. */
 export function useGrammarMarks(language: Language) {
@@ -84,7 +55,7 @@ export function useGrammarMarks(language: Language) {
   const [lookup] = useState(() => (): GrammarLookup => ({
     visible: visible.current,
     issuesOf: (text) => {
-      const issues = cacheOf(language).get(text)
+      const issues = reviewedIssues(language, text)
       return issues && latestFilter.current(text, issues)
     }
   }))
@@ -131,24 +102,24 @@ export function useGrammarChecking(editor: Editor, marks: GrammarMarksHandle, pa
     try {
       do {
         again.current = false
-        const cache = cacheOf(language)
-        const pending = [
-          ...new Set(paragraphsIn(editor.state.doc).map((paragraph) => paragraph.text))
-        ].filter((text) => text.trim() !== '' && !cache.has(text))
+        const pending = pendingTexts(
+          language,
+          paragraphsIn(editor.state.doc).map((paragraph) => paragraph.text)
+        )
         if (pending.length === 0) break
         setChecking(true)
-        for (const batch of batchParagraphs(pending, BATCH_MAX)) {
-          const result = await window.inkbound.checkGrammar(batch.text, language)
-          if (editor.isDestroyed) return
-          if (result.status !== 'ok') {
-            setProblem(result.status === 'not-installed' ? 'O corretor não está instalado.' : result.message)
-            again.current = false
-            return
-          }
+        const failure = await reviewTexts(language, pending, () => {
+          if (editor.isDestroyed) return false
           setProblem(null)
-          for (const [text, issues] of splitBatchIssues(batch, result.issues)) remember(cache, text, issues)
           refreshGrammar(editor)
           recount()
+          return true
+        })
+        if (editor.isDestroyed) return
+        if (failure) {
+          setProblem(failure)
+          again.current = false
+          return
         }
       } while (again.current)
     } catch (error) {
@@ -314,13 +285,7 @@ export function useGrammarChecking(editor: Editor, marks: GrammarMarksHandle, pa
       showToast(`Não foi possível guardar. ${added}`, { tone: 'error' })
       return
     }
-    const done =
-      action === 'ignore'
-        ? 'Ignorado aqui'
-        : action === 'word'
-          ? `“${input.value}” no dicionário do livro`
-          : 'Regra desligada neste livro'
-    showToast(done, {
+    showToast(scopeWording(folderName).done(action, input.value), {
       action: { label: 'Desfazer', onClick: () => void removeGrammarException(folderName, added.id) }
     })
   }
@@ -338,6 +303,7 @@ export function useGrammarChecking(editor: Editor, marks: GrammarMarksHandle, pa
         original={open.original}
         languageName={LANGUAGE_NAMES[language]}
         width={POPOVER_WIDTH}
+        scope={folderName}
         onAccept={(replacement) => accept(open, replacement)}
         onIgnore={() => void except(open, 'ignore')}
         onAddWord={() => void except(open, 'word')}

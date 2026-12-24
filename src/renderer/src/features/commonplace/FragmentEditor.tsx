@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import type { Fragment, FragmentInput } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { isSaveKey } from '../../lib/keyboard'
+import { GrammarFieldBar, GrammarFieldBox, useFieldGrammar } from '../grammar/useFieldGrammar'
 import { ExtraField, KindPicker, PLACEHOLDERS } from './FragmentFields'
 import styles from './FragmentCard.module.css'
 
 // Edição de um fragmento dentro do próprio cartão, com os mesmos campos do topo do mural.
 // Enter salva, Shift+Enter quebra a linha, Esc ou Cancelar descarta.
 // Clicar fora não fecha o formulário (nem salva, nem descarta): nada se perde sem querer.
+// O texto tem o corretor (ajuste 25), menos na Palavra, como no campo do topo.
 
 interface FragmentEditorProps {
   fragment: Fragment
@@ -27,6 +29,7 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
   const [saving, setSaving] = useState(false)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const empty = draft.text.trim() === ''
+  const grammar = useFieldGrammar({ field: textRef, text: draft.text, enabled: draft.kind !== 'word' })
 
   // Ao abrir, o cursor vai para o fim do texto (focus() sozinho deixa no começo).
   useEffect(() => {
@@ -66,15 +69,18 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
 
   return (
     <div className={styles.editor} onKeyDown={cancelOnEscape}>
-      <textarea
-        ref={textRef}
-        className={styles.editText}
-        value={draft.text}
-        placeholder={PLACEHOLDERS[draft.kind]}
-        aria-label="Texto do fragmento"
-        onChange={(event) => update({ text: event.target.value })}
-        onKeyDown={saveOnEnter}
-      />
+      <GrammarFieldBox grammar={grammar}>
+        <textarea
+          ref={textRef}
+          className={styles.editText}
+          value={draft.text}
+          placeholder={PLACEHOLDERS[draft.kind]}
+          aria-label="Texto do fragmento"
+          onChange={(event) => update({ text: event.target.value })}
+          onKeyDown={saveOnEnter}
+        />
+      </GrammarFieldBox>
+      <GrammarFieldBar grammar={grammar} />
       <KindPicker kind={draft.kind} onChange={(kind) => update({ kind })} />
       <ExtraField draft={draft} onChange={update} onKeyDown={saveOnEnter} />
       <div className={styles.editActions}>

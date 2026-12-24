@@ -4,7 +4,7 @@ import { characterName, compareCharacters } from '../../shared/characters'
 import { illustrationsAt, type IllustrationDisplay } from '../../shared/illustrations'
 import { comparePlaces, placeName } from '../../shared/places'
 import { eventTitle, yearText } from '../../shared/timeline'
-import { paperLabel, seedName } from '../../shared/labels'
+import { inspirationList, paperLabel, seedName } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
 import { isRichTextDoc, SEPARATOR_LINE, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import { listCharacterRows } from '../repositories/character-repo'
@@ -515,7 +515,7 @@ export function exportSeedStoriesMarkdown(db: DatabaseSync): StoryMarkdown[] {
 
 function storyToMarkdown(name: string, premise: string, inspiration: string, body: string | null): string {
   const blocks = [`# ${escapeHeading(name)}`, `*Ideia: ${escapeInline(premise.replace(/\s+/g, ' ').trim())}*`]
-  if (inspiration) blocks.push(`*Inspiração: ${escapeInline(inspiration.replace(/\s+/g, ' '))}*`)
+  for (const line of inspirationList(inspiration)) blocks.push(`*Inspiração: ${escapeInline(line.replace(/\s+/g, ' '))}*`)
   // Como nos livros: um texto que não pode ser lido vira um aviso, e o resto segue.
   let doc: unknown = null
   if (body !== null) {

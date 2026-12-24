@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import type { GrammarStatus } from '../../../../shared/grammar'
+import type { GrammarScope, GrammarStatus } from '../../../../shared/grammar'
 import { SpellCheckIcon } from '../../components/icons'
 import { formatNumber, plural } from '../../lib/format'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { requestReviewAll, setGrammarAuto, useGrammarAuto } from './grammar-settings'
-import type { GrammarSummary } from './useGrammar'
+import { scopeWording } from './grammar-words'
 import { GrammarWordsDialog } from './GrammarWordsDialog'
+import type { GrammarSummary } from './useGrammar'
 import styles from './GrammarControls.module.css'
 
 // Os controles do corretor (G2):
@@ -14,12 +15,28 @@ import styles from './GrammarControls.module.css'
 //   não é erro…", a janela com o dicionário do livro, os ignorados e as regras desligadas;
 // - GrammarCount: "3 sugestões" perto da contagem de palavras; clicar leva ao próximo erro.
 
+/** No manuscrito: a lista do que não é erro é a do livro aberto. */
 export function GrammarMenu({ className }: { className?: string }) {
+  const { folderName } = useOpenBook()
+  return <GrammarScopeMenu scope={folderName} className={className} />
+}
+
+/** O botão e o menu; scope null = o Stories Board e o Commonplace (ajuste 25). */
+export function GrammarScopeMenu({
+  scope,
+  side,
+  className
+}: {
+  scope: GrammarScope
+  /** 'left': o menu abre para a direita (o botão fica no começo da linha). */
+  side?: 'left'
+  className?: string
+}) {
   const auto = useGrammarAuto()
   const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<GrammarStatus | null>(null)
   const [listing, setListing] = useState(false)
-  const { folderName } = useOpenBook()
+  const wording = scopeWording(scope)
   const box = useRef<HTMLDivElement>(null)
 
   // Ao abrir, lê o estado do corretor (para avisar se não estiver instalado).
@@ -36,6 +53,7 @@ export function GrammarMenu({ className }: { className?: string }) {
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
+        event.stopPropagation() // o Esc é do menu: não fecha o formulário em volta
         setOpen(false)
       }
     }
@@ -64,7 +82,7 @@ export function GrammarMenu({ className }: { className?: string }) {
         <SpellCheckIcon />
       </button>
       {open && (
-        <div role="menu" aria-label="Revisar" className={styles.menu}>
+        <div role="menu" aria-label="Revisar" className={styles.menu} data-side={side}>
           <label className={styles.option}>
             <input
               type="checkbox"
@@ -86,7 +104,7 @@ export function GrammarMenu({ className }: { className?: string }) {
             }}
           >
             Revisar tudo
-            <span className={styles.actionHint}>o texto desta página, agora</span>
+            <span className={styles.actionHint}>{wording.reviewHint}</span>
           </button>
           <button
             type="button"
@@ -99,7 +117,7 @@ export function GrammarMenu({ className }: { className?: string }) {
             }}
           >
             O que não é erro…
-            <span className={styles.actionHint}>dicionário do livro, ignorados, regras desligadas</span>
+            <span className={styles.actionHint}>{wording.listHint}</span>
           </button>
           {status?.state === 'not-installed' && (
             <p className={styles.note}>O corretor não está instalado: o Java e a LanguageTool vão em {status.dir}.</p>
@@ -108,7 +126,7 @@ export function GrammarMenu({ className }: { className?: string }) {
           {status?.state === 'starting' && <p className={styles.note}>Ligando o corretor…</p>}
         </div>
       )}
-      {listing && <GrammarWordsDialog folderName={folderName} onClose={() => setListing(false)} />}
+      {listing && <GrammarWordsDialog scope={scope} onClose={() => setListing(false)} />}
     </div>
   )
 }

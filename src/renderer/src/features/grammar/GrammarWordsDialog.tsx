@@ -1,31 +1,36 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { GrammarException } from '../../../../shared/grammar'
+import type { GrammarException, GrammarScope } from '../../../../shared/grammar'
 import { Button } from '../../components/Button'
 import { useToast } from '../../components/Toast'
 import { LANGUAGE_NAMES } from '../../lib/format'
-import { loadGrammarWords, removeGrammarException, useGrammarWords } from './grammar-words'
+import { loadGrammarWords, removeGrammarException, scopeWording, useGrammarWords } from './grammar-words'
 import dialog from '../../components/ConfirmDialog.module.css'
 import styles from './GrammarWordsDialog.module.css'
 
 // "O que não é erro neste livro" (G3), aberto pelo menu do botão Revisar: o dicionário do
 // livro, os ignorados e as regras desligadas, cada um com "Tirar" (o erro volta a aparecer
-// na hora). Usa o <dialog> nativo, como a caixa de confirmação: Esc fecha.
+// na hora). Com scope null, a lista das quests e dos fragmentos (ajuste 25). Usa o <dialog> nativo, como a caixa de confirmação: Esc fecha.
 
-export function GrammarWordsDialog({ folderName, onClose }: { folderName: string; onClose(): void }) {
+export function GrammarWordsDialog({ scope, onClose }: { scope: GrammarScope; onClose(): void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const actions = useRef<HTMLDivElement>(null)
   const titleId = useId()
-  const words = useGrammarWords(folderName)
+  const wording = scopeWording(scope)
+  const words = useGrammarWords(scope)
   const showToast = useToast()
   const [removing, setRemoving] = useState<string | null>(null)
 
   useEffect(() => {
     ref.current?.showModal()
-    void loadGrammarWords(folderName)
-  }, [folderName])
+    // O foco começa no Fechar (não num "Tirar"): um Enter distraído só fecha. Depois do
+    // showModal, que põe o foco no primeiro botão da janela.
+    actions.current?.querySelector('button')?.focus()
+    void loadGrammarWords(scope)
+  }, [scope])
 
   async function remove(item: GrammarException) {
     setRemoving(item.id)
-    const problem = await removeGrammarException(folderName, item.id)
+    const problem = await removeGrammarException(scope, item.id)
     setRemoving(null)
     if (problem) showToast(`Não foi possível tirar. ${problem}`, { tone: 'error' })
   }
@@ -33,7 +38,7 @@ export function GrammarWordsDialog({ folderName, onClose }: { folderName: string
   const exceptions = words?.exceptions ?? []
   const groups = [
     {
-      title: 'Dicionário do livro',
+      title: wording.dictionary,
       empty: 'Nenhuma palavra. Numa palavra marcada, "Adicionar ao dicionário".',
       items: exceptions.filter((item) => item.kind === 'word')
     },
@@ -58,13 +63,14 @@ export function GrammarWordsDialog({ folderName, onClose }: { folderName: string
         event.preventDefault()
         onClose()
       }}
+      // O Esc é desta janela: não chega ao formulário por baixo (que fecharia também).
+      onKeyDown={(event) => event.key === 'Escape' && event.stopPropagation()}
     >
       <h2 id={titleId} className={dialog.title}>
-        O que não é erro neste livro
+        {wording.listTitle}
       </h2>
       <p className={dialog.body}>
-        Os nomes dos personagens (e apelidos) e dos lugares nunca são marcados. Tirar daqui faz o erro voltar a
-        aparecer.
+        {wording.listNote}
       </p>
 
       <div className={styles.groups}>
@@ -102,9 +108,8 @@ export function GrammarWordsDialog({ folderName, onClose }: { folderName: string
         ))}
       </div>
 
-      <div className={dialog.actions}>
-        {/* O foco começa aqui (não num "Tirar"): um Enter distraído só fecha. */}
-        <Button variant="secondary" onClick={onClose} autoFocus>
+      <div ref={actions} className={dialog.actions}>
+        <Button variant="secondary" onClick={onClose}>
           Fechar
         </Button>
       </div>

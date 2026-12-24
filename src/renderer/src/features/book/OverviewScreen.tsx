@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { BookOverview, SafetyCopyInfo } from '../../../../shared/book'
+import type { Book, BookOverview, Language, SafetyCopyInfo } from '../../../../shared/book'
 import { BookCover } from '../../components/BookCover'
 import { Button } from '../../components/Button'
 import { useToast } from '../../components/Toast'
@@ -14,6 +14,7 @@ import {
 import { useReadableCopy } from '../../lib/useReadableCopy'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useLibrary } from '../library/LibraryProvider'
+import { BookProgress } from './BookProgress'
 import { useOpenBook } from './OpenBookProvider'
 import styles from './OverviewScreen.module.css'
 
@@ -168,16 +169,15 @@ function Overview({ overview }: { overview: BookOverview }) {
         </div>
       </section>
 
+      <SynopsisSection book={book} />
+
       <section aria-label="O livro em números" className={styles.stats}>
         <Stat value={stats.words} label={plural(stats.words, 'palavra', 'palavras')} />
         <Stat value={stats.chapters} label={plural(stats.chapters, 'capítulo', 'capítulos')} />
       </section>
 
       <div className={styles.columns}>
-        <section aria-label="Progresso" className={styles.progress}>
-          <h2 className={styles.sectionTitle}>Progresso</h2>
-          <p className={styles.emptyText}>Ainda não há capítulos.</p>
-        </section>
+        <BookProgress />
 
         <section aria-label="Idiomas" className={styles.languages}>
           <span className={styles.cardLabel}>
@@ -194,6 +194,42 @@ function Overview({ overview }: { overview: BookOverview }) {
         </section>
       </div>
     </div>
+  )
+}
+
+/**
+ * A sinopse (ajuste 26), escrita em Editar informações. Só aparece quando há uma; com mais
+ * de uma, os botões dos idiomas trocam o texto.
+ */
+function SynopsisSection({ book }: { book: Book }) {
+  const written = book.languages.filter((language) => book.synopsis[language])
+  const [chosen, setChosen] = useState<Language | null>(null)
+  const language = written.find((item) => item === chosen) ?? written[0]
+  if (!language) return null
+  return (
+    <section aria-label="Sinopse" className={styles.synopsis}>
+      <div className={styles.synopsisHead}>
+        <h2 className={styles.sectionTitle}>Sinopse</h2>
+        {written.length > 1 && (
+          <div role="group" aria-label="Idioma da sinopse" className={styles.synopsisLanguages}>
+            {written.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={styles.synopsisLanguage}
+                aria-pressed={item === language}
+                onClick={() => setChosen(item)}
+              >
+                {LANGUAGE_NAMES[item]}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <p lang={language} className={styles.synopsisText}>
+        {book.synopsis[language]}
+      </p>
+    </section>
   )
 }
 

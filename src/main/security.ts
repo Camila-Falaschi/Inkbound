@@ -23,7 +23,8 @@ export function applySecurity(policy: NetworkPolicy): void {
   ses.setPermissionCheckHandler(() => false)
 
   // 3. Navegação: a janela nunca troca de página nem abre janelas novas.
-  //    Isso impede, por exemplo, que um link colado no texto abra um site.
+  //    Isso impede, por exemplo, que um link colado no texto abra um site aqui dentro.
+  //    Um link clicado numa inspiração abre no navegador dela ("links:open" em ipc.ts).
   app.on('web-contents-created', (_event, contents) => {
     contents.on('will-navigate', (event) => event.preventDefault())
     contents.setWindowOpenHandler(() => ({ action: 'deny' }))

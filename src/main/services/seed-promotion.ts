@@ -1,4 +1,4 @@
-import { fragmentLine } from '../../shared/labels'
+import { fragmentLine, inspirationList } from '../../shared/labels'
 import type { Seed, SeedStory } from '../../shared/library-data'
 import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
 
@@ -10,7 +10,7 @@ export { promotedBookTitle, UNTITLED_BOOK } from '../../shared/labels'
 //
 // O Brainstorm do livro novo, de cima para baixo:
 //   Ideia: Um faroleiro recebe cartas endereçadas ao mar.     ← em itálico, como notas
-//   Inspiração: A música que tocava.                          ← se ela tem
+//   Inspiração: A música que tocava.                          ← uma por inspiração anotada
 //   Fragmento: “Você não abre a correspondência do mar.”     ← um por fragmento anexado
 //   O texto do conto, com a formatação (uma quest antiga pode ter um conto começado).
 // Sem conto, um parágrafo vazio no fim: o livro abre com o cursor ali, e o que ela
@@ -25,7 +25,7 @@ export function brainstormFromSeed(
   const premise = seed.premise.replace(/\s+/g, ' ').trim()
   const notes = [
     note(seed.title ? `Ideia (${seed.title}): ${premise}` : `Ideia: ${premise}`),
-    ...(seed.inspiration ? [note(`Inspiração: ${seed.inspiration}`)] : []),
+    ...inspirationList(seed.inspiration).map((line) => note(`Inspiração: ${line}`)),
     ...seed.fragments.map((fragment) => note(`Fragmento: ${fragmentLine(fragment)}`))
   ]
   // Os parágrafos do conto, sem os vazios (um conto que ainda não tem texto só traz as notas).

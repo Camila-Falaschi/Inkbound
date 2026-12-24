@@ -21,6 +21,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from '../shared/characters'
+import { webAddress } from '../shared/links'
 import type { TextSearchResult } from '../shared/quick-jump'
 import type { BookReferencesResult } from '../shared/references'
 import type { RestoreRecordResult, TrashedRecordsResult } from '../shared/trash'
@@ -193,9 +194,9 @@ import type {
   RemoveGrammarExceptionResult
 } from '../shared/grammar'
 import {
-  addBookGrammarException,
-  bookGrammarWords,
-  removeBookGrammarException
+  addScopeGrammarException,
+  removeScopeGrammarException,
+  scopeGrammarWords
 } from './services/grammar-exception-service'
 import type {
   IllustrationImageResult,
@@ -460,6 +461,20 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('readable:open-folder', async (): Promise<void> => {
     if (lastReadableCopy && existsSync(lastReadableCopy)) await shell.openPath(lastReadableCopy)
+  })
+
+  // Um link que ela clicou (ajuste 29): abre no navegador dela, fora do app. Só sites; o
+  // Inkbound continua sem acessar a internet (ver security.ts).
+  ipcMain.handle('links:open', async (_event, link: unknown): Promise<boolean> => {
+    const address = webAddress(link)
+    if (!address) return false
+    try {
+      await shell.openExternal(address)
+      return true
+    } catch (error) {
+      console.error('[inkbound] o link não abriu:', error)
+      return false
+    }
   })
 
   ipcMain.handle('books:list', (): ListBooksResult => {
@@ -851,20 +866,21 @@ export function registerIpcHandlers(context: IpcContext): void {
   )
 
   // O que não é erro neste livro (G3): ignorados, dicionário, regras desligadas e os nomes.
-  ipcMain.handle('grammar:words', (_event, folderName: unknown): GrammarWordsResult =>
-    failSafe('ler o dicionário do livro', () => ({ status: 'ok', ...bookGrammarWords(libraryDir, folderName) }))
+  // scope: a pasta do livro, ou null = o Stories Board e o Commonplace (ajuste 25).
+  ipcMain.handle('grammar:words', (_event, scope: unknown): GrammarWordsResult =>
+    failSafe('ler o dicionário do corretor', () => ({ status: 'ok', ...scopeGrammarWords(libraryDir, scope) }))
   )
 
-  ipcMain.handle('grammar:add-exception', (_event, folderName: unknown, input: unknown): AddGrammarExceptionResult =>
-    failSafe('guardar no dicionário do livro', () => ({
+  ipcMain.handle('grammar:add-exception', (_event, scope: unknown, input: unknown): AddGrammarExceptionResult =>
+    failSafe('guardar no dicionário do corretor', () => ({
       status: 'ok',
-      exception: addBookGrammarException(libraryDir, folderName, input)
+      exception: addScopeGrammarException(libraryDir, scope, input)
     }))
   )
 
-  ipcMain.handle('grammar:remove-exception', (_event, folderName: unknown, id: unknown): RemoveGrammarExceptionResult =>
-    failSafe('tirar do dicionário do livro', () => {
-      removeBookGrammarException(libraryDir, folderName, id)
+  ipcMain.handle('grammar:remove-exception', (_event, scope: unknown, id: unknown): RemoveGrammarExceptionResult =>
+    failSafe('tirar do dicionário do corretor', () => {
+      removeScopeGrammarException(libraryDir, scope, id)
       return { status: 'removed' }
     })
   )
