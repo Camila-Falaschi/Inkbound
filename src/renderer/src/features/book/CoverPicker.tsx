@@ -1,30 +1,32 @@
-import { useId } from 'react'
+import { useId, useState } from 'react'
 import {
   COVER_ARTS,
   COVER_BOTTOMS,
   COVER_FRAMES,
   COVER_TOPS,
+  RETIRED_COVER_OPTIONS,
   type CoverColor,
   type CoverDesign
 } from '../../../../shared/book'
-import { COVER_PALETTES, GOLD } from '../../components/BookCover'
+import { COVER_PALETTES, FoilGradient, GOLD } from '../../components/BookCover'
 import {
   COVER_ART_NAMES,
   COVER_BOTTOM_NAMES,
   COVER_FRAME_NAMES,
   COVER_TOP_NAMES,
-  artScale,
   coverArtSvg,
   coverBottomSvg,
   coverFrameSvg,
   coverTopSvg,
+  visibleDesign,
   type OrnamentColors
 } from '../../components/coverOrnaments'
 import styles from './CoverPicker.module.css'
 
 // Os enfeites da capa em Editar informações e no Novo livro (ajuste 22): quatro grupos
 // (o desenho do meio, a moldura, o de cima e o de baixo), cada opção com um desenho
-// pequeno na cor da capa. A prévia grande, ao lado, mostra a capa inteira.
+// pequeno na cor da capa. A prévia grande, ao lado, mostra a capa inteira. Os que saíram da
+// lista (ajuste 37) só aparecem no livro que já usava um deles.
 
 interface CoverPickerProps {
   color: CoverColor
@@ -37,19 +39,34 @@ const ART_VIEW = '22 14 100 94' // o desenho do meio, sem o resto
 const FRAME_VIEW = '0 0 136 200' // a capa inteira
 const TOP_VIEW = '38 10 68 34' // o alto da capa
 const BOTTOM_VIEW = '50 152 44 24' // a parte de baixo
+const GARLAND_VIEW = '24 138 98 50'
 
 export function CoverPicker({ color, value, onChange }: CoverPickerProps) {
   const palette = COVER_PALETTES[color]
   // Um degradê dourado para todas as miniaturas; o id é único na página.
-  const metalId = `picker-metal-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`
+  const uniqueId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const metalId = `picker-metal-${uniqueId}`
+  const foilId = `picker-foil-${uniqueId}`
+  // Os enfeites com que a tela abriu: um que saiu da lista continua à mão até ela fechar.
+  const [initial] = useState(value)
+  const available = <T extends string>(options: readonly T[], used: T): T[] =>
+    options.filter((option) => option === used || !RETIRED_COVER_OPTIONS.includes(option))
   const colors: OrnamentColors = {
     background: palette.background,
     ink: palette.ink,
     title: palette.title,
     metal: `url(#${metalId})`,
+    foil: `url(#${foilId})`,
     line: GOLD.line
   }
   const hasArt = value.art !== 'none'
+  // Algumas molduras tomam o lugar de outros enfeites: a tela avisa, para não parecer defeito.
+  const visible = visibleDesign(value)
+  const hidden = [
+    visible.art !== value.art ? 'o desenho' : '',
+    visible.top !== value.top ? 'o enfeite de cima' : '',
+    visible.bottom !== value.bottom ? 'o enfeite de baixo' : ''
+  ].filter(Boolean)
 
   return (
     <fieldset className={styles.picker}>
@@ -62,23 +79,24 @@ export function CoverPicker({ color, value, onChange }: CoverPickerProps) {
               <stop key={stop} offset={GOLD.offsets[index]} stopColor={stop} />
             ))}
           </linearGradient>
+          <FoilGradient id={foilId} metal={GOLD} />
         </defs>
       </svg>
 
       <OptionGroup
         label="Desenho"
-        options={COVER_ARTS}
+        options={available(COVER_ARTS, initial.art)}
         names={COVER_ART_NAMES}
         selected={value.art}
         onSelect={(art) => onChange({ ...value, art })}
         viewBox={() => ART_VIEW}
         // A chuva desce da moldura: na miniatura, ela aparece com a moldura simples.
-        draw={(art) => coverArtSvg(art, colors, artScale('single'))}
+        draw={(art) => coverArtSvg(art, colors, 'single')}
         background={palette.background}
       />
       <OptionGroup
         label="Moldura"
-        options={COVER_FRAMES}
+        options={available(COVER_FRAMES, initial.frame)}
         names={COVER_FRAME_NAMES}
         selected={value.frame}
         onSelect={(frame) => onChange({ ...value, frame })}
@@ -87,10 +105,17 @@ export function CoverPicker({ color, value, onChange }: CoverPickerProps) {
         background={palette.background}
         tall
       />
+      {hidden.length > 0 && (
+        <p role="status" className={styles.hint}>
+          Com a moldura {COVER_FRAME_NAMES[value.frame]}, {joinWithAnd(hidden)}{' '}
+          {hidden.length > 1 ? 'não aparecem' : 'não aparece'}. Sua escolha fica guardada para quando você
+          trocar de moldura.
+        </p>
+      )}
       <div className={styles.pair}>
         <OptionGroup
           label="Em cima"
-          options={COVER_TOPS}
+          options={available(COVER_TOPS, initial.top)}
           names={COVER_TOP_NAMES}
           selected={value.top}
           onSelect={(top) => onChange({ ...value, top })}
@@ -101,11 +126,12 @@ export function CoverPicker({ color, value, onChange }: CoverPickerProps) {
         />
         <OptionGroup
           label="Embaixo"
-          options={COVER_BOTTOMS}
+          options={available(COVER_BOTTOMS, initial.bottom)}
           names={COVER_BOTTOM_NAMES}
           selected={value.bottom}
           onSelect={(bottom) => onChange({ ...value, bottom })}
-          viewBox={() => BOTTOM_VIEW}
+          // A guirlanda ocupa o pé da capa inteiro.
+          viewBox={(bottom) => (bottom === 'garland' ? GARLAND_VIEW : BOTTOM_VIEW)}
           draw={(bottom) => coverBottomSvg(bottom, colors)}
           background={palette.background}
           wide
@@ -113,6 +139,11 @@ export function CoverPicker({ color, value, onChange }: CoverPickerProps) {
       </div>
     </fieldset>
   )
+}
+
+/** "o desenho, o enfeite de cima e o enfeite de baixo". */
+function joinWithAnd(items: string[]): string {
+  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} e ${items.at(-1)}`
 }
 
 interface OptionGroupProps<T extends string> {

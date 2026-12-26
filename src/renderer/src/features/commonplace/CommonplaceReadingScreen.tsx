@@ -1,3 +1,4 @@
+import { SeparatedText } from '../../components/SeparatedText'
 import { useEffect, useState } from 'react'
 import type { Fragment } from '../../../../shared/library-data'
 import { ChevronIcon, ChevronLeftIcon, ShuffleIcon } from '../../components/icons'
@@ -143,11 +144,11 @@ function ReadingPaper({ fragment }: { fragment: Fragment }) {
       <blockquote className={styles.text} data-size={textSize(fragment.text)}>
         {fragment.kind === 'word' ? (
           <>
-            <span className={styles.word}>{fragment.text}</span>
+            <span className={styles.word}><SeparatedText text={fragment.text} /></span>
             {fragment.meaning && <span className={styles.meaning}>{fragment.meaning}</span>}
           </>
         ) : (
-          fragment.text
+          <SeparatedText text={fragment.text} />
         )}
       </blockquote>
       <figcaption className={styles.meta}>{meta}</figcaption>

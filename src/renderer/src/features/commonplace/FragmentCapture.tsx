@@ -1,9 +1,10 @@
+import { SEPARATOR_FIELD } from '../../lib/em-dash'
 import { useRef, useState } from 'react'
 import type { AddFragmentResult, Fragment, FragmentInput, FragmentKind } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { PlusIcon } from '../../components/icons'
 import { useToast } from '../../components/Toast'
-import { isSaveKey } from '../../lib/keyboard'
+import { isCtrlSaveKey } from '../../lib/keyboard'
 import { GrammarFieldBar, GrammarFieldBox, useFieldGrammar } from '../grammar/useFieldGrammar'
 import { EMPTY_DRAFT, ExtraField, KindPicker, PLACEHOLDERS } from './FragmentFields'
 import styles from './FragmentCapture.module.css'
@@ -11,7 +12,8 @@ import styles from './FragmentCapture.module.css'
 // Campo do topo do mural, para escrever um fragmento e guardar (design: Commonplace.dc.html).
 // O design só mostra o campo. Ao clicar nele, aparece embaixo a escolha do tipo
 // (Frase vem marcada), na citação e na palavra o campo extra (Fonte, Significado)
-// e os humores. Enter guarda; Shift+Enter quebra a linha (um diálogo pode ter duas falas).
+// e os humores. Ctrl+Enter guarda; o Enter sozinho só quebra a linha
+// (ajuste 34).
 // O texto tem o corretor (ajuste 25), menos na Palavra: ela guarda justamente as raras.
 
 export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void }) {
@@ -44,8 +46,8 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
     onAdded(result.fragment)
   }
 
-  function saveOnEnter(event: React.KeyboardEvent) {
-    if (!isSaveKey(event)) return
+  function saveOnCtrlEnter(event: React.KeyboardEvent) {
+    if (!isCtrlSaveKey(event)) return
     event.preventDefault()
     void save()
   }
@@ -57,7 +59,7 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
 
   return (
     // data-filled: com texto escrito, a linha de baixo continua aberta mesmo fora do campo.
-    <div className={styles.capture} data-filled={!empty || undefined}>
+    <div className={styles.capture} data-filled={!empty || undefined} onKeyDown={saveOnCtrlEnter}>
       <div className={styles.main}>
         <span className={styles.plus}>
           <PlusIcon />
@@ -66,12 +68,12 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
           <textarea
             ref={textRef}
             rows={1}
+            {...SEPARATOR_FIELD}
             className={styles.text}
             value={draft.text}
             placeholder={PLACEHOLDERS[draft.kind]}
             aria-label="Novo fragmento"
             onChange={(event) => update({ text: event.target.value })}
-            onKeyDown={saveOnEnter}
           />
         </GrammarFieldBox>
       </div>
@@ -79,11 +81,11 @@ export function FragmentCapture({ onAdded }: { onAdded(fragment: Fragment): void
       <div className={styles.options}>
         <div className={styles.row}>
           <KindPicker kind={draft.kind} onChange={chooseKind} />
-          <ExtraField draft={draft} onChange={update} onKeyDown={saveOnEnter} />
+          <ExtraField draft={draft} onChange={update} />
         </div>
         <div className={styles.row}>
           <GrammarFieldBar grammar={grammar} />
-          <span className={styles.hint}>Enter guarda · Shift+Enter quebra a linha</span>
+          <span className={styles.hint}>Ctrl+Enter guarda</span>
           <Button onClick={() => void save()} disabled={saving || empty}>
             {saving ? 'Guardando…' : 'Guardar'}
           </Button>

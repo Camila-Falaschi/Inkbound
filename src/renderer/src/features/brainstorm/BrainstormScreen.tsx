@@ -1,13 +1,19 @@
-import { useEffect } from 'react'
+import { useEditorState, type Editor } from '@tiptap/react'
+import { useEffect, useRef, useState } from 'react'
 import type { Language } from '../../../../shared/book'
-import type { RichTextDoc } from '../../../../shared/rich-text'
+import { TOPIC, type RichTextDoc } from '../../../../shared/rich-text'
+import { ListIcon } from '../../components/icons'
+import { PanelToggle } from '../../components/PanelToggle'
+import { readFlag, writeFlag } from '../../lib/preferences'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { BookUnavailable } from '../book/OverviewScreen'
-import { EditorToolbar } from '../manuscript/EditorToolbar'
+import { EditorToolbar, ToolButton, toolButtonWithText } from '../manuscript/EditorToolbar'
 import { paperClass, proseClass, SaveStatusLabel, SimpleTopBar, TextBody, WordCount } from '../manuscript/TextParts'
 import { useAutosaveEditor } from '../manuscript/useSceneText'
 import { ReusedBadgeMenu, useBadgesFollowStructure, useBrainstormExtensions } from './ReusedMarks'
+import { TopicIndex } from './TopicIndex'
+import { toggleTopic } from './topics-extension'
 import { useBrainstormText } from './useBrainstormText'
 import styles from './BrainstormScreen.module.css'
 
@@ -15,6 +21,8 @@ import styles from './BrainstormScreen.module.css'
 // o livro de verdade (a história pode mudar por completo). O design não tem esta
 // página: ela segue a folha do Manuscrito, com o mesmo papel, fonte e barra de
 // formatação, mas é UMA página só, contínua, sem capítulos e sem idioma.
+// Para se achar nela (ajuste 39), os títulos a dividem em temas, com um índice ao lado
+// (TopicIndex.tsx).
 // O salvamento automático é o mesmo do Manuscrito (useAutosaveEditor).
 // Ao lado do manuscrito, o Brainstorm aparece só para consulta (BrainstormPanel.tsx).
 
@@ -40,6 +48,9 @@ export function BrainstormScreen({ writeAtEnd }: { writeAtEnd: boolean }) {
   return <BrainstormEditor key={folderName} initialDoc={text.doc} lang={lang} writeAtEnd={writeAtEnd} />
 }
 
+// Quanto as duas barras presas cobrem do alto da folha (o mesmo valor em --topics-top, no CSS).
+const BARS_HEIGHT = 116
+
 interface BrainstormEditorProps {
   initialDoc: RichTextDoc | null
   lang: Language
@@ -61,6 +72,25 @@ function BrainstormEditor({ initialDoc, lang, writeAtEnd }: BrainstormEditorProp
   })
   useBadgesFollowStructure(editor)
 
+  const [indexOpen, setIndexOpen] = useState(() => readFlag('brainstormIndex', true))
+  const searchField = useRef<HTMLInputElement>(null)
+  function toggleIndex(open: boolean) {
+    setIndexOpen(open)
+    writeFlag('brainstormIndex', open)
+  }
+
+  // Ctrl+F procura no Brainstorm (e abre o índice, onde fica o campo).
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (!event.ctrlKey || event.shiftKey || event.altKey || event.code !== 'KeyF') return
+      event.preventDefault()
+      setIndexOpen(true)
+      requestAnimationFrame(() => searchField.current?.select())
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
   // Livro que acabou de nascer de uma seed: o cursor vai para o fim do texto, pronto
   // para continuar escrevendo. Depois o pedido sai da rota (voltar a esta tela pelo
   // histórico não mexe no cursor de novo).
@@ -78,6 +108,13 @@ function BrainstormEditor({ initialDoc, lang, writeAtEnd }: BrainstormEditorProp
         title="Brainstorm"
         right={
           <>
+            <PanelToggle
+              icon={<ListIcon size={14} />}
+              label="Índice"
+              pressed={indexOpen}
+              titles={{ on: 'Esconder o índice', off: 'Mostrar o índice dos temas' }}
+              onToggle={() => toggleIndex(!indexOpen)}
+            />
             <WordCount words={words} />
             <SaveStatusLabel status={status} />
           </>
@@ -85,10 +122,17 @@ function BrainstormEditor({ initialDoc, lang, writeAtEnd }: BrainstormEditorProp
       />
 
       <div className={styles.toolbarRow}>
-        <EditorToolbar editor={editor} />
+        <EditorToolbar editor={editor}>
+          <TopicButton editor={editor} />
+        </EditorToolbar>
       </div>
 
       <div className={styles.paperArea}>
+        {indexOpen && (
+          <div className={styles.index}>
+            <TopicIndex editor={editor} top={BARS_HEIGHT} searchRef={searchField} />
+          </div>
+        )}
         <article className={`${paperClass} ${styles.page}`}>
           <div className={styles.label}>BRAINSTORM</div>
           <p className={styles.intro}>
@@ -104,5 +148,20 @@ function BrainstormEditor({ initialDoc, lang, writeAtEnd }: BrainstormEditorProp
       </div>
       <ReusedBadgeMenu editor={editor} />
     </div>
+  )
+}
+
+/** "Tema": a linha do cursor vira o título de um tema (ou deixa de ser). */
+function TopicButton({ editor }: { editor: Editor }) {
+  const pressed = useEditorState({ editor, selector: (snapshot) => snapshot.editor.isActive(TOPIC) })
+  return (
+    <ToolButton
+      label="Transformar a linha em título de um tema (Ctrl+T)"
+      pressed={pressed}
+      className={toolButtonWithText}
+      onClick={() => toggleTopic(editor)}
+    >
+      Tema
+    </ToolButton>
   )
 }

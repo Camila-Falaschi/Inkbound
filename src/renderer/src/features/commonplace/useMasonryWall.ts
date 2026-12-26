@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
-import { WALL_GAP, assignColumns, columnCount, columnWidth, stackColumns } from './masonry'
+import { MAX_COLUMNS, WALL_GAP, assignColumns, columnCount, columnWidth, stackColumns } from './masonry'
 
 // Põe os cartões do mural em colunas sem buracos (ajuste 17; as contas ficam em masonry.ts).
 //
@@ -18,8 +18,11 @@ interface Memory {
   columns: number[]
 }
 
-/** Devolve o ref do mural. Os filhos dele (os cartões) são medidos e posicionados aqui. */
-export function useMasonryWall<T extends HTMLElement>() {
+/**
+ * Devolve o ref do mural. Os filhos dele (os cartões) são medidos e posicionados aqui.
+ * As Notas do livro usam o mesmo mural, com até 4 colunas (ajuste 32).
+ */
+export function useMasonryWall<T extends HTMLElement>(maxColumns = MAX_COLUMNS) {
   const wallRef = useRef<T | null>(null)
   const memory = useRef<Memory>({ width: -1, items: [], columns: [] })
   const observer = useRef<ResizeObserver | null>(null)
@@ -42,7 +45,7 @@ export function useMasonryWall<T extends HTMLElement>() {
     const wall = wallRef.current
     if (!wall) return
     const width = wall.clientWidth
-    const columns = columnCount(width)
+    const columns = columnCount(width, maxColumns)
     const cardWidth = `${columnWidth(width, columns)}px`
     // Os cartões escondidos pelo filtro ficam montados, mas fora da conta.
     const items = [...wall.children].filter((el): el is HTMLElement => el instanceof HTMLElement && !el.hidden)
@@ -67,7 +70,7 @@ export function useMasonryWall<T extends HTMLElement>() {
     wall.dataset['masonry'] = ''
 
     syncObserved(items)
-  }, [syncObserved])
+  }, [syncObserved, maxColumns])
 
   // Uma mudança de tamanho (a janela, um cartão que cresceu) refaz a conta no quadro
   // seguinte da tela. Esperar o quadro evita o aviso de "ResizeObserver loop" do navegador:

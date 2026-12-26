@@ -34,6 +34,12 @@ export interface RichTextDoc extends RichTextNode {
 export const SEPARATOR_LINE = 'horizontalRule'
 
 /**
+ * O título de um tema do Brainstorm (ajuste 39): um bloco com texto, como o parágrafo. Só
+ * existe no Brainstorm; ver features/brainstorm/topics.ts.
+ */
+export const TOPIC = 'topic'
+
+/**
  * O número de cada bloco do texto como parágrafo (1 = o primeiro), na ordem dos
  * blocos; a linha que separa ideias fica com o número do parágrafo de antes dela
  * (ela mesma não tem texto, então nada aponta para ela).

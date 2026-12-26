@@ -13,8 +13,8 @@ import { groupByShelf, SHELF_NAMES } from './shelves'
 import { useBooksPerRow } from './useBooksPerRow'
 
 // Tela "Meus livros" (design: Library.dc.html e estado vazio em States.dc.html).
-// Os livros ficam em três estantes: Em andamento (sempre aparece, com o cartão de
-// novo livro no fim), Concluídos e Arquivados (essas duas, só quando têm livros).
+// Os livros ficam em quatro estantes: Em destaque, Em andamento (sempre aparece, com o
+// cartão de novo livro no fim), Concluídos e Arquivados (as outras, só quando têm livros).
 export function LibraryScreen() {
   const { navigate } = useNavigation()
   const { state, reload } = useLibrary()

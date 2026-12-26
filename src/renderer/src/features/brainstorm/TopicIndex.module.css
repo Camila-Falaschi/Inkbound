@@ -1,0 +1,200 @@
+/* O índice do Brainstorm (ver TopicIndex.tsx). */
+
+.index {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  font-family: var(--font-ui);
+}
+
+.search {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-input);
+  color: var(--color-text-secondary);
+}
+
+.field:focus-within {
+  border-color: var(--color-gold);
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-text);
+}
+
+.found {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-left: 4px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.found span {
+  flex: 1;
+}
+
+.small,
+.more {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.small:hover:not(:disabled),
+.more:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.small:disabled {
+  opacity: 0.4;
+}
+
+.showAll {
+  align-self: flex-start;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.showAll:hover {
+  background: var(--color-hover);
+}
+
+.list {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 2px 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+}
+
+.row:hover {
+  background: var(--color-hover);
+}
+
+.row[data-inside] {
+  margin-left: 14px;
+}
+
+.row[data-hidden] {
+  opacity: 0.45;
+}
+
+/* Onde o tema arrastado vai cair. */
+.row[data-drop]::before {
+  content: '';
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-gold);
+}
+
+.row[data-drop='before']::before {
+  top: -1px;
+}
+
+.row[data-drop='after']::before {
+  bottom: -1px;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px 6px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Um tema tem um nome que a pessoa deu: pode ocupar duas linhas, e aparece mais forte. */
+.row[data-kind='topic'] .name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: normal;
+  color: var(--color-text);
+}
+
+.name[aria-current] {
+  border-left-color: var(--color-gold);
+  color: var(--color-text);
+}
+
+.more {
+  margin-right: 3px;
+  opacity: 0;
+}
+
+.row:hover .more,
+.more:focus-visible {
+  opacity: 1;
+}
+
+.hint {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.up svg {
+  transform: rotate(-90deg);
+}
+
+.down svg {
+  transform: rotate(90deg);
+}

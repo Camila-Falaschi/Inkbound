@@ -1,3 +1,4 @@
+import { SEPARATOR_TEXT } from '../../../../shared/separator-text'
 import { describe, expect, it } from 'vitest'
 import { filterFragments, fragmentDragHtml, fragmentSlice } from './drawer'
 
@@ -42,5 +43,18 @@ describe('o fragmento no texto', () => {
     expect(fragmentDragHtml({ text: 'A <casa> & o "mar"\nfim' })).toBe(
       '<p>A &lt;casa&gt; &amp; o &quot;mar&quot;<br>fim</p>'
     )
+  })
+})
+
+describe('a fileira que separa ideias (ajuste 36)', () => {
+  it('vira a linha do editor, ao inserir e ao arrastar', () => {
+    const fragment = { text: `um\n${SEPARATOR_TEXT}\ndois` }
+    const paragraph = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] })
+    expect(fragmentSlice(fragment)).toEqual({
+      content: [paragraph('um'), { type: 'horizontalRule' }, paragraph('dois')],
+      openStart: 1,
+      openEnd: 1
+    })
+    expect(fragmentDragHtml(fragment)).toBe('<p>um</p><hr><p>dois</p>')
   })
 })

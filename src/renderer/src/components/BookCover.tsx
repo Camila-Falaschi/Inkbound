@@ -1,13 +1,12 @@
-import { useId } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DEFAULT_COVER_DESIGN, type CoverColor, type CoverDesign, type Shelf } from '../../../shared/book'
 import styles from './BookCover.module.css'
 import {
-  BOTTOM_SHIFT_WITH_ART,
-  artScale,
   coverArtSvg,
   coverBottomSvg,
   coverFrameSvg,
   coverTopSvg,
+  visibleDesign,
   type OrnamentColors
 } from './coverOrnaments'
 import { WAX_SEAL_PATH } from './waxSeal'
@@ -117,6 +116,20 @@ export const SILVER = {
   line: '#C9D3DF'
 }
 
+/**
+ * O degradê dos desenhos em arquivo (cover-art/). Ele se repete em faixas pela capa inteira, em
+ * vez de se esticar em cada traço: assim até uma linha reta e fina brilha.
+ */
+export function FoilGradient({ id, metal }: { id: string; metal: typeof GOLD }) {
+  return (
+    <linearGradient id={id} gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="0" y1="0" x2="44" y2="54">
+      <stop offset="0" stopColor={metal.stops[1]} />
+      <stop offset="0.55" stopColor={metal.stops[2]} />
+      <stop offset="1" stopColor={metal.stops[3]} />
+    </linearGradient>
+  )
+}
+
 const LONG_TITLE = 24
 
 interface BookCoverProps {
@@ -149,7 +162,9 @@ export function BookCover({
   const uniqueId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const metalId = `cover-metal-${uniqueId}`
   const metalFill = `url(#${metalId})`
+  const foilId = `cover-foil-${uniqueId}`
   const clipId = `cover-clip-${uniqueId}`
+  const boardId = `cover-board-${uniqueId}`
   // As cores que o CSS usa (título, filetes e brilho) entram como variáveis.
   const colors = {
     '--cover-ink': palette.ink,
@@ -157,29 +172,71 @@ export function BookCover({
     '--cover-glow': palette.glow
   } as React.CSSProperties
   const hasTitle = title.trim() !== ''
-  const hasArt = cover.art !== 'none'
+  const { art, frame, top, bottom } = visibleDesign(cover)
+  const hasArt = art !== 'none'
   // Título longo (mais de 24 letras) usa letra menor, para caber em até 5 linhas.
   // Com desenho, o título desce para baixo dele e fica um pouco menor.
+  // Um título médio que ainda assim não coube (três linhas, com desenho) também diminui.
+  const titleRef = useRef<HTMLSpanElement>(null)
+  const [tight, setTight] = useState(false)
+  useLayoutEffect(() => {
+    setTight(false)
+    const element = titleRef.current
+    if (!element) return
+    const measure = () => {
+      // Não coube: passou do número de linhas, ou o título com os filetes ficou maior que o lugar dele.
+      const area = element.parentElement
+      const first = area?.firstElementChild
+      const last = area?.lastElementChild
+      const used = first && last ? last.getBoundingClientRect().bottom - first.getBoundingClientRect().top : 0
+      const room = area?.getBoundingClientRect().height ?? 0
+      if (element.scrollHeight > element.clientHeight + 2 || used > room + 1) setTight(true)
+    }
+    measure()
+    // Mede de novo quando o título muda de tamanho: a letra acabou de carregar, ou a capa
+    // estava escondida (na outra aba de Editar informações) e apareceu.
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [title, frame, hasArt, image])
   const titleClass = [
     styles.title,
+    tight ? styles.tight : '',
     hasTitle ? '' : styles.untitled,
     title.trim().length > LONG_TITLE ? styles.long : ''
   ]
     .filter(Boolean)
     .join(' ')
-  const ornamentColors: OrnamentColors = {
-    background: palette.background,
-    ink: palette.ink,
-    title: palette.title,
-    metal: metalFill,
-    line: metal.line
-  }
   // Os enfeites chegam prontos em SVG (texto feito só com números e as cores acima).
-  const ornaments =
-    coverFrameSvg(cover.frame, ornamentColors, hasArt) +
-    coverTopSvg(cover.top, ornamentColors) +
-    coverArtSvg(cover.art, ornamentColors, artScale(cover.frame)) +
-    `<g transform="translate(0 ${hasArt ? BOTTOM_SHIFT_WITH_ART : 0})">${coverBottomSvg(cover.bottom, ornamentColors)}</g>`
+  // Guardados entre um desenho e outro da tela: algumas molduras têm milhares de traços.
+  const ornaments = useMemo(() => {
+    const ornamentColors: OrnamentColors = {
+      background: palette.background,
+      ink: palette.ink,
+      title: palette.title,
+      metal: metalFill,
+      foil: `url(#${foilId})`,
+      line: metal.line
+    }
+    return {
+      __html:
+        coverFrameSvg(frame, ornamentColors, hasArt) +
+        coverTopSvg(top, ornamentColors) +
+        coverArtSvg(art, ornamentColors, frame) +
+        coverBottomSvg(bottom, ornamentColors, hasArt, frame)
+    }
+  }, [art, frame, top, bottom, hasArt, palette, metal, metalFill, foilId])
+  // Onde o título fica: embaixo do desenho, ou no lugar que as molduras e guirlandas deixam.
+  const titleAreaClass = [
+    styles.titleArea,
+    hasArt ? styles.withArt : '',
+    frame === 'dahlias' ? styles.dahlias : '',
+    frame === 'flower-wreath' ? (hasArt ? styles.fullWreath : styles.wreath) : '',
+    bottom === 'garland' && hasArt ? styles.aboveGarland : '',
+    frame === 'sea' ? (hasArt ? styles.seaWithArt : styles.sea) : ''
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   // Visto por trás, o livro é o mesmo, espelhado: a lombada vai para a direita, as páginas
   // aparecem à esquerda e a fita sai do outro lado. A capa de trás fica em x de 10 a 146.
@@ -196,6 +253,11 @@ export function BookCover({
               <stop key={stop} offset={metal.offsets[index]} stopColor={stop} />
             ))}
           </linearGradient>
+          <FoilGradient id={foilId} metal={metal} />
+          {/* A capa sem a lombada: o Mar e as Dálias vão até a borda, e não passam dela. */}
+          <clipPath id={boardId}>
+            <rect x="10" y="0" width="126" height="200" rx="2" />
+          </clipPath>
           {image && (
             <clipPath id={clipId}>
               <rect x={boardX} y="0" width="136" height="200" rx="3" />
@@ -232,7 +294,7 @@ export function BookCover({
         {/* A lombada, mais escura (à esquerda; por trás, à direita). */}
         <rect x={back ? 136 : 0} y="0" width="10" height="200" rx="2" fill="rgba(0, 0, 0, 0.22)" />
         {/* Moldura, enfeite de cima, desenho do meio e enfeite de baixo (só sem imagem). */}
-        {!image && <g dangerouslySetInnerHTML={{ __html: ornaments }} />}
+        {!image && <g clipPath={`url(#${boardId})`} dangerouslySetInnerHTML={ornaments} />}
         {/* Livro concluído: o selo dourado "FIM" no canto de baixo (o "THE END" do design). */}
         {shelf === 'completed' && !back && (
           <g transform="translate(88 150) scale(0.52)">
@@ -247,9 +309,9 @@ export function BookCover({
       {/* O título fica em HTML por cima do desenho: assim um título longo quebra
           em linhas e, se não couber, termina com "…". Com imagem, ela já traz o título. */}
       {!image && (
-        <div className={`${styles.titleArea} ${hasArt ? styles.withArt : ''}`}>
+        <div className={titleAreaClass}>
           <span className={styles.rule} />
-          <span className={titleClass}>{hasTitle ? title : 'Sem título'}</span>
+          <span ref={titleRef} className={titleClass}>{hasTitle ? title : 'Sem título'}</span>
           <span className={styles.rule} />
         </div>
       )}

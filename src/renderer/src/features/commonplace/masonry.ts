@@ -13,10 +13,10 @@ export const MAX_COLUMNS = 3
 // Meio pixel de folga: uma largura como 515,9 px não pode perder uma coluna por arredondamento.
 const SLACK = 0.5
 
-/** Quantas colunas cabem na largura: até 3, cada uma com pelo menos 240 px (pelo menos uma). */
-export function columnCount(width: number): number {
+/** Quantas colunas cabem na largura: até `max` (3 no Commonplace), cada uma com pelo menos 240 px (pelo menos uma). */
+export function columnCount(width: number, max = MAX_COLUMNS): number {
   const fit = Math.floor((width + WALL_GAP + SLACK) / (MIN_COLUMN_WIDTH + WALL_GAP))
-  return Math.min(MAX_COLUMNS, Math.max(1, fit))
+  return Math.min(max, Math.max(1, fit))
 }
 
 /** A largura de cada coluna, com o espaço de 18 px entre elas. */

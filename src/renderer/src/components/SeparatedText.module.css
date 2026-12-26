@@ -1,0 +1,6 @@
+/* O mesmo fio dos editores (TextParts.module.css, ".prose hr"). */
+.line {
+  display: block;
+  margin: 0.8em 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}

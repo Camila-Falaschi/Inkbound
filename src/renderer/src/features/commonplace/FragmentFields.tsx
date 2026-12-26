@@ -2,7 +2,7 @@ import { FRAGMENT_KINDS, type FragmentInput, type FragmentKind } from '../../../
 import { KIND_LABELS } from './kinds'
 import styles from './FragmentFields.module.css'
 
-// Peças comuns ao campo do topo (FragmentCapture) e à edição no cartão (FragmentEditor):
+// Peças comuns ao campo do topo (FragmentCapture) e à edição (FragmentEditor):
 // a escolha do tipo e o campo extra (Fonte na citação, Significado na palavra).
 // Assim os dois formulários funcionam do mesmo jeito. (Os humores saíram no ajuste 4,
 // em 2026-12-14.)
@@ -40,11 +40,10 @@ export function KindPicker({ kind, onChange }: { kind: FragmentKind; onChange(ki
 interface ExtraFieldProps {
   draft: FragmentInput
   onChange(changes: Partial<FragmentInput>): void
-  onKeyDown(event: React.KeyboardEvent): void
 }
 
 /** Fonte (na citação) ou Significado (na palavra). Nos outros tipos, não aparece. */
-export function ExtraField({ draft, onChange, onKeyDown }: ExtraFieldProps) {
+export function ExtraField({ draft, onChange }: ExtraFieldProps) {
   if (draft.kind === 'quote') {
     return (
       <input
@@ -53,7 +52,6 @@ export function ExtraField({ draft, onChange, onKeyDown }: ExtraFieldProps) {
         placeholder="Fonte: quem disse ou escreveu"
         aria-label="Fonte"
         onChange={(event) => onChange({ source: event.target.value })}
-        onKeyDown={onKeyDown}
       />
     )
   }
@@ -65,7 +63,6 @@ export function ExtraField({ draft, onChange, onKeyDown }: ExtraFieldProps) {
         placeholder="Significado"
         aria-label="Significado"
         onChange={(event) => onChange({ meaning: event.target.value })}
-        onKeyDown={onKeyDown}
       />
     )
   }

@@ -2,7 +2,7 @@ import { closeHistory } from '@tiptap/pm/history'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { Extension } from '@tiptap/react'
-import { EM_DASH } from '../../lib/em-dash'
+import { makesSeparatorLine } from '../../lib/em-dash'
 
 // A linha que separa ideias (item 21 do ROADMAP, 2026-12-18, a pedido dela): cinco
 // hífens sozinhos num parágrafo viram uma linha fina de uma margem à outra, e o cursor
@@ -14,24 +14,15 @@ import { EM_DASH } from '../../lib/em-dash'
 // Só vale com o parágrafo vazio fora os hífens; no meio de uma frase, eles continuam
 // travessões.
 //
+// Nos campos simples (notas, ideia da quest, fragmentos) a linha é uma fileira de traços:
+// ver lib/em-dash.ts, onde mora também a conta dos hífens.
+//
 // Como no travessão, a troca entra no histórico como um passo só dela: Ctrl+Z logo
 // depois devolve os hífens.
 //
 // A linha em si é a do pacote do TipTap (horizontalRule, ligada em extensions.ts).
 // A regra de digitação dele ("---" vira linha) não vale aqui: as regras de digitação
 // do TipTap ficam desligadas nos editores (ver useSceneText.ts).
-
-/** Quantos hífens fazem a linha. */
-export const HYPHENS_FOR_LINE = 5
-
-/**
- * Se o parágrafo vira a linha com o que acabou de ser digitado. `before` e `after`
- * são o texto do parágrafo antes e depois do cursor; `typed`, o que foi digitado.
- */
-export function makesSeparatorLine(before: string, typed: string, after: string): boolean {
-  if (typed !== '-' || after !== '') return false
-  return (before + typed).replaceAll(EM_DASH, '--') === '-'.repeat(HYPHENS_FOR_LINE)
-}
 
 /** O que a troca usa do editor (assim os testes passam um editor de mentira). */
 type TypingView = Pick<EditorView, 'state' | 'dispatch' | 'composing'>

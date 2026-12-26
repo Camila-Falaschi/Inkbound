@@ -1,3 +1,4 @@
+import { withoutSeparators } from '../../../../shared/separator-text'
 import { useState } from 'react'
 import type { Fragment, SeedFragment } from '../../../../shared/library-data'
 import { CloseIcon } from '../../components/icons'
@@ -17,13 +18,11 @@ const MAX_RESULTS = 6
 interface FragmentPickerProps {
   attached: SeedFragment[]
   onChange(attached: SeedFragment[]): void
-  /** Enter com a busca vazia: salva a seed, como no resto do formulário. */
-  onSave(): void
   /** Outro estilo para o rótulo "Fragmentos". */
   labelClassName?: string
 }
 
-export function FragmentPicker({ attached, onChange, onSave, labelClassName }: FragmentPickerProps) {
+export function FragmentPicker({ attached, onChange, labelClassName }: FragmentPickerProps) {
   const [query, setQuery] = useState('')
   // Os fragmentos do Commonplace, lidos na primeira vez que o campo de busca recebe o foco.
   const [all, setAll] = useState<Fragment[] | null>(null)
@@ -55,11 +54,11 @@ export function FragmentPicker({ attached, onChange, onSave, labelClassName }: F
       setQuery('')
       return
     }
-    if (!isSaveKey(event)) return
+    // Ctrl+Enter é do formulário: salva a quest.
+    if (!isSaveKey(event) || event.ctrlKey) return
     event.preventDefault()
     const first = results[0]
-    if (query.trim() === '') onSave()
-    else if (first) attach(first)
+    if (query.trim() !== '' && first) attach(first)
   }
 
   return (
@@ -69,7 +68,7 @@ export function FragmentPicker({ attached, onChange, onSave, labelClassName }: F
         <ul className={styles.attached}>
           {attached.map((fragment) => (
             <li key={fragment.id} className={styles.item}>
-              <span className={styles.text}>{fragmentLine(fragment)}</span>
+              <span className={styles.text}>{withoutSeparators(fragmentLine(fragment))}</span>
               <button
                 type="button"
                 className={styles.remove}
@@ -99,7 +98,7 @@ export function FragmentPicker({ attached, onChange, onSave, labelClassName }: F
               <li key={fragment.id}>
                 <button type="button" className={styles.result} onClick={() => attach(fragment)}>
                   <span className={styles.kind}>{KIND_LABELS[fragment.kind]}</span>
-                  <span className={styles.resultText}>{fragmentLine(fragment)}</span>
+                  <span className={styles.resultText}>{withoutSeparators(fragmentLine(fragment))}</span>
                 </button>
               </li>
             ))}

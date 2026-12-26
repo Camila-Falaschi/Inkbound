@@ -26,11 +26,6 @@
     0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
-/* Em edição, por cima dos vizinhos: o menu do corretor pode passar da borda do papel. */
-.card[data-editing] {
-  z-index: 1;
-}
-
 /* A borda verde já mostra a seleção: sem o contorno de foco geral. */
 .card:focus-visible {
   outline: none;
@@ -82,42 +77,6 @@
 
 .pinAsSeed:hover {
   background: color-mix(in srgb, var(--color-accent) 85%, var(--color-text));
-}
-
-/* Edição dentro do cartão */
-.editor {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* Cresce com o texto (field-sizing), como o campo do topo. */
-.editText {
-  min-height: 64px;
-  max-height: 320px;
-  field-sizing: content;
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 7px;
-  background: var(--color-input);
-  resize: none;
-  font-family: var(--font-serif);
-  font-size: 17px;
-  line-height: 1.5;
-}
-
-.editText:focus {
-  border-color: var(--color-accent);
-}
-
-.editText:focus-visible {
-  outline: none;
-}
-
-.editActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
 }
 
 /* Frase e citação. pre-line mantém as quebras de linha (um diálogo em duas falas). */

@@ -1,8 +1,9 @@
+import { SEPARATOR_FIELD } from '../../lib/em-dash'
 import { useEffect, useId, useRef, useState } from 'react'
 import { SEED_SIZES, type SeedFragment, type SeedInput, type SeedSize } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { CloseIcon } from '../../components/icons'
-import { isSaveKey } from '../../lib/keyboard'
+import { isCtrlSaveKey } from '../../lib/keyboard'
 import { GrammarFieldBar, GrammarFieldBox, useFieldGrammar } from '../grammar/useFieldGrammar'
 import { FragmentPicker } from './FragmentPicker'
 import { InspirationFields } from './InspirationFields'
@@ -17,7 +18,8 @@ import styles from './SeedForm.module.css'
 // inspiração (opcional, desde 2026-12-17: o que deu a ideia, como a música que tocava;
 // quantas ela quiser desde o ajuste 28, ver InspirationFields), o tamanho pela cor do selo (ou "Ainda não sei") e os fragmentos anexados (com × para
 // desanexar e a busca para anexar). O pull e os humores saíram no ajuste 4 (2026-12-14).
-// Enter salva (Shift+Enter quebra a linha da ideia); Esc, × ou Cancelar descarta.
+// Ctrl+Enter salva, em qualquer campo; o Enter sozinho só quebra a linha da ideia (ajuste
+// 33: antes ele salvava, e a quest ia para o quadro pela metade). Esc, × ou Cancelar descarta.
 // Clicar fora não fecha: nada se perde sem querer (como nos fragmentos).
 // A ideia tem o corretor (ajuste 25), com a barra dele embaixo do campo.
 
@@ -67,14 +69,13 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
     if (!saved) setSaving(false) // deu certo: quem chamou fecha o formulário
   }
 
-  // Só nos campos de texto: num botão com foco, o Enter aperta o botão.
-  function saveOnEnter(event: React.KeyboardEvent) {
-    if (!isSaveKey(event)) return
-    event.preventDefault()
-    void save()
-  }
-
-  function cancelOnEscape(event: React.KeyboardEvent) {
+  // Vale no formulário todo: Ctrl+Enter salva, Esc descarta.
+  function onFormKey(event: React.KeyboardEvent) {
+    if (isCtrlSaveKey(event)) {
+      event.preventDefault()
+      void save()
+      return
+    }
     if (event.key !== 'Escape') return
     event.preventDefault()
     event.stopPropagation()
@@ -82,7 +83,7 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
   }
 
   return (
-    <aside className={styles.form} aria-labelledby={`${ids}-heading`} onKeyDown={cancelOnEscape}>
+    <aside className={styles.form} aria-labelledby={`${ids}-heading`} onKeyDown={onFormKey}>
       <Flourish className={styles.cornerLeft} />
       <Flourish className={styles.cornerRight} />
       <header className={styles.header}>
@@ -107,11 +108,11 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
           <textarea
             id={`${ids}-premise`}
             ref={premiseRef}
+            {...SEPARATOR_FIELD}
             className={styles.premise}
             value={draft.premise}
             placeholder="A ideia da história, em uma ou duas linhas…"
             onChange={(event) => update({ premise: event.target.value })}
-            onKeyDown={saveOnEnter}
           />
         </GrammarFieldBox>
         <GrammarFieldBar grammar={grammar} />
@@ -126,24 +127,22 @@ export function SeedForm({ eyebrow, heading, initial, attached, submitLabel, onS
           className={styles.title}
           value={draft.title}
           onChange={(event) => update({ title: event.target.value })}
-          onKeyDown={saveOnEnter}
         />
       </div>
 
       <InspirationFields
         value={draft.inspiration}
         onChange={(inspiration) => update({ inspiration })}
-        onKeyDown={saveOnEnter}
       />
 
       <SizePicker size={draft.size} onChange={(size) => update({ size })} />
       <FragmentPicker
         attached={fragments}
         onChange={setFragments}
-        onSave={() => void save()}
         labelClassName={styles.label}
       />
       <div className={styles.actions}>
+        <span className={styles.hint}>Ctrl+Enter salva</span>
         <Button variant="secondary" onClick={onCancel}>
           Cancelar
         </Button>

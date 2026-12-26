@@ -1,3 +1,4 @@
+import { SeparatedText } from '../../components/SeparatedText'
 import { useState } from 'react'
 import type { Fragment } from '../../../../shared/library-data'
 import { CloseIcon, CommonplaceIcon, GripIcon, SearchIcon } from '../../components/icons'
@@ -122,7 +123,9 @@ function DrawerCard({ fragment, onInsert }: { fragment: Fragment; onInsert(): vo
         <GripIcon />
       </span>
       <span className={styles.body}>
-        <span className={fragment.kind === 'word' ? styles.word : styles.text}>{fragment.text}</span>
+        <span className={fragment.kind === 'word' ? styles.word : styles.text}>
+          <SeparatedText text={fragment.text} />
+        </span>
         {/* Para ver; não vai para o texto. */}
         {fragment.kind === 'word' && fragment.meaning && <span className={styles.extra}>{fragment.meaning}</span>}
         {fragment.kind === 'quote' && fragment.source && <span className={styles.extra}>— {fragment.source}</span>}

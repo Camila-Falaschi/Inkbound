@@ -1,16 +1,12 @@
 .screen {
   max-width: 1016px; /* 920 de conteúdo + 48 de margem de cada lado, como no design */
   margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 64px;
   padding: 48px 48px 32px;
 }
 
 /* Formulário */
 
 .form {
-  flex: 1 1 420px;
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -34,6 +30,79 @@
   font-family: var(--font-serif);
   font-size: 36px;
   font-weight: 500;
+}
+
+/* As duas abas: Sobre o livro e Capa (ajuste 37). */
+
+.tabs {
+  display: flex;
+  gap: 26px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tab {
+  margin-bottom: -1px;
+  padding: 6px 2px 11px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-size: 15px;
+  color: var(--color-text-secondary);
+}
+
+.tab:hover {
+  color: var(--color-text);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--color-gold);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.panel {
+  display: flex;
+  gap: 56px;
+  padding-top: 6px;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.fields {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Em Sobre o livro, a capa aparece pequena, só para lembrar como está. */
+.aside {
+  flex: 0 0 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 24px;
+}
+
+.smallPreview {
+  width: 180px;
+}
+
+.coverLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.coverLink:hover {
+  color: var(--color-text);
+  text-decoration: underline;
 }
 
 /*
@@ -187,29 +256,25 @@
   align-items: center;
 }
 
-/* Prévia da capa */
+/* Prévia da capa, com a cor embaixo */
+
+.coverPanel {
+  gap: 48px;
+}
 
 .preview {
-  flex: 0 0 280px;
+  flex: 0 0 260px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-top: 68px;
   /* Fica à vista enquanto a pessoa desce pelos enfeites da capa. */
   position: sticky;
-  top: -44px;
+  top: 24px;
   align-self: flex-start;
 }
 
-.previewLabel {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--color-text-secondary);
-}
-
 .previewCover {
-  width: 240px;
+  width: 250px;
 }
 
 .previewNote {

@@ -1,3 +1,4 @@
+import { withoutSeparators } from '../../../../shared/separator-text'
 import { useEffect, useState } from 'react'
 import type { LibraryEntry } from '../../../../shared/book'
 import type { HomeResult } from '../../../../shared/home'
@@ -60,11 +61,16 @@ export function HomeScreen() {
     }
   }, [])
 
-  // Em andamento, os editados por último primeiro; o cartão de novo livro ocupa um lugar.
+  // Primeiro os livros em destaque, depois os em andamento (em cada grupo, os editados por
+  // último primeiro); o cartão de novo livro ocupa um lugar.
   const writing = (library.status === 'ok' ? library.entries : [])
     .filter((entry): entry is Extract<LibraryEntry, { status: 'ok' }> => entry.status === 'ok')
-    .filter((entry) => entry.book.shelf === 'writing')
-    .sort((a, b) => b.book.updatedAt.localeCompare(a.book.updatedAt))
+    .filter((entry) => entry.book.shelf === 'featured' || entry.book.shelf === 'writing')
+    .sort(
+      (a, b) =>
+        Number(b.book.shelf === 'featured') - Number(a.book.shelf === 'featured') ||
+        b.book.updatedAt.localeCompare(a.book.updatedAt)
+    )
   const shelfItems: (LibraryEntry | 'new-book')[] = [...writing.slice(0, Math.max(0, perRow - 1)), 'new-book']
   const data = home?.status === 'ok' ? home : null
 
@@ -132,7 +138,7 @@ export function HomeScreen() {
                     <span className={styles.questNumber}>{questDateLabel(data.quest.createdAt)}</span>
                   </span>
                   <span className={styles.questText}>{data.quest.title || seedName(data.quest)}</span>
-                  {data.quest.title && <span className={styles.questPremise}>{data.quest.premise}</span>}
+                  {data.quest.title && <span className={styles.questPremise}>{withoutSeparators(data.quest.premise)}</span>}
                   <span className={styles.questBottom}>
                     {data.quest.size ? (
                       <span className={styles.questSize}>{SIZE_LABELS[data.quest.size]}</span>
@@ -153,7 +159,7 @@ export function HomeScreen() {
               >
                 <RedSeal />
                 <span className={styles.fragmentLabel}>Do seu Commonplace</span>
-                <span className={styles.fragmentText}>{fragmentLine(fragment)}</span>
+                <span className={styles.fragmentText}>{withoutSeparators(fragmentLine(fragment))}</span>
                 <SmallFlourish />
               </button>
             )}

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { SeparatedText } from '../../components/SeparatedText'
+import { useState } from 'react'
 import type { Fragment, FragmentInput } from '../../../../shared/library-data'
 import { MusicIcon, SeedIcon, TrashIcon } from '../../components/icons'
 import { formatDayMonth } from '../../lib/format'
@@ -13,7 +14,7 @@ import styles from './FragmentCard.module.css'
 //
 // Selecionar = o cartão ter o foco. Clicar nele (ou chegar com Tab) seleciona e
 // mostra Guardar como quest · Editar · Excluir; clicar fora, Tab para longe ou Esc
-// tira a seleção.
+// tira a seleção. Editar abre a folha do FragmentEditor por cima da tela.
 // Como só um elemento tem o foco por vez, só um cartão fica selecionado.
 // A aparência vem do CSS (:focus-within), sem estado no React.
 
@@ -30,13 +31,6 @@ interface FragmentCardProps {
 
 export function FragmentCard({ fragment, hidden, onEdit, onTrash, onPinAsSeed }: FragmentCardProps) {
   const [editing, setEditing] = useState(false)
-  const cardRef = useRef<HTMLElement>(null)
-
-  // Ao fechar a edição, o foco volta para o cartão: ele continua selecionado.
-  function finishEditing() {
-    setEditing(false)
-    cardRef.current?.focus()
-  }
 
   // Esc tira a seleção. (Durante a edição, o Esc é do formulário: cancela.)
   function deselectOnEscape(event: React.KeyboardEvent) {
@@ -47,37 +41,31 @@ export function FragmentCard({ fragment, hidden, onEdit, onTrash, onPinAsSeed }:
 
   return (
     <article
-      ref={cardRef}
       tabIndex={0}
       hidden={hidden}
       className={styles.card}
       data-editing={editing || undefined}
       onKeyDown={deselectOnEscape}
     >
-      {editing ? (
-        <FragmentEditor fragment={fragment} onSave={onEdit} onClose={finishEditing} />
-      ) : (
-        <>
-          <FragmentBody fragment={fragment} />
-          <footer className={styles.meta}>
-            <span>{KIND_LABELS[fragment.kind]}</span>
-            <time dateTime={fragment.createdAt}>{formatDayMonth(fragment.createdAt)}</time>
-          </footer>
-          <div className={styles.actions}>
-            <button type="button" className={styles.pinAsSeed} onClick={onPinAsSeed}>
-              <SeedIcon size={13} />
-              Guardar como quest
-            </button>
-            <button type="button" className={styles.action} onClick={() => setEditing(true)}>
-              Editar
-            </button>
-            <button type="button" className={styles.action} onClick={onTrash}>
-              <TrashIcon size={13} />
-              Excluir
-            </button>
-          </div>
-        </>
-      )}
+      <FragmentBody fragment={fragment} />
+      <footer className={styles.meta}>
+        <span>{KIND_LABELS[fragment.kind]}</span>
+        <time dateTime={fragment.createdAt}>{formatDayMonth(fragment.createdAt)}</time>
+      </footer>
+      <div className={styles.actions}>
+        <button type="button" className={styles.pinAsSeed} onClick={onPinAsSeed}>
+          <SeedIcon size={13} />
+          Guardar como quest
+        </button>
+        <button type="button" className={styles.action} onClick={() => setEditing(true)}>
+          Editar
+        </button>
+        <button type="button" className={styles.action} onClick={onTrash}>
+          <TrashIcon size={13} />
+          Excluir
+        </button>
+      </div>
+      {editing && <FragmentEditor fragment={fragment} onSave={onEdit} onClose={() => setEditing(false)} />}
     </article>
   )
 }
@@ -85,18 +73,18 @@ export function FragmentCard({ fragment, hidden, onEdit, onTrash, onPinAsSeed }:
 function FragmentBody({ fragment }: { fragment: Fragment }) {
   switch (fragment.kind) {
     case 'phrase':
-      return <p className={styles.text}>{fragment.text}</p>
+      return <p className={styles.text}><SeparatedText text={fragment.text} /></p>
     case 'quote':
       return (
         <>
-          <p className={styles.text}>{fragment.text}</p>
+          <p className={styles.text}><SeparatedText text={fragment.text} /></p>
           {fragment.source && <span className={styles.source}>— {fragment.source}</span>}
         </>
       )
     case 'word':
       return (
         <span className={styles.wordBlock}>
-          <span className={styles.word}>{fragment.text}</span>
+          <span className={styles.word}><SeparatedText text={fragment.text} /></span>
           {fragment.meaning && <span className={styles.meaning}>{fragment.meaning}</span>}
         </span>
       )
@@ -106,7 +94,7 @@ function FragmentBody({ fragment }: { fragment: Fragment }) {
           <span className={styles.musicIcon}>
             <MusicIcon />
           </span>
-          <span className={styles.musicText}>{fragment.text}</span>
+          <span className={styles.musicText}><SeparatedText text={fragment.text} /></span>
         </span>
       )
   }

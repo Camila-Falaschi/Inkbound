@@ -1,3 +1,4 @@
+import { SeparatedText } from '../../components/SeparatedText'
 import { inspirationList } from '../../../../shared/labels'
 import type { Seed } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
@@ -48,7 +49,9 @@ export function SeedNotebook({ seed, onTakeQuest, taking = false, onEdit, onTras
       </h2>
 
       {seed.title && <p className={styles.title}>{seed.title}</p>}
-      <p className={styles.premise}>{seed.premise}</p>
+      <p className={styles.premise}>
+        <SeparatedText text={seed.premise} />
+      </p>
 
       {/* O que deu a ideia (desde 2026-12-17): logo abaixo dela. */}
       {inspirations.length > 0 && (
@@ -74,7 +77,7 @@ export function SeedNotebook({ seed, onTakeQuest, taking = false, onEdit, onTras
           <ul>
             {seed.fragments.map((fragment) => (
               <li key={fragment.id} className={styles.fragment}>
-                {fragmentLine(fragment)}
+                <SeparatedText text={fragmentLine(fragment)} />
               </li>
             ))}
           </ul>

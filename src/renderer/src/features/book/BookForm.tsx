@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   COVER_COLORS,
   DEFAULT_COVER_DESIGN,
@@ -23,6 +24,15 @@ import { SynopsisFields } from './SynopsisFields'
 // Usado para criar (NewBookScreen) e para editar (EditBookScreen): o formulário
 // cuida dos campos, erros e do estado "salvando"; quem o usa decide o que fazer
 // com os dados (criar ou salvar) e para onde ir depois.
+//
+// São duas abas (ajuste 37): Sobre o livro e Capa. As duas ficam sempre na tela, uma delas
+// escondida, então trocar de aba não perde nada, e o Salvar vale para as duas.
+
+const TABS = [
+  { id: 'about', label: 'Sobre o livro' },
+  { id: 'cover', label: 'Capa' }
+] as const
+type Tab = (typeof TABS)[number]['id']
 
 export const GENRES = [
   'Fantasia',
@@ -74,6 +84,9 @@ export function BookForm(props: BookFormProps) {
   const { heading, backLabel, initial, submitLabel, savingLabel, failureLabel, onSubmit, onCancel } = props
   const titleRef = useRef<HTMLInputElement>(null)
 
+  const [tab, setTab] = useState<Tab>('about')
+  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
+
   const [title, setTitle] = useState(initial.title)
   const [genre, setGenre] = useState(initial.genre)
   const [languages, setLanguages] = useState<Language[]>(initial.languages)
@@ -101,6 +114,15 @@ export function BookForm(props: BookFormProps) {
     )
   }
 
+  // As setas trocam de aba, como é o costume.
+  function handleTabKey(event: React.KeyboardEvent) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    event.preventDefault()
+    const next: Tab = tab === 'about' ? 'cover' : 'about'
+    setTab(next)
+    tabRefs.current[next]?.focus()
+  }
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
     if (saving) return // evita enviar duas vezes com clique duplo
@@ -115,6 +137,9 @@ export function BookForm(props: BookFormProps) {
       )
       if (outcome.status === 'invalid') {
         setErrors(outcome.errors)
+        // O problema pode estar na outra aba: ela abre antes, para a mensagem aparecer.
+        const about = outcome.errors.title || outcome.errors.languages || outcome.errors.genre
+        flushSync(() => setTab(about ? 'about' : 'cover'))
         if (outcome.errors.title) titleRef.current?.focus()
       } else if (outcome.status === 'failed') {
         setFailure(outcome.message)
@@ -127,6 +152,8 @@ export function BookForm(props: BookFormProps) {
     }
   }
 
+  const preview = <BookCover title={title} color={coverColor} cover={cover} image={images.front} />
+
   return (
     <div className={styles.screen}>
       <form aria-label={heading} className={styles.form} onSubmit={handleSubmit} noValidate>
@@ -135,94 +162,164 @@ export function BookForm(props: BookFormProps) {
         </button>
         <h1 className={styles.title}>{heading}</h1>
 
-        <div className={styles.field}>
-          <label htmlFor="bf-title" className={styles.label}>
-            Título
-          </label>
-          <input
-            id="bf-title"
-            ref={titleRef}
-            className={`${styles.input} ${styles.titleInput}`}
-            value={title}
-            onChange={(event) => {
-              clearError('title')
-              setTitle(event.target.value)
-            }}
-            aria-invalid={errors.title ? true : undefined}
-            aria-describedby={errors.title ? 'bf-title-error' : undefined}
-            autoFocus
-          />
-          {errors.title && (
-            <span id="bf-title-error" className={styles.error}>
-              {errors.title}
-            </span>
-          )}
+        <div role="tablist" aria-label={heading} className={styles.tabs} onKeyDown={handleTabKey}>
+          {TABS.map(({ id, label }) => (
+            <button
+              key={id}
+              ref={(element) => {
+                tabRefs.current[id] = element
+              }}
+              type="button"
+              role="tab"
+              id={`bf-tab-${id}`}
+              aria-selected={tab === id}
+              aria-controls={`bf-panel-${id}`}
+              tabIndex={tab === id ? 0 : -1}
+              className={styles.tab}
+              onClick={() => setTab(id)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
-        <div className={styles.row}>
-          <fieldset
-            className={styles.languages}
-            aria-invalid={errors.languages ? true : undefined}
-            aria-describedby={errors.languages ? 'bf-languages-error' : undefined}
-          >
-            <legend className={styles.label}>Idiomas</legend>
-            {LANGUAGE_OPTIONS.map((option) => (
-              <label key={option.code} className={styles.languageOption}>
-                <input
-                  type="checkbox"
-                  checked={languages.includes(option.code)}
-                  onChange={() => toggleLanguage(option.code)}
-                />
-                <span className={styles.languageName}>{LANGUAGE_NAMES[option.code]}</span>
-                <span className={styles.languageTag}>{option.tag}</span>
+        <div
+          role="tabpanel"
+          id="bf-panel-about"
+          aria-labelledby="bf-tab-about"
+          hidden={tab !== 'about'}
+          className={styles.panel}
+        >
+          <div className={styles.fields}>
+            <div className={styles.field}>
+              <label htmlFor="bf-title" className={styles.label}>
+                Título
               </label>
-            ))}
-            {errors.languages && (
-              <span id="bf-languages-error" className={styles.error}>
-                {errors.languages}
-              </span>
-            )}
-          </fieldset>
+              <input
+                id="bf-title"
+                ref={titleRef}
+                className={`${styles.input} ${styles.titleInput}`}
+                value={title}
+                onChange={(event) => {
+                  clearError('title')
+                  setTitle(event.target.value)
+                }}
+                aria-invalid={errors.title ? true : undefined}
+                aria-describedby={errors.title ? 'bf-title-error' : undefined}
+                autoFocus
+              />
+              {errors.title && (
+                <span id="bf-title-error" className={styles.error}>
+                  {errors.title}
+                </span>
+              )}
+            </div>
 
-          <div className={styles.field}>
-            <label htmlFor="bf-genre" className={styles.label}>
-              Gênero
-            </label>
-            <select
-              id="bf-genre"
-              className={styles.select}
-              value={genre}
-              onChange={(event) => setGenre(event.target.value)}
-            >
-              {genreOptions.map((g) => (
-                <option key={g} value={g}>
-                  {g === '' ? 'Sem gênero' : g}
-                </option>
-              ))}
-            </select>
+            <div className={styles.row}>
+              <fieldset
+                className={styles.languages}
+                aria-invalid={errors.languages ? true : undefined}
+                aria-describedby={errors.languages ? 'bf-languages-error' : undefined}
+              >
+                <legend className={styles.label}>Idiomas</legend>
+                {LANGUAGE_OPTIONS.map((option) => (
+                  <label key={option.code} className={styles.languageOption}>
+                    <input
+                      type="checkbox"
+                      checked={languages.includes(option.code)}
+                      onChange={() => toggleLanguage(option.code)}
+                    />
+                    <span className={styles.languageName}>{LANGUAGE_NAMES[option.code]}</span>
+                    <span className={styles.languageTag}>{option.tag}</span>
+                  </label>
+                ))}
+                {errors.languages && (
+                  <span id="bf-languages-error" className={styles.error}>
+                    {errors.languages}
+                  </span>
+                )}
+              </fieldset>
+
+              <div className={styles.field}>
+                <label htmlFor="bf-genre" className={styles.label}>
+                  Gênero
+                </label>
+                <select
+                  id="bf-genre"
+                  className={styles.select}
+                  value={genre}
+                  onChange={(event) => setGenre(event.target.value)}
+                >
+                  {genreOptions.map((g) => (
+                    <option key={g} value={g}>
+                      {g === '' ? 'Sem gênero' : g}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            {props.synopsisOf && (
+              <SynopsisFields
+                folderName={props.synopsisOf}
+                languages={languages}
+                value={synopsis}
+                onChange={setSynopsis}
+              />
+            )}
+          </div>
+          <div className={styles.aside}>
+            <div className={styles.smallPreview}>{preview}</div>
+            <button type="button" className={styles.coverLink} onClick={() => setTab('cover')}>
+              Mudar a capa →
+            </button>
           </div>
         </div>
 
-        {props.synopsisOf && (
-          <SynopsisFields
-            folderName={props.synopsisOf}
-            languages={languages}
-            value={synopsis}
-            onChange={setSynopsis}
-          />
-        )}
+        <div
+          role="tabpanel"
+          id="bf-panel-cover"
+          aria-labelledby="bf-tab-cover"
+          hidden={tab !== 'cover'}
+          className={`${styles.panel} ${styles.coverPanel}`}
+        >
+          <div className={styles.preview}>
+            <div className={styles.previewCover}>{preview}</div>
+            <div role="radiogroup" aria-label="Cor da capa" className={styles.swatches}>
+              {COVER_COLORS.map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  role="radio"
+                  aria-checked={color === coverColor}
+                  aria-label={COVER_PALETTES[color].label}
+                  title={COVER_PALETTES[color].label}
+                  className={styles.swatch}
+                  style={{ '--swatch': COVER_PALETTES[color].background } as React.CSSProperties}
+                  onClick={() => setCoverColor(color)}
+                />
+              ))}
+            </div>
+            <p className={styles.previewNote}>
+              {images.front
+                ? 'Com a imagem, a capa é só ela. A cor e os enfeites ficam guardados para quando você tirar a imagem.'
+                : 'A capa é feita com o título, a cor e os enfeites que você escolher. Dá para mudar quando quiser.'}
+            </p>
+          </div>
+          <div className={styles.fields}>
+            <CoverPicker
+              color={coverColor}
+              value={cover}
+              onChange={(next) => {
+                clearError('cover')
+                setCover(next)
+              }}
+            />
+            {errors.cover && <span className={styles.error}>{errors.cover}</span>}
 
-        <CoverPicker
-          color={coverColor}
-          value={cover}
-          onChange={(next) => {
-            clearError('cover')
-            setCover(next)
-          }}
-        />
-        {errors.cover && <span className={styles.error}>{errors.cover}</span>}
-
-        {props.initialImages && <CoverImagePicker value={images} onChange={setImages} />}
+            {props.initialImages && <CoverImagePicker value={images} onChange={setImages} />}
+          </div>
+        </div>
 
         <p className={styles.localNote}>
           <LockIcon />
@@ -245,33 +342,6 @@ export function BookForm(props: BookFormProps) {
           </Button>
         </div>
       </form>
-
-      <aside className={styles.preview} aria-label="Prévia da capa">
-        <span className={styles.previewLabel}>PRÉVIA</span>
-        <div className={styles.previewCover}>
-          <BookCover title={title} color={coverColor} cover={cover} image={images.front} />
-        </div>
-        <p className={styles.previewNote}>
-          {images.front
-            ? 'Com a imagem, a capa é só ela. A cor e os enfeites ficam guardados para quando você tirar a imagem.'
-            : 'A capa é feita com o título, a cor e os enfeites que você escolher. Dá para mudar quando quiser.'}
-        </p>
-        <div role="radiogroup" aria-label="Cor da capa" className={styles.swatches}>
-          {COVER_COLORS.map((color) => (
-            <button
-              key={color}
-              type="button"
-              role="radio"
-              aria-checked={color === coverColor}
-              aria-label={COVER_PALETTES[color].label}
-              title={COVER_PALETTES[color].label}
-              className={styles.swatch}
-              style={{ '--swatch': COVER_PALETTES[color].background } as React.CSSProperties}
-              onClick={() => setCoverColor(color)}
-            />
-          ))}
-        </div>
-      </aside>
     </div>
   )
 }

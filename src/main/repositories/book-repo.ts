@@ -29,6 +29,7 @@ interface BookRow {
   cover_top: string
   cover_bottom: string
   shelf: string
+  featured: number
   created_at: string
   updated_at: string
 }
@@ -65,9 +66,11 @@ export function touchBook(db: DatabaseSync, now: Date): void {
 /**
  * Põe o livro em outra estante (V4). Não conta como edição: a data de edição fica,
  * para a estante não mostrar "Editado agora" só porque o livro mudou de lugar.
+ * No arquivo, Em destaque é um livro em andamento com featured = 1 (migração 024).
  */
 export function setBookShelf(db: DatabaseSync, shelf: Shelf): void {
-  db.prepare('UPDATE book SET shelf = ? WHERE id = 1').run(shelf)
+  const featured = shelf === 'featured'
+  db.prepare('UPDATE book SET shelf = ?, featured = ? WHERE id = 1').run(featured ? 'writing' : shelf, featured ? 1 : 0)
 }
 
 /**
@@ -148,7 +151,7 @@ export function getBook(db: DatabaseSync): Book | null {
   const row = db
     .prepare(
       `SELECT title, genre, languages, cover_color, cover_art, cover_frame, cover_top, cover_bottom,
-              shelf, created_at, updated_at
+              shelf, featured, created_at, updated_at
        FROM book WHERE id = 1`
     )
     .get() as BookRow | undefined
@@ -162,7 +165,7 @@ export function getBook(db: DatabaseSync): Book | null {
     coverColor: row.cover_color as CoverColor,
     cover: coverFromRow(row),
     synopsis: getSynopsis(db),
-    shelf: row.shelf as Shelf,
+    shelf: row.featured === 1 && row.shelf === 'writing' ? 'featured' : (row.shelf as Shelf),
     createdAt: row.created_at,
     updatedAt: row.updated_at
   }

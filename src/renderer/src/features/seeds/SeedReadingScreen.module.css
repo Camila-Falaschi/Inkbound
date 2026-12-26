@@ -6,7 +6,14 @@
   flex-direction: column;
 }
 
+/* Fica presa no alto enquanto a quest rola: o voltar está sempre à mão (ajuste 35). O fundo
+   é o da página, com a mesma textura, para o texto passar por baixo sem aparecer. */
 .top {
+  position: sticky;
+  top: -1px; /* sem fresta (de arredondamento) junto da barra de título */
+  z-index: 2;
+  background-color: var(--color-bg);
+  background-image: var(--texture-paper);
   min-height: 56px;
   display: flex;
   align-items: center;

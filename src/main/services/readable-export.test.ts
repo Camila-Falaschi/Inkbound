@@ -410,7 +410,12 @@ describe('backup: a cópia legível ("Para ler")', () => {
       const note = addNote(db, new Date('2026-12-01T12:00:00.000Z'))
       saveNote(db, note.id, { body: 'E se a cidade cair antes?' })
     })
-    saveBookBrainstorm(libraryDir, folderName, doc(paragraph(text('No começo, ela era '), text('maga', 'bold'), text('.'))))
+    const topic = { type: 'topic', content: [text('A magia #1')] } // um tema do Brainstorm (ajuste 39)
+    saveBookBrainstorm(
+      libraryDir,
+      folderName,
+      doc(topic, paragraph(text('No começo, ela era '), text('maga', 'bold'), text('.')))
+    )
 
     const report = await createBackup(libraryDir, backupDir, TEST_PDF_FONTS, now, AUTHOR)
 
@@ -432,6 +437,7 @@ describe('backup: a cópia legível ("Para ler")', () => {
       '1 de dezembro de 2026',
       'E se a cidade cair antes?',
       'O Último Dragão — Brainstorm',
+      'A magia #1',
       'No começo, ela era maga.'
     ])
   })

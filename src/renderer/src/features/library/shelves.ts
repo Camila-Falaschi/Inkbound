@@ -1,8 +1,9 @@
 import type { LibraryEntry, Shelf } from '../../../../shared/book'
 
-// As três estantes de Meus livros (V4, design: Library.dc.html).
+// As estantes de Meus livros (V4, design: Library.dc.html; Em destaque é do ajuste 38).
 
 export const SHELF_NAMES: Record<Shelf, string> = {
+  featured: 'Em destaque',
   writing: 'Em andamento',
   completed: 'Concluídos',
   archived: 'Arquivados'
@@ -14,7 +15,7 @@ export const SHELF_NAMES: Record<Shelf, string> = {
  * dele, e ali ele não passa despercebido.
  */
 export function groupByShelf(entries: LibraryEntry[]): Record<Shelf, LibraryEntry[]> {
-  const groups: Record<Shelf, LibraryEntry[]> = { writing: [], completed: [], archived: [] }
+  const groups: Record<Shelf, LibraryEntry[]> = { featured: [], writing: [], completed: [], archived: [] }
   for (const entry of entries) {
     groups[entry.status === 'ok' ? entry.book.shelf : 'writing'].push(entry)
   }

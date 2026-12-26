@@ -15,12 +15,15 @@ export function EditorToolbar({
   editor,
   onComment,
   onReference,
-  grammar
+  grammar,
+  children
 }: {
   editor: Editor
   onComment?: () => void
   onReference?: () => void
   grammar?: boolean
+  /** Botões só de uma tela, no fim da barra (ex.: "Tema", no Brainstorm). */
+  children?: React.ReactNode
 }) {
   // Lido de novo a cada mudança no editor (texto ou cursor). A barra só
   // redesenha quando algum destes valores muda.
@@ -95,9 +98,17 @@ export function EditorToolbar({
           <GrammarMenu className={styles.button} />
         </>
       )}
+      {children && (
+        <>
+          <span className={styles.divider} />
+          {children}
+        </>
+      )}
     </div>
   )
 }
+
+export const toolButtonWithText = styles.withText ?? ''
 
 interface ToolButtonProps {
   label: string
@@ -109,7 +120,8 @@ interface ToolButtonProps {
   children: React.ReactNode
 }
 
-function ToolButton({ label, pressed, disabled, className, onClick, children }: ToolButtonProps) {
+/** Um botão da barra. Com texto dentro, a classe toolButtonWithText dá a largura. */
+export function ToolButton({ label, pressed, disabled, className, onClick, children }: ToolButtonProps) {
   return (
     <button
       type="button"

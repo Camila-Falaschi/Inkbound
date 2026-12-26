@@ -1,3 +1,4 @@
+import { withoutSeparators } from '../../../../shared/separator-text'
 import { useEffect, useState } from 'react'
 import type { Fragment, FragmentOfTheDayResult } from '../../../../shared/library-data'
 import { useToast } from '../../components/Toast'
@@ -55,7 +56,7 @@ export function FragmentOfTheDay() {
         title="Abrir na leitura"
         onClick={() => navigate(readingRoute({ kind: null }, fragment.id))}
       >
-        {fragmentLine(fragment)}
+        {withoutSeparators(fragmentLine(fragment))}
       </button>
       {/* Com um fragmento só, não há outro para sortear. */}
       {total > 1 && (

@@ -1,3 +1,4 @@
+import { SEPARATOR_TEXT } from '../../shared/separator-text'
 import { describe, expect, it } from 'vitest'
 import type { SeedFragment } from '../../shared/library-data'
 import type { RichTextDoc } from '../../shared/rich-text'
@@ -43,6 +44,16 @@ describe('Brainstorm do livro promovido', () => {
         story.content![2]
       ]
     })
+  })
+
+  it('a fileira que separa ideias vira a linha do editor (ajuste 36)', () => {
+    const line = { type: 'horizontalRule' }
+    const fragment = { ...quote, source: '', text: `um\n${SEPARATOR_TEXT}\ndois` }
+    const doc = brainstormFromSeed({ title: '', premise: `Uma ideia.\n${SEPARATOR_TEXT}\nOutra\nideia.`, inspiration: '', fragments: [fragment] }, null)
+    expect(doc.content?.slice(0, 6)).toEqual([
+      italic('Ideia: Uma ideia.'), line, italic('Outra ideia.'),
+      italic('Fragmento: um'), line, italic('dois')
+    ])
   })
 
   it('várias inspirações: uma nota para cada (ajuste 28)', () => {

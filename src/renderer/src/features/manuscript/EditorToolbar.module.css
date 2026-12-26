@@ -39,6 +39,14 @@
   cursor: default;
 }
 
+/* Um botão com o nome escrito (ex.: "Tema"). */
+.withText {
+  width: auto;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
 /* As letras N, I e S mostram o próprio efeito, na fonte do texto. */
 .bold,
 .italic,

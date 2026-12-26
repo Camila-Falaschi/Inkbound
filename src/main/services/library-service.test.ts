@@ -473,6 +473,16 @@ describe('moveBookToShelf', () => {
     expect(getBookOverview(libraryDir, 'O Último Dragão').book.shelf).toBe('archived')
   })
 
+  it('põe em destaque e tira; de lá, ir para outra estante não deixa o destaque para trás', () => {
+    const shelfNow = () => getBookOverview(libraryDir, 'O Último Dragão').book.shelf
+    expect(moveBookToShelf(libraryDir, 'O Último Dragão', 'featured').shelf).toBe('featured')
+    expect(shelfNow()).toBe('featured')
+    moveBookToShelf(libraryDir, 'O Último Dragão', 'archived')
+    expect(shelfNow()).toBe('archived')
+    moveBookToShelf(libraryDir, 'O Último Dragão', 'writing')
+    expect(shelfNow()).toBe('writing')
+  })
+
   it('mudar de estante não conta como edição: a data de edição fica', () => {
     const book = moveBookToShelf(libraryDir, 'O Último Dragão', 'archived')
     expect(book.updatedAt).toBe('2026-10-01T10:00:00.000Z')

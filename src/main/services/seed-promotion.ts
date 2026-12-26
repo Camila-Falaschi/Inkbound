@@ -1,6 +1,7 @@
 import { fragmentLine, inspirationList } from '../../shared/labels'
 import type { Seed, SeedStory } from '../../shared/library-data'
-import type { RichTextDoc, RichTextNode } from '../../shared/rich-text'
+import { SEPARATOR_LINE, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
+import { separatedParts } from '../../shared/separator-text'
 
 // O título do livro (promotedBookTitle) mora em src/shared/labels.ts: a tela também usa.
 export { promotedBookTitle, UNTITLED_BOOK } from '../../shared/labels'
@@ -22,15 +23,22 @@ export function brainstormFromSeed(
   seed: Pick<Seed, 'title' | 'premise' | 'inspiration' | 'fragments'>,
   story: Pick<SeedStory, 'doc'> | null
 ): RichTextDoc {
-  const premise = seed.premise.replace(/\s+/g, ' ').trim()
   const notes = [
-    note(seed.title ? `Ideia (${seed.title}): ${premise}` : `Ideia: ${premise}`),
+    ...labeled(seed.title ? `Ideia (${seed.title}):` : 'Ideia:', seed.premise, (part) => part.replace(/\s+/g, ' ').trim()),
     ...inspirationList(seed.inspiration).map((line) => note(`Inspiração: ${line}`)),
-    ...seed.fragments.map((fragment) => note(`Fragmento: ${fragmentLine(fragment)}`))
+    ...seed.fragments.flatMap((fragment) => labeled('Fragmento:', fragmentLine(fragment)))
   ]
   // Os parágrafos do conto, sem os vazios (um conto que ainda não tem texto só traz as notas).
   const text = (story?.doc?.content ?? []).filter((block) => (block.content ?? []).length > 0)
   return { type: 'doc', content: [...notes, ...(text.length > 0 ? text : [{ type: 'paragraph' }])] }
+}
+
+// Um texto da quest com o rótulo na frente ("Ideia: ..."). A fileira que separa ideias
+// (ver shared/separator-text.ts) vira a linha do editor, entre dois parágrafos.
+function labeled(label: string, text: string, tidy = (part: string) => part): RichTextNode[] {
+  const [first = null, ...others] = separatedParts(text)
+  const start = first === null ? [note(label), { type: SEPARATOR_LINE }] : [note(`${label} ${tidy(first)}`)]
+  return [...start, ...others.map((part) => (part === null ? { type: SEPARATOR_LINE } : note(tidy(part))))]
 }
 
 // Um parágrafo em itálico.

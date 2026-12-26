@@ -1,3 +1,4 @@
+import { withoutSeparators } from './separator-text'
 import type { Language } from './book'
 import type { Fragment, FragmentKind, SeedSize } from './library-data'
 import type { ItemKind, StructureNode } from './manuscript'
@@ -139,7 +140,7 @@ const SEED_NAME_LENGTH = 48
  */
 export function seedName(seed: { title: string; premise: string }): string {
   if (seed.title) return seed.title
-  const premise = seed.premise.replace(/\s+/g, ' ').trim()
+  const premise = withoutSeparators(seed.premise).replace(/\s+/g, ' ').trim()
   if (premise.length <= SEED_NAME_LENGTH) return premise
   const cut = premise.slice(0, SEED_NAME_LENGTH)
   const lastSpace = cut.lastIndexOf(' ')

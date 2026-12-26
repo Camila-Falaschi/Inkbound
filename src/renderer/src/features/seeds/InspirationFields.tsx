@@ -6,16 +6,14 @@ import styles from './InspirationFields.module.css'
 
 // As inspirações de uma quest (ajuste 28): um campo para cada uma (a música que tocava, a
 // cena, o link do vídeo), quantas ela quiser. O campo cresce com o texto, para um link
-// comprido aparecer inteiro. Enter salva a quest, como nos outros campos; Shift+Enter (ou
-// colar várias linhas) abre outro campo.
+// comprido aparecer inteiro. Enter (ou colar várias linhas) abre outro campo;
+// Ctrl+Enter salva a quest, como nos outros campos (ver SeedForm).
 //
 // Na quest, elas ficam num texto só, uma por linha (ver inspirationList).
 
 interface InspirationFieldsProps {
   value: string
   onChange(value: string): void
-  /** Enter (sem Shift) salva a quest. */
-  onKeyDown(event: React.KeyboardEvent): void
 }
 
 interface Entry {
@@ -23,7 +21,7 @@ interface Entry {
   text: string
 }
 
-export function InspirationFields({ value, onChange, onKeyDown }: InspirationFieldsProps) {
+export function InspirationFields({ value, onChange }: InspirationFieldsProps) {
   const labelId = useId()
   const nextKey = useRef(0)
   const newEntry = (text: string): Entry => ({ key: nextKey.current++, text })
@@ -93,7 +91,10 @@ export function InspirationFields({ value, onChange, onKeyDown }: InspirationFie
             value={entry.text}
             placeholder={index === 0 ? 'A música que tocava, a cena que você viu…' : 'Outra música, cena ou link…'}
             onChange={(event) => write(index, event.target)}
-            onKeyDown={onKeyDown}
+            onKeyDown={(event) => {
+              // Num campo ainda vazio, o Enter não abre outro vazio.
+              if (event.key === 'Enter' && !event.ctrlKey && entry.text.trim() === '') event.preventDefault()
+            }}
           />
           {entries.length > 1 && (
             <button

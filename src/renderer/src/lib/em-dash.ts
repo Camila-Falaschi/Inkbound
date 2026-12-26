@@ -1,5 +1,8 @@
+import { isSeparatorText, SEPARATOR_TEXT } from '../../../shared/separator-text'
+
 // "--" vira travessão (—) enquanto se escreve, em todos os textos do app (ajuste 11,
-// 2026-12-12). É a única troca automática: o resto nunca muda sozinho.
+// 2026-12-12). A outra troca automática são os cinco hífens que viram a linha que separa
+// ideias (nos editores, ver manuscript/separator-line.ts; em alguns campos simples, aqui).
 // Ctrl+Z logo depois desfaz a troca e devolve o "--".
 //
 // Os editores de texto (manuscrito, Lado a lado, Brainstorm, conto da quest) usam a
@@ -17,6 +20,21 @@ export const EM_DASH = '—'
 export function doubleHyphenStart(before: string, typed: string): number | null {
   return typed === '-' && before.endsWith('-') ? before.length - 1 : null
 }
+
+/** Quantos hífens fazem a linha. */
+export const HYPHENS_FOR_LINE = 5
+
+/**
+ * Se o parágrafo vira a linha com o que acabou de ser digitado. `before` e `after`
+ * são o texto do parágrafo antes e depois do cursor; `typed`, o que foi digitado.
+ */
+export function makesSeparatorLine(before: string, typed: string, after: string): boolean {
+  if (typed !== '-' || after !== '') return false
+  return (before + typed).replaceAll(EM_DASH, '--') === '-'.repeat(HYPHENS_FOR_LINE)
+}
+
+/** O atributo dos campos em que os cinco hífens viram a linha (ajuste 36). */
+export const SEPARATOR_FIELD = { 'data-separator-line': '' }
 
 /** Os campos de uma linha que recebem a troca (os de texto e os de busca). */
 const TEXT_INPUT_TYPES = new Set(['text', 'search'])
@@ -40,7 +58,11 @@ export function installEmDashInFields(root: Document): () => void {
     // e a próxima letra apagaria os hífens: o cursor vai para depois deles.
     if (event.inputType === 'historyUndo') {
       const { selectionStart: from, selectionEnd: to } = field
-      if (from !== null && to === from + 2 && field.value.slice(from, to) === '--') field.setSelectionRange(to, to)
+      if (from === null || to === null) return
+      const back = field.value.slice(from, to)
+      if (back === '--' || (from !== to && back.replaceAll(EM_DASH, '--') === '-'.repeat(HYPHENS_FOR_LINE))) {
+        field.setSelectionRange(to, to)
+      }
       return
     }
 
@@ -50,14 +72,46 @@ export function installEmDashInFields(root: Document): () => void {
 
     // O texto antes do que foi digitado (o que foi digitado já está no campo).
     const typedStart = caret - event.data.length
+
+    // Os cinco hífens sozinhos numa linha: a fileira de traços, e o cursor desce.
+    if ('separatorLine' in field.dataset) {
+      const lineStart = field.value.lastIndexOf('\n', typedStart - 1) + 1
+      const rest = field.value.slice(caret)
+      if (makesSeparatorLine(field.value.slice(lineStart, typedStart), event.data, rest.split('\n', 1)[0]!)) {
+        // Já há uma linha vazia embaixo: usa essa, em vez de abrir outra.
+        const emptyBelow = /^\n(\n|$)/.test(rest)
+        field.setSelectionRange(lineStart, caret)
+        root.execCommand('insertText', false, emptyBelow ? SEPARATOR_TEXT : `${SEPARATOR_TEXT}\n`)
+        if (emptyBelow) field.setSelectionRange(field.selectionEnd! + 1, field.selectionEnd! + 1)
+        return
+      }
+    }
+
     const start = doubleHyphenStart(field.value.slice(0, typedStart), event.data)
     if (start === null) return
     field.setSelectionRange(start, caret)
     root.execCommand('insertText', false, EM_DASH)
   }
 
+  // Backspace no fim da fileira apaga ela inteira, e não um traço de cada vez.
+  function onBeforeInput(event: InputEvent): void {
+    const field = event.target
+    if (event.inputType !== 'deleteContentBackward' || !(field instanceof HTMLTextAreaElement)) return
+    if (!('separatorLine' in field.dataset) || field.selectionStart !== field.selectionEnd) return
+    const caret = field.selectionStart
+    const lineStart = field.value.lastIndexOf('\n', caret - 1) + 1
+    if (caret === 0 || !isSeparatorText(field.value.slice(lineStart, caret))) return
+    event.preventDefault()
+    field.setSelectionRange(lineStart, caret)
+    root.execCommand('delete')
+  }
+
   // Na fase de "subida", depois do React: quando chega aqui, o React já guardou o
   // "--", e a troca vira uma mudança nova, que ele também recebe.
   root.addEventListener('input', onInput)
-  return () => root.removeEventListener('input', onInput)
+  root.addEventListener('beforeinput', onBeforeInput)
+  return () => {
+    root.removeEventListener('input', onInput)
+    root.removeEventListener('beforeinput', onBeforeInput)
+  }
 }

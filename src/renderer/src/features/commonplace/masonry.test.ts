@@ -12,6 +12,12 @@ describe('mural em colunas (ajuste 17)', () => {
     expect(columnWidth(1296, 3)).toBe(420)
   })
 
+  it('o limite de colunas pode ser outro (as Notas usam 4)', () => {
+    expect(columnCount(1300, 4)).toBe(4)
+    expect(columnCount(3000, 4)).toBe(4)
+    expect(columnCount(600, 4)).toBe(2)
+  })
+
   it('cada cartão vai para a coluna mais curta; os primeiros ficam lado a lado no alto', () => {
     // 3 colunas: os três primeiros na primeira fileira; o 4º vai para baixo do mais curto (o 2º).
     expect(assignColumns([200, 90, 140, 100, 100], 3)).toEqual([0, 1, 2, 1, 2])

@@ -32,11 +32,43 @@
   flex: 1;
   display: flex;
   justify-content: center;
+  gap: 28px;
   padding: 0 24px;
+  /* As barras presas (48 + uns 54 px) e uma folga: um tema aberto pelo índice para logo abaixo delas. */
+  --topics-top: 116px;
+}
+
+/* O índice fica parado ao lado enquanto a folha rola; se for comprido, rola sozinho. */
+.index {
+  position: sticky;
+  top: 104px;
+  flex: 0 1 236px;
+  min-width: 180px;
+  max-height: calc(100vh - 160px);
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+}
+
+.index > nav {
+  max-height: inherit;
+}
+
+/* Com o índice aberto numa janela estreita, a folha abre mão de parte das margens. */
+@media (max-width: 1240px) {
+  .index {
+    flex-basis: 190px;
+  }
+
+  .index + .page {
+    padding-right: 48px;
+    padding-left: 48px;
+  }
 }
 
 .page {
-  width: 100%;
+  flex: 1 1 0;
+  min-width: 0;
   max-width: 720px;
   padding: 64px 88px 40px;
 }

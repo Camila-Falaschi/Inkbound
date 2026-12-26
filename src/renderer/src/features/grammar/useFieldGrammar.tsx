@@ -1,3 +1,4 @@
+import { isSeparatorText } from '../../../../shared/separator-text'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { LANGUAGES, type Language } from '../../../../shared/book'
@@ -103,7 +104,9 @@ export function useFieldGrammar({ field, text, enabled = true, scope = null, lan
         if (!now.enabled) break
         const pending = pendingTexts(
           now.language,
-          linesIn(now.text).map((line) => line.text)
+          linesIn(now.text)
+            .map((line) => line.text)
+            .filter((line) => !isSeparatorText(line))
         )
         if (pending.length === 0) break
         setChecking(true)
@@ -348,7 +351,13 @@ export function GrammarFieldBox({
         {'\u200b'}
       </div>
       {open && (
-        <FloatingCard anchor={() => copy.current?.querySelectorAll('[data-grammar]')[openIndex] ?? null} key={open.from}>
+        <FloatingCard
+          key={open.from}
+          anchor={() => copy.current?.querySelectorAll('[data-grammar]')[openIndex] ?? null}
+          // Num campo dentro de um <dialog>, o quadrinho fica nele: o resto da página está
+          // atrás dele e não recebe cliques.
+          container={copy.current?.closest('dialog') ?? document.body}
+        >
           <GrammarCard
             issue={open.issue}
             original={text.slice(open.from, open.to)}
@@ -391,7 +400,15 @@ const COPIED = [
  * O quadrinho, solto na janela (fora do papel ou do pergaminho, que cortariam as bordas
  * dele): embaixo do trecho ou, sem lugar, em cima. Acompanha a rolagem.
  */
-function FloatingCard({ anchor, children }: { anchor(): Element | null; children: React.ReactNode }) {
+function FloatingCard({
+  anchor,
+  container,
+  children
+}: {
+  anchor(): Element | null
+  container: Element
+  children: React.ReactNode
+}) {
   const ref = useRef<HTMLDivElement>(null)
   const find = useRef(anchor)
   find.current = anchor
@@ -419,7 +436,7 @@ function FloatingCard({ anchor, children }: { anchor(): Element | null; children
     <div ref={ref} className={styles.floating}>
       {children}
     </div>,
-    document.body
+    container
   )
 }
 

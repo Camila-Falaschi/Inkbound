@@ -1,3 +1,5 @@
+import { SeparatedText } from '../../components/SeparatedText'
+import { SEPARATOR_FIELD } from '../../lib/em-dash'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { compareCharacters, type BookCharacter } from '../../../../shared/characters'
 import { compareNotes, type Note, type NoteInput } from '../../../../shared/notes'
@@ -11,6 +13,7 @@ import { useNavigation } from '../../navigation/NavigationProvider'
 import type { BookRoute } from '../../navigation/routes'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
+import { useMasonryWall } from '../commonplace/useMasonryWall'
 import { useStructure } from '../manuscript/StructureProvider'
 import { LinkPicker } from '../timeline/LinkPicker'
 import { chaptersOf } from '../timeline/timeline'
@@ -18,14 +21,19 @@ import { FILTERS, filterNotes, linkItems, linksOf, type LinkItem } from './notes
 import styles from './NotesScreen.module.css'
 
 // Tela "Notas" do livro (design: Notes.dc.html, que chama de "Ideas"). Cartões de papel
-// numa grade, as mais novas primeiro. Clicar num cartão transforma ele em campo de
-// texto ali mesmo, salvo enquanto ela escreve; Esc ou clicar fora fecha. Uma nota que
-// fica vazia ao fechar é descartada sem aviso.
-// N2: o cartão em edição tem "Ligar a…" (capítulos, personagens, eventos e lugares
+// num mural sem buracos, as mais novas primeiro. O cartão mostra só o começo de uma nota
+// comprida; clicar abre a nota sozinha, numa folha grande por cima da tela, para ler e
+// escrever (ajuste 32; antes o campo era o próprio cartão, apertado). Salva enquanto ela
+// escreve; Esc, × ou clicar fora fecha. Uma nota que fica vazia ao fechar é descartada
+// sem aviso.
+// N2: a nota aberta tem "Ligar a…" (capítulos, personagens, eventos e lugares
 // numa busca só); as ligações aparecem no cartão e abrem o que está ligado; os filtros
 // do topo ficam na rota.
 
 type NotesRoute = Extract<BookRoute, { view: 'notes' }>
+
+/** O mural das notas tem até 4 colunas (o do Commonplace, 3). */
+const NOTE_COLUMNS = 4
 
 type ListState = { status: 'loading' } | { status: 'ok'; notes: Note[] } | { status: 'failed'; message: string }
 
@@ -34,6 +42,7 @@ export function NotesScreen({ route }: { route: NotesRoute }) {
   const structure = useStructure()
   const { navigate, replace } = useNavigation()
   const showToast = useToast()
+  const wallRef = useMasonryWall<HTMLDivElement>(NOTE_COLUMNS)
   const [list, setList] = useState<ListState>({ status: 'loading' })
   // A nota aberta para escrever (só uma por vez).
   const [editing, setEditing] = useState<string | null>(null)
@@ -248,31 +257,37 @@ export function NotesScreen({ route }: { route: NotesRoute }) {
       {notes.length > 0 && visible.length === 0 && <p className={styles.empty}>Nenhuma nota neste filtro.</p>}
 
       {visible.length > 0 && (
-        <div className={styles.grid}>
-          {visible.map((note) =>
-            note.id === editing ? (
-              <NoteEditor
-                key={note.id}
-                note={note}
-                items={items}
-                status={saver.status}
-                onChange={change}
-                onClose={() => void close()}
-                onTrash={() => void trash(note)}
-              />
-            ) : (
-              <button key={note.id} type="button" className={styles.card} onClick={() => void open(note.id)}>
-                <span className={styles.body} data-empty={note.body.trim() === '' || undefined}>
-                  {note.body.trim() || 'Nota vazia'}
-                </span>
-                <span className={styles.foot}>
-                  <CardLinks links={linksOf(note, items)} onOpen={openLink} />
-                  <span className={styles.date}>{sinceLabel(note.createdAt)}</span>
-                </span>
-              </button>
-            )
-          )}
+        <div ref={wallRef} className={styles.wall}>
+          {visible.map((note) => (
+            <button
+              key={note.id}
+              type="button"
+              className={styles.card}
+              aria-haspopup="dialog"
+              onClick={() => void open(note.id)}
+            >
+              <span className={styles.body} data-empty={note.body.trim() === '' || undefined}>
+                {note.body.trim() ? <SeparatedText text={note.body.trim()} /> : 'Nota vazia'}
+              </span>
+              <span className={styles.foot}>
+                <CardLinks links={linksOf(note, items)} onOpen={openLink} />
+                <span className={styles.date}>{sinceLabel(note.createdAt)}</span>
+              </span>
+            </button>
+          ))}
         </div>
+      )}
+
+      {openNote && (
+        <NoteSheet
+          key={openNote.id}
+          note={openNote}
+          items={items}
+          status={saver.status}
+          onChange={change}
+          onClose={() => void close()}
+          onTrash={() => void trash(openNote)}
+        />
       )}
     </div>
   )
@@ -305,7 +320,7 @@ function CardLinks({ links, onOpen }: { links: LinkItem[]; onOpen(link: LinkItem
   )
 }
 
-interface NoteEditorProps {
+interface NoteSheetProps {
   note: Note
   items: LinkItem[]
   status: SaveStatus
@@ -315,135 +330,152 @@ interface NoteEditorProps {
 }
 
 /**
- * O cartão em edição (o "note being edited" do design): o texto vira um campo que
- * cresce com o que ela escreve, com as ligações (× tira) e "Ligar a…". Esc ou clicar
- * fora do cartão fecha.
+ * A nota aberta: uma folha grande por cima da tela, só com ela, para ler e escrever. O
+ * campo ocupa a folha inteira e rola nela; embaixo, as ligações (× tira) e "Ligar a…".
+ * É o <dialog> do navegador: escurece o fundo, prende o Tab dentro e, ao fechar, devolve
+ * o foco ao cartão. Esc, × ou clicar fora fecha.
  */
-function NoteEditor({ note, items, status, onChange, onClose, onTrash }: NoteEditorProps) {
+function NoteSheet({ note, items, status, onChange, onClose, onTrash }: NoteSheetProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
-  const cardRef = useRef<HTMLElement>(null)
   const linkButtonRef = useRef<HTMLButtonElement>(null)
   const [picking, setPicking] = useState(false)
   const links = linksOf(note, items)
 
-  // O cursor vai para o fim do texto ao abrir.
-  useEffect(() => {
+  // Ao abrir, o cursor fica no fim do texto (para continuar escrevendo), mas a folha
+  // mostra o começo (para ler). Ao digitar, o navegador rola sozinho até o cursor.
+  // useLayoutEffect: ao sair, o close() roda com a folha ainda na página, e só assim o
+  // navegador devolve o foco ao cartão.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
     const text = textRef.current
-    if (!text) return
-    text.focus()
+    if (!dialog || !text) return
+    dialog.showModal()
+    text.focus({ preventScroll: true })
     text.setSelectionRange(text.value.length, text.value.length)
+    text.scrollTop = 0
+    return () => dialog.close()
   }, [])
 
-  // O campo cresce com o texto (sem barra de rolagem dentro do cartão).
-  useLayoutEffect(() => {
-    const text = textRef.current
-    if (!text) return
-    text.style.height = 'auto'
-    text.style.height = `${text.scrollHeight}px`
-  }, [note.body])
-
   // Depois de escolher (ou fechar o quadrinho), o cursor volta ao texto: o quadrinho
-  // some, e o foco não pode ficar perdido fora do cartão. Mas só se o foco não estiver em
-  // outra coisa do cartão (clicar em "Ligar a…" com o quadrinho aberto fecha e abre de
+  // some, e o foco não pode ficar perdido fora da folha. Mas só se o foco não estiver em
+  // outra coisa da folha (clicar em "Ligar a…" com o quadrinho aberto fecha e abre de
   // novo, e a busca nova já está com o cursor).
   function backToText() {
     setPicking(false)
     requestAnimationFrame(() => {
       const focused = document.activeElement
-      if (!focused || focused === document.body || !cardRef.current?.contains(focused)) textRef.current?.focus()
+      if (!focused || focused === dialogRef.current || !dialogRef.current?.contains(focused)) textRef.current?.focus()
     })
   }
 
   return (
-    <article
-      ref={cardRef}
-      className={styles.editing}
-      aria-label="Nota em edição"
-      onBlur={(blurEvent) => {
-        // Clicar em outra coisa dentro do cartão ("Ligar a…", "Excluir") não fecha.
-        if (!blurEvent.currentTarget.contains(blurEvent.relatedTarget)) onClose()
+    <dialog
+      ref={dialogRef}
+      className={styles.sheet}
+      aria-label="Nota aberta"
+      // Esc: em vez de o navegador fechar sozinho, quem fecha é a tela (que salva antes).
+      onCancel={(cancelEvent) => {
+        cancelEvent.preventDefault()
+        // Com "Ligar a…" aberto, o Esc fecha só o quadrinho.
+        if (picking) backToText()
+        else onClose()
       }}
-      onKeyDown={(keyEvent) => {
-        if (keyEvent.key === 'Escape') {
-          keyEvent.preventDefault()
-          onClose()
-        }
+      // Se o navegador fechar mesmo assim (ele só deixa segurar o Esc uma vez), a tela
+      // fica sabendo.
+      onClose={() => {
+        if (!dialogRef.current?.open) onClose()
+      }}
+      // O fundo escuro conta como o próprio <dialog>; o conteúdo fica todo no .sheetBody.
+      // No apertar do botão, e não no clique: selecionar texto e soltar fora não fecha.
+      onMouseDown={(mouseEvent) => {
+        if (mouseEvent.target === mouseEvent.currentTarget) onClose()
       }}
     >
-      <textarea
-        ref={textRef}
-        className={styles.text}
-        value={note.body}
-        rows={3}
-        maxLength={20_000}
-        placeholder="Escreva a ideia…"
-        aria-label="Texto da nota"
-        onChange={(changeEvent) => onChange({ ...note, body: changeEvent.target.value })}
-      />
-      {links.length > 0 && (
-        <div className={styles.links}>
-          {links.map((link) => (
-            <span key={`${link.kind}:${link.id}`} className={styles.link} data-kind={link.kind}>
-              {link.label}
-              <button
-                type="button"
-                className={styles.unlink}
-                aria-label={`Desligar ${link.label} da nota`}
-                onClick={() => {
-                  onChange({ ...note, [link.kind]: note[link.kind].filter((id) => id !== link.id) })
-                  // O × some junto com a etiqueta: o cursor volta ao texto (senão o Esc
-                  // e o "clicar fora" deixam de fechar o cartão).
-                  requestAnimationFrame(() => textRef.current?.focus())
-                }}
-              >
-                <CloseIcon size={9} />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-      <div className={styles.editFoot}>
-        <span className={styles.editButtons}>
-          <button
-            ref={linkButtonRef}
-            type="button"
-            className={styles.linkButton}
-            aria-expanded={picking}
-            onClick={() => (picking ? backToText() : setPicking(true))}
-          >
-            <LinkIcon size={12} />
-            Ligar a…
+      <div className={styles.sheetBody}>
+        <header className={styles.sheetHead}>
+          <span className={styles.date}>{sinceLabel(note.createdAt)}</span>
+          <button type="button" className={styles.close} aria-label="Fechar a nota" title="Fechar (Esc)" onClick={onClose}>
+            <CloseIcon size={13} />
           </button>
-          <button type="button" className={styles.trash} onClick={onTrash}>
-            Excluir
-          </button>
-        </span>
-        <span className={styles.status} data-status={status} role="status">
-          {status === 'failed' ? 'Não foi possível salvar' : 'Salvando enquanto você escreve'}
-        </span>
-      </div>
-      {picking && (
-        <LinkPicker
-          label="Ligar a nota a"
-          emptyText="O livro ainda não tem capítulos, personagens, eventos nem lugares."
-          options={items
-            .filter((item) => !note[item.kind].includes(item.id))
-            .map((item) => ({
-              id: `${item.kind}:${item.id}`,
-              label: item.label,
-              hint: item.kindLabel,
-              searchLabel: item.searchLabel
-            }))}
-          onPick={(key) => {
-            const item = items.find((candidate) => `${candidate.kind}:${candidate.id}` === key)
-            if (item) onChange({ ...note, [item.kind]: [...note[item.kind], item.id] })
-            backToText()
-          }}
-          onClose={backToText}
-          anchor={linkButtonRef}
+        </header>
+        <textarea
+          ref={textRef}
+          {...SEPARATOR_FIELD}
+          className={styles.text}
+          value={note.body}
+          maxLength={20_000}
+          placeholder="Escreva a ideia…"
+          aria-label="Texto da nota"
+          onChange={(changeEvent) => onChange({ ...note, body: changeEvent.target.value })}
         />
-      )}
-    </article>
+        {links.length > 0 && (
+          <div className={`${styles.links} ${styles.sheetLinks}`}>
+            {links.map((link) => (
+              <span key={`${link.kind}:${link.id}`} className={styles.link} data-kind={link.kind}>
+                {link.label}
+                <button
+                  type="button"
+                  className={styles.unlink}
+                  aria-label={`Desligar ${link.label} da nota`}
+                  onClick={() => {
+                    onChange({ ...note, [link.kind]: note[link.kind].filter((id) => id !== link.id) })
+                    // O × some junto com a etiqueta: o cursor volta ao texto, para o foco não
+                    // se perder.
+                    requestAnimationFrame(() => textRef.current?.focus())
+                  }}
+                >
+                  <CloseIcon size={9} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+        <div className={styles.editFoot}>
+          <span className={styles.editButtons}>
+            <button
+              ref={linkButtonRef}
+              type="button"
+              className={styles.linkButton}
+              aria-expanded={picking}
+              onClick={() => (picking ? backToText() : setPicking(true))}
+            >
+              <LinkIcon size={12} />
+              Ligar a…
+            </button>
+            <button type="button" className={styles.trash} onClick={onTrash}>
+              Excluir
+            </button>
+          </span>
+          <span className={styles.status} data-status={status} role="status">
+            {status === 'failed' ? 'Não foi possível salvar' : 'Salvando enquanto você escreve'}
+          </span>
+        </div>
+        {picking && (
+          <div className={styles.picker}>
+            <LinkPicker
+              label="Ligar a nota a"
+              emptyText="O livro ainda não tem capítulos, personagens, eventos nem lugares."
+              options={items
+                .filter((item) => !note[item.kind].includes(item.id))
+                .map((item) => ({
+                  id: `${item.kind}:${item.id}`,
+                  label: item.label,
+                  hint: item.kindLabel,
+                  searchLabel: item.searchLabel
+                }))}
+              onPick={(key) => {
+                const item = items.find((candidate) => `${candidate.kind}:${candidate.id}` === key)
+                if (item) onChange({ ...note, [item.kind]: [...note[item.kind], item.id] })
+                backToText()
+              }}
+              onClose={backToText}
+              anchor={linkButtonRef}
+            />
+          </div>
+        )}
+      </div>
+    </dialog>
   )
 }
 

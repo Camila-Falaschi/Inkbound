@@ -202,7 +202,8 @@
 /* O pergaminho começa junto com o veludo e rola sozinho se for mais alto que a janela
    (o respiro de dentro deixa as pontas douradas aparecerem). */
 .panel {
-  flex: 0 0 340px;
+  /* Largo como o de editar (560 px) quando a janela deixa. */
+  flex: 0 0 clamp(340px, 42%, 560px);
   margin: 9px 0;
   padding: 2px;
   overflow-y: auto;

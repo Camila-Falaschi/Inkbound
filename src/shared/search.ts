@@ -8,29 +8,36 @@ export function searchKey(text: string): string {
 }
 
 /**
+ * O texto achatado, sabendo de onde veio cada letra: origin[i] e ends[i] são o começo e o fim,
+ * no texto original, da letra que deu a letra achatada i. Cada letra é achatada sozinha.
+ */
+export function flattenText(text: string): { key: string; origin: number[]; ends: number[] } {
+  let key = ''
+  const origin: number[] = []
+  const ends: number[] = []
+  let position = 0
+  for (const letter of text) {
+    const flat = searchKey(letter)
+    key += flat
+    for (let index = 0; index < flat.length; index++) {
+      origin.push(position)
+      ends.push(position + letter.length)
+    }
+    position += letter.length
+  }
+  return { key, origin, ends }
+}
+
+/**
  * Onde a busca aparece num texto, sem diferenciar maiúsculas nem acentos: o começo e o
- * fim no texto ORIGINAL (com os acentos), ou null. Cada letra é achatada sozinha, para
- * saber de qual letra original veio cada letra achatada.
+ * fim no texto ORIGINAL (com os acentos), ou null.
  */
 export function findInText(text: string, query: string, from = 0): { start: number; end: number } | null {
   const wanted = searchKey(query.trim())
   if (wanted === '') return null
-  let key = ''
-  const origin: number[] = [] // origin[i] = a letra original de onde veio a letra achatada i
-  const letters = Array.from(text)
-  let position = 0
-  for (const letter of letters) {
-    for (const flat of searchKey(letter)) {
-      key += flat
-      origin.push(position)
-    }
-    position += letter.length
-  }
+  const { key, origin, ends } = flattenText(text)
   const fromKey = origin.findIndex((index) => index >= from)
   const at = key.indexOf(wanted, fromKey < 0 ? key.length : fromKey)
   if (at < 0) return null
-  const last = origin[at + wanted.length - 1]!
-  // O fim é logo depois da última letra original usada (que pode ter 2 unidades).
-  const lastLetter = Array.from(text.slice(last))[0] ?? ''
-  return { start: origin[at]!, end: last + lastLetter.length }
+  return { start: origin[at]!, end: ends[at + wanted.length - 1]! }
 }

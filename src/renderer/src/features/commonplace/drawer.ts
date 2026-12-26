@@ -1,12 +1,13 @@
 import type { Fragment } from '../../../../shared/library-data'
-import type { RichTextNode } from '../../../../shared/rich-text'
+import { SEPARATOR_LINE, type RichTextNode } from '../../../../shared/rich-text'
+import { separatedParts } from '../../../../shared/separator-text'
 import { matchesSearch } from '../../lib/search'
 import type { SliceJSON } from '../brainstorm/selection'
 
 // Funções puras da gaveta do Commonplace nos editores (testes em drawer.test.ts).
 // O que entra no texto é só o texto do fragmento: a fonte de uma citação e o
 // significado de uma palavra continuam no Commonplace. Linhas quebradas (Shift+Enter
-// no Commonplace) viram quebras de linha dentro do mesmo parágrafo, como num poema.
+// no Commonplace) viram quebras de linha dentro do mesmo parágrafo, como num poema; a fileira que separa ideias vira a linha do editor.
 
 /** Os fragmentos que batem com a busca (no texto, na fonte ou no significado). Busca vazia: todos. */
 export function filterFragments<T extends Pick<Fragment, 'text' | 'source' | 'meaning'>>(
@@ -24,18 +25,25 @@ export function filterFragments<T extends Pick<Fragment, 'text' | 'source' | 'me
  * junta ao parágrafo onde o cursor está, como ao colar uma frase).
  */
 export function fragmentSlice(fragment: Pick<Fragment, 'text'>): SliceJSON {
-  const content: RichTextNode[] = []
-  fragment.text.split('\n').forEach((line, index) => {
-    if (index > 0) content.push({ type: 'hardBreak' })
-    if (line !== '') content.push({ type: 'text', text: line })
+  const blocks = separatedParts(fragment.text).map((part): RichTextNode => {
+    if (part === null) return { type: SEPARATOR_LINE }
+    const content: RichTextNode[] = []
+    part.split('\n').forEach((line, index) => {
+      if (index > 0) content.push({ type: 'hardBreak' })
+      if (line !== '') content.push({ type: 'text', text: line })
+    })
+    return { type: 'paragraph', content }
   })
-  return { content: [{ type: 'paragraph', content }], openStart: 1, openEnd: 1 }
+  // A linha não se junta a um parágrafo: na ponta, ela entra inteira.
+  const open = (block: RichTextNode | undefined) => (block?.type === 'paragraph' ? 1 : 0)
+  return { content: blocks, openStart: open(blocks[0]), openEnd: open(blocks.at(-1)) }
 }
 
 /** O fragmento em HTML, para arrastar até o texto (o editor lê o HTML ao soltar). */
 export function fragmentDragHtml(fragment: Pick<Fragment, 'text'>): string {
-  const lines = fragment.text.split('\n').map(escapeHtml)
-  return `<p>${lines.join('<br>')}</p>`
+  return separatedParts(fragment.text)
+    .map((part) => (part === null ? '<hr>' : `<p>${part.split('\n').map(escapeHtml).join('<br>')}</p>`))
+    .join('')
 }
 
 function escapeHtml(text: string): string {

@@ -34,7 +34,7 @@
 /* field-sizing: content faz o campo crescer com o texto, sem JavaScript. */
 .text {
   min-height: 40px;
-  max-height: 240px;
+  max-height: max(240px, 50vh);
   field-sizing: content;
   padding: 9px 8px 9px 0;
   border: 0;
@@ -43,6 +43,12 @@
   font-family: var(--font-serif);
   font-size: 16px;
   line-height: 1.4;
+}
+
+/* Escrevendo: umas seis linhas à vista desde o começo. */
+.capture:focus-within .text,
+.capture[data-filled] .text {
+  min-height: 152px;
 }
 
 /* Sem o contorno de foco do campo: quem mostra o foco é o contorno do campo inteiro. */

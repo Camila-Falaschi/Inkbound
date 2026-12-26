@@ -1,0 +1,53 @@
+/* Os temas dentro do texto do Brainstorm (ver topics-extension.ts). */
+
+.ink-topic {
+  margin: 40px 0 14px;
+  font-family: var(--font-serif);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+
+.ink-topic:first-child {
+  margin-top: 0;
+}
+
+/* Um fio dourado curto embaixo do título, para achá-lo de longe ao rolar. */
+.ink-topic::after {
+  content: '';
+  display: block;
+  width: 44px;
+  margin-top: 8px;
+  border-top: 1.5px solid var(--color-gold);
+}
+
+.ink-topic-empty::before {
+  content: 'Título do tema';
+  float: left;
+  height: 0;
+  font-style: italic;
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.ink-topic-hidden {
+  display: none;
+}
+
+/* Quem usa diz quanto as barras presas no alto cobrem (--topics-top). */
+.ProseMirror > * {
+  scroll-margin-top: var(--topics-top, 0);
+}
+
+.ink-found {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--color-gold) 28%, transparent);
+}
+
+.ink-found-current {
+  background: color-mix(in srgb, var(--color-gold) 62%, transparent);
+  outline: 1px solid var(--color-gold);
+}

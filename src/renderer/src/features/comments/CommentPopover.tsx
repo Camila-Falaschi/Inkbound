@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { COMMENT_KINDS, type BookComment, type CommentKind } from '../../../../shared/comments'
 import { CloseIcon } from '../../components/icons'
 import { formatSince } from '../../lib/format'
-import { isSaveKey } from '../../lib/keyboard'
+import { isCtrlSaveKey } from '../../lib/keyboard'
 import { commentKindColor, COMMENT_KIND_LABELS } from './kinds'
 import styles from './CommentPopover.module.css'
 
@@ -58,7 +58,7 @@ export function CommentComposer({ quote, initial, onSave, onCancel }: ComposerPr
         if (event.key === 'Escape') {
           event.preventDefault()
           onCancel()
-        } else if (isSaveKey(event) && event.ctrlKey) {
+        } else if (isCtrlSaveKey(event)) {
           event.preventDefault()
           void save()
         }

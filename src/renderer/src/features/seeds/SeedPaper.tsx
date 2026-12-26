@@ -1,3 +1,4 @@
+import { SeparatedText } from '../../components/SeparatedText'
 import { useId } from 'react'
 import type { Seed } from '../../../../shared/library-data'
 import { SILVER } from '../../components/BookCover'
@@ -67,7 +68,9 @@ export function SeedPaper({ seed, current, tabbable, onOpen, onFocus, onKeyDown 
         <span className={styles.number}>{questDateLabel(seed.createdAt)}</span>
       </span>
       {seed.title && <span className={styles.title}>{seed.title}</span>}
-      <span className={seed.title ? styles.premiseSmall : styles.premise}>{seed.premise}</span>
+      <span className={seed.title ? styles.premiseSmall : styles.premise}>
+        <SeparatedText text={seed.premise} />
+      </span>
       <span className={styles.bottom}>
         <span className={styles.size}>{seed.size ? SIZE_LABELS[seed.size].toUpperCase() : ''}</span>
         {seed.fragments.length > 0 && (

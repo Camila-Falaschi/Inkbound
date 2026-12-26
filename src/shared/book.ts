@@ -14,6 +14,22 @@ export const DEFAULT_COVER_COLOR: CoverColor = 'clay'
  * em components/coverOrnaments.ts.
  */
 export const COVER_ARTS = [
+  'bottle',
+  'melody',
+  'lantern',
+  'crown',
+  'royal-crown',
+  'queen-crown',
+  'imperial-crown',
+  'tiara',
+  'jewel-tiara',
+  'laurel-crown',
+  'flower-crown',
+  'branch-heart',
+  'locket',
+  'jewel-locket',
+  'root-drop',
+  'compass',
   'lilies',
   'guide-star',
   'rain',
@@ -34,6 +50,13 @@ export const COVER_FRAMES = [
   'corners',
   'double-diamonds',
   'lace',
+  'deco-corners',
+  'four-sparkles',
+  'beaded-medallion',
+  'corner-mandalas',
+  'flower-wreath',
+  'dahlias',
+  'sea',
   'art-deco',
   'sparkles',
   'medallion',
@@ -41,11 +64,25 @@ export const COVER_FRAMES = [
 ] as const
 export type CoverFrame = (typeof COVER_FRAMES)[number]
 
-export const COVER_TOPS = ['laurel', 'fillets', 'sunrise', 'none'] as const
+export const COVER_TOPS = ['laurel', 'fillets', 'arabesque', 'sunrise', 'none'] as const
 export type CoverTop = (typeof COVER_TOPS)[number]
 
-export const COVER_BOTTOMS = ['star', 'three-stars', 'leaves', 'none'] as const
+export const COVER_BOTTOMS = ['star', 'three-stars', 'arabesque', 'garland', 'leaves', 'none'] as const
 export type CoverBottom = (typeof COVER_BOTTOMS)[number]
+
+/**
+ * Os que saíram da lista de escolha (ajuste 37). Um livro que já usa um deles continua
+ * igual, e só nele a opção ainda aparece; por isso os nomes seguem valendo nas listas acima.
+ */
+export const RETIRED_COVER_OPTIONS: readonly string[] = [
+  'quill',
+  'key',
+  'art-deco',
+  'sparkles',
+  'medallion',
+  'sunrise',
+  'leaves'
+]
 
 export interface CoverDesign {
   art: CoverArt
@@ -92,10 +129,10 @@ export interface BookInfo {
 export type Synopsis = Partial<Record<Language, string>>
 
 /**
- * As estantes de Meus livros (V4): Em andamento, Concluídos e Arquivados.
- * O nome é o que fica salvo no arquivo do livro.
+ * As estantes de Meus livros (V4), na ordem da tela: Em destaque (ajuste 38: os livros em
+ * que ela está trabalhando agora), Em andamento, Concluídos e Arquivados.
  */
-export const SHELVES = ['writing', 'completed', 'archived'] as const
+export const SHELVES = ['featured', 'writing', 'completed', 'archived'] as const
 export type Shelf = (typeof SHELVES)[number]
 
 /** Um livro salvo: as informações, a estante e as datas (ISO 8601, UTC). */

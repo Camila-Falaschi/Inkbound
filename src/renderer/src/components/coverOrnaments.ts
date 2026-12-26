@@ -1,7 +1,8 @@
-import type { CoverArt, CoverBottom, CoverFrame, CoverTop } from '../../../shared/book'
+import type { CoverArt, CoverBottom, CoverDesign, CoverFrame, CoverTop } from '../../../shared/book'
+import { coverPiece, type CoverPiece } from './coverPieces'
 
 // Os desenhos dos enfeites da capa (ajuste 22). Ela escolheu cada um em dois provadores
-// (2026-12-20 e 21), a partir de prints de capas com dourado: o desenho do meio, a moldura,
+// (2026-12-20 e 21; os do ajuste 37, em 26), a partir de prints de capas com dourado: o desenho do meio, a moldura,
 // o enfeite de cima e o de baixo. O dragão, a rosa, a borboleta, a moldura Celeste, o arco
 // antigo, a lua pequena de cima e a pena pequena de baixo ficaram de fora.
 //
@@ -18,11 +19,28 @@ export interface OrnamentColors {
   ink: string // filetes finos (os mesmos do título)
   title: string // brilhos, pontos e detalhes claros (a cor do título)
   metal: string // "url(#…)": o degradê de metal
+  foil: string // "url(#…)": o degradê de metal dos desenhos em arquivo (cover-art/)
   line: string // a linha fina de metal (GOLD.line ou SILVER.line)
 }
 
 /** Os nomes que aparecem em Editar informações, na ordem em que ela escolheu. */
 export const COVER_ART_NAMES: Record<CoverArt, string> = {
+  bottle: 'Garrafa com notas',
+  melody: 'Melodia',
+  lantern: 'Lanterna',
+  crown: 'Coroa',
+  'royal-crown': 'Coroa real',
+  'queen-crown': 'Coroa com arcos',
+  'imperial-crown': 'Coroa de rainha',
+  tiara: 'Tiara',
+  'jewel-tiara': 'Tiara de joias',
+  'laurel-crown': 'Coroa de folhas',
+  'flower-crown': 'Coroa de flores',
+  'branch-heart': 'Coração de ramos',
+  locket: 'Pingente',
+  'jewel-locket': 'Pingente de pérolas',
+  'root-drop': 'Gota com raízes',
+  compass: 'Bússola',
   lilies: 'Lírios',
   'guide-star': 'Estrela-guia',
   rain: 'Chuva',
@@ -42,15 +60,23 @@ export const COVER_FRAME_NAMES: Record<CoverFrame, string> = {
   corners: 'Cantoneiras',
   'double-diamonds': 'Dupla com losangos',
   lace: 'Rendada',
-  'art-deco': 'Art déco',
-  sparkles: 'Brilhos',
-  medallion: 'Medalhão',
+  'deco-corners': 'Art déco',
+  'four-sparkles': 'Brilhos',
+  'beaded-medallion': 'Medalhão',
+  'corner-mandalas': 'Mandalas',
+  'flower-wreath': 'Guirlanda',
+  dahlias: 'Dálias',
+  sea: 'Mar',
+  'art-deco': 'Art déco antiga',
+  sparkles: 'Brilhos antiga',
+  medallion: 'Medalhão antigo',
   none: 'Sem moldura'
 }
 
 export const COVER_TOP_NAMES: Record<CoverTop, string> = {
   laurel: 'Ramo de louro',
   fillets: 'Losango e filetes',
+  arabesque: 'Arabesco',
   sunrise: 'Sol nascendo',
   none: 'Nada'
 }
@@ -58,12 +84,14 @@ export const COVER_TOP_NAMES: Record<CoverTop, string> = {
 export const COVER_BOTTOM_NAMES: Record<CoverBottom, string> = {
   star: 'Estrela',
   'three-stars': 'Três estrelas',
+  arabesque: 'Arabesco',
+  garland: 'Guirlanda',
   leaves: 'Folhas',
   none: 'Nada'
 }
 
 /** Quanto o enfeite de baixo desce quando há desenho, para dar lugar ao título. */
-export const BOTTOM_SHIFT_WITH_ART = 8
+const BOTTOM_SHIFT_WITH_ART = 8
 
 // --- Ferramentas de desenho ------------------------------------------------------------
 
@@ -118,13 +146,42 @@ function drop(x: number, y: number, s: number): string {
 // (dentro do Medalhão, um pouco menor, para caber no oval). A chuva é a exceção: os fios
 // descem da moldura, então ela já vem nas unidades da capa.
 
-/** Centro e tamanho do desenho do meio. */
-export function artScale(frame: CoverFrame): number {
-  return frame === 'medallion' ? 0.98 : 1.2
+/** Tamanho e altura do centro do desenho: algumas molduras pedem um desenho menor ou mais alto. */
+function artPlace(frame: CoverFrame): { scale: number; centerY: number } {
+  switch (frame) {
+    case 'medallion':
+      return { scale: 0.98, centerY: 70 }
+    case 'beaded-medallion':
+      return { scale: 0.8, centerY: 69 }
+    case 'flower-wreath':
+      return { scale: 0.96, centerY: 63 }
+    case 'sea':
+      return { scale: 0.88, centerY: 46 }
+    default:
+      return { scale: 1.2, centerY: 70 }
+  }
 }
 
-function inBox(svg: string, scale: number): string {
-  return `<g transform="translate(${n(72 - 30 * scale)} ${n(70 - 30 * scale)}) scale(${scale})">${svg}</g>`
+function inBox(svg: string, scale: number, centerY: number): string {
+  return `<g transform="translate(${n(72 - 30 * scale)} ${n(centerY - 30 * scale)}) scale(${n(scale)})">${svg}</g>`
+}
+
+/**
+ * O que a capa mostra de verdade. As Dálias e o Mar são quase uma cena: as Dálias tomam o
+ * lugar do desenho e dos enfeites, e o Mar, o do enfeite de baixo. Com desenho, o Mar e a
+ * Guirlanda também não deixam lugar em cima. A escolha dela continua guardada no livro e
+ * volta quando a moldura muda.
+ */
+export function visibleDesign(cover: CoverDesign): CoverDesign {
+  const { frame } = cover
+  if (frame === 'dahlias') return { art: 'none', frame, top: 'none', bottom: 'none' }
+  const crowded = cover.art !== 'none' && (frame === 'sea' || frame === 'flower-wreath')
+  return {
+    ...cover,
+    top: crowded ? 'none' : cover.top,
+    // Duas guirlandas uma sobre a outra não cabem.
+    bottom: frame === 'sea' || (frame === 'flower-wreath' && cover.bottom === 'garland') ? 'none' : cover.bottom
+  }
 }
 
 function lilies(c: OrnamentColors): string {
@@ -165,8 +222,8 @@ function guideStar(c: OrnamentColors): string {
 }
 
 /** Fios de contas pendurados no alto da moldura, terminando em gotas (do caderno preto dos prints). */
-function rain(c: OrnamentColors): string {
-  const lengths = [64, 48, 80, 56, 38, 72, 60, 84, 52, 42, 76, 50, 68, 58, 40, 62]
+function rain(c: OrnamentColors, reach: number): string {
+  const lengths = [64, 48, 80, 56, 38, 72, 60, 84, 52, 42, 76, 50, 68, 58, 40, 62].map((length) => length * reach)
   let threads = ''
   let beads = ''
   let rings = ''
@@ -174,12 +231,12 @@ function rain(c: OrnamentColors): string {
   lengths.forEach((length, index) => {
     const x = 27 + index * 6
     const end = 17 + length
-    threads += `M${x} 17 V${end - 3} `
+    threads += `M${x} 17 V${n(end - 3)} `
     for (let y = 22, k = 0; y < end - 4; y += 5, k++) {
       if ((k + index) % 3 === 2) rings += `<circle cx="${x}" cy="${y}" r="0.95"/>`
       else beads += `<circle cx="${x}" cy="${y}" r="${(k + index) % 2 ? 0.55 : 0.8}"/>`
     }
-    drops += `${drop(x, end, 1.35)} `
+    drops += `${drop(x, n(end), 1.35)} `
   })
   // Duas guirlandas de contas no alto, de onde os fios descem.
   let garland = ''
@@ -316,7 +373,7 @@ function key(c: OrnamentColors): string {
 <path d="${sparkle(46, 12, 2.6)} ${sparkle(14, 36, 1.8)} ${sparkle(46, 56, 1.6)}" fill="${c.title}"/>`
 }
 
-const ARTS: Record<Exclude<CoverArt, 'none' | 'rain'>, (c: OrnamentColors) => string> = {
+const ARTS: Record<Exclude<CoverArt, 'none' | 'rain' | CoverPiece>, (c: OrnamentColors) => string> = {
   lilies,
   'guide-star': guideStar,
   'star-shower': starShower,
@@ -329,10 +386,14 @@ const ARTS: Record<Exclude<CoverArt, 'none' | 'rain'>, (c: OrnamentColors) => st
 }
 
 /** O desenho do meio, já no lugar. "Nenhum" = texto vazio. */
-export function coverArtSvg(art: CoverArt, colors: OrnamentColors, scale: number): string {
+export function coverArtSvg(art: CoverArt, colors: OrnamentColors, frame: CoverFrame): string {
   if (art === 'none') return ''
-  if (art === 'rain') return rain(colors)
-  return inBox(ARTS[art](colors), scale)
+  const { scale, centerY } = artPlace(frame)
+  // Com o desenho mais alto (Mar e Guirlanda), os fios da chuva param mais cedo.
+  if (art === 'rain') return rain(colors, centerY < 60 ? 0.6 : 1)
+  if (art in ARTS) return inBox(ARTS[art as keyof typeof ARTS](colors), scale, centerY)
+  // Os desenhos em arquivo enchem mais a caixa: um pouco menores, ficam do mesmo tamanho.
+  return inBox(coverPiece(art as CoverPiece, colors), scale * 0.93, centerY - 1)
 }
 
 // --- Molduras ----------------------------------------------------------------------------
@@ -440,6 +501,20 @@ export function coverFrameSvg(frame: CoverFrame, colors: OrnamentColors, hasArt:
       return sparkles(colors)
     case 'medallion':
       return medallion(colors, hasArt)
+    case 'deco-corners':
+    case 'four-sparkles':
+    case 'corner-mandalas':
+    case 'dahlias':
+    case 'sea':
+      return coverPiece(frame, colors)
+    case 'beaded-medallion':
+      // Sem desenho, o círculo de contas cresce e fica em volta do título.
+      return `${singleFrame(colors)}<g transform="${hasArt ? '' : 'translate(-25.2 4.85) scale(1.35)'}">${coverPiece(frame, colors)}</g>`
+    case 'flower-wreath':
+      // Com desenho, a guirlanda inteira abraça a capa toda, sem moldura reta. Sem ele, é a
+      // meia guirlanda embaixo do título.
+      if (hasArt) return coverPiece('full-wreath', colors)
+      return `${singleFrame(colors)}<g transform="translate(-3.32 44) scale(1.03)">${coverPiece(frame, colors)}</g>`
     case 'none':
       return ''
   }
@@ -463,6 +538,8 @@ export function coverTopSvg(top: CoverTop, c: OrnamentColors): string {
     case 'fillets':
       // Filetes na cor da linha fina: um degradê numa linha reta não aparece.
       return `<path d="M44 27 H63 M81 27 H100" stroke="${c.line}" stroke-width="0.9"/><path d="${diamond(72, 27, 5)}" fill="${c.metal}"/><circle cx="44" cy="27" r="1.3" fill="${c.metal}"/><circle cx="100" cy="27" r="1.3" fill="${c.metal}"/>`
+    case 'arabesque':
+      return coverPiece('top-arabesque', c)
     case 'sunrise': {
       let rays = ''
       for (let k = 0; k < 7; k++) {
@@ -476,9 +553,29 @@ export function coverTopSvg(top: CoverTop, c: OrnamentColors): string {
   }
 }
 
-/** O enfeite de baixo, embaixo do título. "Nada" = texto vazio. */
-export function coverBottomSvg(bottom: CoverBottom, c: OrnamentColors): string {
+/**
+ * O enfeite de baixo, embaixo do título. "Nada" = texto vazio. Com desenho, ele desce para dar
+ * lugar ao título; a guirlanda fica sempre no pé da capa. Na moldura Guirlanda, ele fica entre
+ * o título e as flores (com desenho) ou logo embaixo delas (sem desenho).
+ */
+export function coverBottomSvg(
+  bottom: CoverBottom,
+  c: OrnamentColors,
+  hasArt = false,
+  frame: CoverFrame = 'none'
+): string {
+  if (bottom === 'garland') return coverPiece('bottom-garland', c)
+  const svg = bottomSvg(bottom, c)
+  if (svg === '') return ''
+  const wreath = frame === 'flower-wreath'
+  const shift = hasArt ? (wreath ? -6 : BOTTOM_SHIFT_WITH_ART) : wreath ? 11 : 0
+  return shift === 0 ? svg : `<g transform="translate(0 ${shift})">${svg}</g>`
+}
+
+function bottomSvg(bottom: Exclude<CoverBottom, 'garland'>, c: OrnamentColors): string {
   switch (bottom) {
+    case 'arabesque':
+      return coverPiece('bottom-arabesque', c)
     case 'star':
       return `<path d="${sparkle(72, 164, 6)}" fill="${c.title}"/>`
     case 'three-stars':

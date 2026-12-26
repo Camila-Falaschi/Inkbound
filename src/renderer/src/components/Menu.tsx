@@ -11,7 +11,7 @@ import styles from './Menu.module.css'
 // Quem abre guarda o estado; o menu avisa pelo onClose quando fechou.
 //
 // Um grupo tem um título e escolhas de uma só opção, com um tique na atual
-// (ex.: no menu do livro, "Mover para a estante" e as três estantes).
+// (ex.: no menu do livro, "Mover para a estante" e as estantes).
 
 export interface MenuItem {
   label: string

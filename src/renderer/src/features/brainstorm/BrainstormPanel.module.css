@@ -83,10 +83,26 @@
   color: var(--color-text);
 }
 
+/* O índice dos temas e a busca, entre o cabeçalho e o texto: não rola com ele. */
+.index:not(:empty) {
+  flex: 0 0 auto;
+  max-height: 42%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.iconButton[aria-pressed='true'] {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
 /* O texto, com rolagem própria: rolar aqui não mexe no manuscrito.
    position: relative para a barra de ações na seleção (SelectionActions) ficar
    presa ao texto e rolar junto com ele. */
 .scroll {
+  --topics-top: 20px;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -100,6 +116,10 @@
 .text :global(.ProseMirror) p {
   margin-bottom: 18px;
   font-size: 17px;
+}
+
+.text :global(.ink-topic) {
+  font-size: 22px;
 }
 
 .note,

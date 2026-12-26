@@ -1,5 +1,5 @@
 /* Tela "Notas" (Notes.dc.html): título com subtítulo, "Nova nota" e os cartões de papel
-   numa grade que se ajusta à largura. */
+   num mural de colunas, e a nota aberta numa folha grande (ajuste 32). */
 
 .screen {
   height: 100%;
@@ -83,26 +83,36 @@
   color: var(--color-bg);
 }
 
-.grid {
+/* O mural em colunas sem buracos (o mesmo do Commonplace: ver useMasonryWall). A grade é
+   só a reserva, até os cartões serem medidos. */
+.wall {
+  flex: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
   align-items: start;
 }
 
-/* O cartão fechado (um botão: clicar abre para escrever) e o aberto têm o mesmo tamanho. */
-.card,
-.editing {
-  min-height: 200px;
+.wall[data-masonry] {
+  display: block;
+  position: relative;
+}
+
+.wall[data-masonry] > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* O cartão (um botão: clicar abre a nota na folha). */
+.card {
+  min-height: 120px;
   display: flex;
   flex-direction: column;
+  gap: 18px;
   padding: 22px 22px 18px;
   border-radius: 4px;
   text-align: left;
-}
-
-.card {
-  gap: 18px;
   border: 1px solid var(--color-border-subtle);
   background: var(--color-paper);
   box-shadow: 0 1px 2px rgba(60, 45, 30, 0.05);
@@ -113,8 +123,13 @@
   border-color: var(--color-border-strong);
 }
 
+/* Só o começo de uma nota comprida (até 9 linhas, com "…"): o resto se lê na folha. */
 .body {
-  flex: 1;
+  flex: 1 0 auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 9;
+  overflow: hidden;
   font-family: var(--font-serif);
   font-size: 18px;
   line-height: 1.55;
@@ -162,7 +177,7 @@
   text-decoration: underline;
 }
 
-.editing .link {
+.sheet .link {
   padding-right: 3px;
   cursor: default;
 }
@@ -189,29 +204,85 @@
   color: var(--color-text-secondary);
 }
 
-.editing {
-  gap: 14px;
-  border: 1px solid var(--color-accent);
+/* A nota aberta: uma folha grande por cima da tela. */
+.sheet {
+  width: min(820px, calc(100vw - 64px));
+  height: min(860px, calc(100vh - 64px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
   background: var(--color-input);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-text);
+  box-shadow: 0 18px 44px rgba(50, 38, 25, 0.28);
 }
 
+.sheet::backdrop {
+  background: var(--color-backdrop);
+}
+
+.sheetBody {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheetHead {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 6px 56px;
+}
+
+.close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.close:hover {
+  background: var(--color-hover);
+}
+
+.sheetLinks {
+  flex: none;
+  max-height: 96px;
+  overflow-y: auto;
+  padding: 12px 56px 0;
+}
+
+/* O quadrinho do "Ligar a…", na mesma margem do texto. */
+.picker {
+  flex: none;
+  padding: 0 56px 20px;
+}
+
+/* O campo ocupa a folha toda e rola nela (a barra fica na beirada, longe do texto). */
 .text {
   flex: 1;
-  min-height: 84px;
-  padding: 0;
+  min-height: 0;
+  width: 100%;
+  padding: 8px 56px 24px;
   border: 0;
   background: transparent;
   resize: none;
   outline: none;
   font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.55;
+  font-size: 19px;
+  line-height: 1.65;
   color: var(--color-text);
 }
 
-/* O cartão inteiro já mostra que está em edição (a borda verde): o campo não precisa do
-   contorno de foco geral (base.css). */
+/* A folha só tem este campo: ele não precisa do contorno de foco geral (base.css). */
 .text:focus-visible {
   outline: none;
 }
@@ -222,10 +293,12 @@
 }
 
 .editFoot {
+  flex: none;
+  padding: 14px 56px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap; /* num cartão estreito, o aviso desce */
+  flex-wrap: wrap; /* numa janela estreita, o aviso desce */
   gap: 8px 10px;
 }
 

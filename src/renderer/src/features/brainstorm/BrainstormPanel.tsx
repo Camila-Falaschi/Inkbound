@@ -1,16 +1,19 @@
 import { EditorContent, type Editor } from '@tiptap/react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { docWordCount, type RichTextDoc } from '../../../../shared/rich-text'
-import { BrainstormIcon, CloseIcon, LockIcon } from '../../components/icons'
+import { BrainstormIcon, CloseIcon, ListIcon, LockIcon } from '../../components/icons'
 import { PanelToggle } from '../../components/PanelToggle'
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
+import { readFlag, writeFlag } from '../../lib/preferences'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { trackSave } from '../manuscript/open-text'
 import { useStructure } from '../manuscript/StructureProvider'
 import { useReadOnlyEditor } from '../manuscript/TextParts'
 import { ReusedBadgeMenu, useBadgesFollowStructure, useBrainstormExtensions } from './ReusedMarks'
 import { SelectionActions } from './SelectionActions'
+import { TopicIndex } from './TopicIndex'
 import { useBrainstormText } from './useBrainstormText'
 import styles from './BrainstormPanel.module.css'
 
@@ -20,7 +23,8 @@ import styles from './BrainstormPanel.module.css'
 // barra com "Trazer para o manuscrito", "Copiar" e "Guardar no Commonplace"
 // (SelectionActions). Para escrever no Brainstorm, "Abrir para editar" leva à
 // página dele (BrainstormScreen).
-// O seletor de capítulo do design não se aplica: o Brainstorm é uma página só.
+// O seletor de capítulo do design não se aplica: o Brainstorm é uma página só. No lugar
+// dele, "Índice" abre a lista dos temas e a busca, acima do texto (ajuste 39).
 
 /** Botão "Brainstorm" na barra do manuscrito: mostra ou esconde o painel. */
 export function BrainstormToggle() {
@@ -47,6 +51,9 @@ export function BrainstormPanel({ className }: { className?: string }) {
   const { navigate } = useNavigation()
   const text = useBrainstormText(folderName)
   const scrollArea = useRef<HTMLDivElement>(null)
+  const [indexOpen, setIndexOpen] = useState(() => readFlag('brainstormPanelIndex', false))
+  // Onde o índice aparece: fora da área que rola, mas desenhado por quem tem o editor (PanelText).
+  const [indexPlace, setIndexPlace] = useState<HTMLDivElement | null>(null)
 
   let content: React.ReactNode = null // carregando: é rápido
   if (text.status === 'failed') {
@@ -61,7 +68,7 @@ export function BrainstormPanel({ className }: { className?: string }) {
         <p className={styles.note}>O Brainstorm deste livro ainda está vazio. Para escrever nele, use “Abrir para editar”.</p>
       ) : (
         // O Brainstorm não tem idioma; para o navegador (lang), vale o primeiro idioma do livro.
-        <PanelText doc={text.doc} lang={languages[0]} area={scrollArea} />
+        <PanelText doc={text.doc} lang={languages[0]} area={scrollArea} indexPlace={indexOpen ? indexPlace : null} />
       )
   }
 
@@ -70,6 +77,19 @@ export function BrainstormPanel({ className }: { className?: string }) {
       <header className={styles.header}>
         <span className={styles.title}>Brainstorm</span>
         <span className={styles.actions}>
+          <button
+            type="button"
+            className={styles.iconButton}
+            aria-label="Índice"
+            aria-pressed={indexOpen}
+            title={indexOpen ? 'Esconder o índice' : 'Índice dos temas e busca'}
+            onClick={() => {
+              setIndexOpen(!indexOpen)
+              writeFlag('brainstormPanelIndex', !indexOpen)
+            }}
+          >
+            <ListIcon size={15} />
+          </button>
           <span className={styles.readOnly}>
             <LockIcon size={11} />
             Só leitura
@@ -92,6 +112,7 @@ export function BrainstormPanel({ className }: { className?: string }) {
           </button>
         </span>
       </header>
+      <div ref={setIndexPlace} className={styles.index} />
       <div ref={scrollArea} className={styles.scroll}>
         {content}
       </div>
@@ -103,7 +124,12 @@ export function BrainstormPanel({ className }: { className?: string }) {
  * O texto do Brainstorm, só leitura, com a barra de ações na seleção e as marcas
  * "usado no Cap. N" (clicar numa etiqueta abre "Tirar a marca").
  */
-function PanelText(props: { doc: RichTextDoc; lang?: string; area: React.RefObject<HTMLDivElement | null> }) {
+function PanelText(props: {
+  doc: RichTextDoc
+  lang?: string
+  area: React.RefObject<HTMLDivElement | null>
+  indexPlace: HTMLElement | null
+}) {
   const extensions = useBrainstormExtensions()
   const editor = useReadOnlyEditor({
     doc: props.doc,
@@ -115,6 +141,7 @@ function PanelText(props: { doc: RichTextDoc; lang?: string; area: React.RefObje
   useSaveMarks(editor)
   return (
     <>
+      {props.indexPlace && createPortal(<TopicIndex editor={editor} top={0} />, props.indexPlace)}
       <EditorContent editor={editor} className={styles.text} />
       <SelectionActions editor={editor} area={props.area} />
       <ReusedBadgeMenu editor={editor} />

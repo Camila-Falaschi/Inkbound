@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { SEPARATOR_FIELD } from '../../lib/em-dash'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Fragment, FragmentInput } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
-import { isSaveKey } from '../../lib/keyboard'
+import { isCtrlSaveKey } from '../../lib/keyboard'
 import { GrammarFieldBar, GrammarFieldBox, useFieldGrammar } from '../grammar/useFieldGrammar'
 import { ExtraField, KindPicker, PLACEHOLDERS } from './FragmentFields'
-import styles from './FragmentCard.module.css'
+import styles from './FragmentEditor.module.css'
 
-// Edição de um fragmento dentro do próprio cartão, com os mesmos campos do topo do mural.
-// Enter salva, Shift+Enter quebra a linha, Esc ou Cancelar descarta.
+// Edição de um fragmento, com os mesmos campos do topo do mural, numa folha grande por cima
+// da tela, como a das Notas (ajuste 34; antes era dentro do cartão, apertada).
+// Ctrl+Enter salva, o Enter sozinho só quebra a linha, Esc ou Cancelar descarta.
 // Clicar fora não fecha o formulário (nem salva, nem descarta): nada se perde sem querer.
 // O texto tem o corretor (ajuste 25), menos na Palavra, como no campo do topo.
 
@@ -27,16 +29,22 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
     meaning: fragment.meaning
   })
   const [saving, setSaving] = useState(false)
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const empty = draft.text.trim() === ''
   const grammar = useFieldGrammar({ field: textRef, text: draft.text, enabled: draft.kind !== 'word' })
 
   // Ao abrir, o cursor vai para o fim do texto (focus() sozinho deixa no começo).
-  useEffect(() => {
+  // useLayoutEffect: ao sair, o close() roda com a folha ainda na página, e o navegador
+  // devolve o foco ao cartão, que continua selecionado.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current
     const field = textRef.current
-    if (!field) return
+    if (!dialog || !field) return
+    dialog.showModal()
     field.focus()
     field.setSelectionRange(field.value.length, field.value.length)
+    return () => dialog.close()
   }, [])
 
   function update(changes: Partial<FragmentInput>) {
@@ -51,16 +59,14 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
     if (saved) onClose()
   }
 
-  // Só nos campos de texto: num botão com foco, o Enter aperta o botão.
-  function saveOnEnter(event: React.KeyboardEvent) {
-    if (!isSaveKey(event)) return
-    event.preventDefault()
-    void save()
-  }
-
-  // Esc em qualquer parte do formulário cancela. stopPropagation: o cartão
+  // Ctrl+Enter em qualquer parte do formulário salva; Esc cancela. stopPropagation: o cartão
   // não recebe esse Esc (lá, Esc tira a seleção).
-  function cancelOnEscape(event: React.KeyboardEvent) {
+  function onFormKey(event: React.KeyboardEvent) {
+    if (isCtrlSaveKey(event)) {
+      event.preventDefault()
+      void save()
+      return
+    }
     if (event.key !== 'Escape') return
     event.preventDefault()
     event.stopPropagation()
@@ -68,22 +74,34 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
   }
 
   return (
-    <div className={styles.editor} onKeyDown={cancelOnEscape}>
+    <dialog
+      ref={dialogRef}
+      className={styles.editor}
+      aria-label="Editar o fragmento"
+      onKeyDown={onFormKey}
+      // Quem decide o Esc é o onFormKey: num menu do corretor, ele fecha só o menu.
+      onCancel={(event) => event.preventDefault()}
+      // Se o navegador fechar mesmo assim, o cartão fica sabendo.
+      onClose={() => {
+        if (!dialogRef.current?.open) onClose()
+      }}
+    >
       <GrammarFieldBox grammar={grammar}>
         <textarea
           ref={textRef}
-          className={styles.editText}
+          {...SEPARATOR_FIELD}
+          className={styles.text}
           value={draft.text}
           placeholder={PLACEHOLDERS[draft.kind]}
           aria-label="Texto do fragmento"
           onChange={(event) => update({ text: event.target.value })}
-          onKeyDown={saveOnEnter}
         />
       </GrammarFieldBox>
       <GrammarFieldBar grammar={grammar} />
       <KindPicker kind={draft.kind} onChange={(kind) => update({ kind })} />
-      <ExtraField draft={draft} onChange={update} onKeyDown={saveOnEnter} />
-      <div className={styles.editActions}>
+      <ExtraField draft={draft} onChange={update} />
+      <div className={styles.actions}>
+        <span className={styles.hint}>Ctrl+Enter salva</span>
         <Button variant="secondary" onClick={onClose}>
           Cancelar
         </Button>
@@ -91,6 +109,6 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
           {saving ? 'Salvando…' : 'Salvar'}
         </Button>
       </div>
-    </div>
+    </dialog>
   )
 }

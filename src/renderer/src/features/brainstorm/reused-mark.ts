@@ -4,6 +4,7 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { getSchema, Mark, mergeAttributes, type AnyExtension, type Editor } from '@tiptap/react'
 import { EXTENSIONS } from '../manuscript/extensions'
 import { reusedRuns, type MarkedPiece, type ReusedRun } from './reused'
+import { Topic, Topics } from './topics-extension'
 import './reused-mark.css'
 
 // A marca "usado no Cap. N" do Brainstorm (design: EarlierVersion.dc.html).
@@ -77,12 +78,12 @@ const ReusedMark = Mark.create<ReusedOptions>({
 })
 
 /**
- * As extensões de um editor do Brainstorm: as do manuscrito mais esta marca.
+ * As extensões de um editor do Brainstorm: as do manuscrito mais esta marca e os temas.
  * Todo editor que abre o Brainstorm precisa delas (senão o TipTap abriria uma
  * página vazia, ver fitsSchema em manuscript/extensions.ts).
  */
 export function brainstormExtensions(badgeText: (sceneId: string) => string | null): AnyExtension[] {
-  return [...EXTENSIONS, ReusedMark.configure({ badgeText })]
+  return [...EXTENSIONS, Topic, Topics, ReusedMark.configure({ badgeText })]
 }
 
 /** As regras do texto do Brainstorm, para conferir um texto antes de abrir o editor. */

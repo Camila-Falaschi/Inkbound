@@ -6,7 +6,7 @@ import { comparePlaces, placeName } from '../../shared/places'
 import { eventTitle, yearText } from '../../shared/timeline'
 import { inspirationList, paperLabel, seedName } from '../../shared/labels'
 import type { StructureNode } from '../../shared/manuscript'
-import { isRichTextDoc, SEPARATOR_LINE, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
+import { docPlainText, isRichTextDoc, SEPARATOR_LINE, TOPIC, type RichTextDoc, type RichTextNode } from '../../shared/rich-text'
 import { listCharacterRows } from '../repositories/character-repo'
 import { listIllustrationRows } from '../repositories/illustration-repo'
 import { listSeedsOnBoard } from '../repositories/library-data-repo'
@@ -170,7 +170,7 @@ export function bookToMarkdown(book: BookForExport): string {
  * O texto do editor em Markdown: um bloco por parágrafo (parágrafos vazios ficam de fora).
  * A linha que separa ideias (os cinco hífens) vira "---", a linha do Markdown; no .txt
  * ela continua "---". Um "---" escrito como texto não se confunde com ela: ganha a barra
- * na frente (ver protectLineStart).
+ * na frente (ver protectLineStart). O título de um tema do Brainstorm vira "## Título".
  */
 export function docToMarkdown(doc: RichTextNode): string {
   return docToBlocks(doc).join('\n\n')
@@ -178,8 +178,17 @@ export function docToMarkdown(doc: RichTextNode): string {
 
 function docToBlocks(doc: RichTextNode): string[] {
   return (doc.content ?? [])
-    .map((block) => (block.type === SEPARATOR_LINE ? '---' : paragraphToMarkdown(block.content ?? [])))
+    .map((block) => {
+      if (block.type === SEPARATOR_LINE) return '---'
+      return block.type === TOPIC ? topicToMarkdown(block) : paragraphToMarkdown(block.content ?? [])
+    })
     .filter((block) => block.trim() !== '')
+}
+
+// Um título do Markdown cabe numa linha só, e a formatação dele já é a do título.
+function topicToMarkdown(topic: RichTextNode): string {
+  const title = docPlainText({ type: 'doc', content: [topic] }).replace(/\s+/g, ' ')
+  return title === '' ? '' : `## ${escapeHeading(title)}`
 }
 
 // Ordem fixa das marcas: negrito por fora, itálico, sublinhado por dentro.

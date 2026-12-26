@@ -2,10 +2,10 @@ import { history, undo } from '@tiptap/pm/history'
 import { EditorState, TextSelection } from '@tiptap/pm/state'
 import { describe, expect, it } from 'vitest'
 import type { RichTextDoc } from '../../../../shared/rich-text'
-import { doubleHyphenStart, EM_DASH } from '../../lib/em-dash'
+import { doubleHyphenStart, EM_DASH, makesSeparatorLine } from '../../lib/em-dash'
 import { BRAINSTORM_SCHEMA } from '../brainstorm/reused-mark'
 import { fitsSchema, MANUSCRIPT_SCHEMA } from './extensions'
-import { makesSeparatorLine, typeSeparatorLine } from './separator-line'
+import { typeSeparatorLine } from './separator-line'
 
 describe('a conta dos cinco hífens', () => {
   it('cinco hífens sozinhos viram a linha, do jeito que chegam (o "--" já virou "—")', () => {

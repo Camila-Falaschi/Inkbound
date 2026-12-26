@@ -1,4 +1,4 @@
-import type { RichTextNode } from '../../../../shared/rich-text'
+import { TOPIC, type RichTextNode } from '../../../../shared/rich-text'
 
 // Funções puras para um trecho selecionado no Brainstorm ao lado do manuscrito:
 // o texto dele para o Commonplace e o trecho pronto para entrar no manuscrito.
@@ -32,13 +32,14 @@ export function fragmentTextFrom(selected: string): string {
 /**
  * Prepara um trecho do Brainstorm para entrar no manuscrito: tira a formatação que
  * o manuscrito não conhece (ex.: a marca "usado no Cap. N", que só o Brainstorm
- * vai ter). Parágrafos e quebras de linha são os mesmos nos dois. Não muda o original.
+ * vai ter), e o título de um tema vira um parágrafo. Parágrafos e quebras de linha são os
+ * mesmos nos dois. Não muda o original.
  */
 export function sliceForManuscript(slice: SliceJSON, allowedMarks: readonly string[]): SliceJSON {
   const allowed = new Set(allowedMarks)
 
   function clean(node: RichTextNode): RichTextNode {
-    const copy: RichTextNode = { ...node }
+    const copy: RichTextNode = { ...node, type: node.type === TOPIC ? 'paragraph' : node.type }
     if (node.marks) {
       const marks = node.marks.filter((mark) => allowed.has(mark.type))
       if (marks.length > 0) copy.marks = marks

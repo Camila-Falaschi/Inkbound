@@ -268,6 +268,15 @@ export function FocusIcon({ size }: IconProps) {
   )
 }
 
+/** Uma lista com recuo: o índice dos temas do Brainstorm. */
+export function ListIcon({ size = 14 }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+      <path d="M2.5 3.5h11M5.5 8h8M5.5 12.5h8" />
+    </svg>
+  )
+}
+
 /** Dois elos de corrente: "Ligar a…" nas notas (Notes.dc.html). */
 export function LinkIcon({ size }: IconProps) {
   return (

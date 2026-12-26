@@ -23,8 +23,10 @@ describe('groupByShelf', () => {
       entry('a', 'archived'),
       entry('b', 'writing'),
       entry('c', 'completed'),
-      entry('d', 'writing')
+      entry('d', 'writing'),
+      entry('e', 'featured')
     ])
+    expect(groups.featured.map((item) => item.folderName)).toEqual(['e'])
     expect(groups.writing.map((item) => item.folderName)).toEqual(['b', 'd'])
     expect(groups.completed.map((item) => item.folderName)).toEqual(['c'])
     expect(groups.archived.map((item) => item.folderName)).toEqual(['a'])

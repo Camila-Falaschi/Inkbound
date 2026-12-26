@@ -1,3 +1,4 @@
+import { withoutSeparators } from '../../../../shared/separator-text'
 import { characterName, type BookCharacter } from '../../../../shared/characters'
 import type { Note } from '../../../../shared/notes'
 import { placeName, type Place } from '../../../../shared/places'
@@ -84,7 +85,7 @@ export function nameItems(data: JumpData, query: string): JumpItem[] {
   }
   for (const note of data.notes) {
     if (matchesSearch(note.body, query)) {
-      const line = note.body.trim().split('\n')[0] ?? ''
+      const line = withoutSeparators(note.body).trim().split('\n')[0] ?? ''
       items.push({ key: `n:${note.id}`, label: line.length > 80 ? `${line.slice(0, 79)}…` : line, hint: 'Nota', target: { view: 'notes' } })
     }
   }

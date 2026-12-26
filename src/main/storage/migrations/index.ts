@@ -25,9 +25,10 @@ import shelf from './020_shelf.sql?raw'
 import coverDesign from './021_cover_design.sql?raw'
 import coverImage from './022_cover_image.sql?raw'
 import synopsis from './023_synopsis.sql?raw'
+import featured from './024_featured.sql?raw'
 
 // Todas as migrações do arquivo de livro, em ordem.
-// Para mudar o banco: criar 024_....sql e acrescentar uma linha aqui.
+// Para mudar o banco: criar 025_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.
 export const MIGRATIONS: readonly Migration[] = [
   { version: 1, name: '001_init', sql: init },
@@ -52,5 +53,6 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 20, name: '020_shelf', sql: shelf },
   { version: 21, name: '021_cover_design', sql: coverDesign },
   { version: 22, name: '022_cover_image', sql: coverImage },
-  { version: 23, name: '023_synopsis', sql: synopsis }
+  { version: 23, name: '023_synopsis', sql: synopsis },
+  { version: 24, name: '024_featured', sql: featured }
 ]
