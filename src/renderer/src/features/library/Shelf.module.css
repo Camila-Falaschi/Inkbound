@@ -73,20 +73,20 @@
   justify-content: center;
   gap: 10px;
   font-family: var(--font-serif);
-  font-size: 18px;
+  font-size: var(--text-xl);
   font-weight: 500;
   color: var(--ribbon-name);
 }
 
 .count {
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 400;
   color: var(--ribbon-count);
 }
 
 .note {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
@@ -118,7 +118,7 @@
   left: 0;
   right: 0;
   height: 18px;
-  border-radius: 3px;
+  border-radius: var(--radius-paper);
   /* Fora de uma estante (a fileira do Início), a madeira de sempre. */
   background: var(--plank, var(--shelf-plank));
   box-shadow:

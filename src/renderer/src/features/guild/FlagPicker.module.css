@@ -1,7 +1,7 @@
 .title {
   padding-right: 30px;
   font-family: var(--font-serif);
-  font-size: 28px;
+  font-size: var(--title-md);
   font-weight: 400;
 }
 
@@ -10,9 +10,9 @@
   margin-top: 0;
   padding: 9px 13px;
   border: 1px solid var(--color-border-strong);
-  border-radius: 7px;
+  border-radius: var(--radius-field);
   background: var(--commonplace-card);
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .search:focus {
@@ -40,7 +40,7 @@
   padding: 2px 0;
   border: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-label);
 }
 
@@ -60,7 +60,7 @@
 
 .label {
   margin: 14px 0 8px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 400;
   color: var(--color-text-secondary);
 }
@@ -78,9 +78,9 @@
   gap: 6px;
   padding: 8px 4px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: var(--radius-field);
   background: transparent;
-  font-size: 12px;
+  font-size: var(--text-xs);
   line-height: 1.25;
   color: var(--color-text-secondary);
 }

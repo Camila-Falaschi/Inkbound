@@ -32,7 +32,7 @@
 }
 
 .airy .title {
-  font-size: 54px;
+  font-size: var(--title-cover);
   font-weight: 300;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -72,7 +72,7 @@
 
 .title {
   font-family: var(--font-serif);
-  font-size: 40px;
+  font-size: var(--title-page);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -80,7 +80,7 @@
 .tagline {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 16px;
+  font-size: var(--text-lg);
   color: var(--color-text-secondary);
 }
 
@@ -124,7 +124,7 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: var(--title-sm);
   font-weight: 400;
   letter-spacing: 0.04em;
   color: var(--shelf-ribbon-name);
@@ -135,18 +135,18 @@
   max-width: 560px;
   padding: 28px 24px;
   border: 1px dashed var(--color-border-strong);
-  border-radius: 12px;
-  font-size: 14px;
+  border-radius: var(--radius-card);
+  font-size: var(--text-md);
   color: var(--color-text-secondary);
 }
 
 .failure {
   max-width: 640px;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
   background: color-mix(in srgb, var(--color-error) 10%, transparent);
-  font-size: 13.5px;
+  font-size: var(--text-md);
   color: var(--color-error);
 }
 
@@ -156,14 +156,14 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  font-size: 13.5px;
+  font-size: var(--text-md);
   line-height: 1.5;
   color: var(--color-text-muted);
 }
 
 .damagedTitle {
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: var(--title-sm);
   font-weight: 500;
   color: var(--color-error);
 }

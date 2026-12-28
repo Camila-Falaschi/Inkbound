@@ -3,8 +3,8 @@
 .danger {
   height: 38px;
   padding: 0 16px;
-  border-radius: 8px;
-  font-size: 14px;
+  border-radius: var(--radius-field);
+  font-size: var(--text-md);
 }
 
 .primary {

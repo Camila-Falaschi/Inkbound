@@ -6,11 +6,11 @@
   field-sizing: content;
   padding: 10px 14px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-field);
   background: var(--color-input);
   resize: none;
   font-family: var(--font-serif);
-  font-size: 15.5px;
+  font-size: var(--text-lg);
   line-height: 1.55;
 }
 

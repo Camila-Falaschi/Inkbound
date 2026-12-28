@@ -16,18 +16,18 @@
 
 .heading {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: var(--text-2xl);
   font-weight: 500;
 }
 
 .language,
 .message {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
 .message {
-  font-size: 13.5px;
+  font-size: var(--text-md);
 }
 
 .list {
@@ -46,9 +46,9 @@
   width: 100%;
   padding: 7px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   background: transparent;
-  font-size: 13.5px;
+  font-size: var(--text-md);
   text-align: left;
   color: var(--color-text);
 }
@@ -69,21 +69,21 @@
 }
 
 .words {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   text-align: right;
 }
 
 .bar {
   height: 6px;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: var(--radius-pill);
   background: var(--color-border-subtle);
 }
 
 .fill {
   display: block;
   height: 100%;
-  border-radius: 3px;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
 }
 
@@ -92,7 +92,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-accent);
 }

@@ -7,7 +7,7 @@
 
 .text p {
   margin: 0 0 20px;
-  font-size: 18px;
+  font-size: var(--text-xl);
   line-height: 1.75;
   white-space: pre-wrap; /* quebras de linha (Shift+Enter) aparecem */
   overflow-wrap: break-word;
@@ -30,7 +30,7 @@
   padding-bottom: 6px;
   border-bottom: 1px solid var(--color-border-subtle);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--color-text-secondary);
@@ -40,7 +40,7 @@
 .added {
   text-decoration: none;
   background: color-mix(in srgb, var(--color-success) 20%, transparent);
-  border-radius: 3px;
+  border-radius: var(--radius-paper);
 }
 
 .removed {
@@ -48,7 +48,7 @@
   text-decoration: line-through;
   text-decoration-thickness: 1px;
   background: color-mix(in srgb, var(--color-error) 9%, transparent);
-  border-radius: 3px;
+  border-radius: var(--radius-paper);
 }
 
 /* "Saiu" seguido de "entrou" (uma palavra trocada por outra): um respiro entre os dois,
@@ -60,7 +60,7 @@
 .legend {
   display: inline-flex;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
 }
 
 .legend .added,

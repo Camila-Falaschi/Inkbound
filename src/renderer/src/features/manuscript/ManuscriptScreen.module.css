@@ -57,13 +57,13 @@
   align-items: flex-start;
   gap: 12px;
   max-width: 560px;
-  font-size: 13.5px;
+  font-size: var(--text-md);
   color: var(--color-text-muted);
 }
 
 .noticeTitle {
   font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: var(--title-md);
   font-weight: 500;
   color: var(--color-text);
 }

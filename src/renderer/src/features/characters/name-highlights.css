@@ -16,7 +16,7 @@
 
 /* O personagem que está no painel, como no design (Main.dc.html). */
 .ink-name-selected {
-  border-radius: 3px;
+  border-radius: var(--radius-paper);
   background: color-mix(in srgb, var(--color-accent) 16%, var(--color-paper));
   box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-accent) 45%, var(--color-paper));
   text-decoration: none;

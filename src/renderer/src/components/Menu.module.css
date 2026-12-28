@@ -7,13 +7,13 @@
   min-width: 200px;
   padding: 4px;
   border: 1px solid var(--color-border);
-  border-radius: 9px;
+  border-radius: var(--radius-card);
   background: var(--color-paper);
   color: var(--color-text);
   box-shadow: 0 10px 28px rgba(40, 30, 20, 0.16);
   /* A fonte da interface mesmo dentro de um texto (ex.: o menu de uma marca no Brainstorm). */
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .item {
@@ -23,7 +23,7 @@
   height: 30px;
   padding: 0 10px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--color-text-muted);
   text-align: left;
@@ -65,7 +65,7 @@
 /* O título de um grupo: não é clicável, só diz do que são as escolhas embaixo. */
 .groupTitle {
   padding: 6px 10px 4px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;

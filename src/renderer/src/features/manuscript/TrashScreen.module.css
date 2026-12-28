@@ -17,13 +17,13 @@
 
 .title {
   font-family: var(--font-serif);
-  font-size: 30px;
+  font-size: var(--title-book);
   font-weight: 500;
   color: var(--color-text);
 }
 
 .intro {
-  font-size: 13.5px;
+  font-size: var(--text-md);
   line-height: 1.5;
   color: var(--color-text-muted);
 }
@@ -39,9 +39,9 @@
   height: 30px;
   padding: 0 12px;
   border: 1px solid var(--color-border);
-  border-radius: 15px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text);
 }
 
@@ -57,7 +57,7 @@
 
 .empty,
 .error {
-  font-size: 13.5px;
+  font-size: var(--text-md);
   color: var(--color-text-secondary);
 }
 
@@ -71,7 +71,7 @@
   padding: 0;
   list-style: none;
   border: 1px solid var(--color-border-subtle);
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background: var(--color-paper);
 }
 
@@ -96,19 +96,19 @@
 
 .rowTitle {
   font-family: var(--font-serif);
-  font-size: 17px;
+  font-size: var(--text-xl);
   font-weight: 500;
   color: var(--color-text);
   overflow-wrap: anywhere;
 }
 
 .meta {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
 .summary {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
@@ -116,7 +116,7 @@
 .snippet {
   margin-top: 4px;
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: var(--text-md);
   font-style: italic;
   line-height: 1.5;
   color: var(--color-text-secondary);

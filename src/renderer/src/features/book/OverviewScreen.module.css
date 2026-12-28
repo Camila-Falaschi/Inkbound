@@ -56,7 +56,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -75,7 +75,7 @@
 }
 
 .label {
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--color-label);
@@ -84,7 +84,7 @@
 /* Display do design: Literata 44 / 500 */
 .title {
   font-family: var(--font-serif);
-  font-size: 44px;
+  font-size: var(--title-page);
   font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.05;
@@ -94,12 +94,12 @@
 .author {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 16px;
+  font-size: var(--text-lg);
   color: var(--color-text-secondary);
 }
 
 .created {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
@@ -133,9 +133,9 @@
   height: 26px;
   padding: 0 10px;
   border: 1px solid var(--color-border);
-  border-radius: 13px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
@@ -154,7 +154,7 @@
 .synopsisText {
   max-width: 68ch;
   font-family: var(--font-serif);
-  font-size: 16.5px;
+  font-size: var(--text-lg);
   line-height: 1.65;
   white-space: pre-line;
   overflow-wrap: anywhere;
@@ -187,11 +187,11 @@
 
 .statValue {
   font-family: var(--font-serif);
-  font-size: 30px;
+  font-size: var(--title-book);
 }
 
 .statLabel {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
@@ -205,7 +205,7 @@
 
 .sectionTitle {
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: var(--text-2xl);
   font-weight: 500;
 }
 
@@ -216,12 +216,12 @@
   flex-direction: column;
   gap: 10px;
   padding: 16px 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
 }
 
 .cardLabel {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--color-text-secondary);
@@ -230,7 +230,7 @@
 .languageRow {
   display: flex;
   justify-content: space-between;
-  font-size: 13.5px;
+  font-size: var(--text-md);
 }
 
 /* Livro que não pôde ser aberto */
@@ -241,7 +241,7 @@
   align-items: flex-start;
   gap: 12px;
   max-width: 560px;
-  font-size: 13.5px;
+  font-size: var(--text-md);
   color: var(--color-text-muted);
 }
 
@@ -252,13 +252,13 @@
   align-items: flex-start;
   gap: 12px;
   padding: 16px 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   color: var(--color-text);
 }
 
 .recovery code {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
 }
 
 .recoveryError {
@@ -267,7 +267,7 @@
 
 .failureTitle {
   font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: var(--title-md);
   font-weight: 500;
   color: var(--color-text);
 }

@@ -31,7 +31,7 @@
   flex-wrap: wrap;
   gap: 4px 10px;
   min-height: 28px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--color-text-secondary);
 }
 
@@ -42,7 +42,7 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--color-text-muted);
 }
@@ -57,7 +57,7 @@
   height: 26px;
   padding: 0 4px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   background: transparent;
   font: inherit;
   color: var(--color-text-secondary);

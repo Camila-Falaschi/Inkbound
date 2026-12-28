@@ -39,16 +39,16 @@
   justify-content: space-between;
   gap: 16px;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
   background: color-mix(in srgb, var(--color-error) 10%, transparent);
-  font-size: 13.5px;
+  font-size: var(--text-md);
   color: var(--color-error);
 }
 
 .title {
   font-family: var(--font-serif);
-  font-size: 40px;
+  font-size: var(--title-page);
   font-weight: 500;
   letter-spacing: -0.01em;
 }
@@ -56,7 +56,7 @@
 .tagline {
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 16px;
+  font-size: var(--text-lg);
   color: var(--color-text-secondary);
 }
 
@@ -73,7 +73,7 @@
   text-align: center;
   background: var(--color-paper);
   border: 1px solid var(--color-border-subtle);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
 }
 
 .spines {
@@ -111,12 +111,12 @@
 
 .emptyTitle {
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: var(--title-sm);
   font-weight: 400;
 }
 
 .emptyText {
   max-width: 300px;
-  font-size: 13.5px;
+  font-size: var(--text-md);
   color: var(--color-text-muted);
 }

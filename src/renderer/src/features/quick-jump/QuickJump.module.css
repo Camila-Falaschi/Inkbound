@@ -17,7 +17,7 @@
   display: flex;
   flex-direction: column;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   background: var(--color-paper);
   box-shadow: 0 18px 50px rgba(40, 30, 20, 0.22);
   overflow: hidden;
@@ -39,7 +39,7 @@
   border: 0;
   background: transparent;
   outline: none;
-  font-size: 15px;
+  font-size: var(--text-lg);
   color: var(--color-text);
 }
 
@@ -55,9 +55,9 @@
 .key {
   padding: 2px 6px;
   border: 1px solid var(--color-border);
-  border-radius: 5px;
+  border-radius: var(--radius-small);
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--color-text-secondary);
 }
 
@@ -78,7 +78,7 @@
   min-height: 38px;
   padding: 6px 10px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--radius-small);
   background: transparent;
   text-align: left;
   color: var(--color-text);
@@ -95,7 +95,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13.5px;
+  font-size: var(--text-md);
 }
 
 .textLabel {
@@ -106,12 +106,12 @@
 
 .hint {
   flex: none;
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--color-text-secondary);
 }
 
 .none {
   padding: 10px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }

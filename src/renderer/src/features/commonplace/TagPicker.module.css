@@ -6,7 +6,7 @@
 }
 
 .label {
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
@@ -15,10 +15,10 @@
   height: 30px;
   padding: 0 13px;
   border: 1px solid var(--color-border);
-  border-radius: 15px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--color-text);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .tag:hover {

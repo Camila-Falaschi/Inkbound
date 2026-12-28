@@ -60,7 +60,7 @@
 
 .caption {
   max-width: 85%;
-  font-size: 14.5px;
+  font-size: var(--text-md);
   font-style: italic;
   line-height: 1.5;
   text-align: center;

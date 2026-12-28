@@ -13,7 +13,7 @@
 }
 
 .label {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.12em;
   color: var(--color-label);
@@ -29,7 +29,7 @@
   text-align: left;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 17px;
+  font-size: var(--text-xl);
   line-height: 1.45;
   color: var(--color-text);
   display: -webkit-box;
@@ -46,7 +46,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--color-accent);
 }

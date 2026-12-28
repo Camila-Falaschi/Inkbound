@@ -6,7 +6,7 @@
   border: 0;
   background: transparent;
   color: var(--color-danger);
-  font-size: 13.5px;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 

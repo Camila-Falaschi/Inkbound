@@ -21,7 +21,7 @@
 /* "Duas versões independentes…" */
 .notice {
   padding: 0 16px 14px;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   text-align: center;
   color: var(--color-text-secondary);
 }
@@ -52,12 +52,12 @@
   justify-content: space-between;
   gap: 12px;
   padding: 0 4px 8px;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-secondary);
 }
 
 .columnName {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.09em;
 }
@@ -92,7 +92,7 @@
   width: 24px;
   text-align: right;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--text-2xs);
   line-height: calc(18px * 1.75); /* centralizado na primeira linha do parágrafo */
   color: var(--color-text-secondary);
   user-select: none;
@@ -101,7 +101,7 @@
 .error {
   margin-top: 24px;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-error);
 }
 
@@ -110,7 +110,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
   cursor: pointer;
   white-space: nowrap;

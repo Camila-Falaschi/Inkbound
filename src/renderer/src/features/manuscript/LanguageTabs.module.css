@@ -4,7 +4,7 @@
   display: flex;
   gap: 2px;
   padding: 3px;
-  border-radius: 8px;
+  border-radius: var(--radius-field);
   background: var(--color-chip);
 }
 
@@ -12,9 +12,10 @@
   height: 26px;
   padding: 0 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   background: transparent;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
+  white-space: nowrap; /* "Lado a lado" não quebra na janela estreita */
   color: var(--color-text-muted);
 }
 
@@ -27,4 +28,11 @@
   font-weight: 600;
   color: var(--color-text);
   box-shadow: 0 1px 2px rgba(60, 45, 30, 0.12);
+}
+
+/* Na barra do manuscrito (container "topbar", ver TextParts.module.css), em janela estreita. */
+@container topbar (max-width: 800px) {
+  .tab {
+    padding: 0 8px;
+  }
 }

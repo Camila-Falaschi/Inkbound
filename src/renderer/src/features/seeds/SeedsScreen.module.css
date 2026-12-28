@@ -135,7 +135,7 @@
   gap: 14px;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 15px;
+  font-size: var(--text-lg);
   color: var(--board-slot-text);
 }
 
@@ -150,7 +150,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--board-slot);
-  border-radius: 17px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--board-slot-text);
 }
@@ -177,11 +177,11 @@
   justify-content: center;
   gap: 8px;
   border: 1.5px dashed var(--board-slot);
-  border-radius: 4px;
+  border-radius: var(--radius-paper);
   background: rgba(255, 255, 255, 0.03);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 15px;
+  font-size: var(--text-lg);
   color: var(--board-slot-text);
 }
 
@@ -219,9 +219,9 @@
 .failure {
   max-width: 640px;
   padding: 14px 16px;
-  border-radius: 10px;
+  border-radius: var(--radius-card);
   border: 1px solid color-mix(in srgb, var(--color-error) 40%, transparent);
   background: color-mix(in srgb, var(--color-error) 10%, transparent);
-  font-size: 13.5px;
+  font-size: var(--text-md);
   color: var(--color-error);
 }

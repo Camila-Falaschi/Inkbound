@@ -20,19 +20,19 @@
 .tiny {
   width: 24px;
   height: 24px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
 }
 
 .small {
   width: 30px;
   height: 30px;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .medium {
   width: 64px;
   height: 64px;
-  font-size: 24px;
+  font-size: var(--title-sm);
 }
 
 .large {

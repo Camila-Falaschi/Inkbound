@@ -14,6 +14,29 @@
   --font-serif: 'Literata Variable', Georgia, serif;
   --font-ui: 'Hanken Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
 
+  /* Tamanhos de letra (ajuste 44): os componentes usam estes degraus, nunca um número solto.
+     Fora da escala, de propósito: os títulos das capas (medidos pela largura da capa), o título
+     da Guild (faz parte do cabeçalho desenhado) e letras que são desenho (monograma, lacre, carimbo). */
+  --text-2xs: 11px; /* rótulos em maiúsculas, números pequenos */
+  --text-xs: 12px; /* legendas */
+  --text-sm: 13px; /* menus, botões pequenos */
+  --text-md: 14px; /* texto da interface */
+  --text-lg: 16px; /* textos curtos em serifa */
+  --text-xl: 18px; /* leitura: manuscrito, notas, quests */
+  --text-2xl: 20px; /* nome de seção */
+  --title-sm: 24px; /* título de painel ou de cartão */
+  --title-md: 28px; /* título de janela */
+  --title-book: 32px; /* telas de dentro do livro */
+  --title-page: 40px; /* telas da biblioteca e nome do livro, do personagem ou do lugar */
+  --title-cover: 48px; /* telas com paisagem: Início e Commonplace */
+
+  /* Cantos (ajuste 44) */
+  --radius-paper: 4px; /* folhas de papel */
+  --radius-small: 6px; /* itens de menu e botões dentro de outra peça */
+  --radius-field: 8px; /* botões e campos */
+  --radius-card: 10px; /* cartões, menus e janelas */
+  --radius-pill: 999px; /* etiquetas redondas */
+
   /* Superfícies (visual de dezembro: papel creme) */
   --color-bg: #f3ede1; /* fundo geral */
   --color-surface: #eae2d0; /* sidebar */

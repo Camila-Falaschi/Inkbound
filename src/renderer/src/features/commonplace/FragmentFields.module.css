@@ -10,9 +10,9 @@
   height: 28px;
   padding: 0 11px;
   border: 1px solid var(--color-border);
-  border-radius: 14px;
+  border-radius: var(--radius-pill);
   background: transparent;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
@@ -32,9 +32,9 @@
   height: 32px;
   padding: 0 10px;
   border: 1px solid var(--color-border);
-  border-radius: 7px;
+  border-radius: var(--radius-field);
   background: transparent;
-  font-size: 13.5px;
+  font-size: var(--text-md);
 }
 
 /* A borda verde mostra o foco (no lugar do contorno de foco geral). */

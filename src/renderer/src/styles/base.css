@@ -17,7 +17,7 @@ body {
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.45;
   overflow: hidden; /* quem rola é cada área da tela, não a janela inteira */
 }
@@ -73,7 +73,7 @@ button {
 
 ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-border-strong) padding-box;
 }
 

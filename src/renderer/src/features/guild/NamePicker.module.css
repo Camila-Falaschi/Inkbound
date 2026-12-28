@@ -1,7 +1,7 @@
 .title {
   padding-right: 30px;
   font-family: var(--font-serif);
-  font-size: 28px;
+  font-size: var(--title-md);
   font-weight: 400;
 }
 
@@ -10,9 +10,9 @@
   margin-top: 16px;
   padding: 9px 13px;
   border: 1px solid var(--color-border-strong);
-  border-radius: 7px;
+  border-radius: var(--radius-field);
   background: var(--commonplace-card);
-  font-size: 15px;
+  font-size: var(--text-md);
 }
 
 .search:focus {
@@ -52,10 +52,10 @@
 .form {
   padding: 1px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   background: transparent;
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: var(--text-xl);
   text-align: left;
 }
 
@@ -68,14 +68,14 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13.5px;
+  font-size: var(--text-md);
   color: var(--color-text-secondary);
 }
 
 .used {
   flex: none;
   max-width: 35%;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
   color: var(--guild-used);
 }
 
@@ -83,6 +83,6 @@
   margin-top: 16px;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 18px;
+  font-size: var(--text-xl);
   color: var(--color-text-secondary);
 }

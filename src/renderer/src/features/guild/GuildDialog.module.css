@@ -4,7 +4,7 @@
   max-height: calc(100vh - 48px);
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: var(--color-paper);
   color: var(--color-text);
   box-shadow: 0 24px 60px rgba(30, 34, 60, 0.3);
@@ -15,7 +15,7 @@
 }
 
 .dialog[data-look='card'] {
-  border-radius: 14px;
+  border-radius: var(--radius-card);
 }
 
 .dialog::backdrop {
@@ -43,7 +43,7 @@
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   background: transparent;
   color: var(--color-text-secondary);
 }
