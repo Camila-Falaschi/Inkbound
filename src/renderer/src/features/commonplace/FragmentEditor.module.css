@@ -24,11 +24,33 @@
   background: var(--color-backdrop);
 }
 
-/* Cresce com o texto (field-sizing) e depois rola: os 360 px são o resto da folha, com os
+.title {
+  padding: 2px 0 8px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.title:focus {
+  border-bottom-color: var(--color-gold);
+}
+
+.title:focus-visible {
+  outline: none;
+}
+
+.title::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* Cresce com o texto (field-sizing) e depois rola: os 460 px são o resto da folha, com os
    botões, e o respiro em volta. */
 .text {
-  min-height: min(240px, calc(100vh - 360px));
-  max-height: calc(100vh - 360px);
+  min-height: min(220px, calc(100vh - 460px));
+  max-height: calc(100vh - 460px);
   field-sizing: content;
   padding: 14px 18px;
   border: 1px solid var(--color-border);

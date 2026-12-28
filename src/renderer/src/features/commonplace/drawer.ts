@@ -9,14 +9,14 @@ import type { SliceJSON } from '../brainstorm/selection'
 // significado de uma palavra continuam no Commonplace. Linhas quebradas (Shift+Enter
 // no Commonplace) viram quebras de linha dentro do mesmo parágrafo, como num poema; a fileira que separa ideias vira a linha do editor.
 
-/** Os fragmentos que batem com a busca (no texto, na fonte ou no significado). Busca vazia: todos. */
-export function filterFragments<T extends Pick<Fragment, 'text' | 'source' | 'meaning'>>(
+/** Os fragmentos que batem com a busca (no título, no texto, na fonte ou no significado). Busca vazia: todos. */
+export function filterFragments<T extends Pick<Fragment, 'title' | 'text' | 'source' | 'meaning'>>(
   fragments: T[],
   query: string
 ): T[] {
   if (query.trim() === '') return fragments
   return fragments.filter((fragment) =>
-    [fragment.text, fragment.source, fragment.meaning].some((field) => matchesSearch(field, query))
+    [fragment.title, fragment.text, fragment.source, fragment.meaning].some((field) => matchesSearch(field, query))
   )
 }
 

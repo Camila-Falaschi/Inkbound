@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { filterFragments, fragmentDragHtml, fragmentSlice } from './drawer'
 
 const fragments = [
-  { id: '1', text: 'Mapas são promessas.', source: 'Anônimo', meaning: '' },
-  { id: '2', text: 'petricor', source: '', meaning: 'o cheiro da chuva na terra seca' },
-  { id: '3', text: 'Gaivotas discutindo como velhas tias.', source: '', meaning: '' }
+  { id: '1', title: 'Cartografia', text: 'Mapas são promessas.', source: 'Anônimo', meaning: '' },
+  { id: '2', title: '', text: 'petricor', source: '', meaning: 'o cheiro da chuva na terra seca' },
+  { id: '3', title: '', text: 'Gaivotas discutindo como velhas tias.', source: '', meaning: '' }
 ]
 
 describe('busca da gaveta', () => {
@@ -13,7 +13,8 @@ describe('busca da gaveta', () => {
     expect(filterFragments(fragments, '  ').map((f) => f.id)).toEqual(['1', '2', '3'])
   })
 
-  it('acha no texto, na fonte e no significado, sem diferenciar maiúsculas nem acentos', () => {
+  it('acha no título, no texto, na fonte e no significado, sem diferenciar maiúsculas nem acentos', () => {
+    expect(filterFragments(fragments, 'cartografia').map((f) => f.id)).toEqual(['1'])
     expect(filterFragments(fragments, 'MAPAS').map((f) => f.id)).toEqual(['1'])
     expect(filterFragments(fragments, 'anonimo').map((f) => f.id)).toEqual(['1'])
     expect(filterFragments(fragments, 'chuva').map((f) => f.id)).toEqual(['2'])

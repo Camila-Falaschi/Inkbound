@@ -14,6 +14,7 @@ import type { BookRoute } from '../../navigation/routes'
 import { BookUnavailable } from '../book/OverviewScreen'
 import { useOpenBook } from '../book/OpenBookProvider'
 import { useMasonryWall } from '../commonplace/useMasonryWall'
+import { GrammarFieldBar, GrammarFieldBox, useFieldGrammar } from '../grammar/useFieldGrammar'
 import { useStructure } from '../manuscript/StructureProvider'
 import { LinkPicker } from '../timeline/LinkPicker'
 import { chaptersOf } from '../timeline/timeline'
@@ -29,6 +30,8 @@ import styles from './NotesScreen.module.css'
 // N2: a nota aberta tem "Ligar a…" (capítulos, personagens, eventos e lugares
 // numa busca só); as ligações aparecem no cartão e abrem o que está ligado; os filtros
 // do topo ficam na rota.
+// A nota aberta tem o corretor (ajuste 40), com o dicionário do livro. O idioma é o palpite
+// pelo texto: ela anota em português ideias de um livro em inglês.
 
 type NotesRoute = Extract<BookRoute, { view: 'notes' }>
 
@@ -281,6 +284,7 @@ export function NotesScreen({ route }: { route: NotesRoute }) {
       {openNote && (
         <NoteSheet
           key={openNote.id}
+          folderName={folderName}
           note={openNote}
           items={items}
           status={saver.status}
@@ -321,6 +325,8 @@ function CardLinks({ links, onOpen }: { links: LinkItem[]; onOpen(link: LinkItem
 }
 
 interface NoteSheetProps {
+  /** A pasta do livro, para o corretor usar o dicionário dele. */
+  folderName: string
   note: Note
   items: LinkItem[]
   status: SaveStatus
@@ -335,12 +341,13 @@ interface NoteSheetProps {
  * É o <dialog> do navegador: escurece o fundo, prende o Tab dentro e, ao fechar, devolve
  * o foco ao cartão. Esc, × ou clicar fora fecha.
  */
-function NoteSheet({ note, items, status, onChange, onClose, onTrash }: NoteSheetProps) {
+function NoteSheet({ folderName, note, items, status, onChange, onClose, onTrash }: NoteSheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
   const linkButtonRef = useRef<HTMLButtonElement>(null)
   const [picking, setPicking] = useState(false)
   const links = linksOf(note, items)
+  const grammar = useFieldGrammar({ field: textRef, text: note.body, scope: folderName })
 
   // Ao abrir, o cursor fica no fim do texto (para continuar escrevendo), mas a folha
   // mostra o começo (para ler). Ao digitar, o navegador rola sozinho até o cursor.
@@ -376,6 +383,8 @@ function NoteSheet({ note, items, status, onChange, onClose, onTrash }: NoteShee
       aria-label="Nota aberta"
       // Esc: em vez de o navegador fechar sozinho, quem fecha é a tela (que salva antes).
       onCancel={(cancelEvent) => {
+        // A janela "O que não é erro" abre dentro da folha, e o React repassa o Esc dela.
+        if (cancelEvent.target !== cancelEvent.currentTarget) return
         cancelEvent.preventDefault()
         // Com "Ligar a…" aberto, o Esc fecha só o quadrinho.
         if (picking) backToText()
@@ -394,21 +403,27 @@ function NoteSheet({ note, items, status, onChange, onClose, onTrash }: NoteShee
     >
       <div className={styles.sheetBody}>
         <header className={styles.sheetHead}>
-          <span className={styles.date}>{sinceLabel(note.createdAt)}</span>
+          <span className={styles.sheetTools}>
+            <span className={styles.date}>{sinceLabel(note.createdAt)}</span>
+            {/* No alto, e não embaixo do campo: o menu abre para baixo e precisa de espaço. */}
+            <GrammarFieldBar grammar={grammar} />
+          </span>
           <button type="button" className={styles.close} aria-label="Fechar a nota" title="Fechar (Esc)" onClick={onClose}>
             <CloseIcon size={13} />
           </button>
         </header>
-        <textarea
-          ref={textRef}
-          {...SEPARATOR_FIELD}
-          className={styles.text}
-          value={note.body}
-          maxLength={20_000}
-          placeholder="Escreva a ideia…"
-          aria-label="Texto da nota"
-          onChange={(changeEvent) => onChange({ ...note, body: changeEvent.target.value })}
-        />
+        <GrammarFieldBox grammar={grammar} className={styles.textBox}>
+          <textarea
+            ref={textRef}
+            {...SEPARATOR_FIELD}
+            className={styles.text}
+            value={note.body}
+            maxLength={20_000}
+            placeholder="Escreva a ideia…"
+            aria-label="Texto da nota"
+            onChange={(changeEvent) => onChange({ ...note, body: changeEvent.target.value })}
+          />
+        </GrammarFieldBox>
         {links.length > 0 && (
           <div className={`${styles.links} ${styles.sheetLinks}`}>
             {links.map((link) => (

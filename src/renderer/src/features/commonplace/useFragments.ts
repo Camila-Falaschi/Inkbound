@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Fragment } from '../../../../shared/library-data'
+import type { Fragment, Tag } from '../../../../shared/library-data'
 
-// A lista de fragmentos do Commonplace, lida do banco ao abrir a tela.
-// Usada pelo mural e pela leitura.
+// A lista de fragmentos do Commonplace e as tags dela, lidas do banco ao abrir a tela.
 
 export type FragmentListState =
   | { status: 'loading' }
-  | { status: 'ok'; fragments: Fragment[] }
+  | { status: 'ok'; fragments: Fragment[]; tags: Tag[] }
   | { status: 'failed'; message: string }
 
 export function useFragments() {
@@ -19,7 +18,7 @@ export function useFragments() {
       .catch((error: unknown) => ({ status: 'failed' as const, message: String(error) }))
     setList(
       result.status === 'ok'
-        ? { status: 'ok', fragments: result.fragments }
+        ? { status: 'ok', fragments: result.fragments, tags: result.tags }
         : { status: 'failed', message: result.message }
     )
   }, [])
@@ -31,9 +30,14 @@ export function useFragments() {
   /** Muda a lista que está na tela, sem ler o banco de novo (ex.: depois de criar). */
   const change = useCallback((update: (fragments: Fragment[]) => Fragment[]) => {
     setList((previous) =>
-      previous.status === 'ok' ? { status: 'ok', fragments: update(previous.fragments) } : previous
+      previous.status === 'ok' ? { ...previous, fragments: update(previous.fragments) } : previous
     )
   }, [])
 
-  return { list, load, change }
+  /** O mesmo, para as tags (ex.: uma tag nova). */
+  const changeTags = useCallback((update: (tags: Tag[]) => Tag[]) => {
+    setList((previous) => (previous.status === 'ok' ? { ...previous, tags: update(previous.tags) } : previous))
+  }, [])
+
+  return { list, load, change, changeTags }
 }

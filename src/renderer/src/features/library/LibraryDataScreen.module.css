@@ -16,7 +16,29 @@
   padding-bottom: 24px;
 }
 
-/* Título e frase à esquerda; controles (ex.: Mural | Leitura) à direita, embaixo. */
+/* Com desenhos (Commonplace, ajuste 42): página clara, título fino e grande, e espaço para o
+   jardim no pé (que tem 250 de altura para 1356 de largura). O conteúdo fica por cima deles. */
+.airy {
+  position: relative;
+  min-height: 100%;
+  gap: 58px;
+  padding-bottom: calc(60px + 18.5vw);
+  background: var(--commonplace-bg);
+}
+
+.airy > :not(svg) {
+  position: relative;
+  z-index: 1;
+}
+
+.airy .title {
+  font-size: 54px;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* Título e frase à esquerda; controles à direita, embaixo. */
 .header {
   display: flex;
   align-items: flex-end;

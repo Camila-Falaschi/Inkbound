@@ -8,6 +8,7 @@
 
 import type { Language } from './book'
 import type { RichTextDoc } from './rich-text'
+import { searchKey } from './search'
 
 /** Quantos itens há em cada seção (para a sidebar). */
 export interface LibraryCounts {
@@ -41,11 +42,15 @@ export type FragmentKind = (typeof FRAGMENT_KINDS)[number]
 export interface Fragment {
   id: string
   kind: FragmentKind
+  /** Opcional: vazio = sem título. */
+  title: string
   text: string
   /** De quem é a citação. Vazio nos outros tipos. */
   source: string
   /** O que a palavra quer dizer. Vazio nos outros tipos. */
   meaning: string
+  /** As tags dele (os números), na ordem da lista de tags. */
+  tagIds: number[]
   createdAt: string
   updatedAt: string
 }
@@ -53,13 +58,39 @@ export interface Fragment {
 /** O que a tela manda para criar ou editar um fragmento. */
 export interface FragmentInput {
   kind: FragmentKind
+  title: string
   text: string
   source: string
   meaning: string
+  tagIds: number[]
 }
 
-/** Resposta ao pedido da lista de fragmentos (mais novos primeiro). */
-export type FragmentListResult = { status: 'ok'; fragments: Fragment[] } | { status: 'failed'; message: string }
+/** Uma tag do Commonplace (ajuste 42), criada por ela: "Poemas", "Bastidores"... */
+export interface Tag {
+  id: number
+  name: string
+}
+
+export const TAG_NAME_MAX = 30
+
+/** O nome sem maiúsculas nem acentos: "Diálogos" e "dialogos" são a mesma tag. */
+export function tagKey(name: string): string {
+  return searchKey(name).trim().replace(/\s+/g, ' ')
+}
+
+/** Resposta ao criar uma tag. Se já havia uma com esse nome, vem ela. */
+export type AddTagResult = { status: 'ok'; tag: Tag } | { status: 'failed'; message: string }
+
+/** Resposta ao renomear ou juntar tags. */
+export type ChangeTagResult = { status: 'ok' } | { status: 'failed'; message: string }
+
+/** Resposta ao excluir uma tag. deletedAt: a data da exclusão, para o Desfazer. */
+export type TrashTagResult = { status: 'trashed'; deletedAt: string } | { status: 'failed'; message: string }
+
+/** Resposta ao pedido da lista de fragmentos (mais novos primeiro), com todas as tags. */
+export type FragmentListResult =
+  | { status: 'ok'; fragments: Fragment[]; tags: Tag[] }
+  | { status: 'failed'; message: string }
 
 /** Resposta ao criar um fragmento. */
 export type AddFragmentResult = { status: 'added'; fragment: Fragment } | { status: 'failed'; message: string }

@@ -12,6 +12,7 @@ import { createBook, getBookOverview, listBooks, withBook } from './library-serv
 import {
   addFragment,
   addSeed,
+  addTag,
   editFragment,
   editSeed,
   getLibraryData,
@@ -20,16 +21,21 @@ import {
   LibraryDataError,
   listCommonplace,
   listSeedBoard,
+  listTags,
+  mergeTag,
   noteWritingDay,
   openSeedStory,
   promoteSeedToBook,
+  renameTag,
   restoreFragment,
   restoreLibraryData,
   restoreSeed,
+  restoreTag,
   saveSeedStoryDetails,
   saveSeedStoryText,
   trashFragment,
   trashSeed,
+  trashTag,
   writingWeek
 } from './library-data-service'
 
@@ -108,6 +114,93 @@ describe('banco da biblioteca', () => {
   })
 })
 
+describe('Commonplace: tags e título (ajuste 42)', () => {
+  const tagOf = (name: string) => listTags(libraryDir).find((tag) => tag.name === name)!.id
+  const tagsNow = () => listTags(libraryDir).map((tag) => tag.name)
+
+  it('nasce com as cinco tags do começo', () => {
+    expect(tagsNow()).toEqual(['Inspiração', 'Poemas', 'Orientações', 'Bastidores', 'Referências'])
+  })
+
+  it('uma biblioteca de antes ganha as tags, e os fragmentos ficam como estavam', () => {
+    const old = openLibraryFile(libraryDir, LIBRARY_MIGRATIONS.slice(0, 9))
+    old.exec(`
+      INSERT INTO fragment (id, kind, text, source, created_at, updated_at, deleted_at) VALUES
+        ('f1', 'quote', 'A esperança…', 'Emily Dickinson', '2026-09-01', '2026-09-02', NULL),
+        ('f2', 'phrase', 'Excluída.', '', '2026-09-01', '2026-09-02', 'x')
+    `)
+    old.close()
+    expect(listCommonplace(libraryDir)).toEqual([
+      {
+        id: 'f1', kind: 'quote', title: '', text: 'A esperança…', source: 'Emily Dickinson', meaning: '', tagIds: [],
+        createdAt: '2026-09-01', updatedAt: '2026-09-02'
+      }
+    ])
+    expect(tagsNow()).toHaveLength(5)
+    const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
+    expect(safety.some((name) => name.endsWith(`antes-da-versao-${LIBRARY_MIGRATIONS.length}.inkbound`))).toBe(true)
+  })
+
+  it('guarda e muda o título e as tags; número de tag que não existe fica de fora', () => {
+    const [poems, guides] = [tagOf('Poemas'), tagOf('Orientações')]
+    const added = addFragment(libraryDir, { ...phrase('Um farol.'), title: '  O  farol ', tagIds: [guides, poems, 999, 'x', poems] })
+    expect(added.title).toBe('O farol')
+    expect(added.tagIds).toEqual([poems, guides])
+    const edited = editFragment(libraryDir, added.id, { ...phrase('Um farol.'), title: '', tagIds: [guides] })
+    expect([edited.title, edited.tagIds]).toEqual(['', [guides]])
+    expect(listCommonplace(libraryDir)).toEqual([edited])
+  })
+
+  it('criar uma tag que já existe devolve a que existe, sem contar acentos e maiúsculas', () => {
+    const created = addTag(libraryDir, '  Diálogos ')
+    expect(created.name).toBe('Diálogos')
+    expect(addTag(libraryDir, 'DIALOGOS')).toEqual(created)
+    expect(tagsNow()).toHaveLength(6)
+    expect(() => addTag(libraryDir, '   ')).toThrow('Escreva o nome')
+    expect(() => addTag(libraryDir, 'a'.repeat(31))).toThrow(LibraryDataError)
+    expect(() => addTag(libraryDir, null)).toThrow(LibraryDataError)
+  })
+
+  it('renomear: aceita trocar só os acentos; recusa o nome de outra tag', () => {
+    renameTag(libraryDir, tagOf('Poemas'), 'poemas')
+    expect(tagsNow()).toContain('poemas')
+    expect(() => renameTag(libraryDir, tagOf('poemas'), 'referencias')).toThrow('Juntar com')
+    expect(() => renameTag(libraryDir, 999, 'Outra')).toThrow('não encontrada')
+  })
+
+  it('juntar passa os fragmentos para a outra tag, sem repetir', () => {
+    const lines = addTag(libraryDir, 'Falas').id
+    const talks = addTag(libraryDir, 'Diálogos').id
+    const one = addFragment(libraryDir, { ...phrase('Um.'), tagIds: [lines] })
+    const both = addFragment(libraryDir, { ...phrase('Dois.'), tagIds: [lines, talks] })
+    mergeTag(libraryDir, lines, talks)
+    const tagsOf = (id: string) => listCommonplace(libraryDir).find((fragment) => fragment.id === id)!.tagIds
+    expect([tagsOf(one.id), tagsOf(both.id)]).toEqual([[talks], [talks]])
+    expect(tagsNow()).not.toContain('Falas')
+    expect(() => mergeTag(libraryDir, talks, talks)).toThrow(LibraryDataError)
+    expect(() => mergeTag(libraryDir, talks, 999)).toThrow('não encontrada')
+    expect(tagsNow()).toContain('Diálogos') // o pedido recusado não mudou nada
+  })
+
+  it('excluir uma tag não exclui os fragmentos; Desfazer devolve a tag a eles', () => {
+    const poems = tagOf('Poemas')
+    const fragment = addFragment(libraryDir, { ...phrase('Um farol.'), tagIds: [poems] })
+    const deletedAt = trashTag(libraryDir, poems)
+    expect(listCommonplace(libraryDir)[0]!.tagIds).toEqual([])
+    editFragment(libraryDir, fragment.id, phrase('Um farol aceso.')) // editar no meio não perde a ligação
+    restoreTag(libraryDir, poems, deletedAt)
+    expect(listCommonplace(libraryDir)[0]!.tagIds).toEqual([poems])
+    expect(() => restoreTag(libraryDir, poems, deletedAt)).toThrow('não está mais na lixeira')
+  })
+
+  it('Desfazer a exclusão é recusado se já existe outra com o mesmo nome', () => {
+    const poems = tagOf('Poemas')
+    const deletedAt = trashTag(libraryDir, poems)
+    addTag(libraryDir, 'poemas')
+    expect(() => restoreTag(libraryDir, poems, deletedAt)).toThrow('Já existe')
+  })
+})
+
 describe('Commonplace: fragmentos', () => {
   it('guarda um fragmento e devolve como ficou gravado', () => {
     const now = new Date('2026-10-08T15:00:00.000Z')
@@ -119,9 +212,11 @@ describe('Commonplace: fragmentos', () => {
     expect(fragment).toEqual({
       id: expect.any(String),
       kind: 'phrase',
+      title: '',
       text: 'A casa guardava a forma das vozes.',
       source: '',
       meaning: '',
+      tagIds: [],
       createdAt: now.toISOString(),
       updatedAt: now.toISOString()
     })

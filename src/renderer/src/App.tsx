@@ -12,9 +12,8 @@ import { NotesScreen } from './features/notes/NotesScreen'
 import { QuickJump } from './features/quick-jump/QuickJump'
 import { PlacesScreen } from './features/places/PlacesScreen'
 import { TimelineScreen } from './features/timeline/TimelineScreen'
-import { CommonplaceReadingScreen } from './features/commonplace/CommonplaceReadingScreen'
+import { CommonplacePlants } from './features/commonplace/CommonplaceArt'
 import { CommonplaceScreen } from './features/commonplace/CommonplaceScreen'
-import { CommonplaceTabs } from './features/commonplace/CommonplaceTabs'
 import { CloseGuard } from './features/manuscript/CloseGuard'
 import { HistoryScreen } from './features/manuscript/HistoryScreen'
 import { TrashScreen } from './features/manuscript/TrashScreen'
@@ -107,34 +106,18 @@ function CurrentScreen() {
         </AppShell>
       )
     case 'seed-reading':
-      // Como a leitura do Commonplace, a quest aberta ocupa a janela toda, sem sidebar.
+      // A quest aberta ocupa a janela toda, sem sidebar.
       return (
         <AppShell title="Stories Board — quest" sidebar={null}>
           <SeedReadingScreen seedId={route.seedId} />
         </AppShell>
       )
-    case 'commonplace': {
-      const filters = { kind: route.kind ?? null }
+    case 'commonplace':
       return (
         <AppShell title="Commonplace" sidebar={<Rail />}>
-          <LibraryDataScreen
-            title="Commonplace"
-            tagline="Fragmentos que ainda não pertencem a lugar nenhum."
-            actions={<CommonplaceTabs filters={filters} />}
-          >
-            <CommonplaceScreen filters={filters} />
+          <LibraryDataScreen title="Commonplace" decoration={<CommonplacePlants />}>
+            <CommonplaceScreen filter={route.tag ?? null} openId={route.fragmentId ?? null} />
           </LibraryDataScreen>
-        </AppShell>
-      )
-    }
-    case 'commonplace-reading':
-      // Como no design, a leitura ocupa a janela toda, sem sidebar.
-      return (
-        <AppShell title="Commonplace — leitura" sidebar={null}>
-          <CommonplaceReadingScreen
-            filters={{ kind: route.kind ?? null }}
-            startId={route.fragmentId ?? null}
-          />
         </AppShell>
       )
     case 'book':

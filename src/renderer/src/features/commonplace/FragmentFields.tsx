@@ -16,7 +16,7 @@ export const PLACEHOLDERS: Record<FragmentKind, string> = {
 }
 
 /** Formulário vazio: Frase, sem texto. */
-export const EMPTY_DRAFT: FragmentInput = { kind: 'phrase', text: '', source: '', meaning: '' }
+export const EMPTY_DRAFT: FragmentInput = { kind: 'phrase', title: '', text: '', source: '', meaning: '', tagIds: [] }
 
 /** Os quatro tipos, como botões: Frase · Citação · Palavra · Música. */
 export function KindPicker({ kind, onChange }: { kind: FragmentKind; onChange(kind: FragmentKind): void }) {

@@ -123,6 +123,7 @@ function DrawerCard({ fragment, onInsert }: { fragment: Fragment; onInsert(): vo
         <GripIcon />
       </span>
       <span className={styles.body}>
+        {fragment.title && <span className={styles.extra}>{fragment.title}</span>}
         <span className={fragment.kind === 'word' ? styles.word : styles.text}>
           <SeparatedText text={fragment.text} />
         </span>

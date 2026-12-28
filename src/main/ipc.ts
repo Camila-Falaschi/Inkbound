@@ -37,6 +37,8 @@ import type {
 import type {
   AddFragmentResult,
   AddSeedResult,
+  AddTagResult,
+  ChangeTagResult,
   EditFragmentResult,
   EditSeedResult,
   Fragment,
@@ -50,7 +52,8 @@ import type {
   Seed,
   SeedListResult,
   TrashFragmentResult,
-  TrashSeedResult
+  TrashSeedResult,
+  TrashTagResult
 } from '../shared/library-data'
 import type { HomeResult, PastWeekResult } from '../shared/home'
 import type {
@@ -159,20 +162,26 @@ import {
 import {
   addFragment,
   addSeed,
+  addTag,
   editFragment,
   editSeed,
   getLibraryData,
   latestLibraryCopyAt,
   LibraryDataError,
   listCommonplace,
+  listTags,
+  mergeTag,
   listSeedBoard,
   noteWritingDay,
   promoteSeedToBook,
+  renameTag,
   restoreFragment,
   restoreLibraryData,
   restoreSeed,
+  restoreTag,
   trashFragment,
   trashSeed,
+  trashTag,
   writingWeek
 } from './services/library-data-service'
 import { chooseFragmentOfTheDay, chooseOfTheDay, localDateKey } from './services/fragment-of-the-day'
@@ -296,7 +305,11 @@ export function registerIpcHandlers(context: IpcContext): void {
   // --- Commonplace (fragmentos) ------------------------------------------------------
 
   ipcMain.handle('fragments:list', (): FragmentListResult =>
-    failSafe('ler o Commonplace', () => ({ status: 'ok', fragments: listCommonplace(context.libraryDir) }))
+    failSafe('ler o Commonplace', () => ({
+      status: 'ok',
+      fragments: listCommonplace(context.libraryDir),
+      tags: listTags(context.libraryDir)
+    }))
   )
 
   ipcMain.handle('fragments:add', (_event, input: unknown): AddFragmentResult =>
@@ -309,6 +322,36 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   ipcMain.handle('fragments:trash', (_event, id: unknown): TrashFragmentResult =>
     failSafe('excluir o fragmento', () => ({ status: 'trashed', deletedAt: trashFragment(context.libraryDir, id) }))
+  )
+
+  // As tags do Commonplace (ajuste 42).
+  ipcMain.handle('tags:add', (_event, name: unknown): AddTagResult =>
+    failSafe('criar a tag', () => ({ status: 'ok', tag: addTag(context.libraryDir, name) }))
+  )
+
+  ipcMain.handle('tags:rename', (_event, id: unknown, name: unknown): ChangeTagResult =>
+    failSafe('renomear a tag', () => {
+      renameTag(context.libraryDir, id, name)
+      return { status: 'ok' }
+    })
+  )
+
+  ipcMain.handle('tags:merge', (_event, id: unknown, intoId: unknown): ChangeTagResult =>
+    failSafe('juntar as tags', () => {
+      mergeTag(context.libraryDir, id, intoId)
+      return { status: 'ok' }
+    })
+  )
+
+  ipcMain.handle('tags:trash', (_event, id: unknown): TrashTagResult =>
+    failSafe('excluir a tag', () => ({ status: 'trashed', deletedAt: trashTag(context.libraryDir, id) }))
+  )
+
+  ipcMain.handle('tags:restore', (_event, id: unknown, deletedAt: unknown): ChangeTagResult =>
+    failSafe('restaurar a tag', () => {
+      restoreTag(context.libraryDir, id, deletedAt)
+      return { status: 'ok' }
+    })
   )
 
   // Fragmento do dia, para a estante. "another" é o "Outro →": sorteia outro.

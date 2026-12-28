@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
-import type { Fragment, FragmentInput, Seed, SeedFragment, SeedInput } from '../../shared/library-data'
+import type { Fragment, FragmentInput, Seed, SeedFragment, SeedInput, Tag } from '../../shared/library-data'
 
 // SQL do banco da biblioteca (Stories Board e Commonplace). Sem regras: quem
 // decide o que pode é o library-data-service.
@@ -27,29 +27,42 @@ export function countSeedsOnBoard(db: DatabaseSync): number {
 // --- Fragmentos (Commonplace) ------------------------------------------------------
 
 // Colunas do banco (snake_case) com os nomes que as telas usam (camelCase).
-const FRAGMENT_COLUMNS = `id, kind, text, source, meaning, created_at AS createdAt, updated_at AS updatedAt`
+// As tags vêm numa lista em JSON ("[1,4]"), só as que estão fora da lixeira.
+const FRAGMENT_COLUMNS = `id, kind, title, text, source, meaning, created_at AS createdAt, updated_at AS updatedAt,
+  (SELECT json_group_array(tag_id) FROM (
+     SELECT ft.tag_id FROM fragment_tag ft JOIN tag t ON t.id = ft.tag_id
+     WHERE ft.fragment_id = fragment.id AND t.deleted_at IS NULL ORDER BY ft.tag_id
+  )) AS tagIds`
 
-/** O que vai para a tabela fragment ao criar ou mudar. */
-export type FragmentFields = FragmentInput & { id: string }
+type FragmentRow = Omit<Fragment, 'tagIds'> & { tagIds: string }
+
+function toFragment(row: FragmentRow): Fragment {
+  return { ...row, tagIds: JSON.parse(row.tagIds) as number[] }
+}
+
+/** O que vai para a tabela fragment ao criar ou mudar (as tags vão à parte). */
+export type FragmentFields = Omit<FragmentInput, 'tagIds'> & { id: string }
 
 /** Fragmentos fora da lixeira, os mais novos primeiro. */
 export function listFragments(db: DatabaseSync): Fragment[] {
   // "rowid" desempata fragmentos criados no mesmo milissegundo: o último gravado vem antes.
-  return db
+  const rows = db
     .prepare(`SELECT ${FRAGMENT_COLUMNS} FROM fragment WHERE deleted_at IS NULL ORDER BY created_at DESC, rowid DESC`)
-    .all() as unknown as Fragment[]
+    .all() as unknown as FragmentRow[]
+  return rows.map(toFragment)
 }
 
 export function getFragment(db: DatabaseSync, id: string): Fragment | null {
-  return (db.prepare(`SELECT ${FRAGMENT_COLUMNS} FROM fragment WHERE id = ?`).get(id) as Fragment | undefined) ?? null
+  const row = db.prepare(`SELECT ${FRAGMENT_COLUMNS} FROM fragment WHERE id = ?`).get(id) as FragmentRow | undefined
+  return row ? toFragment(row) : null
 }
 
 export function insertFragment(db: DatabaseSync, fragment: FragmentFields, now: Date): void {
-  const { id, kind, text, source, meaning } = fragment
+  const { id, kind, title, text, source, meaning } = fragment
   db.prepare(
-    `INSERT INTO fragment (id, kind, text, source, meaning, created_at, updated_at)
-     VALUES (:id, :kind, :text, :source, :meaning, :now, :now)`
-  ).run({ id, kind, text, source, meaning, now: now.toISOString() })
+    `INSERT INTO fragment (id, kind, title, text, source, meaning, created_at, updated_at)
+     VALUES (:id, :kind, :title, :text, :source, :meaning, :now, :now)`
+  ).run({ id, kind, title, text, source, meaning, now: now.toISOString() })
 }
 
 // As funções abaixo devolvem se acharam o fragmento no estado esperado
@@ -57,13 +70,14 @@ export function insertFragment(db: DatabaseSync, fragment: FragmentFields, now: 
 
 /** Muda um fragmento fora da lixeira. A data de criação fica (o lugar no mural não muda). */
 export function updateFragment(db: DatabaseSync, fragment: FragmentFields, now: Date): boolean {
-  const { id, kind, text, source, meaning } = fragment
+  const { id, kind, title, text, source, meaning } = fragment
   const result = db
     .prepare(
-      `UPDATE fragment SET kind = :kind, text = :text, source = :source, meaning = :meaning, updated_at = :now
+      `UPDATE fragment SET kind = :kind, title = :title, text = :text, source = :source, meaning = :meaning,
+         updated_at = :now
        WHERE id = :id AND deleted_at IS NULL`
     )
-    .run({ id, kind, text, source, meaning, now: now.toISOString() })
+    .run({ id, kind, title, text, source, meaning, now: now.toISOString() })
   return Number(result.changes) > 0
 }
 
@@ -84,6 +98,74 @@ export function undeleteFragment(db: DatabaseSync, id: string, deletedAt: string
     .prepare('UPDATE fragment SET deleted_at = NULL, updated_at = :now WHERE id = :id AND deleted_at = :deletedAt')
     .run({ id, deletedAt, now: now.toISOString() })
   return Number(result.changes) > 0
+}
+
+/**
+ * Troca as tags de um fragmento pela lista dada. Números de tags que não existem mais são
+ * deixados de lado. As ligações com tags na lixeira ficam, para o Desfazer da exclusão da tag.
+ */
+export function setFragmentTags(db: DatabaseSync, fragmentId: string, tagIds: readonly number[]): void {
+  db.prepare(
+    `DELETE FROM fragment_tag
+     WHERE fragment_id = ? AND tag_id IN (SELECT id FROM tag WHERE deleted_at IS NULL)`
+  ).run(fragmentId)
+  const insert = db.prepare(
+    `INSERT INTO fragment_tag (fragment_id, tag_id)
+     SELECT ?, id FROM tag WHERE id = ? AND deleted_at IS NULL ON CONFLICT DO NOTHING`
+  )
+  for (const tagId of tagIds) insert.run(fragmentId, tagId)
+}
+
+// --- Tags (Commonplace) ------------------------------------------------------------
+
+/** As tags fora da lixeira, na ordem em que foram criadas. */
+export function listTags(db: DatabaseSync): Tag[] {
+  const rows = db.prepare('SELECT id, name FROM tag WHERE deleted_at IS NULL ORDER BY id').all() as unknown as Tag[]
+  return rows.map(({ id, name }) => ({ id, name }))
+}
+
+/** A tag (fora da lixeira) com esse nome, já sem maiúsculas nem acentos (tagKey). */
+export function findTagByKey(db: DatabaseSync, key: string): Tag | null {
+  const row = db.prepare('SELECT id, name FROM tag WHERE name_key = ? AND deleted_at IS NULL').get(key) as Tag | undefined
+  return row ? { id: row.id, name: row.name } : null
+}
+
+export function insertTag(db: DatabaseSync, name: string, key: string, now: Date): Tag {
+  const result = db
+    .prepare('INSERT INTO tag (name, name_key, created_at) VALUES (?, ?, ?)')
+    .run(name, key, now.toISOString())
+  return { id: Number(result.lastInsertRowid), name }
+}
+
+export function updateTagName(db: DatabaseSync, id: number, name: string, key: string): boolean {
+  const result = db
+    .prepare('UPDATE tag SET name = ?, name_key = ? WHERE id = ? AND deleted_at IS NULL')
+    .run(name, key, id)
+  return Number(result.changes) > 0
+}
+
+/** Os fragmentos de uma tag (também os da lixeira) passam para a outra. */
+export function moveTagFragments(db: DatabaseSync, id: number, intoId: number): void {
+  db.prepare(
+    `INSERT INTO fragment_tag (fragment_id, tag_id)
+     SELECT fragment_id, ? FROM fragment_tag WHERE tag_id = ? ON CONFLICT DO NOTHING`
+  ).run(intoId, id)
+  db.prepare('DELETE FROM fragment_tag WHERE tag_id = ?').run(id)
+}
+
+export function markTagDeleted(db: DatabaseSync, id: number, deletedAt: string): boolean {
+  const result = db.prepare('UPDATE tag SET deleted_at = ? WHERE id = ? AND deleted_at IS NULL').run(deletedAt, id)
+  return Number(result.changes) > 0
+}
+
+/** O nome (tagKey) de uma tag que está na lixeira desde essa data, ou null. */
+export function deletedTagKey(db: DatabaseSync, id: number, deletedAt: string): string | null {
+  const row = db.prepare('SELECT name_key AS key FROM tag WHERE id = ? AND deleted_at = ?').get(id, deletedAt)
+  return (row as { key: string } | undefined)?.key ?? null
+}
+
+export function undeleteTag(db: DatabaseSync, id: number): void {
+  db.prepare('UPDATE tag SET deleted_at = NULL WHERE id = ?').run(id)
 }
 
 // --- Stories Board ----------------------------------------------------------------------

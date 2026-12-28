@@ -1,154 +1,100 @@
-/* Papel do mural (design: Commonplace.dc.html). */
+/* Papel do mural (ajuste 42, design "Páginas claras"). */
 
 .card {
-  padding: 22px 22px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background: var(--color-paper);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 4px;
-  /* Borda dourada fina por dentro (design de dezembro). */
-  box-shadow: var(--shadow-gold-edge);
+  display: block;
+  padding: 32px 32px 27px;
+  text-align: left;
+  color: var(--color-text);
+  background: var(--commonplace-card);
+  border: 1px solid var(--commonplace-card-border);
+  border-radius: 3px;
+  /* O fio dourado fino por dentro. */
+  box-shadow:
+    inset 0 0 0 5px var(--commonplace-card),
+    inset 0 0 0 6px var(--color-gold-edge),
+    0 8px 26px var(--commonplace-card-shadow);
+  transition:
+    translate 0.25s,
+    box-shadow 0.25s;
 }
 
-/* Escondido pelo filtro ("display: flex" acima venceria o atributo hidden). */
-.card[hidden] {
-  display: none;
+/* "translate" e não "transform": o transform é do mural, que põe o cartão no lugar. */
+.card:hover {
+  translate: 0 -3px;
+  box-shadow:
+    inset 0 0 0 5px var(--commonplace-card),
+    inset 0 0 0 6px var(--color-gold-ring),
+    0 18px 38px var(--commonplace-card-shadow-hover);
 }
 
-/* Selecionado (o foco está no cartão ou em algo dentro dele) ou editando:
-   borda verde com um halo, como no design. */
-.card:focus-within,
-.card[data-editing] {
-  border-color: var(--color-accent);
-  box-shadow: var(--shadow-gold-edge),
-    0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
-}
-
-/* A borda verde já mostra a seleção: sem o contorno de foco geral. */
-.card:focus-visible {
-  outline: none;
-}
-
-/* Editar · Excluir: só no cartão selecionado. */
-.actions {
-  display: none;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--color-border);
-}
-
-.card:focus-within .actions {
-  display: flex;
-}
-
-.action {
-  height: 30px;
-  padding: 0 10px;
+.label {
   display: flex;
   align-items: center;
-  gap: 6px;
-  border: 1px solid var(--color-border);
-  border-radius: 7px;
-  background: transparent;
-  font-size: 12.5px;
+  gap: 7px;
+  margin-bottom: 13px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-label);
 }
 
-.action:hover {
-  background: var(--color-hover);
+.title {
+  display: block;
+  margin-bottom: 9px;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
-/* "Guardar como seed": na cor de destaque, como no design ("Pin as seed"). */
-.pinAsSeed {
-  height: 30px;
-  padding: 0 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  border-radius: 7px;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.pinAsSeed:hover {
-  background: color-mix(in srgb, var(--color-accent) 85%, var(--color-text));
-}
-
-/* Frase e citação. pre-line mantém as quebras de linha (um diálogo em duas falas). */
+/* pre-line mantém as quebras de linha (um diálogo em duas falas, um poema). */
 .text {
+  display: block;
   font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.card[data-look='line'] .text {
+  font-size: 24px;
+  font-weight: 350;
+  line-height: 1.38;
+  text-wrap: balance;
+}
+
+.card[data-look='poem'] .text {
   font-size: 18px;
-  line-height: 1.5;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.source {
-  font-size: 12.5px;
-  color: var(--color-text-muted);
-}
-
-/* Palavra: grande e em itálico, com o significado embaixo. */
-.wordBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.word {
-  font-family: var(--font-serif);
-  font-size: 30px;
   font-style: italic;
-  line-height: 1.25;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
+  line-height: 1.75;
 }
 
-.meaning {
-  font-size: 13.5px;
-  color: var(--color-text-muted);
-  white-space: pre-line;
+.card[data-look='word'] .text {
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.15;
 }
 
-/* Música: ícone de nota num círculo, ao lado da descrição. */
-.musicBlock {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.musicIcon {
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  /* Um pouco da cor do texto sobre o papel: aparece nos dois temas (--color-chip some no escuro). */
-  background: color-mix(in srgb, var(--color-text) 8%, var(--color-paper));
-  color: var(--color-text-muted);
-}
-
-.musicText {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.45;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  /* Alinha a primeira linha com o meio do círculo. */
-  padding-top: 5px;
-}
-
-.meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
+.extra {
+  display: block;
+  margin-top: 11px;
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--color-text-secondary);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    translate: none;
+  }
 }

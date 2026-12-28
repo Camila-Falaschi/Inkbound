@@ -1,74 +1,94 @@
-/* Campo de captura do topo do mural (design: Commonplace.dc.html, "inline capture"). */
+/* Campo de captura do topo do mural (ajuste 42, design "Páginas claras"). */
 
 .capture {
   display: flex;
   flex-direction: column;
-  padding: 6px 6px 6px 16px;
-  background: var(--color-input);
+  padding: 15px 22px;
+  background: var(--commonplace-card);
   border: 1px solid var(--color-border);
   border-radius: 10px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
 /* O contorno do campo inteiro mostra onde está o cursor (no lugar do contorno de cada campo). */
 .capture:focus-within {
-  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+  border-color: var(--color-gold);
+  box-shadow: 0 14px 36px var(--commonplace-card-shadow-hover);
 }
 
 .main {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 16px;
 }
 
 .plus {
   display: flex;
   /* Centraliza o "+" com a primeira linha do texto. */
-  padding-top: 12px;
-  color: var(--color-text-secondary);
+  padding-top: 7px;
+  color: var(--color-gold);
 }
 
-.textBox {
+.fields {
   flex: 1;
+  min-width: 0;
+}
+
+/* O título, só com o campo aberto. */
+.title {
+  display: none;
+  width: 100%;
+  padding: 2px 0 6px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 500;
 }
 
 /* field-sizing: content faz o campo crescer com o texto, sem JavaScript. */
 .text {
-  min-height: 40px;
+  display: block;
+  min-height: 32px;
   max-height: max(240px, 50vh);
   field-sizing: content;
-  padding: 9px 8px 9px 0;
+  padding: 3px 8px 3px 0;
   border: 0;
   background: transparent;
   resize: none;
   font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.4;
+  font-size: 18px;
+  line-height: 1.45;
 }
 
 /* Escrevendo: umas seis linhas à vista desde o começo. */
 .capture:focus-within .text,
 .capture[data-filled] .text {
-  min-height: 152px;
+  min-height: 156px;
 }
 
 /* Sem o contorno de foco do campo: quem mostra o foco é o contorno do campo inteiro. */
-.text:focus-visible {
+.text:focus-visible,
+.title:focus-visible {
   outline: none;
 }
 
-.text::placeholder {
+.text::placeholder,
+.title::placeholder {
   color: var(--color-text-secondary);
 }
 
-/* Parte de baixo (tipo e campo extra; humores e Guardar): só aparece com o cursor
+/* Parte de baixo (tags; tipo, campo extra e Guardar): só aparece com o cursor
    no campo ou com algo escrito. */
 .options {
   display: none;
   flex-direction: column;
-  gap: 8px;
-  padding: 8px 0 2px 28px;
-  border-top: 1px dashed var(--color-border);
-  margin-top: 4px;
+  gap: 12px;
+  margin: 12px 0 2px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
 }
 
 .row {
@@ -76,6 +96,11 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.capture:focus-within .title,
+.capture[data-filled] .title {
+  display: block;
 }
 
 .capture:focus-within .options,

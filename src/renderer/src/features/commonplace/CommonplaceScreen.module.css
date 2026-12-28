@@ -1,50 +1,43 @@
-/* Mural do Commonplace (design: Commonplace.dc.html). */
+/* O Commonplace (ajuste 42, design "Páginas claras"). */
 
 .commonplace {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 50px;
+  container: commonplace / inline-size;
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* As tags à esquerda, os papéis à direita. */
+.columns {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 58px;
 }
 
-.filter {
-  height: 30px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 15px;
-  background: transparent;
-  font-size: 12.5px;
+.papers {
+  min-width: 0;
 }
 
-.filter:hover {
-  background: var(--color-hover);
-}
-
-/* Filtro ativo: invertido (fundo da cor do texto), como no design. */
-.filter[aria-pressed='true'] {
-  border-color: var(--color-text);
-  background: var(--color-text);
-  color: var(--color-bg);
+@container commonplace (max-width: 780px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
 }
 
 /* Mural em colunas sem buracos (ajuste 17, 2026-12-17): até 3 colunas de pelo menos
-   240 px, cada cartão na coluna mais curta. Quem calcula o lugar de cada um é o
+   330 px, cada cartão na coluna mais curta. Quem calcula o lugar de cada um é o
    useMasonryWall (as contas, em masonry.ts): ele marca o mural com data-masonry, dá a
    altura dele e põe cada cartão no lugar (largura e transform).
    O design usa colunas do CSS ("columns"), mas lá um cartão que cresce (selecionado,
    em edição) faz os outros pularem de coluna. Aqui ele só empurra os de baixo.
 
    A grade abaixo é só a reserva, até a primeira conta (que roda antes de a tela
-   aparecer): os mesmos 18 px e até 3 colunas. */
+   aparecer): os mesmos 26 px e até 3 colunas. */
 .wall {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 2 * 18px) / 3)), 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(max(min(330px, 100%), calc((100% - 2 * 26px) / 3)), 1fr));
+  gap: 26px;
   align-items: start;
 }
 

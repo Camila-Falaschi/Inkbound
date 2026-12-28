@@ -155,7 +155,7 @@ export function HomeScreen() {
               <button
                 type="button"
                 className={styles.fragment}
-                onClick={() => navigate({ name: 'commonplace-reading', fragmentId: fragment.id })}
+                onClick={() => navigate({ name: 'commonplace', fragmentId: fragment.id })}
               >
                 <RedSeal />
                 <span className={styles.fragmentLabel}>Do seu Commonplace</span>

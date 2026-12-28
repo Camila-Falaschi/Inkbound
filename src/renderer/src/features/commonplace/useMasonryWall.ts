@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
-import { MAX_COLUMNS, WALL_GAP, assignColumns, columnCount, columnWidth, stackColumns } from './masonry'
+import { MAX_COLUMNS, MIN_COLUMN_WIDTH, WALL_GAP, assignColumns, columnCount, columnWidth, stackColumns } from './masonry'
 
 // Põe os cartões do mural em colunas sem buracos (ajuste 17; as contas ficam em masonry.ts).
 //
@@ -20,9 +20,10 @@ interface Memory {
 
 /**
  * Devolve o ref do mural. Os filhos dele (os cartões) são medidos e posicionados aqui.
- * As Notas do livro usam o mesmo mural, com até 4 colunas (ajuste 32).
+ * As Notas do livro usam o mesmo mural, com até 4 colunas (ajuste 32); o Commonplace, com
+ * colunas mais largas e mais espaço (ajuste 42).
  */
-export function useMasonryWall<T extends HTMLElement>(maxColumns = MAX_COLUMNS) {
+export function useMasonryWall<T extends HTMLElement>(maxColumns = MAX_COLUMNS, gap = WALL_GAP, minWidth = MIN_COLUMN_WIDTH) {
   const wallRef = useRef<T | null>(null)
   const memory = useRef<Memory>({ width: -1, items: [], columns: [] })
   const observer = useRef<ResizeObserver | null>(null)
@@ -45,8 +46,8 @@ export function useMasonryWall<T extends HTMLElement>(maxColumns = MAX_COLUMNS) 
     const wall = wallRef.current
     if (!wall) return
     const width = wall.clientWidth
-    const columns = columnCount(width, maxColumns)
-    const cardWidth = `${columnWidth(width, columns)}px`
+    const columns = columnCount(width, maxColumns, gap, minWidth)
+    const cardWidth = `${columnWidth(width, columns, gap)}px`
     // Os cartões escondidos pelo filtro ficam montados, mas fora da conta.
     const items = [...wall.children].filter((el): el is HTMLElement => el instanceof HTMLElement && !el.hidden)
 
@@ -56,11 +57,11 @@ export function useMasonryWall<T extends HTMLElement>(maxColumns = MAX_COLUMNS) 
 
     const previous = memory.current
     const sameCards = previous.width === width && sameList(previous.items, items)
-    const assignment = sameCards ? previous.columns : assignColumns(heights, columns)
+    const assignment = sameCards ? previous.columns : assignColumns(heights, columns, gap)
     memory.current = { width, items, columns: assignment }
 
-    const { tops, height } = stackColumns(heights, assignment, columns)
-    const step = columnWidth(width, columns) + WALL_GAP
+    const { tops, height } = stackColumns(heights, assignment, columns, gap)
+    const step = columnWidth(width, columns, gap) + gap
     items.forEach((el, index) => {
       const transform = `translate(${(assignment[index] ?? 0) * step}px, ${tops[index] ?? 0}px)`
       if (el.style.transform !== transform) el.style.transform = transform
@@ -70,7 +71,7 @@ export function useMasonryWall<T extends HTMLElement>(maxColumns = MAX_COLUMNS) 
     wall.dataset['masonry'] = ''
 
     syncObserved(items)
-  }, [syncObserved, maxColumns])
+  }, [syncObserved, maxColumns, gap, minWidth])
 
   // Uma mudança de tamanho (a janela, um cartão que cresceu) refaz a conta no quadro
   // seguinte da tela. Esperar o quadro evita o aviso de "ResizeObserver loop" do navegador:

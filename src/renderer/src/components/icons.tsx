@@ -196,7 +196,7 @@ export function CommonplaceIcon({ size }: IconProps) {
   )
 }
 
-/** Seta para a esquerda (anterior), como na leitura do Commonplace. */
+/** Seta para a esquerda (anterior), como no fragmento aberto do Commonplace. */
 export function ChevronLeftIcon({ size = 16 }: IconProps) {
   return (
     <Svg size={size} strokeWidth={2}>
@@ -340,7 +340,7 @@ export function ArrowLeftIcon({ size = 13 }: IconProps) {
   )
 }
 
-/** Sortear (setas cruzadas), como no botão "Outro" da leitura do Commonplace. */
+/** Sortear (setas cruzadas), como no botão "Outro" do fragmento aberto do Commonplace. */
 export function ShuffleIcon({ size = 15 }: IconProps) {
   return (
     <Svg size={size} strokeWidth={1.9}>

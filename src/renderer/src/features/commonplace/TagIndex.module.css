@@ -1,0 +1,160 @@
+/* A coluna das tags (ajuste 42). Fica à vista enquanto o mural rola. */
+
+.index {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  min-width: 0;
+}
+
+.search {
+  width: 100%;
+  padding: 6px 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--color-text);
+  background: transparent;
+  font-size: 15px;
+}
+
+.search:focus {
+  border-bottom-color: var(--color-gold);
+}
+
+.search:focus-visible {
+  outline: none;
+}
+
+.search::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* Com muitas tags, a lista rola sozinha, e a busca e o gato continuam à vista. */
+.list {
+  max-height: max(200px, calc(100vh - 480px));
+  margin: 18px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tag {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 0 2px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 300;
+  line-height: 1.75;
+  text-align: left;
+  transition: color 0.2s;
+}
+
+.tag:hover {
+  color: var(--color-text);
+}
+
+.tag[aria-pressed='true'] {
+  color: var(--color-text);
+  font-style: italic;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  margin-top: 6px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-label);
+}
+
+.more {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  opacity: 0;
+}
+
+.item:hover .more,
+.more:focus-visible {
+  opacity: 1;
+}
+
+.more:hover {
+  background: var(--color-hover);
+}
+
+.rename {
+  width: 100%;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-gold);
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 300;
+}
+
+.rename:focus-visible {
+  outline: none;
+}
+
+/* Janela baixa: as tags valem mais que o gato. */
+@media (max-height: 640px) {
+  .art {
+    display: none;
+  }
+
+  .list {
+    max-height: calc(100vh - 160px);
+  }
+}
+
+/* Mural estreito (ver .commonplace): as tags em fileira, em cima dos cartões. */
+@container commonplace (max-width: 780px) {
+  .index {
+    position: static;
+  }
+
+  .art {
+    display: none;
+  }
+
+  .list {
+    max-height: none;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 18px;
+  }
+
+  .tag {
+    font-size: 20px;
+  }
+}

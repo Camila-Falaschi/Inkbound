@@ -14,10 +14,12 @@ import styles from './LibraryDataScreen.module.css'
 interface LibraryDataScreenProps {
   title: string
   /** Frase em itálico embaixo do título, como no design. Não aparece com a faixa (ribbon). */
-  tagline: string
+  tagline?: string
   /** O título dentro da faixa de fita azul-marinho com dourado (Stories Board, V5). */
   ribbon?: boolean
-  /** Controles à direita do título (ex.: as abas Mural | Leitura). Só com o banco aberto. */
+  /** Desenhos presos à página, atrás do conteúdo (Commonplace, ajuste 42): a página fica mais clara e arejada. */
+  decoration?: React.ReactNode
+  /** Controles à direita do título. Só com o banco aberto. */
   actions?: React.ReactNode
   /** O conteúdo ocupa o resto da altura da janela, sem rolar (o quadro em páginas). */
   fill?: boolean
@@ -25,18 +27,20 @@ interface LibraryDataScreenProps {
   children: React.ReactNode
 }
 
-export function LibraryDataScreen({ title, tagline, ribbon = false, fill = false, actions, children }: LibraryDataScreenProps) {
+export function LibraryDataScreen({ title, tagline, ribbon = false, fill = false, decoration, actions, children }: LibraryDataScreenProps) {
   const { state } = useLibraryData()
+  const className = [styles.screen, fill ? styles.fill : '', decoration ? styles.airy : ''].filter(Boolean).join(' ')
 
   return (
-    <div className={fill ? `${styles.screen} ${styles.fill}` : styles.screen}>
+    <div className={className}>
+      {decoration}
       <header className={styles.header}>
         {ribbon ? (
           <RibbonTitle title={title} />
         ) : (
           <div className={styles.heading}>
             <h1 className={styles.title}>{title}</h1>
-            <p className={styles.tagline}>{tagline}</p>
+            {tagline && <p className={styles.tagline}>{tagline}</p>}
           </div>
         )}
         {state.status === 'ok' && actions}

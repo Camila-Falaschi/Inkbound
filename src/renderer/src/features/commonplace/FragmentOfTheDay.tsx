@@ -4,13 +4,13 @@ import type { Fragment, FragmentOfTheDayResult } from '../../../../shared/librar
 import { useToast } from '../../components/Toast'
 import { useNavigation } from '../../navigation/NavigationProvider'
 import { useLibraryData } from '../library/LibraryDataProvider'
-import { readingRoute } from './filters'
+import { wallRoute } from './filters'
 import { fragmentLine } from './fragmentLine'
 import styles from './FragmentOfTheDay.module.css'
 
 // Faixa "Do seu Commonplace" na estante (design: Library.dc.html): o fragmento do dia.
 // O main sorteia e guarda nas configurações com a data, então ele é o mesmo o dia
-// inteiro. Clicar no texto abre a leitura nele; "Outro →" sorteia outro, que passa
+// inteiro. Clicar no texto abre ele grande, no Commonplace; "Outro →" sorteia outro, que passa
 // a ser o do dia. Sem fragmentos (ou se algo der errado), a faixa não aparece.
 export function FragmentOfTheDay() {
   const { navigate } = useNavigation()
@@ -53,8 +53,8 @@ export function FragmentOfTheDay() {
       <button
         type="button"
         className={styles.text}
-        title="Abrir na leitura"
-        onClick={() => navigate(readingRoute({ kind: null }, fragment.id))}
+        title="Abrir no Commonplace"
+        onClick={() => navigate(wallRoute(null, fragment.id))}
       >
         {withoutSeparators(fragmentLine(fragment))}
       </button>

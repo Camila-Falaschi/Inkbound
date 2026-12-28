@@ -236,6 +236,15 @@
   padding: 16px 18px 6px 56px;
 }
 
+/* A data e a barra do corretor. */
+.sheetTools {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
 .close {
   width: 32px;
   height: 32px;
@@ -264,6 +273,12 @@
 .picker {
   flex: none;
   padding: 0 56px 20px;
+}
+
+/* Em volta do campo, para os sublinhados do corretor (GrammarFieldBox). */
+.textBox {
+  flex: 1;
+  min-height: 0;
 }
 
 /* O campo ocupa a folha toda e rola nela (a barra fica na beirada, longe do texto). */

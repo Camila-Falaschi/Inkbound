@@ -50,7 +50,7 @@ describe('historyReducer', () => {
 
   it('trocar a tela atual não cria um passo novo: voltar pula a tela trocada', () => {
     const wall = { name: 'commonplace' } as const
-    const quotes = { name: 'commonplace', kind: 'quote' } as const
+    const quotes = { name: 'commonplace', tag: 2 } as const
     let history = historyReducer(initialHistory(library), { type: 'navigate', route: wall })
     history = historyReducer(history, { type: 'replace', route: quotes })
     expect(history.stack).toEqual([library, quotes])
@@ -60,8 +60,8 @@ describe('historyReducer', () => {
   })
 
   it('trocar pela tela de baixo só volta para ela (sem duas entradas iguais seguidas)', () => {
-    const wall = { name: 'commonplace', kind: 'quote' } as const
-    const reading = { name: 'commonplace-reading', kind: 'quote' } as const
+    const wall = { name: 'commonplace', tag: 2 } as const
+    const reading = { name: 'commonplace', tag: 2, fragmentId: 'f1' } as const
     let history = historyReducer(initialHistory(library), { type: 'navigate', route: wall })
     history = historyReducer(history, { type: 'navigate', route: reading })
     history = historyReducer(history, { type: 'replace', route: wall })

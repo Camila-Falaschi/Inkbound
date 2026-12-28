@@ -59,6 +59,8 @@ import type { NoteInput, NoteListResult, RestoreNoteResult, SaveNoteResult, Tras
 import type { PlaceInput, PlaceListResult, RestorePlaceResult, SavePlaceResult, TrashPlaceResult } from './places'
 import type {
   AddFragmentResult,
+  AddTagResult,
+  ChangeTagResult,
   AddSeedResult,
   EditFragmentResult,
   EditSeedResult,
@@ -73,6 +75,7 @@ import type {
   SeedInput,
   SeedListResult,
   TrashFragmentResult,
+  TrashTagResult,
   TrashSeedResult
 } from './library-data'
 import type {
@@ -155,12 +158,20 @@ export interface InkboundApi {
   listFragments(): Promise<FragmentListResult>
   /** Guarda um fragmento novo no Commonplace. Os dados são conferidos no processo principal. */
   addFragment(input: FragmentInput): Promise<AddFragmentResult>
-  /** Salva as mudanças de um fragmento (texto, tipo, fonte, significado). */
+  /** Salva as mudanças de um fragmento (texto, título, tipo, fonte, significado, tags). */
   editFragment(id: string, input: FragmentInput): Promise<EditFragmentResult>
   /** Põe um fragmento na lixeira. Devolve a data da exclusão, para o Desfazer. */
   trashFragment(id: string): Promise<TrashFragmentResult>
   /** Desfaz a exclusão de um fragmento (a data é a que trashFragment devolveu). */
   restoreFragment(id: string, deletedAt: string): Promise<RestoreFragmentResult>
+  /** Cria uma tag do Commonplace (ou devolve a que já existe com esse nome). */
+  addTag(name: string): Promise<AddTagResult>
+  renameTag(id: number, name: string): Promise<ChangeTagResult>
+  /** Junta uma tag com outra: os fragmentos dela passam para a outra, e ela sai da lista. */
+  mergeTag(id: number, intoId: number): Promise<ChangeTagResult>
+  /** Exclui uma tag (nunca os fragmentos dela). Devolve a data da exclusão, para o Desfazer. */
+  trashTag(id: number): Promise<TrashTagResult>
+  restoreTag(id: number, deletedAt: string): Promise<ChangeTagResult>
   /** O fragmento do dia, para a estante: o mesmo o dia inteiro (sorteado na 1ª vez do dia). */
   getFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
   /** "Outro →": sorteia outro fragmento, que passa a ser o do dia. */

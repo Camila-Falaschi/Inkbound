@@ -151,6 +151,42 @@
   --shelf-plank-silver-edge: #a9b7c8;
   --shelf-plank-silver-shadow: rgba(40, 48, 60, 0.16);
 
+  /* Commonplace (ajuste 42, design "Páginas claras"): a página, os cartões, as folhas e o gato. */
+  --commonplace-bg: #fbf8f1;
+  --commonplace-card: #fffefa;
+  --commonplace-card-border: #ebe1cb;
+  --commonplace-card-shadow: rgba(90, 70, 30, 0.06);
+  --commonplace-card-shadow-hover: rgba(90, 70, 30, 0.12);
+  --plant-navy-1: #2a3b68;
+  --plant-navy-2: #4b6294;
+  --plant-navy-3: #8ba0c6;
+  --plant-navy-4: #1e2a4a;
+  --plant-soft-1: #b9c6dd;
+  --plant-soft-2: #a9b9d6;
+  --plant-soft-3: #c8d2e4;
+  --plant-green-1: #5f7f7c;
+  --plant-green-2: #7f9c96;
+  --plant-green-3: #456763;
+  --plant-stem: #55606f;
+  --plant-stem-soft: #a9b4c8;
+  --plant-stem-green: #5d6f6c;
+  --plant-fruit: #c39a4c;
+  --plant-fruit-stem: #7b612d;
+  --cat-fur: #1e2a4a;
+  --cat-fur-light: #6f86b8;
+  --cat-fur-dark: #0f1831;
+  --cat-face: #f0dca6;
+  --cat-ear: #8a6a78;
+  --cat-nose: #dfa092;
+  --cat-whiskers: #8ba0c6;
+  --cat-pot: #ead9b4;
+  --cat-book-blue: #4b6294;
+  --cat-book-gold: #c9a55c;
+  --cat-pages: #fffaf0;
+  --cat-page-lines: #dccfb2;
+  --cat-cup: #8b5e3c;
+  --cat-steam: #8fa79f;
+
   /* Tipos de comentário (HANDOFF.md, "Comment types") */
   --color-comment-general: #9c9182;
   --color-comment-later: #c08a2e;
@@ -242,6 +278,34 @@
     --shelf-plank-silver: linear-gradient(180deg, #3e4552, #2c323d);
     --shelf-plank-silver-edge: #6b7889;
     --shelf-plank-silver-shadow: rgba(0, 0, 0, 0.4);
+
+    /* Commonplace de noite (derivado): as folhas mais claras que o fundo, as de trás quase
+       apagadas, e o gato num azul que se destaca da página. */
+    --commonplace-bg: #121a2e;
+    --commonplace-card: #1a2440;
+    --commonplace-card-border: #2a3555;
+    --commonplace-card-shadow: rgba(0, 0, 0, 0.2);
+    --commonplace-card-shadow-hover: rgba(0, 0, 0, 0.36);
+    --plant-navy-1: #4b6294;
+    --plant-navy-2: #6a82b4;
+    --plant-navy-3: #93a7cd;
+    --plant-navy-4: #3a4d7d;
+    --plant-soft-1: #2b3a60;
+    --plant-soft-2: #243253;
+    --plant-soft-3: #32426b;
+    --plant-stem: #6b7893;
+    --plant-stem-soft: #33426a;
+    --plant-fruit: #d9b266;
+    --plant-fruit-stem: #9c7a36;
+    --cat-fur: #3a4b7c;
+    --cat-fur-light: #8ea4d3;
+    --cat-fur-dark: #22305a;
+    --cat-whiskers: #b9c6dd;
+    --cat-pot: #cdb988;
+    --cat-pages: #e6dcc6;
+    --cat-page-lines: #b9ab8a;
+    --cat-book-blue: #6a82b4;
+    --cat-cup: #a06f49;
 
     /* derivados: as mesmas cores, mais claras, para aparecer no fundo escuro */
     --color-comment-general: #b3a999;

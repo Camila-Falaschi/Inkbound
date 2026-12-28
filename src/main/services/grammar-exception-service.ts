@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
-import { LANGUAGES, type Language } from '../../shared/book'
+import { LANGUAGES } from '../../shared/book'
 import {
   GRAMMAR_CONTEXT,
   GRAMMAR_EXCEPTION_KINDS,
@@ -86,11 +86,11 @@ export function scopeGrammarWords(libraryDir: string, scope: unknown): BookGramm
 }
 
 export function addScopeGrammarException(libraryDir: string, scope: unknown, input: unknown): GrammarException {
-  if (isLibrary(scope)) {
-    const exception = asGrammarExceptionInput(input, [...LANGUAGES])
-    return withLibrary(libraryDir, (db) => addGrammarException(db, exception))
-  }
-  return withBook(libraryDir, scope, (db, book) => addGrammarException(db, asGrammarExceptionInput(input, book.languages)))
+  // Num livro também vale qualquer idioma do app: uma nota pode estar em português num
+  // livro só em inglês (ajuste 40).
+  const exception = asGrammarExceptionInput(input)
+  if (isLibrary(scope)) return withLibrary(libraryDir, (db) => addGrammarException(db, exception))
+  return withBook(libraryDir, scope, (db) => addGrammarException(db, exception))
 }
 
 export function removeScopeGrammarException(libraryDir: string, scope: unknown, id: unknown): void {
@@ -101,13 +101,13 @@ export function removeScopeGrammarException(libraryDir: string, scope: unknown, 
 
 // --- Conferências -------------------------------------------------------------------
 
-/** O que a tela mandou, conferido: tipo conhecido, idioma do livro, tamanhos dentro do limite. */
-export function asGrammarExceptionInput(value: unknown, languages: Language[]): GrammarExceptionInput {
+/** O que a tela mandou, conferido: tipo conhecido, idioma do app, tamanhos dentro do limite. */
+export function asGrammarExceptionInput(value: unknown): GrammarExceptionInput {
   const raw = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
   const kind = GRAMMAR_EXCEPTION_KINDS.find((item) => item === raw['kind'])
   if (!kind) throw new StructureError('Tipo de exceção desconhecido.')
-  const language = languages.find((item) => item === raw['language'])
-  if (!language) throw new StructureError('Idioma que o livro não tem.')
+  const language = LANGUAGES.find((item) => item === raw['language'])
+  if (!language) throw new StructureError('Idioma desconhecido.')
   const text = (key: string, max: number) => {
     const item = raw[key]
     if (item === undefined || item === null) return ''

@@ -1,10 +1,11 @@
 import { SEPARATOR_FIELD } from '../../lib/em-dash'
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { Fragment, FragmentInput } from '../../../../shared/library-data'
+import type { Fragment, FragmentInput, Tag } from '../../../../shared/library-data'
 import { Button } from '../../components/Button'
 import { isCtrlSaveKey } from '../../lib/keyboard'
 import { GrammarFieldBar, GrammarFieldBox, useFieldGrammar } from '../grammar/useFieldGrammar'
 import { ExtraField, KindPicker, PLACEHOLDERS } from './FragmentFields'
+import { TagPicker, type TagPickerHandle } from './TagPicker'
 import styles from './FragmentEditor.module.css'
 
 // Edição de um fragmento, com os mesmos campos do topo do mural, numa folha grande por cima
@@ -15,28 +16,33 @@ import styles from './FragmentEditor.module.css'
 
 interface FragmentEditorProps {
   fragment: Fragment
+  tags: Tag[]
+  onCreateTag(name: string): Promise<Tag | null>
   /** Salva e devolve se deu certo. Se não deu, o formulário continua aberto, com o texto. */
   onSave(input: FragmentInput): Promise<boolean>
   /** Fecha o formulário (depois de salvar, ou ao cancelar). */
   onClose(): void
 }
 
-export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProps) {
+export function FragmentEditor({ fragment, tags, onCreateTag, onSave, onClose }: FragmentEditorProps) {
   const [draft, setDraft] = useState<FragmentInput>({
     kind: fragment.kind,
+    title: fragment.title,
     text: fragment.text,
     source: fragment.source,
-    meaning: fragment.meaning
+    meaning: fragment.meaning,
+    tagIds: fragment.tagIds
   })
   const [saving, setSaving] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const textRef = useRef<HTMLTextAreaElement>(null)
+  const pickerRef = useRef<TagPickerHandle>(null)
   const empty = draft.text.trim() === ''
   const grammar = useFieldGrammar({ field: textRef, text: draft.text, enabled: draft.kind !== 'word' })
 
   // Ao abrir, o cursor vai para o fim do texto (focus() sozinho deixa no começo).
   // useLayoutEffect: ao sair, o close() roda com a folha ainda na página, e o navegador
-  // devolve o foco ao cartão, que continua selecionado.
+  // devolve o foco à folha do fragmento (FragmentSheet).
   useLayoutEffect(() => {
     const dialog = dialogRef.current
     const field = textRef.current
@@ -54,13 +60,16 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
   async function save() {
     if (saving || empty) return
     setSaving(true)
-    const saved = await onSave(draft)
+    // Uma tag escrita e ainda não confirmada entra também.
+    const tagIds = await (pickerRef.current?.settle() ?? draft.tagIds)
+    if (!tagIds) return setSaving(false)
+    const saved = await onSave({ ...draft, tagIds })
     setSaving(false)
     if (saved) onClose()
   }
 
-  // Ctrl+Enter em qualquer parte do formulário salva; Esc cancela. stopPropagation: o cartão
-  // não recebe esse Esc (lá, Esc tira a seleção).
+  // Ctrl+Enter em qualquer parte do formulário salva; Esc cancela. stopPropagation: nada em
+  // volta recebe esse Esc.
   function onFormKey(event: React.KeyboardEvent) {
     if (isCtrlSaveKey(event)) {
       event.preventDefault()
@@ -81,11 +90,18 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
       onKeyDown={onFormKey}
       // Quem decide o Esc é o onFormKey: num menu do corretor, ele fecha só o menu.
       onCancel={(event) => event.preventDefault()}
-      // Se o navegador fechar mesmo assim, o cartão fica sabendo.
+      // Se o navegador fechar mesmo assim, a folha do fragmento fica sabendo.
       onClose={() => {
         if (!dialogRef.current?.open) onClose()
       }}
     >
+      <input
+        className={styles.title}
+        value={draft.title}
+        placeholder="Título (opcional)"
+        aria-label="Título do fragmento"
+        onChange={(event) => update({ title: event.target.value })}
+      />
       <GrammarFieldBox grammar={grammar}>
         <textarea
           ref={textRef}
@@ -98,6 +114,14 @@ export function FragmentEditor({ fragment, onSave, onClose }: FragmentEditorProp
         />
       </GrammarFieldBox>
       <GrammarFieldBar grammar={grammar} />
+      <TagPicker
+        ref={pickerRef}
+        tags={tags}
+        chosen={draft.tagIds}
+        onChange={(tagIds) => update({ tagIds })}
+        onCreate={onCreateTag}
+        onDone={() => textRef.current?.focus()}
+      />
       <KindPicker kind={draft.kind} onChange={(kind) => update({ kind })} />
       <ExtraField draft={draft} onChange={update} />
       <div className={styles.actions}>

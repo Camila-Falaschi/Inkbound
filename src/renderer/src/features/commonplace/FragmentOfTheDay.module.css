@@ -19,7 +19,7 @@
   color: var(--color-label);
 }
 
-/* O texto é um botão (abre a leitura), mas com cara de texto. Até duas linhas. */
+/* O texto é um botão (abre o fragmento), mas com cara de texto. Até duas linhas. */
 .text {
   flex: 1;
   min-width: 240px;

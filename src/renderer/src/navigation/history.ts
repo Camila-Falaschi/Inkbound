@@ -46,7 +46,7 @@ export function historyReducer(history: History, action: HistoryAction): History
     case 'replace': {
       if (sameRoute(currentRoute(history), action.route)) return history
       // Se a tela de baixo já é a pedida, só volta para ela: assim a pilha não fica
-      // com duas entradas iguais seguidas (ex.: mural → leitura → "Voltar ao mural").
+      // com duas entradas iguais seguidas (ex.: mural → fragmento aberto → fechar).
       const below = history.stack[history.stack.length - 2]
       if (below && sameRoute(below, action.route)) return { stack: history.stack.slice(0, -1) }
       return { stack: [...history.stack.slice(0, -1), action.route] }

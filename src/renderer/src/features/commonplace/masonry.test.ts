@@ -18,6 +18,13 @@ describe('mural em colunas (ajuste 17)', () => {
     expect(columnCount(600, 4)).toBe(2)
   })
 
+  it('o espaço e a largura mínima podem ser outros (o Commonplace desde o ajuste 42)', () => {
+    expect(columnCount(686, 3, 26, 330)).toBe(2)
+    expect(columnCount(685, 3, 26, 330)).toBe(1)
+    expect(columnWidth(686, 2, 26)).toBe(330)
+    expect(stackColumns([100, 50], assignColumns([100, 50], 1, 26), 1, 26)).toEqual({ tops: [0, 126], height: 176 })
+  })
+
   it('cada cartão vai para a coluna mais curta; os primeiros ficam lado a lado no alto', () => {
     // 3 colunas: os três primeiros na primeira fileira; o 4º vai para baixo do mais curto (o 2º).
     expect(assignColumns([200, 90, 140, 100, 100], 3)).toEqual([0, 1, 2, 1, 2])

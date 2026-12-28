@@ -5,12 +5,15 @@ import { DEFAULT_COVER_COLOR, LANGUAGES } from '../../shared/book'
 import {
   FRAGMENT_KINDS,
   SEED_SIZES,
+  TAG_NAME_MAX,
+  tagKey,
   type Fragment,
   type FragmentInput,
   type LibraryCounts,
   type Seed,
   type SeedInput,
   type SeedStory,
+  type Tag,
   type WritingDay
 } from '../../shared/library-data'
 import { inspirationList } from '../../shared/labels'
@@ -19,22 +22,31 @@ import {
   activeFragmentIds,
   countFragments,
   countSeedsOnBoard,
+  deletedTagKey,
+  findTagByKey,
   getFragment,
   getSeed,
   insertFragment,
   insertSeed,
+  insertTag,
   insertWritingDay,
   listFragments,
   listSeedsOnBoard,
+  listTags as listTagRows,
   markFragmentDeleted,
   markSeedDeleted,
   markSeedPromoted,
+  markTagDeleted,
+  moveTagFragments,
   seedOnBoard,
+  setFragmentTags,
   setSeedFragments,
   undeleteFragment,
   undeleteSeed,
+  undeleteTag,
   updateFragment,
   updateSeed,
+  updateTagName,
   writingDaysFrom
 } from '../repositories/library-data-repo'
 import {
@@ -107,22 +119,31 @@ export function listCommonplace(libraryDir: string): Fragment[] {
 
 /** Cria um fragmento e devolve como ficou gravado. Os dados vêm da tela: são conferidos aqui. */
 export function addFragment(libraryDir: string, input: unknown, now = new Date()): Fragment {
-  const fragment = { id: randomUUID(), ...asFragmentInput(input) }
+  const { tagIds, ...rest } = asFragmentInput(input)
+  const fields = { id: randomUUID(), ...rest }
   return withLibrary(libraryDir, (db) => {
-    insertFragment(db, fragment, now)
-    return readBack(db, fragment.id)
+    // Transação: o fragmento e as tags são gravados juntos, ou nada é.
+    transaction(db, () => {
+      insertFragment(db, fields, now)
+      setFragmentTags(db, fields.id, tagIds)
+    })
+    return readBack(db, fields.id)
   })
 }
 
 /**
- * Muda um fragmento (texto, tipo, fonte, significado) e devolve como ficou gravado.
+ * Muda um fragmento (texto, título, tipo, fonte, significado, tags) e devolve como ficou gravado.
  * Os humores de antes (ajuste 4) ficam no arquivo como estavam.
  */
 export function editFragment(libraryDir: string, id: unknown, input: unknown, now = new Date()): Fragment {
-  const fragment = { id: asId(id, 'fragmento'), ...asFragmentInput(input) }
+  const { tagIds, ...rest } = asFragmentInput(input)
+  const fields = { id: asId(id, 'fragmento'), ...rest }
   return withLibrary(libraryDir, (db) => {
-    if (!updateFragment(db, fragment, now)) throw new LibraryDataError(NOT_FOUND)
-    return readBack(db, fragment.id)
+    transaction(db, () => {
+      if (!updateFragment(db, fields, now)) throw new LibraryDataError(NOT_FOUND)
+      setFragmentTags(db, fields.id, tagIds)
+    })
+    return readBack(db, fields.id)
   })
 }
 
@@ -176,12 +197,94 @@ function asFragmentInput(input: unknown): FragmentInput {
   if (!kind) throw new LibraryDataError('Pedido inválido: tipo de fragmento desconhecido.')
   const text = asTrimmedString(raw['text'])
   if (text === '') throw new LibraryDataError('Escreva alguma coisa antes de guardar.')
+  const tagIds = Array.isArray(raw['tagIds']) ? raw['tagIds'].filter((tag) => Number.isSafeInteger(tag)) : []
   return {
     kind,
+    // Numa linha só.
+    title: asTrimmedString(raw['title']).replace(/\s+/g, ' '),
     text,
     source: kind === 'quote' ? asTrimmedString(raw['source']) : '',
-    meaning: kind === 'word' ? asTrimmedString(raw['meaning']) : ''
+    meaning: kind === 'word' ? asTrimmedString(raw['meaning']) : '',
+    tagIds: tagIds as number[]
   }
+}
+
+// --- Tags (ajuste 42) ---
+
+/** As tags do Commonplace, na ordem em que foram criadas. */
+export function listTags(libraryDir: string): Tag[] {
+  return withLibrary(libraryDir, (db) => listTagRows(db))
+}
+
+/** Cria uma tag. Se já existe uma com esse nome (sem contar acentos e maiúsculas), devolve ela. */
+export function addTag(libraryDir: string, name: unknown, now = new Date()): Tag {
+  const { clean, key } = asTagName(name)
+  return withLibrary(libraryDir, (db) => findTagByKey(db, key) ?? insertTag(db, clean, key, now))
+}
+
+/** Muda o nome de uma tag. O nome de outra tag não serve: para isso há "Juntar com". */
+export function renameTag(libraryDir: string, id: unknown, name: unknown): void {
+  const tagId = asTagId(id)
+  const { clean, key } = asTagName(name)
+  withLibrary(libraryDir, (db) => {
+    const same = findTagByKey(db, key)
+    if (same && same.id !== tagId) {
+      throw new LibraryDataError(`Já existe a tag “${same.name}”. Para unir as duas, use “Juntar com”.`)
+    }
+    if (!updateTagName(db, tagId, clean, key)) throw new LibraryDataError(TAG_NOT_FOUND)
+  })
+}
+
+/** Junta uma tag com outra: os fragmentos dela ganham a outra, e ela sai da lista. */
+export function mergeTag(libraryDir: string, id: unknown, intoId: unknown, now = new Date()): void {
+  const from = asTagId(id)
+  const into = asTagId(intoId)
+  if (from === into) throw new LibraryDataError('Escolha outra tag para juntar.')
+  withLibrary(libraryDir, (db) => {
+    transaction(db, () => {
+      if (!listTagRows(db).some((tag) => tag.id === into)) throw new LibraryDataError(TAG_NOT_FOUND)
+      if (!markTagDeleted(db, from, now.toISOString())) throw new LibraryDataError(TAG_NOT_FOUND)
+      moveTagFragments(db, from, into)
+    })
+  })
+}
+
+/** Exclui uma tag, nunca os fragmentos dela. Devolve a data da exclusão, que o Desfazer usa. */
+export function trashTag(libraryDir: string, id: unknown, now = new Date()): string {
+  const tagId = asTagId(id)
+  const deletedAt = now.toISOString()
+  withLibrary(libraryDir, (db) => {
+    if (!markTagDeleted(db, tagId, deletedAt)) throw new LibraryDataError(TAG_NOT_FOUND)
+  })
+  return deletedAt
+}
+
+/** Desfaz a exclusão de uma tag: ela volta, com os mesmos fragmentos. */
+export function restoreTag(libraryDir: string, id: unknown, deletedAt: unknown): void {
+  const tagId = asTagId(id)
+  if (typeof deletedAt !== 'string') throw new LibraryDataError('Pedido inválido: exclusão sem data.')
+  withLibrary(libraryDir, (db) => {
+    const key = deletedTagKey(db, tagId, deletedAt)
+    if (key === null) throw new LibraryDataError('Esta tag não está mais na lixeira.')
+    const same = findTagByKey(db, key)
+    if (same) throw new LibraryDataError(`Já existe outra tag “${same.name}”.`)
+    undeleteTag(db, tagId)
+  })
+}
+
+const TAG_NOT_FOUND = 'Tag não encontrada (talvez já tenha sido excluída).'
+
+function asTagId(value: unknown): number {
+  if (!Number.isSafeInteger(value)) throw new LibraryDataError('Pedido inválido: tag sem identificador.')
+  return value as number
+}
+
+function asTagName(value: unknown): { clean: string; key: string } {
+  const clean = asTrimmedString(value).replace(/\s+/g, ' ')
+  const key = tagKey(clean)
+  if (key === '') throw new LibraryDataError('Escreva o nome da tag.')
+  if (clean.length > TAG_NAME_MAX) throw new LibraryDataError(`O nome da tag vai até ${TAG_NAME_MAX} letras.`)
+  return { clean, key }
 }
 
 function asTrimmedString(value: unknown): string {

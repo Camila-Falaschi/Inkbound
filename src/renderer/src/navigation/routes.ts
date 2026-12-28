@@ -1,6 +1,5 @@
 import type { Language } from '../../../shared/book'
 import type { CommentKind } from '../../../shared/comments'
-import type { FragmentKind } from '../../../shared/library-data'
 import type { NoteFilter } from '../features/notes/notes'
 
 // Todas as telas do app, como um tipo do TypeScript.
@@ -22,11 +21,9 @@ export type Route =
   // Uma quest aberta, numa tela só dela (ajuste 3): ocupa a janela toda, sem sidebar.
   // seedId: a quest na tela (← e → trocam por outra do quadro, sem criar passo no Alt+←).
   | { name: 'seed-reading'; seedId: string }
-  // Commonplace. Os filtros ficam na rota (assim a leitura usa os mesmos do mural):
-  // kind = só um tipo (sem = Tudo).
-  | { name: 'commonplace'; kind?: FragmentKind }
-  // Leitura: um fragmento por vez, com os filtros do mural. fragmentId: por onde começar.
-  | { name: 'commonplace-reading'; kind?: FragmentKind; fragmentId?: string }
+  // Commonplace. O filtro e o fragmento aberto ficam na rota:
+  // tag = só uma tag, ou 'none' = os sem tag (sem = Tudo); fragmentId = aberto grande, por cima do mural.
+  | { name: 'commonplace'; tag?: number | 'none'; fragmentId?: string }
   | BookRoute
 
 // Um livro aberto. "view" é a área do livro.

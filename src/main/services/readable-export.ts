@@ -13,7 +13,7 @@ import {
 import { isRichTextDoc } from '../../shared/rich-text'
 import { getCoverImage } from '../repositories/cover-image-repo'
 import { getIllustrationImage, listIllustrationRows } from '../repositories/illustration-repo'
-import { listFragments, listSeedsOnBoard } from '../repositories/library-data-repo'
+import { listFragments, listSeedsOnBoard, listTags } from '../repositories/library-data-repo'
 import { getSeedStoryRow } from '../repositories/seed-story-repo'
 import { bookFolderName } from './library-service'
 import {
@@ -286,10 +286,13 @@ export function exportLibraryText(db: DatabaseSync): string {
 
   blocks.push({ text: 'Commonplace', heading: true })
   const fragments = listFragments(db)
+  const tagNames = new Map(listTags(db).map((tag) => [tag.id, tag.name]))
   if (fragments.length === 0) blocks.push({ text: 'Ainda não há fragmentos.' })
   for (const fragment of fragments) {
-    // "Citação" e, embaixo, "A esperança… — Emily Dickinson"
-    blocks.push({ text: `${FRAGMENT_KIND_LABELS[fragment.kind]}\n${fragmentLine(fragment)}` })
+    // "Citação · Poemas" (o tipo e as tags); embaixo, o título, se houver, e
+    // "A esperança… — Emily Dickinson"
+    const head = [FRAGMENT_KIND_LABELS[fragment.kind], ...fragment.tagIds.map((id) => tagNames.get(id) ?? '')].join(' · ')
+    blocks.push({ text: [head, fragment.title, fragmentLine(fragment)].filter((line) => line !== '').join('\n') })
   }
 
   return joinBlocks(blocks)

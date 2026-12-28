@@ -44,7 +44,7 @@ afterEach(async () => {
 const now = new Date('2026-12-02T10:00:00.000Z')
 
 function input(raw: Record<string, unknown>) {
-  return asGrammarExceptionInput(raw, info.languages)
+  return asGrammarExceptionInput(raw)
 }
 
 describe('o que não é erro no livro', () => {
@@ -79,7 +79,7 @@ describe('o que não é erro no livro', () => {
     expect(word).toMatchObject({ ruleId: '', before: '', after: '', label: '' })
   })
 
-  it('recusa tipo desconhecido, idioma que o livro não tem, vazio e grande demais', () => {
+  it('recusa tipo desconhecido, idioma que o app não tem, vazio e grande demais', () => {
     expect(() => input({ kind: 'outro', language: 'pt-BR', value: 'x' })).toThrow(StructureError)
     expect(() => input({ kind: 'word', language: 'fr-FR', value: 'x' })).toThrow(StructureError)
     expect(() => input({ kind: 'word', language: 'pt-BR', value: '   ' })).toThrow(StructureError)
@@ -118,6 +118,14 @@ describe('o que não é erro no Stories Board e no Commonplace (ajuste 25)', () 
     removeScopeGrammarException(libraryDir, null, mine.id)
     expect(scopeGrammarWords(libraryDir, null).exceptions).toEqual([])
     expect(scopeGrammarWords(libraryDir, folderName).exceptions).toEqual([book])
+  })
+
+  it('um livro aceita uma palavra num idioma que ele não tem (uma nota em português, ajuste 40)', () => {
+    const libraryDir = join(dir, 'Livros')
+    const created = createBook(libraryDir, { ...info, languages: ['en-US'] })
+    if (created.status !== 'created') throw new Error('o livro de teste não foi criado')
+    const word = addScopeGrammarException(libraryDir, created.folderName, { kind: 'word', language: 'pt-BR', value: 'Arken' })
+    expect(scopeGrammarWords(libraryDir, created.folderName).exceptions).toEqual([word])
   })
 
   it('só null é a biblioteca: outro pedido estranho é recusado', () => {
