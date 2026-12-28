@@ -186,6 +186,27 @@
   --cat-page-lines: #dccfb2;
   --cat-cup: #8b5e3c;
   --cat-steam: #8fa79f;
+  /* Guild (ajuste 43): o céu, a bandeira alta e os objetos em traço dourado. */
+  --guild-sky-1: #8fb4e0;
+  --guild-sky-2: #cfe0f3;
+  --guild-sky-3: #fbeccb;
+  --guild-glow: rgba(255, 252, 244, 0.8);
+  --guild-shadow: rgba(48, 56, 104, 0.11);
+  --guild-shadow-strong: rgba(48, 56, 104, 0.32);
+  --guild-tint-1: #a9c3e6;
+  --guild-tint-2: #efce7f;
+  --guild-tint-3: #5f7db8;
+  --guild-paper: #fffdf6;
+  --guild-line: #8a6420;
+  --guild-star: #b3812a;
+  --guild-wax: #cf6f55;
+  --guild-gold: #f2dfa6;
+  --guild-cloth-1: #4a5ba3;
+  --guild-cloth-2: #26356a;
+  --guild-crest-cut: #46548f;
+  --guild-card: linear-gradient(150deg, #fffdf7, #f6f1ea 55%, #eceef8);
+  --guild-used: #8b2f2f;
+  --guild-edge: rgba(176, 138, 62, 0.62);
 
   /* Tipos de comentário (HANDOFF.md, "Comment types") */
   --color-comment-general: #9c9182;
@@ -306,6 +327,23 @@
     --cat-page-lines: #b9ab8a;
     --cat-book-blue: #6a82b4;
     --cat-cup: #a06f49;
+    /* Guild à noite. */
+    --guild-sky-1: #2c3c6e;
+    --guild-sky-2: #212e57;
+    --guild-sky-3: #1a2444;
+    --guild-glow: rgba(146, 168, 220, 0.2);
+    --guild-shadow: rgba(0, 0, 0, 0.22);
+    --guild-shadow-strong: rgba(0, 0, 0, 0.45);
+    --guild-tint-1: #7f93c4;
+    --guild-tint-2: #d4b36a;
+    --guild-tint-3: #4b6294;
+    --guild-paper: #e9e0cb;
+    --guild-line: #c9a55c;
+    --guild-star: #ecd08c;
+    --guild-wax: #c4735c;
+    --guild-card: linear-gradient(150deg, #212c4e, #1c2645 55%, #232b52);
+    --guild-used: #e39a8a;
+    --guild-edge: rgba(201, 165, 92, 0.38);
 
     /* derivados: as mesmas cores, mais claras, para aparecer no fundo escuro */
     --color-comment-general: #b3a999;

@@ -24,6 +24,9 @@ export type Route =
   // Commonplace. O filtro e o fragmento aberto ficam na rota:
   // tag = só uma tag, ou 'none' = os sem tag (sem = Tudo); fragmentId = aberto grande, por cima do mural.
   | { name: 'commonplace'; tag?: number | 'none'; fragmentId?: string }
+  // Guild (ajuste 43). use = só os não usados ou só os já usados; origin = só uma origem ('' = os
+  // sem origem); nameId = a carteirinha aberta.
+  | { name: 'guild'; use?: 'free' | 'used'; origin?: string; nameId?: string }
   | BookRoute
 
 // Um livro aberto. "view" é a área do livro.

@@ -6,7 +6,7 @@ import { formatDateTime } from '../../lib/format'
 import { useLibraryData } from './LibraryDataProvider'
 import styles from './LibraryDataScreen.module.css'
 
-// Moldura das telas que usam o banco da biblioteca (Stories Board e Commonplace):
+// Moldura das telas que usam o banco da biblioteca (Stories Board, Commonplace e Guild):
 // título e frase do design e, embaixo, o conteúdo da tela (só quando o banco abriu
 // bem). Se o banco estiver danificado, mostra o problema e oferece restaurar a
 // cópia de segurança.
@@ -19,6 +19,8 @@ interface LibraryDataScreenProps {
   ribbon?: boolean
   /** Desenhos presos à página, atrás do conteúdo (Commonplace, ajuste 42): a página fica mais clara e arejada. */
   decoration?: React.ReactNode
+  /** Um alto só dela, no lugar do título (Guild, ajuste 43). */
+  header?: React.ReactNode
   /** Controles à direita do título. Só com o banco aberto. */
   actions?: React.ReactNode
   /** O conteúdo ocupa o resto da altura da janela, sem rolar (o quadro em páginas). */
@@ -27,9 +29,18 @@ interface LibraryDataScreenProps {
   children: React.ReactNode
 }
 
-export function LibraryDataScreen({ title, tagline, ribbon = false, fill = false, decoration, actions, children }: LibraryDataScreenProps) {
+export function LibraryDataScreen({ title, tagline, ribbon = false, fill = false, decoration, header, actions, children }: LibraryDataScreenProps) {
   const { state } = useLibraryData()
   const className = [styles.screen, fill ? styles.fill : '', decoration ? styles.airy : ''].filter(Boolean).join(' ')
+
+  if (header) {
+    return (
+      <div className={styles.guild}>
+        {header}
+        {state.status === 'ok' ? children : <LibraryDataProblem />}
+      </div>
+    )
+  }
 
   return (
     <div className={className}>
@@ -47,14 +58,23 @@ export function LibraryDataScreen({ title, tagline, ribbon = false, fill = false
       </header>
 
       {state.status === 'ok' && children}
-      {state.status === 'failed' && (
-        <p className={styles.failure} role="alert">
-          Não foi possível abrir o Stories Board e o Commonplace. {state.message}
-        </p>
-      )}
-      {state.status === 'damaged' && <DamagedLibraryData message={state.message} latestCopyAt={state.latestCopyAt} />}
+      <LibraryDataProblem />
     </div>
   )
+}
+
+/** O aviso de que o banco da biblioteca não abriu, com a cópia de segurança quando ele está danificado. */
+function LibraryDataProblem() {
+  const { state } = useLibraryData()
+  if (state.status === 'failed') {
+    return (
+      <p className={styles.failure} role="alert">
+        Não foi possível abrir o Stories Board, o Commonplace e a Guild. {state.message}
+      </p>
+    )
+  }
+  if (state.status !== 'damaged') return null
+  return <DamagedLibraryData message={state.message} latestCopyAt={state.latestCopyAt} />
 }
 
 /**
@@ -107,12 +127,12 @@ function DamagedLibraryData({ message, latestCopyAt }: { message: string; latest
       return
     }
     await reload()
-    showToast(`Stories Board e Commonplace restaurados a partir da cópia de ${formatDateTime(result.copyCreatedAt)}.`)
+    showToast(`Stories Board, Commonplace e Guild restaurados a partir da cópia de ${formatDateTime(result.copyCreatedAt)}.`)
   }
 
   return (
     <section role="alert" className={styles.damaged}>
-      <h2 className={styles.damagedTitle}>O arquivo do Stories Board e do Commonplace está danificado</h2>
+      <h2 className={styles.damagedTitle}>O arquivo do Stories Board, do Commonplace e da Guild está danificado</h2>
       <p>{message}</p>
       {latestCopyAt ? (
         <>

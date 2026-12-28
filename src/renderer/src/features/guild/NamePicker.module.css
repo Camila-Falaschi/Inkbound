@@ -1,0 +1,88 @@
+.title {
+  padding-right: 30px;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.search {
+  width: 100%;
+  margin-top: 16px;
+  padding: 9px 13px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  background: var(--commonplace-card);
+  font-size: 15px;
+}
+
+.search:focus {
+  outline: none;
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 1px var(--color-gold);
+}
+
+.list {
+  max-height: min(440px, calc(100vh - 280px));
+  margin: 14px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 6px 10px 2px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.forms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  margin-left: -8px;
+}
+
+.form {
+  padding: 1px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  text-align: left;
+}
+
+.form:hover {
+  background: var(--color-hover);
+  color: var(--color-label);
+}
+
+.meaning {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.used {
+  flex: none;
+  max-width: 35%;
+  font-size: 12.5px;
+  color: var(--guild-used);
+}
+
+.none {
+  margin-top: 16px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--color-text-secondary);
+}

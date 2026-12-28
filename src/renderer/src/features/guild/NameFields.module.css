@@ -1,0 +1,97 @@
+.fields {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.origin {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 12px 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 9px 13px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  background: var(--commonplace-card);
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+.field textarea {
+  flex: 1;
+  min-height: 118px;
+  max-height: 40vh;
+  field-sizing: content;
+  resize: none;
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 1px var(--color-gold);
+}
+
+.field ::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.note {
+  width: 100%;
+}
+
+.note textarea {
+  min-height: 44px;
+}
+
+.more,
+.remove {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--color-label);
+}
+
+.remove {
+  grid-column: 1 / -1;
+  justify-self: end;
+  color: var(--color-text-secondary);
+}
+
+.more:hover,
+.remove:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .origin {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

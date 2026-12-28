@@ -49,6 +49,7 @@ import {
   updateTagName,
   writingDaysFrom
 } from '../repositories/library-data-repo'
+import { countGuildNames } from '../repositories/guild-repo'
 import {
   getSeedStoryRow,
   insertSeedStory,
@@ -89,7 +90,7 @@ export function getLibraryData(libraryDir: string, options: { safetyCopy?: boole
   const db = openLibraryFile(libraryDir)
   try {
     if (options.safetyCopy && existed && needsSafetyCopy(filePath)) createSafetyCopy(db, filePath, 'abertura')
-    return { fragments: countFragments(db), seeds: countSeedsOnBoard(db) }
+    return { fragments: countFragments(db), seeds: countSeedsOnBoard(db), names: countGuildNames(db) }
   } finally {
     db.close()
   }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-36 -36 72 72">
+<g fill="var(--guild-line)" stroke="var(--guild-line)" stroke-width="0">
+<circle r="25" fill="none" stroke-width="1.6"/>
+<circle r="21.5" fill="none" stroke-width=".7"/>
+<g>
+<path d="M-4 -21L0 -33L4 -21Z"/>
+</g>
+<g transform="rotate(90)">
+<path d="M-4 -21L0 -33L4 -21Z"/>
+</g>
+<g transform="rotate(180)">
+<path d="M-4 -21L0 -33L4 -21Z"/>
+</g>
+<g transform="rotate(270)">
+<path d="M-4 -21L0 -33L4 -21Z"/>
+</g>
+<path d="M-10 14C-7 0 0 -11 12 -15C13 -4 6 7 -6 10Z"/>
+<path d="M-11 16C-5 5 2 -4 9 -11" fill="none" stroke="var(--guild-crest-cut)" stroke-width="1.5"/>
+<path d="M9 6L10.5 10.5L15 12L10.5 13.5L9 18L7.5 13.5L3 12L7.5 10.5Z"/>
+</g>
+</svg>

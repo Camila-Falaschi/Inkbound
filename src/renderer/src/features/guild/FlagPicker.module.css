@@ -1,0 +1,96 @@
+.title {
+  padding-right: 30px;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.search {
+  width: 100%;
+  margin-top: 0;
+  padding: 9px 13px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  background: var(--commonplace-card);
+  font-size: 15px;
+}
+
+.search:focus {
+  outline: none;
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 1px var(--color-gold);
+}
+
+/* Altura fixa: a folha não muda de tamanho enquanto ela procura. */
+.options {
+  height: clamp(130px, calc(100vh - 470px), 340px);
+  margin-top: 8px;
+  overflow-y: auto;
+}
+
+.colorHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.everywhere {
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--color-label);
+}
+
+.everywhere:hover:enabled {
+  text-decoration: underline;
+}
+
+.everywhere:disabled {
+  color: var(--color-text-secondary);
+}
+
+.colors {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.label {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px 8px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--color-text-secondary);
+}
+
+.option:hover {
+  background: var(--color-hover);
+}
+
+.option[aria-pressed='true'] {
+  border-color: var(--color-gold);
+  color: var(--color-text);
+  font-weight: 600;
+}

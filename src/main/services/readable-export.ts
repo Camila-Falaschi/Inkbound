@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { DatabaseSync } from 'node:sqlite'
 import type { Book, Language } from '../../shared/book'
+import { fullName } from '../../shared/guild'
 import {
   fragmentLine,
   FRAGMENT_KIND_LABELS,
@@ -13,6 +14,7 @@ import {
 import { isRichTextDoc } from '../../shared/rich-text'
 import { getCoverImage } from '../repositories/cover-image-repo'
 import { getIllustrationImage, listIllustrationRows } from '../repositories/illustration-repo'
+import { listGuildNames } from '../repositories/guild-repo'
 import { listFragments, listSeedsOnBoard, listTags } from '../repositories/library-data-repo'
 import { getSeedStoryRow } from '../repositories/seed-story-repo'
 import { bookFolderName } from './library-service'
@@ -293,6 +295,16 @@ export function exportLibraryText(db: DatabaseSync): string {
     // "A esperança… — Emily Dickinson"
     const head = [FRAGMENT_KIND_LABELS[fragment.kind], ...fragment.tagIds.map((id) => tagNames.get(id) ?? '')].join(' · ')
     blocks.push({ text: [head, fragment.title, fragmentLine(fragment)].filter((line) => line !== '').join('\n') })
+  }
+
+  // A Guild (ajuste 43) só aparece quando há nomes.
+  const names = listGuildNames(db).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
+  if (names.length > 0) blocks.push({ text: 'Guild', heading: true })
+  for (const name of names) {
+    const origins = name.origins.map(({ origin, meaning, link }) =>
+      [origin || 'Sem origem', meaning].filter(Boolean).join(': ') + (link ? ` (${link})` : '')
+    )
+    blocks.push({ text: [fullName(name), ...origins, name.note].filter((line) => line !== '').join('\n') })
   }
 
   return joinBlocks(blocks)

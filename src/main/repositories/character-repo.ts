@@ -56,6 +56,18 @@ export function listCharacterRows(db: DatabaseSync): BookCharacter[] {
   )
 }
 
+/** Só os nomes e os apelidos dos personagens com nome (para a Guild, que lê todos os livros). */
+export function listCharacterNames(db: DatabaseSync): { id: string; name: string; aliases: string[] }[] {
+  const rows = db
+    .prepare(
+      `SELECT id, name,
+         (SELECT json_group_array(alias) FROM character_alias WHERE character_id = character.id) AS aliases
+       FROM character WHERE deleted_at IS NULL AND trim(name) <> '' ORDER BY created_at, rowid`
+    )
+    .all() as unknown as { id: string; name: string; aliases: string }[]
+  return rows.map((row) => ({ ...row, aliases: JSON.parse(row.aliases) as string[] }))
+}
+
 /** Um personagem fora da lixeira, ou null. */
 export function getCharacterRow(db: DatabaseSync, id: string): BookCharacter | null {
   const row = db.prepare(`SELECT ${COLUMNS} FROM character WHERE id = ? AND deleted_at IS NULL`).get(id) as
@@ -151,9 +163,10 @@ export function deleteRelation(db: DatabaseSync, id: string): boolean {
   return Number(db.prepare('DELETE FROM character_relation WHERE id = ?').run(id).changes) > 0
 }
 
-export function insertCharacter(db: DatabaseSync, id: string, now: Date): void {
-  db.prepare('INSERT INTO character (id, created_at, updated_at) VALUES (:id, :now, :now)').run({
+export function insertCharacter(db: DatabaseSync, id: string, now: Date, name = ''): void {
+  db.prepare('INSERT INTO character (id, name, created_at, updated_at) VALUES (:id, :name, :now, :now)').run({
     id,
+    name,
     now: now.toISOString()
   })
 }

@@ -1,0 +1,275 @@
+/* A tela da Guild. O alto (GuildHeader) tem 206 px; o campo começa a 198, ao lado da bandeira. */
+
+.capture {
+  position: relative;
+  z-index: 1;
+  margin-left: 144px;
+}
+
+.welcome {
+  max-width: 460px;
+  margin: 90px auto 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-text-secondary);
+}
+
+.failure {
+  color: var(--color-error);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 52px;
+  margin-top: 54px;
+}
+
+.index {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  min-width: 0;
+}
+
+.search {
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 6px 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--color-text);
+  background: transparent;
+  font-size: 15px;
+}
+
+.search:focus {
+  border-bottom-color: var(--color-gold);
+}
+
+.search:focus-visible {
+  outline: none;
+}
+
+.search::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.label {
+  margin: 24px 0 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.filters {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+/* Com muitas origens, só a lista delas rola. */
+.origins {
+  max-height: max(200px, calc(100vh - 340px));
+  overflow-y: auto;
+}
+
+.filter {
+  max-width: 100%;
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 0 2px 0 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  font-weight: 350;
+  line-height: 1.65;
+  text-align: left;
+  color: var(--color-text-secondary);
+}
+
+.filter:hover {
+  color: var(--color-text);
+}
+
+.filter[aria-pressed='true'] {
+  color: var(--color-text);
+  font-style: italic;
+}
+
+.filterName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  margin-top: 6px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-label);
+}
+
+.sheets {
+  min-width: 0;
+}
+
+/* Uma folha por origem, com o fio dourado por dentro e a flâmula com a bandeira no alto. */
+.sheet {
+  position: relative;
+  margin-bottom: 36px;
+  padding: 34px 38px 32px;
+  border: 1px solid var(--commonplace-card-border);
+  border-radius: 4px;
+  background: var(--commonplace-card);
+  box-shadow:
+    inset 0 0 0 5px var(--commonplace-card),
+    inset 0 0 0 6px var(--guild-edge),
+    0 8px 26px var(--guild-shadow);
+}
+
+.flag {
+  position: absolute;
+  left: 32px;
+  top: -16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  filter: drop-shadow(0 3px 4px var(--guild-shadow-strong));
+}
+
+.sheetHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  min-height: 62px;
+  padding: 0 0 20px 98px;
+}
+
+.sheetTitle {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.sheetCount {
+  font-size: 13.5px;
+  color: var(--color-text-secondary);
+}
+
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 0 30px;
+}
+
+.name {
+  min-width: 0;
+  min-height: 74px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: 13px 0;
+  border: 0;
+  border-top: 1px solid var(--color-border-subtle);
+  background: transparent;
+  text-align: left;
+}
+
+.name:hover {
+  border-top-color: var(--color-gold);
+}
+
+.name:hover .nameText {
+  color: var(--color-label);
+}
+
+.nameText {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 450;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.variations {
+  font-weight: 350;
+  color: var(--color-text-secondary);
+}
+
+/* O significado inteiro fica na carteirinha: aqui, até três linhas. */
+.meaning {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.used {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--guild-used);
+}
+
+.used svg {
+  flex: none;
+}
+
+.none {
+  padding: 8px 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--color-text-secondary);
+}
+
+/* Janela estreita: os filtros em fileira, em cima das folhas. */
+@container guild (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .index {
+    position: static;
+  }
+
+  .filters {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 18px;
+    max-height: none;
+  }
+
+  .filter {
+    font-size: 19px;
+  }
+}
+
+@container guild (max-width: 760px) {
+  .capture {
+    margin: 110px 0 0;
+  }
+}

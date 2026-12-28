@@ -46,11 +46,12 @@ export function listCharacters(db: DatabaseSync): BookCharacter[] {
   return listCharacterRows(db)
 }
 
-/** Cria um personagem sem nome, com as informações sugeridas (Idade, Espécie, Ocupação). */
-export function addCharacter(db: DatabaseSync, now = new Date()): BookCharacter {
+/** Cria um personagem (sem nome, ou com um escolhido na Guild), com as informações sugeridas (Idade, Espécie, Ocupação). */
+export function addCharacter(db: DatabaseSync, now = new Date(), name: unknown = ''): BookCharacter {
+  const chosen = oneLine(name, 'O nome')
   const id = randomUUID()
   transaction(db, () => {
-    insertCharacter(db, id, now)
+    insertCharacter(db, id, now, chosen)
     setCharacterFields(
       db,
       id,
@@ -147,8 +148,8 @@ export function listBookCharacters(libraryDir: string, folderName: unknown): Boo
   return withBook(libraryDir, folderName, (db) => listCharacters(db))
 }
 
-export function addBookCharacter(libraryDir: string, folderName: unknown): BookCharacter {
-  return withBook(libraryDir, folderName, (db) => addCharacter(db))
+export function addBookCharacter(libraryDir: string, folderName: unknown, name: unknown = ''): BookCharacter {
+  return withBook(libraryDir, folderName, (db) => addCharacter(db, new Date(), name))
 }
 
 export function saveBookCharacter(libraryDir: string, folderName: unknown, id: unknown, input: unknown): BookCharacter {

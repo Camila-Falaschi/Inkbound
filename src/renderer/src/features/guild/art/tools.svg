@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="580 0 690 206" preserveAspectRatio="xMaxYMid meet">
+<defs>
+<linearGradient id="guild-badge" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="var(--guild-cloth-1)"/><stop offset="1" stop-color="var(--guild-cloth-2)"/></linearGradient>
+</defs>
+<g stroke="var(--guild-line)" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<g transform="translate(60 10) scale(.9)">
+<g transform="translate(646 106) rotate(0) scale(0.98)">
+<path d="M-58 34C-40 26 -18 26 0 36C18 26 40 26 58 34V40C40 33 18 33 0 43C-18 33 -40 33 -58 40Z" fill="var(--guild-tint-3)"/>
+<path d="M0 -24C-16 -36 -38 -36 -54 -28V30C-38 23 -16 24 0 34Z" fill="var(--guild-paper)"/>
+<path d="M0 -24C16 -36 38 -36 54 -28V30C38 23 16 24 0 34Z" fill="var(--guild-paper)"/>
+<path d="M0 -24C16 -36 38 -36 54 -28V30C38 23 16 24 0 34Z" fill="var(--guild-tint-1)" fill-opacity=".5"/>
+<path d="M-46 -18q18 -6 36 3M-46 -8q18 -6 36 3M-46 2q18 -6 36 3M-46 12q18 -6 30 1M10 -15q18 -9 36 -3M10 -5q18 -9 36 -3" fill="none"/>
+<path d="M28 -1L29.8 6.2L37 8L29.8 9.8L28 17L26.2 9.8L19 8L26.2 6.2Z" fill="var(--guild-star)" stroke="none"/>
+<path d="M36 -34v26l5 -5l5 5v-24" fill="var(--guild-wax)"/>
+</g>
+<g transform="translate(764 110) rotate(0) scale(0.95)">
+<path d="M6 -4C2 -34 14 -58 40 -66C42 -44 32 -20 10 -4Z" fill="var(--guild-tint-1)"/>
+<path d="M4 8C10 -18 20 -40 38 -62M14 -16l12 -5M18 -26l13 -7M11 -20l-3 -14M17 -32l-1 -13" fill="none"/>
+<path d="M-12 6V-4H16V6C28 10 32 20 32 32Q32 44 20 44H-16Q-28 44 -28 32C-28 20 -24 10 -12 6Z" fill="var(--guild-paper)"/>
+<path d="M-26 22Q-12 16 2 22T30 22C32 28 32 32 32 32Q32 44 20 44H-16Q-28 44 -28 32C-28 28 -27 25 -26 22Z" fill="var(--guild-tint-3)"/>
+<path d="M-15 -9H19V-3H-15Z" fill="var(--guild-tint-2)"/>
+<path d="M2 26L3.4000000000000004 31.6L9 33L3.4000000000000004 34.4L2 40L0.5999999999999999 34.4L-5 33L0.5999999999999999 31.6Z" fill="#fbf3de" stroke="none"/>
+</g>
+<g transform="translate(860 110) rotate(0)">
+<circle cx="0" cy="-34" r="14" fill="var(--guild-tint-2)"/>
+<path d="M-6 -21H6C6 -4 10 2 20 8H-20C-10 2 -6 -4 -6 -21Z" fill="var(--guild-tint-2)"/>
+<path d="M-26 8H26V20H-26Z" fill="var(--guild-tint-3)"/>
+<path d="M-22 20H22V26H-22Z" fill="var(--guild-paper)"/>
+<path d="M-34 40q34 8 68 0" fill="none" stroke-opacity=".5"/>
+<path d="M0 29L1.8 36.2L9 38L1.8 39.8L0 47L-1.8 39.8L-9 38L-1.8 36.2Z" fill="var(--guild-star)" stroke="none"/>
+<path d="M-9 -38q3 -5 8 -5" fill="none" stroke="#fff" stroke-width="2"/>
+</g>
+<g transform="translate(972 106) rotate(-5) scale(0.98)">
+<path d="M-45 -36H45A7 7 0 0 0 52 -29V29A7 7 0 0 0 45 36H-45A7 7 0 0 0 -52 29V-29A7 7 0 0 0 -45 -36Z" fill="var(--guild-paper)"/>
+<path d="M-42 -32H42A6 6 0 0 0 48 -26V26A6 6 0 0 0 42 32H-42A6 6 0 0 0 -48 26V-26A6 6 0 0 0 -42 -32Z" fill="none" stroke-opacity=".5"/>
+<path d="M-42 -24H-12V20H-42Z" fill="var(--guild-tint-1)"/>
+<circle cx="-27" cy="-8" r="7" fill="var(--guild-tint-3)"/>
+<path d="M-40 20C-39 6 -34 2 -27 2S-15 6 -14 20Z" fill="var(--guild-tint-3)"/>
+<path d="M-4 -21H28M-4 -9H38M-4 1H32M-4 11H22" fill="none"/>
+<circle cx="34" cy="16" r="9" fill="var(--guild-tint-2)"/>
+<path d="M34 9L35.4 14.6L41 16L35.4 17.4L34 23L32.6 17.4L27 16L32.6 14.6Z" fill="var(--guild-star)" stroke="none"/>
+</g>
+<g transform="translate(1094 106) rotate(5) scale(0.96)">
+<path d="M-44 -28H44V32H-44Z" fill="var(--guild-paper)"/>
+<path d="M-44 32L-8 2M44 32L8 2" fill="none"/>
+<path d="M-44 -28L0 12L44 -28Z" fill="var(--guild-tint-1)"/>
+<circle cx="0" cy="8" r="12" fill="var(--guild-wax)"/>
+<path d="M0 0L1.6 6.4L8 8L1.6 9.6L0 16L-1.6 9.6L-8 8L-1.6 6.4Z" fill="#fbe9d2" stroke="none"/>
+</g>
+<g>
+<g transform="translate(1191 104) rotate(0) scale(0.8)">
+<path d="M0 -48C13 -39 27 -37 39 -39C43 2 32 34 0 52C-32 34 -43 2 -39 -39C-27 -37 -13 -39 0 -48Z" fill="var(--guild-tint-2)"/>
+<path d="M0 -39C11 -31.5 22 -30 32 -31C35 2 26 28 0 43C-26 28 -35 2 -32 -31C-22 -30 -11 -31.5 0 -39Z" fill="url(#guild-badge)"/>
+<g transform="translate(0 0) scale(0.72)" fill="var(--guild-gold)" stroke="var(--guild-gold)" stroke-width="0">
+<circle r="25" fill="none" stroke-width="1.6"/>
+<circle r="21.5" fill="none" stroke-width=".7"/>
+<g>
+<path d="M-4 -21L0 -33L4 -21Z"/>
+</g>
+<g transform="rotate(90)">
+<path d="M-4 -21L0 -33L4 -21Z"/>
+</g>
+<g transform="rotate(180)">
+<path d="M-4 -21L0 -33L4 -21Z"/>
+</g>
+<g transform="rotate(270)">
+<path d="M-4 -21L0 -33L4 -21Z"/>
+</g>
+<path d="M-10 14C-7 0 0 -11 12 -15C13 -4 6 7 -6 10Z"/>
+<path d="M-11 16C-5 5 2 -4 9 -11" fill="none" stroke="var(--guild-crest-cut)" stroke-width="1.5"/>
+<path d="M9 6L10.5 10.5L15 12L10.5 13.5L9 18L7.5 13.5L3 12L7.5 10.5Z"/>
+</g>
+</g>
+</g>
+<g transform="translate(1288 106) rotate(0) scale(0.98)">
+<circle cx="0" cy="-27" r="5.5" fill="var(--guild-tint-2)"/>
+<path d="M-2.5 -22H2.5V-13H-2.5Z" fill="var(--guild-paper)"/>
+<path d="M-36 24C-36 0 -20 -14 0 -14S36 0 36 24Z" fill="var(--guild-tint-2)"/>
+<path d="M14 -11C28 -5 36 7 36 24H22C23 10 21 -2 14 -11Z" fill="#d9b266" stroke="none" fill-opacity=".6"/>
+<path d="M-36 24C-36 0 -20 -14 0 -14S36 0 36 24Z" fill="none"/>
+<path d="M-35 16Q0 22 35 16" fill="none" stroke-opacity=".7"/>
+<path d="M-27 8C-24 -1 -18 -6 -11 -8" fill="none" stroke="#fffaf0" stroke-width="3"/>
+<path d="M-41 24H41Q44 24 44 28T41 32H-41Q-44 32 -44 28T-41 24Z" fill="var(--guild-paper)"/>
+<path d="M-35 32H35L39 42H-39Z" fill="var(--guild-tint-3)"/>
+<path d="M-30 -34L-28.8 -29.2L-24 -28L-28.8 -26.8L-30 -22L-31.2 -26.8L-36 -28L-31.2 -29.2Z" fill="var(--guild-star)" stroke="none"/>
+<path d="M31 -39L32.6 -32.6L39 -31L32.6 -29.4L31 -23L29.4 -29.4L23 -31L29.4 -32.6Z" fill="var(--guild-star)" stroke="none"/>
+</g>
+</g>
+<path d="M701 37L702 41L706 42L702 43L701 47L700 43L696 42L700 41Z" fill="var(--guild-star)" stroke="none"/>
+<path d="M791 160L791.8 163.2L795 164L791.8 164.8L791 168L790.2 164.8L787 164L790.2 163.2Z" fill="var(--guild-star)" stroke="none"/>
+<path d="M877 37L878 41L882 42L878 43L877 47L876 43L872 42L876 41Z" fill="var(--guild-star)" stroke="none"/>
+<path d="M990 160L990.8 163.2L994 164L990.8 164.8L990 168L989.2 164.8L986 164L989.2 163.2Z" fill="var(--guild-star)" stroke="none"/>
+<path d="M1091 37L1092 41L1096 42L1092 43L1091 47L1090 43L1086 42L1090 41Z" fill="var(--guild-star)" stroke="none"/>
+<path d="M1180 160L1180.8 163.2L1184 164L1180.8 164.8L1180 168L1179.2 164.8L1176 164L1179.2 163.2Z" fill="var(--guild-star)" stroke="none"/>
+</g>
+</svg>

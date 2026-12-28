@@ -38,6 +38,23 @@
   letter-spacing: -0.03em;
 }
 
+/* A Guild (ajuste 43): o alto é um desenho que fica atrás do começo da página, e a largura da
+   área decide o que cabe (o trilho e a janela mudam essa largura). */
+.guild {
+  position: relative;
+  min-height: 100%;
+  container: guild / inline-size;
+  padding: 198px 96px 100px 92px;
+  background: var(--commonplace-bg);
+}
+
+@media (max-width: 960px) {
+  .guild {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+}
+
 /* Título e frase à esquerda; controles à direita, embaixo. */
 .header {
   display: flex;

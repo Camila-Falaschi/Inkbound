@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { characterName, type BookCharacter } from '../../../../shared/characters'
 import { CloseIcon, PlusIcon } from '../../components/icons'
+import { useToast } from '../../components/Toast'
 import { IMAGE_ACCEPT } from '../../lib/image-file'
+import { NamePicker } from '../guild/NamePicker'
 import { AliasField } from './AliasField'
 import { Appearances } from './Appearances'
 import { Avatar } from './Avatar'
@@ -49,6 +51,11 @@ export function CharacterPage(props: Props) {
   const nameRef = useRef<HTMLInputElement>(null)
   const portraitFile = useRef<HTMLInputElement>(null)
   const [picking, setPicking] = useState(false)
+  const [choosingName, setChoosingName] = useState(false)
+  const showToast = useToast()
+  // A ficha como está agora, para o Desfazer do nome não apagar o que ela mudou depois.
+  const latest = useRef(character)
+  latest.current = character
   const byId = new Map(characters.map((other) => [other.id, other]))
   // Uma relação com alguém que acabou de ir para a lixeira some na hora.
   const relations = character.relations.filter((relation) => byId.has(relation.otherId))
@@ -59,6 +66,18 @@ export function CharacterPage(props: Props) {
 
   function set(changes: Partial<BookCharacter>) {
     onChange({ ...character, ...changes })
+  }
+
+  // Um nome escolhido na Guild (ajuste 43) entra no lugar do que estava, com Desfazer.
+  function takeName(name: string) {
+    const before = character.name
+    setChoosingName(false)
+    if (name === before) return
+    set({ name })
+    if (before.trim() === '') return
+    showToast(`O nome mudou de “${before.trim()}” para “${name}”.`, {
+      action: { label: 'Desfazer', onClick: () => onChange({ ...latest.current, name: before }) }
+    })
   }
 
   return (
@@ -89,6 +108,10 @@ export function CharacterPage(props: Props) {
           />
         </div>
       </div>
+
+      {choosingName && (
+        <NamePicker characterId={character.id} onChoose={takeName} onClose={() => setChoosingName(false)} />
+      )}
 
       <article className={styles.sheet} aria-label="Ficha do personagem">
         <div className={styles.top}>
@@ -132,6 +155,9 @@ export function CharacterPage(props: Props) {
             onChange={(event) => set({ summary: event.target.value })}
           />
           <AliasField aliases={character.aliases} onChange={(aliases) => set({ aliases })} />
+          <button type="button" className={styles.guildButton} onClick={() => setChoosingName(true)}>
+            Escolher um nome da Guild…
+          </button>
         </div>
 
         <section className={styles.section}>

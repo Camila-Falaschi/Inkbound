@@ -16,6 +16,8 @@ export interface LibraryCounts {
   fragments: number
   /** Seeds no quadro (fora da lixeira e ainda não promovidas a livro). */
   seeds: number
+  /** Nomes da Guild (fora da lixeira). */
+  names: number
 }
 
 /** Resposta ao abrir o banco da biblioteca. */

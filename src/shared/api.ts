@@ -33,6 +33,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from './characters'
+import type { AddGuildNamesResult, ChangeGuildResult, GuildNameInput, GuildResult, TrashGuildNameResult } from './guild'
 import type {
   IllustrationImageResult,
   IllustrationInput,
@@ -172,6 +173,17 @@ export interface InkboundApi {
   /** Exclui uma tag (nunca os fragmentos dela). Devolve a data da exclusão, para o Desfazer. */
   trashTag(id: number): Promise<TrashTagResult>
   restoreTag(id: number, deletedAt: string): Promise<ChangeTagResult>
+  /** A Guild (ajuste 43): os nomes, com os personagens que já os usam, e as bandeiras. */
+  getGuild(): Promise<GuildResult>
+  /** Guarda um ou vários nomes. Um que já existe recebe as origens novas, sem se repetir. */
+  addGuildNames(names: GuildNameInput[]): Promise<AddGuildNamesResult>
+  editGuildName(id: string, input: GuildNameInput): Promise<ChangeGuildResult>
+  trashGuildName(id: string): Promise<TrashGuildNameResult>
+  restoreGuildName(id: string, deletedAt: string): Promise<ChangeGuildResult>
+  /** A bandeira ou o símbolo de uma origem (null = a que o app sugere). */
+  setGuildFlag(origin: string, flag: string | null): Promise<ChangeGuildResult>
+  /** A cor da flâmula de uma folha. origin null = todas, e as escolhas de cada folha saem. */
+  setGuildPennant(origin: string | null, color: string): Promise<ChangeGuildResult>
   /** O fragmento do dia, para a estante: o mesmo o dia inteiro (sorteado na 1ª vez do dia). */
   getFragmentOfTheDay(): Promise<FragmentOfTheDayResult>
   /** "Outro →": sorteia outro fragmento, que passa a ser o do dia. */
@@ -294,7 +306,7 @@ export interface InkboundApi {
   /** Os personagens do livro (fora da lixeira). */
   listCharacters(folderName: string): Promise<CharacterListResult>
   /** Cria um personagem sem nome, com Idade, Espécie e Ocupação para preencher. */
-  addCharacter(folderName: string): Promise<SaveCharacterResult>
+  addCharacter(folderName: string, name?: string): Promise<SaveCharacterResult>
   /** Grava a ficha inteira de um personagem (o salvamento automático da ficha). */
   saveCharacter(folderName: string, id: string, input: CharacterInput): Promise<SaveCharacterResult>
   /** Põe um personagem na lixeira. Devolve a data da exclusão, para o Desfazer. */

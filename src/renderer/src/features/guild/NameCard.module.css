@@ -1,0 +1,251 @@
+/* A carteirinha da guilda: papel claro, cantoneiras douradas e o brasão em marca-d'água. */
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 44px 52px 40px;
+  border-radius: 14px;
+  background: var(--guild-card);
+  box-shadow: inset 0 0 0 1px var(--color-gold-edge);
+}
+
+.corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 0 solid var(--guild-line);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.corner[data-corner='topLeft'] {
+  top: 18px;
+  left: 18px;
+  border-width: 2px 0 0 2px;
+}
+
+.corner[data-corner='topRight'] {
+  top: 18px;
+  right: 18px;
+  border-width: 2px 2px 0 0;
+}
+
+.corner[data-corner='bottomLeft'] {
+  bottom: 18px;
+  left: 18px;
+  border-width: 0 0 2px 2px;
+}
+
+.corner[data-corner='bottomRight'] {
+  bottom: 18px;
+  right: 18px;
+  border-width: 0 2px 2px 0;
+}
+
+.crest {
+  position: absolute;
+  top: 74px;
+  right: 34px;
+  width: 150px;
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.number {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-label);
+}
+
+.name {
+  margin-top: 12px;
+  padding-right: 60px;
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 350;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.variations {
+  margin-top: 6px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 19px;
+  font-weight: 300;
+  color: var(--color-text-secondary);
+}
+
+.origin {
+  position: relative;
+  display: flex;
+  gap: 18px;
+  margin-top: 26px;
+}
+
+.originText {
+  min-width: 0;
+}
+
+.originName {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--color-label);
+}
+
+.meaning {
+  margin: 3px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  font-size: 13.5px;
+  color: var(--color-label);
+  text-underline-offset: 3px;
+}
+
+.note {
+  margin-top: 26px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--color-gold);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+}
+
+.blank {
+  margin-top: 24px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--color-text-secondary);
+}
+
+.uses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 26px;
+  font-size: 13.5px;
+  color: var(--guild-used);
+}
+
+.use {
+  padding: 4px 12px;
+  border: 1px solid currentColor;
+  border-radius: 14px;
+  background: transparent;
+  font-size: 13px;
+  text-align: left;
+}
+
+.use:hover {
+  background: var(--color-hover);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.actions[data-end] {
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.another {
+  height: 38px;
+  margin-left: auto;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+}
+
+.another:hover {
+  background: var(--color-hover);
+}
+
+.books {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.booksTitle {
+  font-family: var(--font-serif);
+  font-size: 19px;
+}
+
+.bookList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+  max-height: 220px;
+  margin: 14px 0 18px;
+  overflow-y: auto;
+}
+
+.book {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: var(--commonplace-card);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  text-align: left;
+}
+
+.book:hover {
+  border-color: var(--color-gold);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.nameField {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 24px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.nameField input {
+  padding: 8px 13px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 7px;
+  background: var(--commonplace-card);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--color-text);
+}
+
+.nameField input:focus {
+  outline: none;
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 1px var(--color-gold);
+}

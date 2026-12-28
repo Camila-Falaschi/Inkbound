@@ -196,6 +196,16 @@ export function CommonplaceIcon({ size }: IconProps) {
   )
 }
 
+/** Guild (o distintivo: um escudo com a estrela). */
+export function GuildIcon({ size }: IconProps) {
+  return (
+    <Svg size={size}>
+      <path d="M12 3c2.4 1.6 4.8 2 7.4 1.8.8 6.6-1.2 12.7-7.4 16.2C5.8 17.5 3.8 11.4 4.6 4.8 7.2 5 9.6 4.6 12 3z" />
+      <path d="M12 8l1.1 2.8L16 12l-2.9 1.2L12 16l-1.1-2.8L8 12l2.9-1.2z" />
+    </Svg>
+  )
+}
+
 /** Seta para a esquerda (anterior), como no fragmento aberto do Commonplace. */
 export function ChevronLeftIcon({ size = 16 }: IconProps) {
   return (

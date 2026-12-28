@@ -10,10 +10,12 @@ import writingDay from './007_writing_day.sql?raw'
 import seedInspiration from './008_seed_inspiration.sql?raw'
 import grammarExceptions from './009_grammar_exceptions.sql?raw'
 import tags from './010_tags.sql?raw'
+import guild from './011_guild.sql?raw'
+import guildPennant from './012_guild_pennant.sql?raw'
 
-// Migrações do banco da biblioteca (Stories Board e Commonplace), em ordem.
+// Migrações do banco da biblioteca (Stories Board, Commonplace e Guild), em ordem.
 // São separadas das do livro: cada arquivo tem a própria versão.
-// Para mudar o banco: criar 011_....sql e acrescentar uma linha aqui.
+// Para mudar o banco: criar 013_....sql e acrescentar uma linha aqui.
 // Uma migração já usada NUNCA é editada.
 export const LIBRARY_MIGRATIONS: readonly Migration[] = [
   { version: 1, name: '001_library', sql: library },
@@ -25,5 +27,7 @@ export const LIBRARY_MIGRATIONS: readonly Migration[] = [
   { version: 7, name: '007_writing_day', sql: writingDay },
   { version: 8, name: '008_seed_inspiration', sql: seedInspiration },
   { version: 9, name: '009_grammar_exceptions', sql: grammarExceptions },
-  { version: 10, name: '010_tags', sql: tags }
+  { version: 10, name: '010_tags', sql: tags },
+  { version: 11, name: '011_guild', sql: guild },
+  { version: 12, name: '012_guild_pennant', sql: guildPennant }
 ]

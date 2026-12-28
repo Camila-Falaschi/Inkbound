@@ -62,7 +62,7 @@ function insertRows(sql: string): void {
 describe('banco da biblioteca', () => {
   it('nasce vazio na primeira vez, numa pasta que a estante ignora', () => {
     createBook(libraryDir, { title: 'O Último Dragão', genre: '', languages: ['pt-BR'], coverColor: 'green' })
-    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0 })
+    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0, names: 0 })
     expect(existsSync(libraryFilePath(libraryDir))).toBe(true)
     expect(listBooks(libraryDir).map((entry) => entry.folderName)).toEqual(['O Último Dragão'])
   })
@@ -75,7 +75,7 @@ describe('banco da biblioteca', () => {
       INSERT INTO seed (id, premise, created_at, updated_at) VALUES ('s1', 'Um faroleiro recebe cartas para o mar.', 'x', 'x');
       INSERT INTO seed (id, premise, created_at, updated_at, promoted_at) VALUES ('s2', 'A última encadernadora.', 'x', 'x', 'x');
     `)
-    expect(getLibraryData(libraryDir)).toEqual({ fragments: 1, seeds: 1 })
+    expect(getLibraryData(libraryDir)).toEqual({ fragments: 1, seeds: 1, names: 0 })
   })
 
   it('o banco recusa dados inválidos (tipo de fragmento, quest sem ideia)', () => {
@@ -108,7 +108,7 @@ describe('banco da biblioteca', () => {
 
     expect(() => getLibraryData(libraryDir)).toThrow(StorageError)
     restoreLibraryData(libraryDir)
-    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0 })
+    expect(getLibraryData(libraryDir)).toEqual({ fragments: 0, seeds: 0, names: 0 })
     const safety = readdirSync(join(libraryDir, LIBRARY_DIR_NAME, SAFETY_DIR_NAME))
     expect(safety.some((name) => name.endsWith('biblioteca.inkbound.danificado'))).toBe(true)
   })

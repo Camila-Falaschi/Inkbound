@@ -21,6 +21,7 @@ import type {
   SaveCharacterResult,
   TrashCharacterResult
 } from '../shared/characters'
+import type { AddGuildNamesResult, ChangeGuildResult, GuildResult, TrashGuildNameResult } from '../shared/guild'
 import { webAddress } from '../shared/links'
 import type { TextSearchResult } from '../shared/quick-jump'
 import type { BookReferencesResult } from '../shared/references'
@@ -120,6 +121,15 @@ import {
   trashBookCharacter,
   unrelateBookCharacters
 } from './services/character-service'
+import {
+  addGuildNames,
+  editGuildName,
+  readGuild,
+  restoreGuildName,
+  setGuildFlag,
+  setGuildPennant,
+  trashGuildName
+} from './services/guild-service'
 import {
   addBookPlace,
   listBookPlaces,
@@ -350,6 +360,48 @@ export function registerIpcHandlers(context: IpcContext): void {
   ipcMain.handle('tags:restore', (_event, id: unknown, deletedAt: unknown): ChangeTagResult =>
     failSafe('restaurar a tag', () => {
       restoreTag(context.libraryDir, id, deletedAt)
+      return { status: 'ok' }
+    })
+  )
+
+  // --- Guild (os nomes, ajuste 43) ---------------------------------------------------
+
+  ipcMain.handle('guild:get', (): GuildResult =>
+    failSafe('ler a Guild', () => ({ status: 'ok', ...readGuild(context.libraryDir) }))
+  )
+
+  ipcMain.handle('guild:add', (_event, names: unknown): AddGuildNamesResult =>
+    failSafe('guardar na Guild', () => ({ status: 'ok', ...addGuildNames(context.libraryDir, names) }))
+  )
+
+  ipcMain.handle('guild:edit', (_event, id: unknown, input: unknown): ChangeGuildResult =>
+    failSafe('salvar o nome', () => {
+      editGuildName(context.libraryDir, id, input)
+      return { status: 'ok' }
+    })
+  )
+
+  ipcMain.handle('guild:trash', (_event, id: unknown): TrashGuildNameResult =>
+    failSafe('excluir o nome', () => ({ status: 'trashed', deletedAt: trashGuildName(context.libraryDir, id) }))
+  )
+
+  ipcMain.handle('guild:restore', (_event, id: unknown, deletedAt: unknown): ChangeGuildResult =>
+    failSafe('restaurar o nome', () => {
+      restoreGuildName(context.libraryDir, id, deletedAt)
+      return { status: 'ok' }
+    })
+  )
+
+  ipcMain.handle('guild:set-flag', (_event, origin: unknown, flag: unknown): ChangeGuildResult =>
+    failSafe('trocar a bandeira', () => {
+      setGuildFlag(context.libraryDir, origin, flag)
+      return { status: 'ok' }
+    })
+  )
+
+  ipcMain.handle('guild:set-pennant', (_event, origin: unknown, color: unknown): ChangeGuildResult =>
+    failSafe('trocar a cor da flâmula', () => {
+      setGuildPennant(context.libraryDir, origin, color)
       return { status: 'ok' }
     })
   )
@@ -800,8 +852,8 @@ export function registerIpcHandlers(context: IpcContext): void {
     failSafe('ler os personagens', () => ({ status: 'ok', characters: listBookCharacters(libraryDir, folderName) }))
   )
 
-  ipcMain.handle('characters:add', (_event, folderName: unknown): SaveCharacterResult =>
-    failSafe('criar o personagem', () => ({ status: 'saved', character: addBookCharacter(libraryDir, folderName) }))
+  ipcMain.handle('characters:add', (_event, folderName: unknown, name: unknown): SaveCharacterResult =>
+    failSafe('criar o personagem', () => ({ status: 'saved', character: addBookCharacter(libraryDir, folderName, name) }))
   )
 
   ipcMain.handle('characters:save', (_event, folderName: unknown, id: unknown, input: unknown): SaveCharacterResult =>

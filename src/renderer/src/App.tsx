@@ -14,6 +14,8 @@ import { PlacesScreen } from './features/places/PlacesScreen'
 import { TimelineScreen } from './features/timeline/TimelineScreen'
 import { CommonplacePlants } from './features/commonplace/CommonplaceArt'
 import { CommonplaceScreen } from './features/commonplace/CommonplaceScreen'
+import { GuildHeader } from './features/guild/GuildHeader'
+import { GuildScreen } from './features/guild/GuildScreen'
 import { CloseGuard } from './features/manuscript/CloseGuard'
 import { HistoryScreen } from './features/manuscript/HistoryScreen'
 import { TrashScreen } from './features/manuscript/TrashScreen'
@@ -117,6 +119,14 @@ function CurrentScreen() {
         <AppShell title="Commonplace" sidebar={<Rail />}>
           <LibraryDataScreen title="Commonplace" decoration={<CommonplacePlants />}>
             <CommonplaceScreen filter={route.tag ?? null} openId={route.fragmentId ?? null} />
+          </LibraryDataScreen>
+        </AppShell>
+      )
+    case 'guild':
+      return (
+        <AppShell title="Guild" sidebar={<Rail />}>
+          <LibraryDataScreen title="Guild" header={<GuildHeader />}>
+            <GuildScreen route={route} />
           </LibraryDataScreen>
         </AppShell>
       )

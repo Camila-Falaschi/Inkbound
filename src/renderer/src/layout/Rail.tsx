@@ -1,4 +1,4 @@
-import { CommonplaceIcon, HomeIcon, LibraryIcon, LockIcon, PlusIcon, SeedIcon, SettingsIcon } from '../components/icons'
+import { CommonplaceIcon, GuildIcon, HomeIcon, LibraryIcon, LockIcon, PlusIcon, SeedIcon, SettingsIcon } from '../components/icons'
 import { useLibraryData } from '../features/library/LibraryDataProvider'
 import { useLibrary } from '../features/library/LibraryProvider'
 import { useNavigation } from '../navigation/NavigationProvider'
@@ -12,7 +12,7 @@ export function Rail() {
   const { state } = useLibrary()
   const { state: data } = useLibraryData()
   const bookCount = state.status === 'ok' ? state.entries.length : 0
-  const counts = data.status === 'ok' ? data.counts : { seeds: 0, fragments: 0 }
+  const counts = data.status === 'ok' ? data.counts : { seeds: 0, fragments: 0, names: 0 }
 
   return (
     <nav aria-label="Navegação" className={styles.rail}>
@@ -31,6 +31,9 @@ export function Rail() {
       </RailButton>
       <RailButton to={{ name: 'commonplace' }} label="Commonplace" count={counts.fragments}>
         <CommonplaceIcon size={19} />
+      </RailButton>
+      <RailButton to={{ name: 'guild' }} label="Guild" count={counts.names}>
+        <GuildIcon size={19} />
       </RailButton>
       <RailButton to={{ name: 'new-book' }} label="Novo livro">
         <PlusIcon size={19} />
@@ -51,7 +54,7 @@ export function Rail() {
 interface RailButtonProps {
   to: Route
   label: string
-  /** Quantos itens a tela tem (livros, quests, fragmentos). Zero não aparece. */
+  /** Quantos itens a tela tem (livros, quests, fragmentos, nomes). Zero não aparece. */
   count?: number
   children: React.ReactNode
 }

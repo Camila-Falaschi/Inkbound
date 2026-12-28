@@ -1,0 +1,58 @@
+.dialog {
+  width: min(720px, calc(100vw - 48px));
+  max-width: none;
+  max-height: calc(100vh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-paper);
+  color: var(--color-text);
+  box-shadow: 0 24px 60px rgba(30, 34, 60, 0.3);
+}
+
+.dialog:focus-visible {
+  outline: none;
+}
+
+.dialog[data-look='card'] {
+  border-radius: 14px;
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.body {
+  position: relative;
+  padding: 44px 52px 38px;
+}
+
+.dialog[data-look='card'] .body {
+  padding: 0;
+}
+
+.close {
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  right: 18px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.dialog[data-look='card'] .close {
+  top: 28px;
+  right: 32px;
+}
+
+.close:hover {
+  background: var(--color-hover);
+}

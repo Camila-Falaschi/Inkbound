@@ -1,0 +1,85 @@
+/* O alto da Guild. As medidas são as do design aprovado (1356 px de largura sem o trilho). */
+
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 206px;
+  pointer-events: none;
+}
+
+/* A luz atrás do título e o céu, que some no fundo da página. */
+.sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(430px 170px at 330px 96px, var(--guild-glow), transparent),
+    linear-gradient(var(--guild-sky-1), var(--guild-sky-2) 50%, var(--guild-sky-3) 82%, var(--commonplace-bg));
+  mask-image: linear-gradient(#000 72%, transparent 98%);
+}
+
+/* Pendurada do alto, ao lado do título e do campo. */
+.banner {
+  position: absolute;
+  left: 84px;
+  top: 0;
+  width: 130px;
+  height: 302px;
+  filter: drop-shadow(0 6px 8px var(--guild-shadow));
+}
+
+.heading {
+  position: absolute;
+  left: 236px;
+  top: 44px;
+  width: 350px;
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: 74px;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.tagline {
+  margin-top: 7px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 18.5px;
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+  text-wrap: balance;
+}
+
+/* Os objetos terminam alinhados com o campo e encolhem com a janela. */
+.tools {
+  position: absolute;
+  right: 86px;
+  top: 0;
+  width: min(690px, calc(100% - 672px));
+  height: 206px;
+}
+
+.tools svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Janela estreita (ver .screen em GuildScreen.module.css). */
+@container guild (max-width: 1000px) {
+  .tools {
+    display: none;
+  }
+}
+
+@container guild (max-width: 760px) {
+  .banner {
+    left: 24px;
+  }
+
+  .heading {
+    left: 172px;
+  }
+}
